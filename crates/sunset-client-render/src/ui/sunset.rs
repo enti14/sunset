@@ -78,6 +78,386 @@ pub fn pressed_label() -> Option<u32> {
     }
 }
 
+// ---- Pixel sunset look for the game's menus (Sunset): the title screen, world lists,
+// world creation, multiplayer, options and the pause menu draw a pixel-art sunset behind
+// their widgets and step-cut pixel buttons instead of vanilla's stone texture. ----
+
+fn menu_seconds() -> f32 {
+    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    START
+        .get_or_init(std::time::Instant::now)
+        .elapsed()
+        .as_secs_f32()
+}
+
+fn hash_u32(a: u32, b: u32) -> u32 {
+    let mut x = a
+        .wrapping_mul(374_761_393)
+        .wrapping_add(b.wrapping_mul(668_265_263));
+    x = (x ^ (x >> 13)).wrapping_mul(1_274_126_177);
+    x ^ (x >> 16)
+}
+
+/// A 0xRRGGBB colour as a HUD colour with `alpha` (0..=1).
+fn col(c: u32, alpha: f32) -> u32 {
+    rgba(
+        ((c >> 16) & 0xff) as u8,
+        ((c >> 8) & 0xff) as u8,
+        (c & 0xff) as u8,
+        (alpha.clamp(0.0, 1.0) * 255.0) as u8,
+    )
+}
+
+/// `widget/button`, `widget/button_highlighted` or `widget/button_disabled`, with an optional
+/// low-budget skin take number: the button state as `(active, highlighted)`.
+fn button_state(sprite: &str) -> Option<(bool, bool)> {
+    let mut state = sprite.strip_prefix("widget/button")?;
+    if let Some((head, tail)) = state.rsplit_once('_')
+        && !tail.is_empty()
+        && tail.chars().all(|c| c.is_ascii_digit())
+    {
+        state = head;
+    }
+    match state {
+        "" => Some((true, false)),
+        "_highlighted" => Some((true, true)),
+        "_disabled" => Some((false, false)),
+        _ => None,
+    }
+}
+
+/// A menu button in the pixel sunset style: square corners, a dark pixel outline, a banded
+/// plate with a light top-left edge and a shaded bottom-right edge; pointed at or focused it
+/// turns sunset orange and shows a small pixel sun at its right.
+#[allow(clippy::too_many_arguments)]
+pub fn pixel_button(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    active: bool,
+    highlighted: bool,
+    tint: u32,
+) {
+    let a = (((tint >> 24) & 0xff) as f32) / 255.0;
+    if a <= 0.0 || w <= 0.0 || h <= 0.0 {
+        return;
+    }
+    let px = (h / 20.0).round().clamp(1.0, 3.0);
+    let (border, fill, top, shade) = if !active {
+        (0x0d0a1e, 0x1d1834, 0x2a2448, 0x161230)
+    } else if highlighted {
+        (0x3a1030, 0xff8a4c, 0xffc15c, 0xe85864)
+    } else {
+        (0x120b26, 0x221a44, 0x3a2f6e, 0x17112e)
+    };
+    let inner_w = (w - 2.0 * px).max(0.0);
+    let inner_h = (h - 2.0 * px).max(0.0);
+    batch.fill(atlas, x, y, w, h, col(border, a));
+    batch.fill(atlas, x + px, y + px, inner_w, inner_h, col(fill, a));
+    if inner_w > 0.0 && inner_h > 0.0 {
+        batch.fill(atlas, x + px, y + px, inner_w, px, col(top, a));
+        batch.fill(atlas, x + px, y + px, px, inner_h, col(top, a));
+        batch.fill(atlas, x + px, y + h - 2.0 * px, inner_w, px, col(shade, a));
+        batch.fill(atlas, x + w - 2.0 * px, y + px, px, inner_h, col(shade, a));
+        if active && highlighted && w >= 60.0 && inner_h >= 2.0 * px {
+            let s = px * 2.0;
+            batch.fill(
+                atlas,
+                x + w - s - 2.0 * px,
+                y + (h - s) / 2.0,
+                s,
+                s,
+                col(0xfff3b0, a),
+            );
+        }
+    }
+}
+
+/// Draws `sprite` in the pixel style when it is a vanilla button sprite; false for any other
+/// sprite, which the caller draws as usual.
+pub fn pixel_button_sprite(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    sprite: &str,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    tint: u32,
+) -> bool {
+    match button_state(sprite) {
+        Some((active, highlighted)) => {
+            pixel_button(batch, atlas, x, y, w, h, active, highlighted, tint);
+            true
+        }
+        None => false,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn pixel_cloud(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    cx: f32,
+    cy: f32,
+    u: f32,
+    alpha: f32,
+    lit: u32,
+    body: u32,
+    shade: u32,
+) {
+    for (ry, ox, rw, top) in [
+        (0.0f32, -2.0f32, 4.0f32, true),
+        (1.0, -4.0, 8.0, true),
+        (2.0, -5.0, 10.0, false),
+        (3.0, -3.0, 6.0, false),
+    ] {
+        batch.fill(
+            atlas,
+            cx + ox * u,
+            cy + ry * u,
+            rw * u,
+            u * 0.9,
+            col(if top { lit } else { body }, alpha),
+        );
+    }
+    batch.fill(atlas, cx - u, cy + 4.0 * u, 6.0 * u, u * 0.8, col(shade, alpha * 0.85));
+    batch.fill(atlas, cx - 4.0 * u, cy + 1.5 * u, 1.4 * u, u * 0.8, col(lit, alpha * 0.9));
+    batch.fill(atlas, cx + 2.0 * u, cy + 0.4 * u, 1.2 * u, u * 0.9, col(lit, alpha));
+}
+
+/// The pixel sunset scene for the game's menu screens, across `x, y, w, h` (GUI pixels):
+/// banded sky and sea, twinkling stars, drifting pixel clouds, a stepped sun with its
+/// reflection, sea glints, a palm island, hills and flying birds. In a world the scene is
+/// darkened like vanilla's translucent in-world menu background.
+pub fn pixel_menu_background(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    in_world: bool,
+) {
+    if w <= 0.0 || h <= 0.0 {
+        return;
+    }
+    let t = menu_seconds();
+    let px = (w.min(h) / 96.0).clamp(2.0, 6.0);
+    const SKY: [u32; 9] = [
+        0x0d0a1a, 0x160f2e, 0x241046, 0x3a1a5e, 0x552079, 0x7b2a7f, 0xb23a72, 0xe85a63, 0xff9a4c,
+    ];
+    const SEA: [u32; 5] = [0x6b2f78, 0x472a7c, 0x33215f, 0x281a52, 0x1a1238];
+    let horizon = ((y + h * 0.68) / px).floor() * px;
+    let sky_h = (horizon - y).max(1.0);
+    let sea_h = (y + h - horizon).max(1.0);
+    for (i, c) in SKY.iter().enumerate() {
+        batch.fill(atlas, x, y + sky_h * i as f32 / 9.0, w, sky_h / 9.0 + 0.6, col(*c, 1.0));
+    }
+    for (i, c) in SEA.iter().enumerate() {
+        batch.fill(
+            atlas,
+            x,
+            horizon + sea_h * i as f32 / 5.0,
+            w,
+            sea_h / 5.0 + 0.6,
+            col(*c, 1.0),
+        );
+    }
+    // Stars.
+    let star_rows = (sky_h * 0.42 / (px * 2.0)).floor().max(0.0) as u32;
+    let star_cols = (w / (px * 3.0)).floor().max(0.0) as u32;
+    for ry in 0..star_rows {
+        for rx in 0..star_cols {
+            let hv = hash_u32(rx, ry);
+            if hv % 11 != 0 && hv % 17 != 0 {
+                continue;
+            }
+            let sx = x + (rx as f32 + 0.2 + (hv % 7) as f32 * 0.1) * px * 3.0;
+            let sy = y + (ry as f32 + 0.4) * px * 2.0;
+            if sy > horizon - px * 4.0 {
+                continue;
+            }
+            let tw = 0.55 + 0.45 * (t * 1.8 + (hv % 32) as f32).sin();
+            let c = if hv % 3 == 0 { 0xc9a6ff } else { 0xf4f2ff };
+            batch.fill(atlas, sx, sy, px, px, col(c, 0.3 + 0.5 * tw.max(0.0)));
+            if hv % 5 == 0 {
+                batch.fill(atlas, sx - px * 0.5, sy + px * 0.4, px * 0.4, px * 0.2, col(c, 0.3));
+                batch.fill(atlas, sx + px * 1.1, sy - px * 0.2, px * 0.4, px * 0.2, col(c, 0.3));
+            }
+        }
+    }
+    // Clouds.
+    let cloud_span = w + px * 60.0;
+    pixel_cloud(
+        batch,
+        atlas,
+        x + w + px * 8.0 - (t * px * 1.1) % cloud_span,
+        y + sky_h * 0.34,
+        px,
+        1.0,
+        0xf7a98a,
+        0x6e3a7e,
+        0x3b2869,
+    );
+    pixel_cloud(
+        batch,
+        atlas,
+        x + w + px * 12.0 - (t * px * 0.6 + w * 0.3) % cloud_span,
+        y + sky_h * 0.52,
+        px * 1.35,
+        0.9,
+        0xffc0a0,
+        0x6e3a7e,
+        0x3b2869,
+    );
+    pixel_cloud(
+        batch,
+        atlas,
+        x + w + px * 10.0 - (t * px * 0.4 + w * 0.6) % cloud_span,
+        y + sky_h * 0.18,
+        px * 0.8,
+        0.75,
+        0xd6b8ff,
+        0x4b3a86,
+        0x3b2869,
+    );
+    // Sun and its glow.
+    let sun_cx = x + ((w * 0.76) / px).round() * px;
+    let sun_r = px * 8.5;
+    let bob = ((t * 0.35).sin() * 0.6).round() * px * 0.5;
+    for (scale, a) in [(2.2f32, 0.05f32), (1.7, 0.07), (1.3, 0.10)] {
+        let gw = (sun_r * scale).round();
+        batch.fill(atlas, sun_cx - gw, horizon - gw * 0.8 + bob, gw * 2.0, gw * 0.8, col(0xffb347, a));
+    }
+    const SUN_ROWS: [u32; 9] = [
+        0xfff3b0, 0xfff3b0, 0xfff3b0, 0xffd166, 0xffd166, 0xffd166, 0xffb347, 0xffb347, 0xff8a5c,
+    ];
+    for (row, c) in SUN_ROWS.iter().enumerate() {
+        let r = row as f32 + 0.5;
+        let half = (r * (18.0 - r)).max(0.0).sqrt() * px;
+        batch.fill(
+            atlas,
+            sun_cx - half,
+            horizon - (9.0 - row as f32) * px + bob,
+            half * 2.0,
+            px * 0.9,
+            col(*c, 1.0),
+        );
+    }
+    // Reflection bars and sea glints.
+    const REFL: [u32; 4] = [0xffd166, 0xff9f5a, 0xe85864, 0x8a3a8a];
+    for k in 0..9usize {
+        let yk = horizon + px * (0.8 + k as f32 * 1.45);
+        if yk > y + h - px * 0.4 {
+            break;
+        }
+        let wbar = (9.0 - k as f32 * 0.8).max(1.2) * px;
+        let sway = (t * 2.2 + k as f32 * 0.9).sin().round() * px;
+        let gap = if k % 2 == 0 { 0.0 } else { px * 0.9 };
+        batch.fill(
+            atlas,
+            sun_cx - wbar * 0.5 + sway,
+            yk,
+            wbar * 0.5 - gap * 0.5,
+            px * 0.62,
+            col(REFL[k % 4], 0.9),
+        );
+        if wbar > px * 3.0 {
+            batch.fill(
+                atlas,
+                sun_cx + gap * 0.5 + sway,
+                yk,
+                wbar * 0.5 - gap * 0.5,
+                px * 0.62,
+                col(REFL[(k + 1) % 4], 0.85),
+            );
+        }
+    }
+    let glint_rows = (sea_h / (px * 1.6)).floor().max(0.0) as u32;
+    let glint_cols = (w / (px * 4.0)).floor().max(0.0) as u32;
+    for ry in 0..glint_rows {
+        for rx in 0..glint_cols {
+            let hv = hash_u32(rx + 19, ry + 7);
+            if hv % 7 != 0 {
+                continue;
+            }
+            let shift = ((t * (0.6 + (hv % 5) as f32 * 0.2) + rx as f32).sin() * 0.5 + 0.5) * px * 0.8;
+            let wy = horizon + sea_h * (ry as f32 + 0.6) / glint_rows as f32;
+            let c = if hv % 2 == 0 { 0x9a86ff } else { 0xff9f8a };
+            batch.fill(
+                atlas,
+                x + rx as f32 * px * 4.0 + shift,
+                wy,
+                px * (1.0 + (hv % 3) as f32),
+                px * 0.45,
+                col(c, 0.34),
+            );
+        }
+    }
+    // Palm island.
+    let icx = x + ((w * 0.16) / px).round() * px;
+    let dark = 0x150f2e;
+    batch.fill(atlas, icx - 11.0 * px, horizon - px * 0.9, 22.0 * px, px * 0.9, col(dark, 1.0));
+    batch.fill(atlas, icx - 8.0 * px, horizon - px * 1.8, 16.0 * px, px * 0.9, col(dark, 1.0));
+    batch.fill(atlas, icx - 4.0 * px, horizon - px * 2.6, 8.0 * px, px * 0.8, col(dark, 1.0));
+    let trunk_x = icx - px;
+    let top_y = horizon - 13.0 * px;
+    for i in 0..11 {
+        let lean = if i > 6 { px } else { 0.0 };
+        batch.fill(atlas, trunk_x + lean, horizon - (i as f32 + 2.6) * px, px, px + 0.3, col(dark, 1.0));
+    }
+    let crown_x = trunk_x + px;
+    for (ox, oy, bw, bh) in [
+        (-5.0f32, 0.0f32, 5.0f32, 1.0f32),
+        (1.0, 0.0, 5.0, 1.0),
+        (-4.0, 1.0, 4.0, 1.0),
+        (1.0, 1.0, 4.0, 1.0),
+        (-3.0, -1.0, 3.0, 1.0),
+        (1.0, -1.0, 3.0, 1.0),
+    ] {
+        batch.fill(atlas, crown_x + ox * px, top_y + oy * px, bw * px, bh * px, col(dark, 1.0));
+    }
+    batch.fill(atlas, crown_x - 0.5 * px, top_y - 1.4 * px, px, 1.4 * px, col(dark, 1.0));
+    for i in 0..7 {
+        batch.fill(atlas, icx + 5.0 * px, horizon - (i as f32 + 2.2) * px, px * 0.8, px + 0.2, col(dark, 1.0));
+    }
+    batch.fill(atlas, icx + 2.5 * px, horizon - 9.4 * px, 2.5 * px, px * 0.8, col(dark, 1.0));
+    batch.fill(atlas, icx + 5.4 * px, horizon - 9.4 * px, 2.5 * px, px * 0.8, col(dark, 1.0));
+    // Hills on the right.
+    let hx = x + w * 0.86;
+    for (ox, oh, ow) in [
+        (-14.0f32, 1.0f32, 28.0f32),
+        (-10.0, 2.6, 20.0),
+        (-6.0, 4.2, 12.0),
+        (-2.0, 5.5, 5.0),
+    ] {
+        batch.fill(atlas, hx + ox * px, horizon - oh * px, ow * px, oh * px + 0.4, col(0x2a1a4c, 1.0));
+    }
+    // Birds.
+    for i in 0..6 {
+        let phase = i as f32 * 0.7;
+        let bx = x + w * 0.4 + (t * px * 1.8 + phase * px * 4.0) % (w * 0.55).max(1.0);
+        let by = y + sky_h * 0.3 + (phase * 1.3 + t * 0.4 + phase).sin() * px * 2.2;
+        let u = px * 0.75;
+        let up = (t * 5.0 + phase).sin() > 0.0;
+        let pts: [(f32, f32); 5] = if up {
+            [(-2.0, 0.0), (-1.0, 1.0), (0.0, 0.6), (1.0, 1.0), (2.0, 0.0)]
+        } else {
+            [(-2.0, -1.0), (-1.0, 0.0), (0.0, 0.6), (1.0, 0.0), (2.0, -1.0)]
+        };
+        for (ox, oy) in pts {
+            batch.fill(atlas, bx + ox * u, by + oy * u, u, u, col(0x1a1238, 0.85));
+        }
+    }
+    if in_world {
+        batch.fill(atlas, x, y, w, h, rgba(8, 6, 18, 150));
+    }
+}
+
 /// A GUI sprite drawn at a size as vanilla's `blitSprite` does: nine-sliced when its `.mcmeta`
 /// says so (the buttons), stretched otherwise (an icon).
 pub fn sprite_sized(

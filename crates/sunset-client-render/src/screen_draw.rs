@@ -1223,16 +1223,31 @@ pub fn paint(batch: &mut HudBatch, atlas: &HudAtlas, draws: &[Draw]) -> Option<u
                 w,
                 h,
                 color,
-            } => crate::ui::nine_slice(
-                batch,
-                atlas,
-                sprite,
-                *x as f32,
-                *y as f32,
-                *w as f32,
-                *h as f32,
-                crate::hud_layout::abgr(*color as u32),
-            ),
+            } => {
+                let tint = crate::hud_layout::abgr(*color as u32);
+                // Sunset's pixel look: vanilla button sprites draw as pixel plates.
+                if !crate::ui::pixel_button_sprite(
+                    batch,
+                    atlas,
+                    sprite,
+                    *x as f32,
+                    *y as f32,
+                    *w as f32,
+                    *h as f32,
+                    tint,
+                ) {
+                    crate::ui::nine_slice(
+                        batch,
+                        atlas,
+                        sprite,
+                        *x as f32,
+                        *y as f32,
+                        *w as f32,
+                        *h as f32,
+                        tint,
+                    );
+                }
+            }
             Draw::Blit {
                 texture,
                 x,

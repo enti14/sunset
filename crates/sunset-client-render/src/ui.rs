@@ -1392,15 +1392,8 @@ fn button_draw_resolved(
     if let Some(sprite) = custom {
         batch.rect_uv(x, y, w, h, sprite, sprite_tint);
     } else {
-        let vanilla = if !active {
-            "widget/button_disabled"
-        } else if highlighted {
-            "widget/button_highlighted"
-        } else {
-            "widget/button"
-        };
-        let vanilla = button_take(vanilla, x.round() as i32, y.round() as i32);
-        nine_slice(batch, atlas, &vanilla, x, y, w, h, sprite_tint);
+        // Sunset's pixel look: square pixel plates instead of vanilla's stone buttons.
+        sunset::pixel_button(batch, atlas, x, y, w, h, active, highlighted, sprite_tint);
     }
     let color = match pressed_label() {
         // A skin whose pressed buttons turn whiter writes on them in its dark ink.
@@ -1618,16 +1611,8 @@ pub fn menu_background(
     h: f32,
     in_world: bool,
 ) {
-    let sprite = if in_world {
-        "gui/inworld_menu_background"
-    } else {
-        "gui/menu_background"
-    };
-    if atlas.gui_rect(sprite).is_some() {
-        tiled(batch, atlas, sprite, x, y, w, h, 32.0, u32::MAX);
-    } else {
-        batch.fill(atlas, x, y, w, h, rgba(0, 0, 0, 160));
-    }
+    // Sunset's pixel look: the pixel sunset scene (darkened in a world) behind every menu.
+    sunset::pixel_menu_background(batch, atlas, x, y, w, h, in_world);
 }
 pub fn menu_background_full(
     batch: &mut HudBatch,
@@ -3185,28 +3170,13 @@ mod tests {
             }
         }
         art.normal = "test:also_missing".into();
-        for (active, highlighted, vanilla_u) in [
-            (true, false, 0.375),
-            (true, true, 0.5),
-            (false, true, 0.625),
-        ] {
+        for (active, highlighted) in [(true, false), (true, true), (false, true)] {
             let vanilla = draw(active, highlighted, None);
             let slices = quads(&vanilla);
-            assert_eq!(slices.len(), 9);
-            // The 2×3 top-left corner keeps its size; the centre fills the inner 8×7.
-            assert!(slices.contains(&(
-                [10.0, 20.0, 12.0, 23.0],
-                [vanilla_u, 0.0, vanilla_u + 2.0 / 256.0, 3.0 / 64.0],
-            )));
-            assert!(slices.contains(&(
-                [12.0, 23.0, 20.0, 30.0],
-                [
-                    vanilla_u + 2.0 / 256.0,
-                    3.0 / 64.0,
-                    vanilla_u + 12.0 / 256.0,
-                    11.0 / 64.0
-                ],
-            )));
+            // Sunset's pixel button: outline, plate, top and left light, bottom and right shade.
+            assert_eq!(slices.len(), 6);
+            assert_eq!(slices[0].0, [10.0, 20.0, 24.0, 35.0]);
+            assert_eq!(slices[1].0, [11.0, 21.0, 23.0, 34.0]);
             assert_eq!(
                 bytemuck::cast_slice::<_, u8>(&draw(active, highlighted, Some(&art)).vertices),
                 bytemuck::cast_slice::<_, u8>(&vanilla.vertices),

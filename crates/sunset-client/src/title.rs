@@ -113,23 +113,46 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 /// The SafetyScreen's column (WarningScreen: title, 12 px around the message
 /// box of its lines and 4 px padding, the checkbox, then the buttons, 8 px
 /// apart): the title's top.
-/// `LogoRenderer.extractRenderState`: the logo's top 44 of 64 rows, then the
-/// edition banner's top 14 of 16 rows overlapping its bottom by 7.
+/// Sunset's title logo: the word SUNSET in a 5×7 pixel font, drawn as HUD quads in the
+/// sunset colours (light yellow at the top down to coral at the bottom) with a dark drop
+/// shadow. It takes the place of vanilla's `gui/title/minecraft` and edition banner.
 fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
-    batch.sprite_region(
-        atlas,
-        "gui/title/minecraft",
-        [(w / 2.0).floor() - 128.0, 30.0, 256.0, 44.0],
-        256.0,
-        64.0,
-    );
-    batch.sprite_region(
-        atlas,
-        "gui/title/edition",
-        [(w / 2.0).floor() - 64.0, 30.0 + 44.0 - 7.0, 128.0, 14.0],
-        128.0,
-        16.0,
-    );
+    const GLYPHS: [&str; 5] = [
+        "01111/10000/10000/01110/00001/00001/11110", // S
+        "10001/10001/10001/10001/10001/10001/01110", // U
+        "10001/11001/10101/10011/10001/10001/10001", // N
+        "11111/00100/00100/00100/00100/00100/00100", // T
+        "11111/10000/10000/11110/10000/10000/11111", // E
+    ];
+    const WORD: [usize; 6] = [0, 1, 2, 0, 4, 3]; // S U N S E T
+    const ROWS: [(u8, u8, u8); 7] = [
+        (0xff, 0xf3, 0xb0),
+        (0xff, 0xf3, 0xb0),
+        (0xff, 0xf3, 0xb0),
+        (0xff, 0xd1, 0x66),
+        (0xff, 0xd1, 0x66),
+        (0xff, 0xb3, 0x47),
+        (0xff, 0x8a, 0x5c),
+    ];
+    let b = 5.0;
+    let adv = 6.0 * b;
+    let total = adv * WORD.len() as f32 - b;
+    let left = (w / 2.0).floor() - total / 2.0;
+    let top = 32.0;
+    for (gi, glyph) in WORD.iter().enumerate() {
+        let gx = left + gi as f32 * adv;
+        for (ry, line) in GLYPHS[*glyph].split('/').enumerate() {
+            for (cx, bit) in line.chars().enumerate() {
+                if bit == '1' {
+                    let px = gx + cx as f32 * b;
+                    let py = top + ry as f32 * b;
+                    batch.fill(atlas, px + 3.0, py + 3.0, b, b, rgba(26, 12, 46, 200));
+                    let (r, g, bl) = ROWS[ry];
+                    batch.fill(atlas, px, py, b, b, rgba(r, g, bl, 255));
+                }
+            }
+        }
+    }
 }
 
 /// `OptimizeWorldScreen.DIMENSION_COLORS`.
