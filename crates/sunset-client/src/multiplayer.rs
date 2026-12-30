@@ -493,7 +493,8 @@ fn draw_server_icon(
             rgba: pixels.to_vec(),
         });
         batch.sprite_scaled(atlas, &sprite, x, y, 32.0, 32.0, u32::MAX);
-    } else {
+    } else if !crate::ui::pixel_menu_icon(batch, atlas, "server", x, y, 32.0) {
+        // Sunset's pixel look: a pixel globe icon when the server has no favicon.
         batch.sprite_scaled(atlas, "misc/unknown_server", x, y, 32.0, 32.0, u32::MAX);
     }
 }
@@ -1000,6 +1001,8 @@ impl Screen {
             } => {
                 let (w, h) = (w.ceil(), h.ceil());
                 let title = crate::lang::get_or("multiplayer.title", "Play Multiplayer");
+                // Sunset's pixel look: a pixel sunset plaque behind the screen title.
+                crate::ui::pixel_header(batch, atlas, w, 6.0, 21.0);
                 // The header's StringWidget, centred in its 33 pixels.
                 let tw = HudBatch::text_width(atlas, &title);
                 let tx = ((w - tw.ceil()) / 2.0).floor();
@@ -1092,18 +1095,9 @@ impl Screen {
                         crate::widgets::record_as(name, rect, true, crate::widgets::Kind::Row);
                         crate::widgets::target_as(rect, crate::widgets::Kind::Row);
                     }
-                    // extractSelection: a white outline round black (the list
-                    // has focus once a row is clicked).
+                    // Sunset's pixel look: the selected row gets a sunset-orange pixel frame.
                     if index.is_some() && *selected == index {
-                        batch.fill(atlas, left, y, ROW_WIDTH, ROW_HEIGHT, u32::MAX);
-                        batch.fill(
-                            atlas,
-                            left + 1.0,
-                            y + 1.0,
-                            ROW_WIDTH - 2.0,
-                            ROW_HEIGHT - 2.0,
-                            rgba(0, 0, 0, 255),
-                        );
+                        crate::ui::pixel_row_selected(batch, atlas, left, y, ROW_WIDTH, ROW_HEIGHT);
                     }
                     // Entry content: 2 pixels in from the row.
                     let (cx, cy) = (left + 2.0, y + 2.0);

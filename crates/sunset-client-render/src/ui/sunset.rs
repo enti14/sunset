@@ -176,6 +176,279 @@ pub fn pixel_button(
     }
 }
 
+/// The pixel-art masks of Sunset's icons: 9×9 cells, `.` transparent.
+fn pixel_icon_art(name: &str) -> Option<[&'static str; 9]> {
+    Some(match name {
+        "pause_menu/bug" | "bug" => [
+            "..#...#..",
+            "...#.#...",
+            ".ooooooo.",
+            "ooyoooyoo",
+            "ooooooooo",
+            "ooyoooyoo",
+            ".ooooooo.",
+            ".#.#.#.#.",
+            "#..#.#..#",
+        ],
+        "pause_menu/social_interactions" | "social" => [
+            ".#######.",
+            "#wwwwwww#",
+            "#w#w#w#w#",
+            "#wwwwwww#",
+            ".#######.",
+            "..#......",
+            ".#.......",
+            ".........",
+            ".........",
+        ],
+        "friends/friends" | "friends" => [
+            ".www.ooo.",
+            ".www.ooo.",
+            ".www.ooo.",
+            "wwwww.ooo",
+            "wwwww.ooo",
+            "wwwww.ooo",
+            ".........",
+            ".........",
+            ".........",
+        ],
+        "pause_menu/player_reporting" | "report" => [
+            ".yyyyyyy.",
+            "yyyyyyyyy",
+            "yyyyryyyy",
+            "yyyyryyyy",
+            "yyyyryyyy",
+            "yyyyyyyyy",
+            ".yyyryyy.",
+            "..yyyyy..",
+            "...yyy...",
+        ],
+        "icon/language" | "language" | "server" => [
+            "..bbbbb..",
+            ".b#bbb#b.",
+            "bb#b#b#bb",
+            "bbbb#bbbb",
+            "bbbb#bbbb",
+            "bbbb#bbbb",
+            "bb#b#b#bb",
+            ".b#bbb#b.",
+            "..bbbbb..",
+        ],
+        "icon/accessibility" | "accessibility" => [
+            "....o....",
+            "....o....",
+            "ooooooooo",
+            "....o....",
+            "....o....",
+            "...o.o...",
+            "..o...o..",
+            ".o.....o.",
+            ".........",
+        ],
+        "world" => [
+            ".ggggggg.",
+            "ggggggggg",
+            "ggggggggg",
+            "ggggggggg",
+            "ddddddddd",
+            "ddddddddd",
+            "ddddddddd",
+            ".ddddddd.",
+            "..ddddd..",
+        ],
+        _ => return None,
+    })
+}
+
+/// Draws one of Sunset's pixel icons (`pause_menu/*`, `friends/friends`, `icon/*`,
+/// `world`, `server`) as pixel art at `x, y` with `size` pixels; false for any other
+/// sprite, which the caller draws as usual. `hot` brightens the colours while its
+/// button is pointed at or focused.
+pub fn pixel_icon(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    name: &str,
+    x: f32,
+    y: f32,
+    size: f32,
+    hot: bool,
+) -> bool {
+    let Some(art) = pixel_icon_art(name) else {
+        return false;
+    };
+    let cell = size / 9.0;
+    for (ry, row) in art.iter().enumerate() {
+        for (cx, ch) in row.bytes().enumerate() {
+            let c = match ch {
+                b'#' => 0x120b26,
+                b'w' => {
+                    if hot {
+                        0xffffff
+                    } else {
+                        0xfff3b0
+                    }
+                }
+                b'y' => {
+                    if hot {
+                        0xfff3b0
+                    } else {
+                        0xffd166
+                    }
+                }
+                b'o' => {
+                    if hot {
+                        0xffc15c
+                    } else {
+                        0xff8a4c
+                    }
+                }
+                b'r' => 0xe85864,
+                b'b' => 0x8a86ff,
+                b'g' => 0x7bd66b,
+                b'd' => 0xa9634a,
+                _ => continue,
+            };
+            batch.fill(
+                atlas,
+                x + cx as f32 * cell,
+                y + ry as f32 * cell,
+                cell + 0.15,
+                cell + 0.15,
+                col(c, 1.0),
+            );
+        }
+    }
+    true
+}
+
+/// A world or server list's default icon (`world`, `server`) as pixel art, centred
+/// in `size` pixels; false when `name` is not one of them.
+pub fn pixel_menu_icon(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    name: &str,
+    x: f32,
+    y: f32,
+    size: f32,
+) -> bool {
+    matches!(name, "world" | "server") && pixel_icon(batch, atlas, name, x, y, size, false)
+}
+
+/// The pixel sunset panel behind list screens (Select World, Play Multiplayer, the
+/// options lists): a dark indigo panel with scanlines, a dark pixel outline and a
+/// sunset-tone bunting trim along its top edge.
+pub fn pixel_list_background(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    top: f32,
+    bottom: f32,
+    in_world: bool,
+) {
+    let w = batch.width;
+    let h = bottom - top;
+    if w <= 0.0 || h <= 0.0 {
+        return;
+    }
+    let a = if in_world { 0.86 } else { 0.72 };
+    batch.fill(atlas, 0.0, top, w, h, col(0x0f0a22, a));
+    let shade = if in_world { 0.22 } else { 0.32 };
+    let mut y = top + 8.0;
+    while y < bottom - 4.0 {
+        batch.fill(atlas, 0.0, y, w, 1.0, col(0x241a4c, shade));
+        y += 8.0;
+    }
+    // Top trim: dark edge, purple inner line, then the pixel sunset bunting.
+    batch.fill(atlas, 0.0, top, w, 2.0, col(0x080614, 0.95));
+    batch.fill(atlas, 0.0, top + 2.0, w, 1.0, col(0x3a1a5e, 0.9));
+    const BUNTING: [u32; 5] = [0xfff3b0, 0xffd166, 0xff8a4c, 0xe85864, 0x7b2a7f];
+    let mut x = 0.0;
+    let mut i = 0usize;
+    while x < w {
+        let seg = (w - x).min(12.0);
+        batch.fill(
+            atlas,
+            x,
+            top + 3.0,
+            seg - 1.0,
+            2.0,
+            col(BUNTING[i % 5], 0.85),
+        );
+        x += 12.0;
+        i += 1;
+    }
+    // Bottom trim.
+    batch.fill(atlas, 0.0, bottom - 4.0, w, 1.0, col(0x3a1a5e, 0.9));
+    batch.fill(atlas, 0.0, bottom - 3.0, w, 3.0, col(0x080614, 0.95));
+}
+
+/// A centred pixel plaque behind a menu screen's title (`y` top, `h` high): a dark
+/// indigo plate with a pixel outline, a sunset colour band along its bottom and a
+/// small stepped pixel sun at each side. The caller draws the title text on it.
+pub fn pixel_header(batch: &mut HudBatch, atlas: &HudAtlas, w: f32, y: f32, h: f32) {
+    if w <= 0.0 || h <= 0.0 {
+        return;
+    }
+    let bw = (w - 24.0).clamp(120.0, 232.0);
+    let x = ((w - bw) * 0.5).floor();
+    batch.fill(atlas, x + 2.0, y + 2.0, bw, h, col(0x080614, 0.5));
+    batch.fill(atlas, x, y, bw, h, col(0x0a0718, 0.96));
+    batch.fill(atlas, x + 2.0, y + 2.0, bw - 4.0, h - 4.0, col(0x1c1338, 0.94));
+    batch.fill(atlas, x + 2.0, y + 2.0, bw - 4.0, 2.0, col(0x3a1f66, 0.95));
+    batch.fill(atlas, x + 2.0, y + h - 4.0, bw - 4.0, 2.0, col(0x120b26, 0.95));
+    // Sunset colour band inside the bottom edge.
+    const BAND: [u32; 5] = [0xfff3b0, 0xffd166, 0xff8a4c, 0xe85864, 0x7b2a7f];
+    let inner = bw - 4.0;
+    if inner > 0.0 {
+        let mut bx = x + 2.0;
+        for (i, c) in BAND.iter().enumerate() {
+            let end = x + 2.0 + (inner * (i + 1) as f32 / 5.0).round();
+            if end > bx {
+                batch.fill(atlas, bx, y + h - 5.0, end - bx, 2.0, col(*c, 0.95));
+                bx = end;
+            }
+        }
+    }
+    // Small stepped pixel suns at the plaque's left and right.
+    const SUN: [&str; 5] = ["..#..", ".yyy.", "#yyy#", ".yyy.", "..#.."];
+    let cell = ((h - 8.0) / 5.0).floor().clamp(1.0, 2.0);
+    let s = cell * 5.0;
+    let sy = y + ((h - 6.0 - s) * 0.5).floor().max(1.0);
+    for sx in [x + 6.0, x + bw - 6.0 - s] {
+        for (ry, row) in SUN.iter().enumerate() {
+            for (cx, ch) in row.bytes().enumerate() {
+                let c = match ch {
+                    b'y' => 0xffd166,
+                    b'#' => 0xff8a4c,
+                    _ => continue,
+                };
+                batch.fill(
+                    atlas,
+                    sx + cx as f32 * cell,
+                    sy + ry as f32 * cell,
+                    cell + 0.1,
+                    cell + 0.1,
+                    col(c, 1.0),
+                );
+            }
+        }
+    }
+    // Pixel studs at the plaque's outer corners.
+    for (px, py) in [(x, y), (x + bw - 2.0, y), (x, y + h - 2.0), (x + bw - 2.0, y + h - 2.0)] {
+        batch.fill(atlas, px, py, 2.0, 2.0, col(0xff8a4c, 0.95));
+    }
+}
+
+/// The pixel selection frame of a list row (world or server): a sunset-orange pixel
+/// outline around a dark indigo plate.
+pub fn pixel_row_selected(batch: &mut HudBatch, atlas: &HudAtlas, x: f32, y: f32, w: f32, h: f32) {
+    if w <= 0.0 || h <= 0.0 {
+        return;
+    }
+    batch.fill(atlas, x, y, w, h, col(0xff8a4c, 0.95));
+    batch.fill(atlas, x + 2.0, y + 2.0, w - 4.0, h - 4.0, col(0x1c1338, 0.92));
+    batch.fill(atlas, x + 2.0, y + 2.0, w - 4.0, 1.0, col(0xffc15c, 0.9));
+}
+
 /// Draws `sprite` in the pixel style when it is a vanilla button sprite; false for any other
 /// sprite, which the caller draws as usual.
 pub fn pixel_button_sprite(

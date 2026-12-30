@@ -1405,15 +1405,12 @@ fn button_draw_resolved(
     if let Some(ButtonIcon::Centered { sprite, size }) = style.icon {
         // CenteredIcon divides the button and sprite sizes separately:
         // a 15px icon in a 20px button starts at 10 - 7 = 3, not 2.
-        batch.sprite_scaled(
-            atlas,
-            sprite,
-            x + (w / 2.0).floor() - (size / 2.0).floor(),
-            y + (h / 2.0).floor() - (size / 2.0).floor(),
-            size,
-            size,
-            sprite_tint,
-        );
+        let ix = x + (w / 2.0).floor() - (size / 2.0).floor();
+        let iy = y + (h / 2.0).floor() - (size / 2.0).floor();
+        // Sunset's pixel look: Sunset's own icon buttons draw pixel art.
+        if !sunset::pixel_icon(batch, atlas, sprite, ix, iy, size, highlighted) {
+            batch.sprite_scaled(atlas, sprite, ix, iy, size, size, sprite_tint);
+        }
         return;
     }
     let trailing_width = match style.icon {
@@ -1679,22 +1676,8 @@ pub fn list_background(
     bottom: f32,
     in_world: bool,
 ) {
-    let sprite = if in_world {
-        "gui/inworld_menu_list_background"
-    } else {
-        "gui/menu_list_background"
-    };
-    tiled(
-        batch,
-        atlas,
-        sprite,
-        0.0,
-        top,
-        batch.width,
-        bottom - top,
-        32.0,
-        u32::MAX,
-    );
+    // Sunset's pixel look: dark indigo pixel panel with a sunset-tone trim.
+    sunset::pixel_list_background(batch, atlas, top, bottom, in_world);
 }
 /// The visible scrollbar thumb, shared by painting and pointer input.
 pub(crate) fn scrollbar_thumb(

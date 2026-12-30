@@ -138,6 +138,8 @@ impl Title {
             Mode::Select { worlds, selected } => {
                 crate::ui::menu_background_full(batch, atlas, w, h, false);
                 phases(crate::screen_draw::RenderPhase::Background, batch);
+                // Sunset's pixel look: a pixel sunset plaque behind the screen title.
+                crate::ui::pixel_header(batch, atlas, w, 4.0, 16.0);
                 centered(
                     atlas,
                     batch,
@@ -215,16 +217,15 @@ impl Title {
                         );
                         crate::widgets::target_as(rect, crate::widgets::Kind::Row);
                     }
-                    // extractSelection: white once the list has focus.
+                    // Sunset's pixel look: the selected row gets a sunset-orange pixel frame.
                     if *selected == Some(i) {
-                        batch.fill(atlas, x - 2.0, y - 2.0, ROW_WIDTH, ROW_HEIGHT, u32::MAX);
-                        batch.fill(
+                        crate::ui::pixel_row_selected(
+                            batch,
                             atlas,
-                            x - 1.0,
-                            y - 1.0,
-                            ROW_WIDTH - 2.0,
-                            ROW_HEIGHT - 2.0,
-                            rgba(0, 0, 0, 255),
+                            x - 2.0,
+                            y - 2.0,
+                            ROW_WIDTH,
+                            ROW_HEIGHT,
                         );
                     }
                     batch.text(atlas, &world.name, x + 35.0, y + 1.0, u32::MAX, true);

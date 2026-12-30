@@ -393,6 +393,8 @@ impl crate::game::ClientGame<'_> {
         );
         let title = Text::translate("menu.game", &[]);
         widgets::begin_screen(|| ScreenInfo::new("pause", title.plain()));
+        // Sunset's pixel look: a pixel sunset plaque behind the menu title.
+        ui::pixel_header(batch, atlas, w, 34.0, 20.0);
         let tw = atlas.font.width_text(&title);
         batch.text_styled(
             atlas,

@@ -1785,7 +1785,8 @@ impl Title {
                 rgba: pixels.clone(),
             });
             batch.sprite_scaled(atlas, &sprite, x, y, 32.0, 32.0, u32::MAX);
-        } else {
+        } else if !crate::ui::pixel_menu_icon(batch, atlas, "world", x, y, 32.0) {
+            // Sunset's pixel look: a pixel grass-block icon when the world has no icon.
             batch.sprite_scaled(atlas, "misc/unknown_server", x, y, 32.0, 32.0, u32::MAX);
         }
     }
