@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Remove engine copies of third-party structure processors (#4922 part 2).
 
-Deletes sunrise-world's lithostitched/YUNG/Repurposed/Moog processor modules
-and arms, and removes sunrise-port-pack's rewrites into those removed engine
-processor names (leaving vanilla rewrites, sunrise:matter_phase for #5145,
-and internal sunrise:finalize entity marker intact).
+Deletes sunset-world's lithostitched/YUNG/Repurposed/Moog processor modules
+and arms, and removes sunset-port-pack's rewrites into those removed engine
+processor names (leaving vanilla rewrites, sunset:matter_phase for #5145,
+and internal sunset:finalize entity marker intact).
 """
 
 from pathlib import Path
@@ -26,7 +26,7 @@ def replace_exact(path: Path, replacements: list[tuple[str, str]]) -> None:
 
 
 def remove_processor_modules() -> None:
-    proc_dir = ROOT / "crates/sunrise-world/src/worldgen/structure/processor"
+    proc_dir = ROOT / "crates/sunset-world/src/worldgen/structure/processor"
     for name in ("litho.rs", "pillars.rs", "sea_level.rs"):
         target = proc_dir / name
         if target.exists():
@@ -36,7 +36,7 @@ def remove_processor_modules() -> None:
 
 
 def edit_processor_rs() -> None:
-    path = ROOT / "crates/sunrise-world/src/worldgen/structure/processor.rs"
+    path = ROOT / "crates/sunset-world/src/worldgen/structure/processor.rs"
     replace_exact(
         path,
         [
@@ -45,7 +45,7 @@ def edit_processor_rs() -> None:
                 "",
             ),
             (
-                """    /// `sunrise:piece_origin_axis_aligned_linear_pos`: Repurposed Structures'
+                """    /// `sunset:piece_origin_axis_aligned_linear_pos`: Repurposed Structures'
     /// PieceOriginAxisAlignedLinearPosRuleTest, vanilla's axis-aligned chance
     /// over the block's distance from the template's origin along one axis.
     PieceOrigin {
@@ -55,7 +55,7 @@ def edit_processor_rs() -> None:
         max_dist: i32,
         axis: usize,
     },
-    /// `sunrise:y_value`: Repurposed Structures' YValuePosRuleTest, the
+    /// `sunset:y_value`: Repurposed Structures' YValuePosRuleTest, the
     /// block's world height in `min_y_value..=max_y_value`.
     YValue {
         min: i32,
@@ -65,7 +65,7 @@ def edit_processor_rs() -> None:
                 "}",
             ),
             (
-                """    /// `sunrise:edit`: `remove`'s keys taken out of the block entity, then
+                """    /// `sunset:edit`: `remove`'s keys taken out of the block entity, then
     /// `data` merged in as append_static does. The data form of the mods'
     /// processors that copy a block entity and change parts of it (Moog's
     /// trial spawners and vaults drop their saved state).
@@ -77,7 +77,7 @@ def edit_processor_rs() -> None:
                 "}",
             ),
             (
-                """            "sunrise:piece_origin_axis_aligned_linear_pos" => {
+                """            "sunset:piece_origin_axis_aligned_linear_pos" => {
                 let int = |key| p.get(key).and_then(Value::as_i64).unwrap_or(0) as i32;
                 let (min_dist, max_dist) = (int("min_dist"), int("max_dist"));
                 if min_dist >= max_dist {
@@ -96,7 +96,7 @@ def edit_processor_rs() -> None:
                     },
                 }
             }
-            "sunrise:y_value" => {
+            "sunset:y_value" => {
                 let int = |key| {
                     p.get(key)
                         .and_then(Value::as_i64)
@@ -129,7 +129,7 @@ def edit_processor_rs() -> None:
                 "        }",
             ),
             (
-                """                "sunrise:edit" => Self::Edit {
+                """                "sunset:edit" => Self::Edit {
                     remove: m["remove"]
                         .as_array()
                         .into_iter()
@@ -188,35 +188,35 @@ fn append_static(nbt: Option<&Compound>, data: &Compound) -> Compound {
     Condition(Box<litho::Conditional>),
     /// `lithostitched:set_block`: the block from a state provider.
     SetBlock(Box<litho::SetBlock>),
-    /// `sunrise:pillar` (Repurposed Structures' and Moog's pillars): a
+    /// `sunset:pillar` (Repurposed Structures' and Moog's pillars): a
     /// trigger block starts a column down to the ground.
     Pillar(Box<pillars::Pillar>),
-    /// `sunrise:bottom_pillar` (Repurposed Structures'): the bottom layer
+    /// `sunset:bottom_pillar` (Repurposed Structures'): the bottom layer
     /// continues down to the ground.
     BottomPillar(Box<pillars::BottomPillar>),
-    /// `sunrise:close_off_fluid_sources` (Repurposed Structures' and Moog's):
+    /// `sunset:close_off_fluid_sources` (Repurposed Structures' and Moog's):
     /// fluid sources beside open blocks are walled off.
     CloseOffFluidSources(Box<pillars::CloseOffFluidSources>),
-    /// `sunrise:close_off_air_sources` (Repurposed Structures'): air and
+    /// `sunset:close_off_air_sources` (Repurposed Structures'): air and
     /// other liquids beside the template's fluids are walled off.
     CloseOffAirSources(Box<pillars::CloseOffAirSources>),
-    /// `sunrise:yung_pillar` (YUNG's pillars: Better Fortresses, Better
+    /// `sunset:yung_pillar` (YUNG's pillars: Better Fortresses, Better
     /// Jungle Temples).
     YungPillar(Box<pillars::YungPillar>),
-    /// `sunrise:stair_pillar` (Better Fortresses' stair supports).
+    /// `sunset:stair_pillar` (Better Fortresses' stair supports).
     StairPillar(Box<pillars::StairPillar>),
-    /// `sunrise:flood_air` (Better Ocean Monuments'): air below sea level
+    /// `sunset:flood_air` (Better Ocean Monuments'): air below sea level
     /// becomes water.
     FloodAir(Box<sea_level::FloodAir>),
-    /// `sunrise:waterlog` (Better Ocean Monuments'): blocks below sea level
+    /// `sunset:waterlog` (Better Ocean Monuments'): blocks below sea level
     /// are waterlogged.
     Waterlog,
-    /// `sunrise:keep_world_block` (Better Ocean Monuments' structure void).
+    /// `sunset:keep_world_block` (Better Ocean Monuments' structure void).
     KeepWorldBlock(Box<sea_level::KeepWorldBlock>),
-    /// `sunrise:waterlog_in_world_water` (Repurposed Structures'): blocks
+    /// `sunset:waterlog_in_world_water` (Repurposed Structures'): blocks
     /// are waterlogged where the world holds water, dry where it does not.
     WaterlogInWorldWater,
-    /// `sunrise:mineshaft_sky_view` (Repurposed Structures' mineshafts):
+    /// `sunset:mineshaft_sky_view` (Repurposed Structures' mineshafts):
     /// nothing above the ocean floor but rails on solid ground.
     MineshaftSkyView,
     /// A mod-registered structure processor (`Registries.STRUCTURE_PROCESSOR`),
@@ -228,7 +228,7 @@ fn append_static(nbt: Option<&Compound>, data: &Compound) -> Compound {
     Mod(Arc<dyn super::mod_processors::ModStructureProcessor>),""",
             ),
             (
-                """/// The spawner fields `sunrise:spawner_mobs` writes: its JSON key, the NBT
+                """/// The spawner fields `sunset:spawner_mobs` writes: its JSON key, the NBT
 /// key and the default (BaseSpawner's).
 const SPAWNER_FIELDS: [(&str, &str, i16); 7] = [
     ("delay", "Delay", 20),
@@ -240,7 +240,7 @@ const SPAWNER_FIELDS: [(&str, &str, i16); 7] = [
     ("spawn_range", "SpawnRange", 4),
 ];
 
-/// `sunrise:pick`, which `sunrise-port-pack` writes for the mods' processors
+/// `sunset:pick`, which `sunset-port-pack` writes for the mods' processors
 /// that turn a placeholder block into one of several (YUNG's, written in
 /// Java): a block of `block` takes the first of `picks` whose `below` is past
 /// one `settings.getRandom(pos).nextFloat()`, else `default` (no float is
@@ -394,7 +394,7 @@ impl Pick {
     }
 }
 
-/// `sunrise:count_cap`, which `sunrise-port-pack` writes for Better
+/// `sunset:count_cap`, which `sunset-port-pack` writes for Better
 /// Dungeons' chest processor (Java in the mod): of the `blocks` one
 /// placement meets, the first `min` stay, the rest each stay when
 /// `settings.getRandom(pos).nextFloat() <= chance` until `max` have, and the
@@ -444,7 +444,7 @@ impl CountCap {
     }
 }
 
-/// `sunrise:spawner_mobs`, which `sunrise-port-pack` writes for the spawner
+/// `sunset:spawner_mobs`, which `sunset-port-pack` writes for the spawner
 /// randomizing processors of Moog's Structure Lib and Repurposed Structures
 /// (Java code in the mods): a spawner gets one mob of a weighted list,
 /// picked with `settings.getRandom(pos).nextFloat()` as theirs do, and the
@@ -544,13 +544,13 @@ impl SpawnerMobs {
                 "",
             ),
             (
-                """            "sunrise:spawner_mobs" => {
+                """            "sunset:spawner_mobs" => {
                 Self::SpawnerMobs(Box::new(SpawnerMobs::decode(value, |v| match v {
                     Some(v) => state(v),
                     None => Ok(resources.registry.default_state("minecraft:air").unwrap()),
                 })?))
             }
-            "sunrise:pick" => Self::Pick(Box::new(Pick::decode(value, state)?)),
+            "sunset:pick" => Self::Pick(Box::new(Pick::decode(value, state)?)),
             "lithostitched:block_swap" => Self::BlockSwap(
                 value["blocks"]
                     .as_object()
@@ -565,7 +565,7 @@ impl SpawnerMobs {
                     })
                     .collect::<Result<_, DecodeError>>()?,
             ),
-            "sunrise:count_cap" => Self::CountCap(Box::new(CountCap::decode(value, state)?)),
+            "sunset:count_cap" => Self::CountCap(Box::new(CountCap::decode(value, state)?)),
             "lithostitched:apply_random" => Self::ApplyRandom(Box::new(
                 litho::ApplyRandom::decode(value, resources, bindings)?,
             )),
@@ -576,31 +576,31 @@ impl SpawnerMobs {
                 Self::Reference(litho::reference(value, resources, bindings)?)
             }
             "lithostitched:discard_input" => Self::DiscardInput,
-            "sunrise:pillar" => Self::Pillar(Box::new(pillars::Pillar::decode(
+            "sunset:pillar" => Self::Pillar(Box::new(pillars::Pillar::decode(
                 value, resources, bindings, state,
             )?)),
-            "sunrise:bottom_pillar" => Self::BottomPillar(Box::new(pillars::BottomPillar::decode(
+            "sunset:bottom_pillar" => Self::BottomPillar(Box::new(pillars::BottomPillar::decode(
                 value, resources, bindings,
             )?)),
-            "sunrise:close_off_fluid_sources" => Self::CloseOffFluidSources(Box::new(
+            "sunset:close_off_fluid_sources" => Self::CloseOffFluidSources(Box::new(
                 pillars::CloseOffFluidSources::decode(value, resources, bindings)?,
             )),
-            "sunrise:close_off_air_sources" => Self::CloseOffAirSources(Box::new(
+            "sunset:close_off_air_sources" => Self::CloseOffAirSources(Box::new(
                 pillars::CloseOffAirSources::decode(value, resources, bindings)?,
             )),
-            "sunrise:yung_pillar" => Self::YungPillar(Box::new(pillars::YungPillar::decode(
+            "sunset:yung_pillar" => Self::YungPillar(Box::new(pillars::YungPillar::decode(
                 value, bindings, state,
             )?)),
-            "sunrise:stair_pillar" => Self::StairPillar(Box::new(pillars::StairPillar::decode(
+            "sunset:stair_pillar" => Self::StairPillar(Box::new(pillars::StairPillar::decode(
                 value, resources, bindings,
             )?)),
-            "sunrise:flood_air" => {
+            "sunset:flood_air" => {
                 Self::FloodAir(Box::new(sea_level::FloodAir::decode(resources.registry)?))
             }
-            "sunrise:waterlog" => Self::Waterlog,
-            "sunrise:waterlog_in_world_water" => Self::WaterlogInWorldWater,
-            "sunrise:mineshaft_sky_view" => Self::MineshaftSkyView,
-            "sunrise:keep_world_block" => {
+            "sunset:waterlog" => Self::Waterlog,
+            "sunset:waterlog_in_world_water" => Self::WaterlogInWorldWater,
+            "sunset:mineshaft_sky_view" => Self::MineshaftSkyView,
+            "sunset:keep_world_block" => {
                 Self::KeepWorldBlock(Box::new(sea_level::KeepWorldBlock::decode(value)?))
             }
             "lithostitched:condition" => Self::Condition(Box::new(litho::Conditional::decode(
@@ -610,7 +610,7 @@ impl SpawnerMobs {
                 "            other => {",
             ),
             (
-                """    /// The blocks `sunrise:count_cap` kept in this placement.
+                """    /// The blocks `sunset:count_cap` kept in this placement.
     counted: u32,
 }""",
                 "}",
@@ -886,7 +886,7 @@ fn with_properties_of(
         let decode = |v: Value| PosRule::decode(Some(&v));
         // Over 3..4 blocks from the template's origin along y, 0 to 1.
         let rule = decode(
-            json!({"predicate_type": "sunrise:piece_origin_axis_aligned_linear_pos",
+            json!({"predicate_type": "sunset:piece_origin_axis_aligned_linear_pos",
             "axis": "y", "min_chance": 0, "max_chance": 1, "min_dist": 3, "max_dist": 4}),
         )
         .unwrap();
@@ -899,16 +899,16 @@ fn with_properties_of(
         assert!(rule.test([0, 4, 0], [0, 0, 0], [50, 50, 50], &mut random));
         // Repurposed refuses an empty distance range and an unknown axis.
         for bad in [
-            json!({"predicate_type": "sunrise:piece_origin_axis_aligned_linear_pos"}),
-            json!({"predicate_type": "sunrise:piece_origin_axis_aligned_linear_pos",
+            json!({"predicate_type": "sunset:piece_origin_axis_aligned_linear_pos"}),
+            json!({"predicate_type": "sunset:piece_origin_axis_aligned_linear_pos",
                 "min_dist": 0, "max_dist": 1, "axis": "w"}),
-            json!({"predicate_type": "sunrise:y_value", "min_y_value": 5, "max_y_value": 4}),
-            json!({"predicate_type": "sunrise:y_value", "min_y_value": 5}),
+            json!({"predicate_type": "sunset:y_value", "min_y_value": 5, "max_y_value": 4}),
+            json!({"predicate_type": "sunset:y_value", "min_y_value": 5}),
         ] {
             assert!(decode(bad.clone()).is_err(), "{bad}");
         }
         let y = decode(
-            json!({"predicate_type": "sunrise:y_value", "min_y_value": 0, "max_y_value": 31}),
+            json!({"predicate_type": "sunset:y_value", "min_y_value": 0, "max_y_value": 31}),
         )
         .unwrap();
         assert!(y.test([0; 3], [7, 31, 7], [0; 3], &mut random));
@@ -929,10 +929,10 @@ fn with_properties_of(
             "server_data": {"state_updating_resumes_at": 533162741}}))
         );
         let Ok(Modifier::Edit { remove, data }) = Modifier::decode(Some(&json!({
-            "type": "sunrise:edit", "remove": ["server_data"],
+            "type": "sunset:edit", "remove": ["server_data"],
             "data": {"config": {"loot_table": "x:new"}}})))
         else {
-            panic!("sunrise:edit")
+            panic!("sunset:edit")
         };
         assert_eq!(
             edited(Some(&vault), &remove, &data),
@@ -943,7 +943,7 @@ fn with_properties_of(
             edited(None, &remove, &data),
             nbt(json!({"config": {"loot_table": "x:new"}}))
         );
-        let bad = json!({"type": "sunrise:edit", "remove": [1], "data": {}});
+        let bad = json!({"type": "sunset:edit", "remove": [1], "data": {}});
         assert!(Modifier::decode(Some(&bad)).is_err());
     }
 
@@ -1168,7 +1168,7 @@ fn with_properties_of(
 
 
 def edit_port_pack() -> None:
-    litho_path = ROOT / "crates/sunrise-port-pack/src/lithostitched.rs"
+    litho_path = ROOT / "crates/sunset-port-pack/src/lithostitched.rs"
     replace_exact(
         litho_path,
         [
@@ -1394,7 +1394,7 @@ pub(crate) fn mark_loaded(data: &mut ProcessorData, loaded: &dyn Fn(&str) -> boo
         ],
     )
 
-    proc_path = ROOT / "crates/sunrise-port-pack/src/processors.rs"
+    proc_path = ROOT / "crates/sunset-port-pack/src/processors.rs"
     replace_exact(
         proc_path,
         [
@@ -1450,16 +1450,16 @@ fn carry_at(
 }
 
 /// The game's type for the mods' processors that place blocks past their
-/// template, which keep their fields (`sunrise-world`'s `pillars.rs`).
+/// template, which keep their fields (`sunset-world`'s `pillars.rs`).
 fn pillar_type(kind: &str) -> Option<&'static str> {
     Some(match kind {
         "repurposed_structures:pillar_processor" | "moogs_structures:pillar_processor" => {
-            "sunrise:pillar"
+            "sunset:pillar"
         }
-        "repurposed_structures:bottom_pillar_processor" => "sunrise:bottom_pillar",
+        "repurposed_structures:bottom_pillar_processor" => "sunset:bottom_pillar",
         "repurposed_structures:close_off_fluid_sources_processor"
-        | "moogs_structures:close_off_fluid_sources_processor" => "sunrise:close_off_fluid_sources",
-        "repurposed_structures:close_off_air_sources_processor" => "sunrise:close_off_air_sources",
+        | "moogs_structures:close_off_fluid_sources_processor" => "sunset:close_off_fluid_sources",
+        "repurposed_structures:close_off_air_sources_processor" => "sunset:close_off_air_sources",
         _ => return None,
     })
 }
@@ -1521,20 +1521,20 @@ pub(crate) fn carry_all(
                 """const RULE_TESTS: [(&str, &str); 3] = [
     (
         "repurposed_structures:matter_phase_rule_test",
-        "sunrise:matter_phase",
+        "sunset:matter_phase",
     ),
     (
         "repurposed_structures:piece_origin_axis_aligned_linear_pos_rule_test",
-        "sunrise:piece_origin_axis_aligned_linear_pos",
+        "sunset:piece_origin_axis_aligned_linear_pos",
     ),
     (
         "repurposed_structures:y_value_pos_rule_test",
-        "sunrise:y_value",
+        "sunset:y_value",
     ),
 ];""",
                 """const RULE_TESTS: [(&str, &str); 1] = [(
     "repurposed_structures:matter_phase_rule_test",
-    "sunrise:matter_phase",
+    "sunset:matter_phase",
 )];""",
             ),
             (
@@ -1601,11 +1601,11 @@ pub(crate) fn referenced(lists: &Value, data: &ProcessorData) -> Option<Vec<Valu
         }
         // Wet where the world holds water, dry where it does not.
         "repurposed_structures:waterlogging_when_replacing_water_processor" => {
-            vec![json!({"processor_type": "sunrise:waterlog_in_world_water"})]
+            vec![json!({"processor_type": "sunset:waterlog_in_world_water"})]
         }
         // Its mineshafts: nothing above the ocean floor but grounded rails.
         "repurposed_structures:mineshaft_sky_view_processor" => {
-            vec![json!({"processor_type": "sunrise:mineshaft_sky_view"})]
+            vec![json!({"processor_type": "sunset:mineshaft_sky_view"})]
         }
         "moogs_structures:vanilla_loot_swap_processor" => {
             let key = (
@@ -1714,7 +1714,7 @@ const VAULT_STATES: States = (
 /// Moog's trial spawner and vault processors keep the block, take keys out
 /// of its block entity and set others. As vanilla's `rule`: one rule per
 /// state of the block, matching it and writing it back, with the game's
-/// `sunrise:edit` modifier taking out `remove` and merging `nbt(state)` in.
+/// `sunset:edit` modifier taking out `remove` and merging `nbt(state)` in.
 fn same_state_rule(
     states: &States,
     remove: &[&str],
@@ -1742,7 +1742,7 @@ fn same_state_rule(
                 "input_predicate": {"predicate_type": "minecraft:blockstate_match", "block_state": state},
                 "location_predicate": {"predicate_type": "minecraft:always_true"},
                 "output_state": state,
-                "block_entity_modifier": {"type": "sunrise:edit", "remove": remove, "data": nbt(s)},
+                "block_entity_modifier": {"type": "sunset:edit", "remove": remove, "data": nbt(s)},
             })
         })
         .collect();
@@ -1753,10 +1753,10 @@ fn same_state_rule(
                 "",
             ),
             (
-                """/// [`as_data`]'s `sunrise:spawner_mobs` for the mods' spawner randomizing
+                """/// [`as_data`]'s `sunset:spawner_mobs` for the mods' spawner randomizing
 /// processors, whose fields have the same names and defaults.
 fn spawner_mobs(p: &Value, mobs: Vec<Value>, rules: Option<Value>) -> Value {
-    let mut out = json!({"processor_type": "sunrise:spawner_mobs", "mobs": mobs});
+    let mut out = json!({"processor_type": "sunset:spawner_mobs", "mobs": mobs});
     for key in [
         "delay",
         "min_spawn_delay",
@@ -1834,7 +1834,7 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
         );
         assert_eq!(
             spawner["block_entity_modifier"],
-            json!({"type": "sunrise:edit",
+            json!({"type": "sunset:edit",
                    "remove": ["server_data", "shared_data", "spawn_data",
                               "cooldown_end_at_tick", "next_mob_spawns_at"],
                    "data": {"normal_config": "mns:arena/normal",
@@ -1848,7 +1848,7 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
             };
             assert_eq!(
                 rule["block_entity_modifier"],
-                json!({"type": "sunrise:edit", "remove": ["server_data", "shared_data"],
+                json!({"type": "sunset:edit", "remove": ["server_data", "shared_data"],
                        "data": {"config": {"loot_table": table,
                                            "key_item": {"id": key, "count": 1}}}})
             );
@@ -1874,8 +1874,8 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
         ));
         assert_eq!(
             list["processors"],
-            json!([{"processor_type": "sunrise:waterlog_in_world_water"},
-                {"processor_type": "sunrise:mineshaft_sky_view"}])
+            json!([{"processor_type": "sunset:waterlog_in_world_water"},
+                {"processor_type": "sunset:mineshaft_sky_view"}])
         );
     }
 
@@ -1919,11 +1919,11 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
         assert_eq!(
             types,
             [
-                "sunrise:pillar",
+                "sunset:pillar",
                 "minecraft:block_rot",
-                "sunrise:bottom_pillar",
-                "sunrise:close_off_fluid_sources",
-                "sunrise:close_off_air_sources",
+                "sunset:bottom_pillar",
+                "sunset:close_off_fluid_sources",
+                "sunset:close_off_air_sources",
                 // YUNG's processors stay Java (dropped later) until the
                 // specification covers them.
                 "betterfortresses:pillar_processor",
@@ -1932,7 +1932,7 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
         );
         // The named list is written in once; its own pillar loses its list.
         let inner = &p[0]["pillar_processor_list"]["processors"];
-        assert_eq!(inner[0]["processor_type"], "sunrise:pillar");
+        assert_eq!(inner[0]["processor_type"], "sunset:pillar");
         assert!(inner[0].get("pillar_processor_list").is_none());
         assert_eq!(
             inner[0]["pillar_trigger_and_replacements"],
@@ -1953,7 +1953,7 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
         ],
     )
 
-    wg_path = ROOT / "crates/sunrise-port-pack/src/worldgen.rs"
+    wg_path = ROOT / "crates/sunset-port-pack/src/worldgen.rs"
     replace_exact(
         wg_path,
         [
@@ -1961,7 +1961,7 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
                 """    processors.retain(|p| {
         let t = p["processor_type"].as_str().unwrap_or_default();
         let java = !t.starts_with("minecraft:")
-            && !t.starts_with("sunrise:")
+            && !t.starts_with("sunset:")
             && !lithostitched::game_reads(p);
         if java {
             *dropped.entry(t.to_owned()).or_default() += 1;
@@ -1973,7 +1973,7 @@ fn repurposed_light(p: &Value) -> Option<Option<Value>> {
     for p in processors.iter_mut() {
         let inner: Vec<&mut Value> = match p["processor_type"].as_str() {
             Some(t) if t.starts_with("lithostitched:") => lithostitched::inner_lists(p),
-            Some("sunrise:pillar" | "sunrise:bottom_pillar") => {
+            Some("sunset:pillar" | "sunset:bottom_pillar") => {
                 p.get_mut("pillar_processor_list").into_iter().collect()
             }
             _ => Vec::new(),

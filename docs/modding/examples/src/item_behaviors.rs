@@ -37,7 +37,7 @@ pub mod client_item_use {
     struct ToolMod;
     struct Behavior;
 
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for ToolMod {
         fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
             let key = r.item_key("mymod:tool");

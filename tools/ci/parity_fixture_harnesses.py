@@ -1,11 +1,11 @@
-"""One-off conversion for #4907: the parity harnesses that run a sunrise-client lib test through
-`cargo test -p sunrise-client --lib FILTER... -- ARGS...` run `lab.parity_fixtures()` with `FILTER... ARGS...`
+"""One-off conversion for #4907: the parity harnesses that run a sunset-client lib test through
+`cargo test -p sunset-client --lib FILTER... -- ARGS...` run `lab.parity_fixtures()` with `FILTER... ARGS...`
 instead, the same libtest command line without the lib's other tests. Prints the harnesses it changed."""
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CARGO_TEST = re.compile(r"""\[(\s*)(['"])cargo\2,\s*\2test\2,\s*(?:\2--locked\2,\s*)?\2-p\2,\s*\2sunrise-client\2,"""
+CARGO_TEST = re.compile(r"""\[(\s*)(['"])cargo\2,\s*\2test\2,\s*(?:\2--locked\2,\s*)?\2-p\2,\s*\2sunset-client\2,"""
                         r"""\s*\2--lib\2,""")
 
 for harness in sorted(ROOT.glob("tools/test_*_parity.py")):

@@ -30,7 +30,7 @@ accepts them. New content is conventionally lower-case snake_case (`wrought_iron
 `WroughtIron`); `mod_api::is_snake_case` reports that convention but never gates `Form::id` or
 `Form::tag`.
 
-Every tag in the table is a **parent** tag Sunrise already ships (`mod_api::tags::c::items::INGOTS`
+Every tag in the table is a **parent** tag Sunset already ships (`mod_api::tags::c::items::INGOTS`
 and its neighbours). A mod adds a **child** (`c:ingots/steel`) to it; the next section shows both
 files. `Form::tag_folder` says where the child lives: `item` for an item form, `block` for an ore or a
 storage block.
@@ -67,7 +67,7 @@ the `c` namespace because it is a convention shared with other mods, not the mod
 ## Tag files: a shipped parent and a mod child
 
 Writing only the child file does not put the material in its family. A recipe that asks for
-`#c:ingots/steel` sees the item, but a recipe that asks for `#c:ingots` does not: Sunrise ships
+`#c:ingots/steel` sees the item, but a recipe that asks for `#c:ingots` does not: Sunset ships
 `c:ingots` with its own value list (`#c:ingots/copper`, `#c:ingots/iron`, …), and that file alone does
 not mention steel.
 
@@ -79,7 +79,7 @@ Add both memberships, in the `c` tag namespace. First `data/c/tags/item/ingots/s
 }
 ```
 
-Then `data/c/tags/item/ingots.json`, which appends to the parent Sunrise ships:
+Then `data/c/tags/item/ingots.json`, which appends to the parent Sunset ships:
 
 ```json
 {

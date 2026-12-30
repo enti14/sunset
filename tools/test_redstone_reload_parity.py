@@ -9,7 +9,7 @@ gateway's `Age` with `getLongOr`. A lectern's `Page` is clamped into its book (`
 beacon's `Levels` is never loaded (0 until `updateBase`). A world holds them in another type when a tool, an old save or
 an edited file wrote it so. Vanilla 26.3 makes one flat world and saves these block entities far from spawn, then this
 script rewrites their values in the region file in other number types and as strings. Vanilla's dedicated server and
-Sunrise's (`sunrise-client --dedicated --nogui`) each load a copy, with no player on it and ticks frozen: the console
+Sunset's (`sunset-client --dedicated --nogui`) each load a copy, with no player on it and ticks frozen: the console
 forceloads the chunk (its first load, from disk), reads each value back (`data get block <pos> <key>`), changes a block
 of the chunk away from them (so the chunk is saved), saves (`save-all flush`) and stops. The script reads the saved
 fields, typed, from the region file (and checks the chunk was written again), then the server starts once more and reads
@@ -58,7 +58,7 @@ KINDS = {1: 'byte', 2: 'short', 3: 'int', 4: 'long', 5: 'float', 6: 'double', 8:
 
 
 def say(line):
-    """A console reply without the log prefix (vanilla's `[time] [thread/LEVEL]: `, Sunrise's own)."""
+    """A console reply without the log prefix (vanilla's `[time] [thread/LEVEL]: `, Sunset's own)."""
     return re.sub(r'^.*?\]: ', '', line).strip()
 
 
@@ -94,7 +94,7 @@ class Console:
 
 
 def overworld(command):
-    # Sunrise keeps the level an `execute in` named for the next plain command: name the level every time.
+    # Sunset keeps the level an `execute in` named for the next plain command: name the level every time.
     return 'execute in minecraft:overworld run ' + command
 
 
@@ -318,7 +318,7 @@ def run_side(label, command, build, world):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('--binary', type=Path, help='an existing sunrise-client')
+    parser.add_argument('--binary', type=Path, help='an existing sunset-client')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL / NAME
@@ -332,14 +332,14 @@ def main():
         import subprocess
         # One line, as CI's warm-up step (parity.yml) finds this build by it.
         cargo = ['cargo', 'build', '--locked', '--profile', 'fast', '-p']
-        subprocess.run([*cargo, 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
-        binary = lab.binary(lab.cargo_target() / 'fast', 'sunrise-client').resolve(strict=True)
-    sunrise = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+        subprocess.run([*cargo, 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
+        binary = lab.binary(lab.cargo_target() / 'fast', 'sunset-client').resolve(strict=True)
+    sunset = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     world = saved_world(vanilla, build, net.generate_world(vanilla, build))
     expected = run_side('vanilla', vanilla, build, world)
-    actual = run_side('sunrise', sunrise, build, world)
+    actual = run_side('sunset', sunset, build, world)
     (build / 'vanilla.txt').write_text('\n'.join(expected) + '\n')
-    (build / 'sunrise.txt').write_text('\n'.join(actual) + '\n')
+    (build / 'sunset.txt').write_text('\n'.join(actual) + '\n')
     wanted = sum(len(values) for _, _, values in CASES)
     if sum('has the following block data' in l for l in expected) != 2 * wanted:
         raise AssertionError(f'vanilla did not answer every read (see {build}/vanilla.txt)')
@@ -348,7 +348,7 @@ def main():
     if expected != actual:
         import difflib
         raise AssertionError('the replies or saved fields differ:\n' + '\n'.join(
-            difflib.unified_diff(expected, actual, 'vanilla', 'sunrise', n=0, lineterm='')))
+            difflib.unified_diff(expected, actual, 'vanilla', 'sunset', n=0, lineterm='')))
     print(f'redstone reload: {wanted} block entity fields read, saved and read again after a restart the same')
     return 0
 

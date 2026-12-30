@@ -1,0 +1,2 @@
+sunset-client-render gfx::mod_pipelines::tests::prepared_oit_run_ranges_after_rejected_run_draw_their_own_pipeline lib daily gpu
+sunset-client-render gfx::mod_pipelines::tests::prepared_run_ranges_after_rejected_run_draw_their_own_pipeline lib daily gpu

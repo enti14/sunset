@@ -13,11 +13,11 @@ from tools import lab, test_rust_parity as parity
 
 
 SOURCES = [
-    'crates/sunrise-client/src/cut_layout/game/entities/vehicle_removal_tests.rs',
-    'crates/sunrise-gameplay/src/game/modding/native_entity_remove.rs',
-    'crates/sunrise-gameplay/src/game/modding/native_entity_riding.rs',
-    'crates/sunrise-gameplay-common/src/game/mobs/creatures/borrowed_tick.rs',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaVehicleRemovalOracle.java',
+    'crates/sunset-client/src/cut_layout/game/entities/vehicle_removal_tests.rs',
+    'crates/sunset-gameplay/src/game/modding/native_entity_remove.rs',
+    'crates/sunset-gameplay/src/game/modding/native_entity_riding.rs',
+    'crates/sunset-gameplay-common/src/game/mobs/creatures/borrowed_tick.rs',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaVehicleRemovalOracle.java',
 ]
 
 
@@ -29,25 +29,25 @@ def main():
     lock, jars, libraries = parity.verify_artifacts()
     work = lab.cargo_target() / 'mob-removal-order'
     work.mkdir(parents=True, exist_ok=True)
-    sources = lab.ROOT / 'mods/sunrise/src/test/java'
-    oracle = sources / 'dev/sunriselab/parity/VanillaVehicleRemovalOracle.java'
+    sources = lab.ROOT / 'mods/sunset/src/test/java'
+    oracle = sources / 'dev/sunsetlab/parity/VanillaVehicleRemovalOracle.java'
     classpath = os.pathsep.join(map(str, [jars['server'], *libraries]))
     with TemporaryDirectory(dir=work) as temporary:
         folder = Path(temporary)
         vanilla = folder / 'vanilla.txt'
-        sunrise = folder / 'sunrise.txt'
+        sunset = folder / 'sunset.txt'
         parity.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', str(sources), '-cp', classpath, '-d', str(folder), str(oracle)])
         parity.run(['java', '-cp', str(folder) + os.pathsep + classpath,
-                    'dev.sunriselab.parity.VanillaVehicleRemovalOracle', str(vanilla)])
+                    'dev.sunsetlab.parity.VanillaVehicleRemovalOracle', str(vanilla)])
         if args.java_only:
             print('Vanilla removal trace recorded')
             return
         parity.run([lab.parity_fixtures(),
                     'cut_layout::game::server_side::vehicle_removal_tests::mob_removal_order_witness', '--exact', '--ignored'],
-                   env=lab.game_env(SUNRISE_TEST_RESOURCES=str(args.resources.resolve()),
-                                    SUNRISE_VEHICLE_REMOVAL_TRACE=str(sunrise)))
-        count = parity.compare(vanilla, sunrise)
+                   env=lab.game_env(SUNSET_TEST_RESOURCES=str(args.resources.resolve()),
+                                    SUNSET_VEHICLE_REMOVAL_TRACE=str(sunset)))
+        count = parity.compare(vanilla, sunset)
         print(f'Mob removal: all {count} observations match vanilla')
 
 

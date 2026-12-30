@@ -1,4 +1,4 @@
-//! Public JEI plugin API for Sunrise mods (`IModPlugin` and its registration categories).
+//! Public JEI plugin API for Sunset mods (`IModPlugin` and its registration categories).
 
 pub mod gui;
 pub mod ingredient;

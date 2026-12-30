@@ -10,8 +10,8 @@ pinned vanilla 26.3 client.
   python3 tools/test_x11_mouse_look_parity.py --record --runs 2
   python3 tools/test_x11_mouse_look_parity.py --bin target/fast --runs 2
   python3 tools/test_x11_mouse_look_parity.py --live --bin target/fast --runs 2
-  python3 tools/test_x11_mouse_look_parity.py --compare RUNS --a vanilla --b sunrise
-  python3 tools/test_x11_mouse_look_parity.py --compare-witness RUNS --client sunrise --witness FILE
+  python3 tools/test_x11_mouse_look_parity.py --compare RUNS --a vanilla --b sunset
+  python3 tools/test_x11_mouse_look_parity.py --compare-witness RUNS --client sunset --witness FILE
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import client_packet_diff as diff, client_packet_routes as routes, input_recording, lab, packet_parity_runs
 
-WITNESS_ENV = "SUNRISE_X11_MOUSE_LOOK_WITNESS"
+WITNESS_ENV = "SUNSET_X11_MOUSE_LOOK_WITNESS"
 WITNESS_DIR_NAME = "x11_mouse_look"
 RECORDING_NAME = "x11_mouse_look_recording.jsonl"
 WITNESS_NAME = "x11_mouse_look.json"
@@ -169,7 +169,7 @@ def record_witness(recording_path=None, witness_path=None, runs=2, label=DEFAULT
 
 
 def verify_live(recording_path, bins, runs=2, label=DEFAULT_LABEL, rebuild_world=False, out_json=None):
-    """Runs vanilla 26.3 and Sunrise on Xvfb with unscaled input and compares raw float bits."""
+    """Runs vanilla 26.3 and Sunset on Xvfb with unscaled input and compares raw float bits."""
     recording_path = ensure_recording(recording_path)
     recording = input_recording.read(recording_path)
     route_names = [name for name, _ in input_recording.routes(recording)]
@@ -179,11 +179,11 @@ def verify_live(recording_path, bins, runs=2, label=DEFAULT_LABEL, rebuild_world
     if rebuild_world or not harness.course_current():
         harness.build_world()
     indices = set(range(1, runs + 1))
-    for client in ("vanilla", "sunrise"):
+    for client in ("vanilla", "sunset"):
         for i in sorted(indices):
             print(f"{client} run {i}", flush=True)
             harness.run_once(client, i, recording, bins=bins, label=label, mouse_scale=1.0, replace=True)
-    names = tuple(packet_parity_runs.prefix(c, label) for c in ("vanilla", "sunrise"))
+    names = tuple(packet_parity_runs.prefix(c, label) for c in ("vanilla", "sunset"))
     report = diff.compare_look_runs(
         diff.runs_of(harness.WORK / "runs", names[0], indices),
         diff.runs_of(harness.WORK / "runs", names[1], indices),
@@ -197,7 +197,7 @@ def verify_live(recording_path, bins, runs=2, label=DEFAULT_LABEL, rebuild_world
 
 def verify_against_witness(recording_path, witness_path, bins, runs=2, label=DEFAULT_LABEL,
                            rebuild_world=False, out_json=None):
-    """Runs Sunrise on Xvfb with unscaled input and compares raw float bits against the local 26.3 witness."""
+    """Runs Sunset on Xvfb with unscaled input and compares raw float bits against the local 26.3 witness."""
     recording_path = ensure_recording(recording_path)
     recording = input_recording.read(recording_path)
     route_names = [name for name, _ in input_recording.routes(recording)]
@@ -209,9 +209,9 @@ def verify_against_witness(recording_path, witness_path, bins, runs=2, label=DEF
         harness.build_world()
     indices = set(range(1, runs + 1))
     for i in sorted(indices):
-        print(f"sunrise run {i}", flush=True)
-        harness.run_once("sunrise", i, recording, bins=bins, label=label, mouse_scale=1.0, replace=True)
-    prefix = packet_parity_runs.prefix("sunrise", label)
+        print(f"sunset run {i}", flush=True)
+        harness.run_once("sunset", i, recording, bins=bins, label=label, mouse_scale=1.0, replace=True)
+    prefix = packet_parity_runs.prefix("sunset", label)
     report = diff.compare_look_against_witness(
         diff.runs_of(harness.WORK / "runs", prefix, indices), witness, prefix)
     if out_json:
@@ -225,19 +225,19 @@ def main(argv=None):
     parser.add_argument("--record", action="store_true",
                         help="run vanilla 26.3 on Xvfb and write the recorded witness JSON and meta.json under .local")
     parser.add_argument("--live", action="store_true",
-                        help="run both vanilla 26.3 and Sunrise live on Xvfb instead of using a recorded witness")
+                        help="run both vanilla 26.3 and Sunset live on Xvfb instead of using a recorded witness")
     parser.add_argument("--compare", type=Path,
                         help="offline: compare two captured run prefixes in this runs folder (no game launch)")
     parser.add_argument("--compare-witness", type=Path,
                         help="offline: compare captured runs in this runs folder against --witness (no game launch)")
     parser.add_argument("--a", default="vanilla", help="first run prefix for --compare")
-    parser.add_argument("--b", default="sunrise", help="second run prefix for --compare")
-    parser.add_argument("--client", default="sunrise", help="run prefix for --compare-witness")
+    parser.add_argument("--b", default="sunset", help="second run prefix for --compare")
+    parser.add_argument("--client", default="sunset", help="run prefix for --compare-witness")
     parser.add_argument("--recording", type=Path, default=None,
                         help="26.3 input recording JSONL to replay (default: generated under .local/witness)")
     parser.add_argument("--witness", type=Path, default=None,
                         help=f"recorded vanilla 26.3 witness JSON (default: ${WITNESS_ENV} or .local/witness)")
-    parser.add_argument("--bin", type=Path, default=None, help="folder with the built Sunrise binary")
+    parser.add_argument("--bin", type=Path, default=None, help="folder with the built Sunset binary")
     parser.add_argument("--runs", type=int, default=2, help="runs per client (default: 2)")
     parser.add_argument("--label", default=DEFAULT_LABEL, help="run set label under .local/packet-parity/runs")
     parser.add_argument("--rebuild-world", action="store_true", help="rebuild the world snapshot before running")

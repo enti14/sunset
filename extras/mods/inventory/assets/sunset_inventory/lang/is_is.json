@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Mouse Tweaks stýringar",
+  "sunset_inventory.category.sorting": "Raða hnappa",
+  "sunset_inventory.setting.mouse_tweaks": "Mouse Tweaks stýringar",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Hægri-dragið setur einn í hverja rauf, vinstri-dragið safnar hlutnum sem haldið er, Shift + vinstri-dragið færir hverja rauf.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Skrunahjól færir hluti",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Niður sendir einn hlut af raufinni á hina hliðina, upp færir einn til baka.",
+  "sunset_inventory.setting.sort": "Raða hnappa",
+  "sunset_inventory.setting.sort.tooltip": "Raðar birgðum, kistum, tunnum, endakistum og shulkerboxum í skapandi flipa röð, sameinar stafla.",
+  "sunset_inventory.setting.sort_key": "Flokkunarlykill",
+  "sunset_inventory.setting.sort_key.tooltip": "Raðar hlutanum undir bendilinn. Smelltu og ýttu síðan á takka; Escape losar það."
+}

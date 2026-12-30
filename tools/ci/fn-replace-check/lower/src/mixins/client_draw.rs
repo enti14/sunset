@@ -2,16 +2,16 @@
 // and installed their patches before it reaches this point, but has not opened a window yet.
 fn client_draw() {
     use std::sync::Arc;
-    use sunrise_client::gfx::entity_skin::SkinFrame;
-    use sunrise_client::mobs::{Mob, MobTypes, Part, Polygon, render, skin};
-    use sunrise_client::mobs_render::{
+    use sunset_client::gfx::entity_skin::SkinFrame;
+    use sunset_client::mobs::{Mob, MobTypes, Part, Polygon, render, skin};
+    use sunset_client::mobs_render::{
         ClientMobData, ClientMobModels, ClientMobRender, ClientMobVisuals,
     };
-    use sunrise_core::geometry::Vec3;
+    use sunset_core::geometry::Vec3;
 
-    let root = std::path::PathBuf::from(std::env::var_os("SUNRISE_FNR_LOWER_DRAW").unwrap());
-    let attributes = sunrise_world::attributes::entity::Catalog::from_json(&serde_json::json!({
-        "data_version": sunrise_world::DATA_VERSION,
+    let root = std::path::PathBuf::from(std::env::var_os("SUNSET_FNR_LOWER_DRAW").unwrap());
+    let attributes = sunset_world::attributes::entity::Catalog::from_json(&serde_json::json!({
+        "data_version": sunset_world::DATA_VERSION,
         "attributes": [],
         "entities": {},
     }))
@@ -140,7 +140,7 @@ fn client_draw() {
         &mut plain,
     );
     assert_eq!(plain.len(), 20);
-    let bytes = |vertices: &[sunrise_client::mesher::Vertex]| {
+    let bytes = |vertices: &[sunset_client::mesher::Vertex]| {
         bytemuck::cast_slice::<_, u8>(vertices).to_vec()
     };
     assert_eq!(

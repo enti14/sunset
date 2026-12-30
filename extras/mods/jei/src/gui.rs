@@ -319,7 +319,7 @@ pub fn validate_cheat_give(
     Some(out)
 }
 
-/// Rebuild the JEI registry by posting [`RegisterJeiPluginsEvent`] through Sunrise's mod-event bus.
+/// Rebuild the JEI registry by posting [`RegisterJeiPluginsEvent`] through Sunset's mod-event bus.
 pub fn rebuild_registry(host: &mut dyn ClientHost) {
     let mut event = RegisterJeiPluginsEvent::new();
     // Prepend JEI's built-in vanilla plugin before dispatching to external add-on plugins.

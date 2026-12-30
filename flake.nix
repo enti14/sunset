@@ -1,5 +1,5 @@
 {
-  description = "Sunrise: Minecraft Java Edition 26.3 rewritten in Rust";
+  description = "Sunset: Minecraft Java Edition 26.3 rewritten in Rust";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -9,9 +9,9 @@
     let
       linuxSystems = [ "x86_64-linux" "aarch64-linux" ];
       systems = linuxSystems ++ [ "aarch64-darwin" ];
-      # Sunrise's licence (LICENSE, LICENSING.md), for the packages' meta. nixpkgs has no entry for it. Its terms
+      # Sunset's licence (LICENSE, LICENSING.md), for the packages' meta. nixpkgs has no entry for it. Its terms
       # restrict use, so like the source-available licences nixpkgs lists (bsl11, elastic20, sspl) it is not free in
-      # nixpkgs' sense; it lets anyone pass Sunrise on with its notice, so redistributable, as bsl11 and sspl are.
+      # nixpkgs' sense; it lets anyone pass Sunset on with its notice, so redistributable, as bsl11 and sspl are.
       polyformShield = {
         fullName = "PolyForm Shield License 1.0.0";
         spdxId = "PolyForm-Shield-1.0.0";
@@ -21,10 +21,10 @@
       };
       # The packages under that licence. The flake's nixpkgs allows exactly these as unfree, so its own builds need no
       # allowUnfree; every other package keeps nixpkgs' default.
-      sunrisePackages = [ "sunrise-engine" "sunrise-server" "sunrise-prepare" "sunrise-client" ];
+      sunsetPackages = [ "sunset-engine" "sunset-server" "sunset-prepare" "sunset-client" ];
       pkgsFor = system: import nixpkgs {
         inherit system;
-        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) sunrisePackages;
+        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) sunsetPackages;
       };
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f (pkgsFor system));
       forLinuxSystems = f: nixpkgs.lib.genAttrs linuxSystems (system: f (pkgsFor system));
@@ -36,10 +36,10 @@
         let
           call = pkgs.lib.callPackageWith (pkgs // packages // { inherit version polyformShield; });
           packages = {
-            sunrise-engine = call ./nix/sunrise-engine.nix { };
-            sunrise-server = call ./nix/sunrise-server.nix { };
-            sunrise-prepare = call ./nix/sunrise-prepare.nix { };
-            sunrise-client = call ./nix/sunrise-client.nix { };
+            sunset-engine = call ./nix/sunset-engine.nix { };
+            sunset-server = call ./nix/sunset-server.nix { };
+            sunset-prepare = call ./nix/sunset-prepare.nix { };
+            sunset-client = call ./nix/sunset-client.nix { };
           };
         in packages;
     in {
@@ -47,14 +47,14 @@
 
       overlays.default = final: prev: gamePackages final;
 
-      # services.sunrise-server (docs/nix.md).
+      # services.sunset-server (docs/nix.md).
       nixosModules = {
-        sunrise-server = import ./nix/module.nix { inherit self; };
-        default = self.nixosModules.sunrise-server;
+        sunset-server = import ./nix/module.nix { inherit self; };
+        default = self.nixosModules.sunset-server;
       };
 
       checks = forAllSystems (pkgs: {
-        inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) sunrise-server sunrise-prepare;
+        inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) sunset-server sunset-prepare;
       } // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         # The module in a VM, without any of Mojang's files.
         nixos-module = pkgs.testers.runNixOSTest (import ./nix/tests/server.nix { inherit self; });

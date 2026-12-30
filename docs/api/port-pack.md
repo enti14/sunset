@@ -1,8 +1,8 @@
-# `sunrise-port-pack --json`
+# `sunset-port-pack --json`
 
 How a launcher imports, ports and checks Java modpacks and mod jars without linking the porter: it runs the
-`sunrise-port-pack` that ships in the game's release folder, beside `sunrise-client`, and reads JSON lines. What the
-steps do is in [modpacks.md](../modpacks.md#the-pipeline-sunrise-port-pack).
+`sunset-port-pack` that ships in the game's release folder, beside `sunset-client`, and reads JSON lines. What the
+steps do is in [modpacks.md](../modpacks.md#the-pipeline-sunset-port-pack).
 
 ## Overview
 
@@ -16,13 +16,13 @@ steps do is in [modpacks.md](../modpacks.md#the-pipeline-sunrise-port-pack).
 The launcher's steps, each one process:
 
 ```sh
-sunrise-port-pack import PACK WORK --json          # Import: pack.json
-sunrise-port-pack inventory WORK --json            # then: Modrinth metadata, classes and tiers (--offline reuses it)
-sunrise-port-pack report WORK --json               # then: coverage.json
-sunrise-port-pack port-work WORK --resources PREPARED --json   # Port: jars, data packs, carry, report again
-sunrise-port-pack profile WORK --json              # after Import and Port, and before Play: the profile's resource packs
-sunrise-port-pack status WORK --json               # a page that opens: read only
-sunrise-port-pack check JAR OUT --json             # the mod browser's check of one jar
+sunset-port-pack import PACK WORK --json          # Import: pack.json
+sunset-port-pack inventory WORK --json            # then: Modrinth metadata, classes and tiers (--offline reuses it)
+sunset-port-pack report WORK --json               # then: coverage.json
+sunset-port-pack port-work WORK --resources PREPARED --json   # Port: jars, data packs, carry, report again
+sunset-port-pack profile WORK --json              # after Import and Port, and before Play: the profile's resource packs
+sunset-port-pack status WORK --json               # a page that opens: read only
+sunset-port-pack check JAR OUT --json             # the mod browser's check of one jar
 ```
 
 ## Reference
@@ -36,8 +36,8 @@ With `--json`, every line on stdout is one JSON object:
 - Readers ignore keys they don't know and lines with no key they know.
 
 Exit 0 with a reply. Exit 1 with an error reply, and the message after `error:` on stderr. It has the
-`{"kind", "message"}` shape every launcher-split contract uses (`sunrise-server engine-command` and
-`sunrise-prepare extras` too):
+`{"kind", "message"}` shape every launcher-split contract uses (`sunset-server engine-command` and
+`sunset-prepare extras` too):
 
 ```json
 {"format": 1, "error": {"kind": "fetch", "message": "…"}}
@@ -66,7 +66,7 @@ argument, an option without its value), and `--json` on `upgrade-datapack` or `e
 folder's status, read from the files the steps wrote:
 
 ```json
-{"format": 1, "work": "/home/a/.local/share/sunrise/ports/cozy",
+{"format": 1, "work": "/home/a/.local/share/sunset/ports/cozy",
  "pack": {"name": "Cozy", "format": "mrpack", "minecraft": "1.21.1", "loader": "neoforge", "loader_version": "21.1.1",
           "files": [], "overrides": {}},
  "rows": [], "summary": {"needing": 0, "carried": 0, "partial": 0, "ready": 0, "blocked": 0, "later": 0},
@@ -83,7 +83,7 @@ folder's status, read from the files the steps wrote:
   `old_layout` (only when true).
 - `summary`: the headline's numbers. `needing` is every mod but the ones not needed; `carried` the ported and partial
   ones, `partial` those of them that are partial; `ready`, `blocked` and `later` split the rest (data-tier content
-  that `port` can carry; mod support Sunrise lacks; not sorted yet).
+  that `port` can carry; mod support Sunset lacks; not sorted yet).
 - `fetched`: `fetch.json`, empty before a fetch: `files[]` with `key`, `file`, `how` (`present`, `downloaded`,
   `local`, `needs-key`, `not-found`, `failed`) and `detail`.
 - `mods`: the carried-over mods the game loads together, in load order (absolute paths of `mods/<id>/carry`).
@@ -114,18 +114,18 @@ folder's status, read from the files the steps wrote:
 
 ### `--version` and `--help`
 
-`sunrise-port-pack --version` prints `sunrise-port-pack <version>`, the release's version as `sunrise-prepare` and
-`sunrise-server` print theirs. `--help` prints the usage. Both exit 0.
+`sunset-port-pack --version` prints `sunset-port-pack <version>`, the release's version as `sunset-prepare` and
+`sunset-server` print theirs. `--help` prints the usage. Both exit 0.
 
 ### Where it is
 
-Every game release folder has `sunrise-port-pack` (`.exe` on Windows) beside `sunrise-client`
-(`sunrise-mod-package`'s `package` route). The server folder doesn't.
+Every game release folder has `sunset-port-pack` (`.exe` on Windows) beside `sunset-client`
+(`sunset-mod-package`'s `package` route). The server folder doesn't.
 
 ## Stability
 
 Experimental. A new field or line key keeps `format`; a changed or removed one makes the next `format`, and the
-release contract in `sunrise-release.json` moves with it. The fields inside `pack`, `rows`, `fetched` and `check`
+release contract in `sunset-release.json` moves with it. The fields inside `pack`, `rows`, `fetched` and `check`
 are the work folder's files, so a change to those files is a change here. `status::tests` pins the status reply.
 
 ## Changelog

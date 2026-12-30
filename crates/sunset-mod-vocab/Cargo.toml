@@ -1,0 +1,39 @@
+[package]
+name = "sunset-mod-vocab"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Engine-owned mod interface vocabulary, host contracts and dispatch tables"
+# Hands its build output folder to sunset-mod-api's build script (DEP_SUNSET_MOD_VOCAB_OUT_DIR),
+# which reruns whenever this one does.
+
+[lib]
+name = "mod_vocab"
+
+[dependencies]
+sunset-mod-runtime = { path = "../sunset-mod-runtime" }
+sunset-core = { path = "../sunset-core" }
+sunset-mod-api-macros = { path = "../sunset-mod-api-macros" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+log = "0.4"
+bytemuck = { version = "1.24", features = ["derive"] }
+glam = "0.30"
+
+[build-dependencies]
+sunset-mod-api-gen = { path = "../sunset-mod-api-gen" }
+
+[dev-dependencies]
+# Shared API docs deliberately exercise the mod-facing facade, as mods do.
+sunset-mod-api = { path = "../sunset-mod-api" }
+# The game threads' stack, which the Wire depth tests decode within.
+sunset-threads = { path = "../sunset-threads" }
+
+[features]
+# Scoped mod installation for other crates' tests (`mod_api::testing`).
+testing = []
+# Test-only generated mixed-output contract, not a shipped gameplay hook.
+
+[lints]
+workspace = true

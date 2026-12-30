@@ -5,9 +5,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CLIENT = "crates/sunrise-client/src/"
+CLIENT = "crates/sunset-client/src/"
 MODDING = CLIENT + "game/modding/"
-VOCAB = "crates/sunrise-mod-vocab/src/"
+VOCAB = "crates/sunset-mod-vocab/src/"
 
 
 def read(path):
@@ -190,7 +190,7 @@ def migrate_levels_and_ticks():
 
 
 def migrate_double_and_contracts():
-    path = "crates/sunrise-mod-api/src/parts/payloads/group_tests.rs"
+    path = "crates/sunset-mod-api/src/parts/payloads/group_tests.rs"
     source = replace(read(path), "DimensionKey, EntityRef, Host", "DimensionKey, EntityReadError, EntityRef, Host")
     source = replace(source, """    fn chunk_watchers(&self, _: ChunkRef) -> Option<Vec<PlayerRef>> {
         Some(self.watchers.clone())
@@ -222,7 +222,7 @@ def migrate_double_and_contracts():
     let _: Result<ControlFlow<()>, ServerReadError> = server.visit_game_rules(&mut |_: &str, _: GameRuleValue| ControlFlow::Break(()));
     let _: Result<ControlFlow<()>, ServerReadError> = server.levels().visit_levels(&mut |_: LevelRef| ControlFlow::Break(()));""")
     write(path, source)
-    path = "crates/sunrise-mod-api-gen/unwinding-methods.txt"
+    path = "crates/sunset-mod-api-gen/unwinding-methods.txt"
     source = read(path)
     for entry in (
         "config::game_rules", "config::tick_times", "entity_identity::entity_trackers",

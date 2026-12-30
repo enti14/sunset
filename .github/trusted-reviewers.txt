@@ -9,4 +9,4 @@
 # A line in any other form (a bare login included) grants nothing. The owner (OWNER_ID in tools/ci/nightly_set.py) and
 # the council (.github/council.txt) hold these powers without a line here. Removing a line revokes that account at
 # once. A line with only `paused` stops all three for every reviewer (the owner's and the council's still work).
-# Sunrise lists no reviewers yet.
+# Sunset lists no reviewers yet.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Sunrise's light reads with the real 26.3 LevelLightEngine.
+"""Compare Sunset's light reads with the real 26.3 LevelLightEngine.
 
 `tools/light_storage_scenario.txt` is replayed by the Java oracle on the real engine (the sections a client
 stores, the padding past the build range, sections between stored ones, columns that unload or are never
@@ -18,7 +18,7 @@ from tools import lab, oracle_harness, test_rust_parity as base, test_model_baki
 
 
 def main():
-    build = Path(os.environ.get("SUNRISE_LIGHT_STORAGE_PARITY_DIR", lab.LOCAL / "light-storage-parity"))
+    build = Path(os.environ.get("SUNSET_LIGHT_STORAGE_PARITY_DIR", lab.LOCAL / "light-storage-parity"))
     build.mkdir(parents=True, exist_ok=True)
     lock, jars, _ = base.verify_artifacts()
     classes, dependencies, _ = oracle_harness.compile_oracle(
@@ -32,7 +32,7 @@ def main():
         raise AssertionError("the real engine's answers differ from tools/light_storage_witness.txt")
     test = "light_storage_tests::light_reads_follow_vanilla_storage"
     oracle_harness.run_tests([
-        "cargo", "test", "--locked", "-p", "sunrise-client-render", "--lib",
+        "cargo", "test", "--locked", "-p", "sunset-client-render", "--lib",
         test, "--", "--exact",
     ], build, "rust", env=lab.game_env())
     if f"test {test} ... ok" not in (build / "rust.log").read_text():

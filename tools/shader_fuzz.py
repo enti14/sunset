@@ -6,7 +6,7 @@
     python3 tools/shader_fuzz.py --corpus ~/shaderpacks --budget 1200 --jobs 4   # as many cases as 20 minutes make
     python3 tools/shader_fuzz.py --replay 1234567 --corpus ~/shaderpacks ...      # a group's case again, as printed
 
-crates/sunrise-render-shaderpack/examples/shader_fuzz/ does the work. A case is a pack of the corpus (the seed pack
+crates/sunset-render-shaderpack/examples/shader_fuzz/ does the work. A case is a pack of the corpus (the seed pack
 under examples/shader_fuzz/seeds/, and each zip or folder of --corpus, which is read and never copied into the
 repository) whole and read by a case process within --memory-limit, with one or two of its programs (both stages, or
 compute shaders only) mutated by one to six named steps (declaration forms, #include chains and cycles, preprocessor
@@ -47,7 +47,7 @@ WORK = lab.LOCAL / "shader-fuzz"
 
 
 def build():
-    subprocess.run(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-render-shaderpack",
+    subprocess.run(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-render-shaderpack",
                     "--example", "shader_fuzz"], cwd=lab.ROOT, check=True)
     return lab.binary(lab.cargo_target() / "fast" / "examples", "shader_fuzz")
 

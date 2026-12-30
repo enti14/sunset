@@ -1,6 +1,6 @@
 [book]
-title = "Modding Sunrise"
-description = "Guide and reference for making Sunrise mods: content and native"
+title = "Modding Sunset"
+description = "Guide and reference for making Sunset mods: content and native"
 language = "en"
 src = "src"
 
@@ -77,7 +77,7 @@ before = ["links"]
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "coal"
-additional-css = ["theme/sunrise.css"]
+additional-css = ["theme/sunset.css"]
 git-repository-url = "https://github.com/sunrise-org/sunrise"
 edit-url-template = "https://github.com/sunrise-org/sunrise/edit/main/docs/modding/{path}"
 

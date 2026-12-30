@@ -2,7 +2,7 @@
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for Mod {}
 
 /// Formats with this mod's registry dependency, for `fnr_shared_tip`.

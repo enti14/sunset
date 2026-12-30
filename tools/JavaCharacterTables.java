@@ -1,4 +1,4 @@
-// Generates and dumps the tables behind crates/sunrise-core/src/java_character.rs from the public
+// Generates and dumps the tables behind crates/sunset-core/src/java_character.rs from the public
 // java.lang.Character API (isLetterOrDigit(char), digit(char, int), isWhitespace(char), isSpaceChar(char)); no JDK
 // implementation source is read.
 //

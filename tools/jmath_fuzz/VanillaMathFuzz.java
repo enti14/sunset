@@ -9,7 +9,7 @@ import java.io.IOException;
  *
  *     java -cp classes:server.jar:libraries VanillaMathFuzz FUNCTION SEED COUNT OUT
  *
- * The inputs come from SplitMix64 and the classes crates/sunrise-world/examples/probe/vanilla_math_fuzz.rs
+ * The inputs come from SplitMix64 and the classes crates/sunset-world/examples/probe/vanilla_math_fuzz.rs
  * regenerates: i % 4 == 0 a float in the usual range of the argument, 1 a random exponent in [-30, 30], 2 any float
  * bit pattern, 3 an edge angle nudged by up to 3 ulps.
  */

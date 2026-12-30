@@ -1,6 +1,6 @@
 name: mod tool
 # The rolling mod tool (docs/release-flow.md "Rolling mod tool"): the one release `mod-tool` always holds the newest
-# `cargo-sunrise-mod` built from main, for the three hosts, so a tool fix reaches modders without waiting for a Nightly
+# `cargo-sunset-mod` built from main, for the three hosts, so a tool fix reaches modders without waiting for a Nightly
 # and its SDK. A prerelease, never "latest". Assets: tool-<target>.tar.xz (the same archives an SDK holds, made by
 # tools/prebuilt_game.py), tool.json (the commit, its date, the native-* contract number, the SDK package format), SHA256SUMS and
 # SHA256SUMS.sig, signed with the release key for the tag `mod-tool` (the message is "horizon release mod-tool\n" and
@@ -8,7 +8,7 @@ name: mod tool
 #
 # Runs when dyna-checks finishes a main push and by dispatch, never on a pull request (a run that starts at the push
 # would look for the gate before it had finished), and builds only when the tool changed: the folders
-# are the workspace crates cargo-sunrise-mod depends on, from `cargo metadata` (tools/ci/mod_tool.py), plus the files
+# are the workspace crates cargo-sunset-mod depends on, from `cargo metadata` (tools/ci/mod_tool.py), plus the files
 # that build and sign it. Like release.yml's Dev build, it needs dyna-checks' gate green on the commit.
 # - `decide` (no secrets, a read-only token) refuses a commit that is not on main in a step of this file, before any
 #   code of that commit runs; then refuses one not containing what `mod-tool` holds, finds whether the tool changed
@@ -158,15 +158,15 @@ jobs:
       # The archive an SDK holds for this host: the same command and layout (prebuilt_game.py `tool`).
       - name: Build and pack the tool
         env:
-          SUNRISE_TOOL_COMMIT: ${{ needs.decide.outputs.commit }}
+          SUNSET_TOOL_COMMIT: ${{ needs.decide.outputs.commit }}
           # Marks this build as the rolling release's, the only one `self-update` follows.
-          SUNRISE_TOOL_CHANNEL: mod-tool
+          SUNSET_TOOL_CHANNEL: mod-tool
         run: python tools/prebuilt_game.py tool dist
       - name: The tool starts and names this commit
         run: |
           mkdir unpacked
           tar -xJf dist/tool-${{ matrix.target }}.tar.xz -C unpacked
-          out=$(./unpacked/cargo-sunrise-mod --version)
+          out=$(./unpacked/cargo-sunset-mod --version)
           echo "$out"
           case "$out" in
             *"commit $COMMIT "*) ;;
@@ -180,14 +180,14 @@ jobs:
         run: |
           set -euo pipefail
           dev_tag=$(python3 tools/ci/mod_tool.py latest-dev-sdk)
-          echo "Checking cargo-sunrise-mod against published Dev SDK: $dev_tag"
+          echo "Checking cargo-sunset-mod against published Dev SDK: $dev_tag"
           scratch=$(mktemp -d)
           trap 'rm -rf "$scratch"' EXIT
-          tool="$PWD/unpacked/cargo-sunrise-mod"
+          tool="$PWD/unpacked/cargo-sunset-mod"
           export XDG_CACHE_HOME="$scratch/cache"
           export XDG_CONFIG_HOME="$scratch/config"
           export XDG_DATA_HOME="$scratch/data"
-          "$tool" new "$scratch/smoke_mod" --template native --sunrise "$dev_tag"
+          "$tool" new "$scratch/smoke_mod" --template native --sunset "$dev_tag"
           (cd "$scratch/smoke_mod" && "$tool" build)
       - uses: actions/upload-artifact@v4
         with:
@@ -365,7 +365,7 @@ jobs:
           set -euo pipefail
           # Never replace a newer tool with an older one (a rerun, or a dispatch for an old commit).
           python3 tools/ci/mod_tool.py newer "$COMMIT"
-          notes="The newest cargo-sunrise-mod built from main ($COMMIT): tool.json names the commit, SHA256SUMS is signed for $TAG."
+          notes="The newest cargo-sunset-mod built from main ($COMMIT): tool.json names the commit, SHA256SUMS is signed for $TAG."
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" dist/* --target "$COMMIT" --prerelease --latest=false \
               --title "Mod tool ${COMMIT::10}" --notes "$notes"

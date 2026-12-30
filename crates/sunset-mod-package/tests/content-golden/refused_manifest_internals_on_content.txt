@@ -1,0 +1,5 @@
+manifest:
+refused: sunset-mod.toml: internals need a [native] mod
+
+icon:
+unavailable

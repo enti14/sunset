@@ -5,7 +5,7 @@ names is there with the sha256 the record gave it when the capture finished, it 
 and both runs were taken in the same world, for the same scene definition, of the same staged pack. Anything else
 fails the view as invalid: a missing record, a missing or changed file, a damaged picture, a mismatched pair. A
 valid pair whose pixels differ in any channel is a difference. Pictures in a run folder that no record names are
-listed and never compared. Standard library only: the PNG reader takes the 8-bit RGB and RGBA pictures Sunrise
+listed and never compared. Standard library only: the PNG reader takes the 8-bit RGB and RGBA pictures Sunset
 writes."""
 import concurrent.futures
 import hashlib
@@ -194,7 +194,7 @@ def scene_hash(scenes):
 
 # What a run records of the inputs that shape its pictures besides the build, and what tells them apart: the
 # world and its save, the scene definition, the staged pack, the prepared resources, and the renderer the game
-# picked (its GPU, vendor, driver, device type and graphics backend, as `sunrise-ctl status` reports them).
+# picked (its GPU, vendor, driver, device type and graphics backend, as `sunset-ctl status` reports them).
 IDENTITY = (("world_id", "worlds"), ("save_sha256", "saves"), ("scene_hash", "scene definitions"),
             ("pack_sha256", "pack files"), ("resources_sha256", "prepared resources"), ("renderer", "renderers"))
 RENDERER_KEYS = ("gpu", "vendor", "driver", "device_type", "backend")
@@ -226,7 +226,7 @@ def identity_problems(records):
 
 
 def describe_inputs(record):
-    """One line of what a run's pictures were drawn with, for the report: the build (its sunrise-client's sha256),
+    """One line of what a run's pictures were drawn with, for the report: the build (its sunset-client's sha256),
     the environment its --env set, the renderer and the prepared resources."""
     renderer = record.get("renderer") if isinstance(record.get("renderer"), dict) else {}
 

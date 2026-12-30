@@ -26,9 +26,9 @@ OLD_ITEM = 'iron_ingot'
 
 def build():
     require_server_reports(lab.RESOURCES)
-    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client',
+    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client',
                     *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
-    return lab.cargo_target() / 'fast' / 'sunrise-client'
+    return lab.cargo_target() / 'fast' / 'sunset-client'
 
 
 def run(check):
@@ -36,7 +36,7 @@ def run(check):
         print('Save-fault checks run on Linux only')
         return
     binary = build()
-    with tempfile.TemporaryDirectory(prefix='sunrise-save-faults-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-save-faults-') as scratch:
         root = Path(scratch)
         reference = root / 'reference'
         make_reference(binary, reference)
@@ -56,9 +56,9 @@ def prepare(directory, world=None, *, seed=None):
 @contextmanager
 def dedicated(binary, directory, label, *, point=None, ready=True):
     env = os.environ.copy()
-    env.pop('SUNRISE_CRASH_FIXTURE', None)
+    env.pop('SUNSET_CRASH_FIXTURE', None)
     if point is not None:
-        env['SUNRISE_CRASH_FIXTURE'] = point
+        env['SUNSET_CRASH_FIXTURE'] = point
     server = Server([binary, '--resources', lab.RESOURCES, '--game-dir', directory, '--dedicated', '--nogui'],
                     directory, label, env=env)
     try:
@@ -75,7 +75,7 @@ def dedicated(binary, directory, label, *, point=None, ready=True):
 
 @contextmanager
 def joined(binary, server, port):
-    with tempfile.TemporaryDirectory(prefix='sunrise-save-player-') as work, tempfile.TemporaryFile() as log:
+    with tempfile.TemporaryDirectory(prefix='sunset-save-player-') as work, tempfile.TemporaryFile() as log:
         env = game_environment(os.environ, work)
         client = subprocess.Popen([binary, '--headless', '--game-dir', work, '--resources', lab.RESOURCES,
                                    '--render-distance', '2', '--server', f'127.0.0.1:{port}', '--name', PLAYER],

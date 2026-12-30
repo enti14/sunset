@@ -22,8 +22,8 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
     for name in [
         "xtask/Cargo.toml",
         "tools/fixture",
-        "mods/sunrise/src/test/java/fixture",
-        "crates/sunrise-prepare/fixture",
+        "mods/sunset/src/test/java/fixture",
+        "crates/sunset-prepare/fixture",
         "research-lock.json",
         "LICENSE",
         "LICENSES/MIT-Horizon.txt",
@@ -59,10 +59,10 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
             ""
         };
         for name in [
-            "sunrise-client",
-            "sunrise-ctl",
-            "sunrise-server",
-            "sunrise-port-pack",
+            "sunset-client",
+            "sunset-ctl",
+            "sunset-server",
+            "sunset-port-pack",
         ] {
             fs::write(source.join(format!("{name}{suffix}")), b"program").unwrap();
         }
@@ -71,7 +71,7 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
             let run = || {
                 Command::new(env!("CARGO_BIN_EXE_xtask"))
                     .arg(task)
-                    .arg(source.join(format!("sunrise-client{suffix}")))
+                    .arg(source.join(format!("sunset-client{suffix}")))
                     .arg(&out)
                     .current_dir(&root)
                     .output()
@@ -79,8 +79,8 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
             };
             let missing = run();
             assert!(!missing.status.success());
-            assert!(String::from_utf8_lossy(&missing.stderr).contains("sunrise-prepare"));
-            fs::write(source.join(format!("sunrise-prepare{suffix}")), b"program").unwrap();
+            assert!(String::from_utf8_lossy(&missing.stderr).contains("sunset-prepare"));
+            fs::write(source.join(format!("sunset-prepare{suffix}")), b"program").unwrap();
             let packed = run();
             assert!(
                 packed.status.success(),
@@ -88,13 +88,13 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
                 String::from_utf8_lossy(&packed.stderr)
             );
             assert_eq!(
-                fs::read(out.join(format!("sunrise-prepare{suffix}"))).unwrap(),
+                fs::read(out.join(format!("sunset-prepare{suffix}"))).unwrap(),
                 b"program"
             );
             let engine = if task == "package" {
-                "sunrise-client"
+                "sunset-client"
             } else {
-                "sunrise-engine"
+                "sunset-engine"
             };
             assert_eq!(
                 fs::read(out.join(format!("{engine}{suffix}"))).unwrap(),
@@ -108,7 +108,7 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
             let programs = root.join(format!("{target}-{task}-programs"));
             let packed = Command::new(env!("CARGO_BIN_EXE_xtask"))
                 .args([task, "--no-game"])
-                .arg(source.join(format!("sunrise-client{suffix}")))
+                .arg(source.join(format!("sunset-client{suffix}")))
                 .arg(&programs)
                 .current_dir(&root)
                 .output()
@@ -120,12 +120,12 @@ fn client_and_server_layouts_require_and_ship_companion_programs() {
             );
             assert!(!programs.join(format!("{engine}{suffix}")).exists());
             assert_eq!(
-                fs::read(programs.join(format!("sunrise-prepare{suffix}"))).unwrap(),
+                fs::read(programs.join(format!("sunset-prepare{suffix}"))).unwrap(),
                 b"program"
             );
             assert!(programs.join("exporters/manifest.json").is_file());
             assert_eq!(fs::read(programs.join("LICENSE")).unwrap(), b"fixture");
-            fs::remove_file(source.join(format!("sunrise-prepare{suffix}"))).unwrap();
+            fs::remove_file(source.join(format!("sunset-prepare{suffix}"))).unwrap();
         }
     }
     fs::remove_dir_all(root).unwrap();

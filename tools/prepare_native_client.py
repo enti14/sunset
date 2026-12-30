@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Prepare private pinned resources for Sunrise's native development client.
+"""Prepare private pinned resources for Sunset's native development client.
 
-The preparation itself is sunrise-prepare (crates/sunrise-prepare), the Rust port of what this
+The preparation itself is sunset-prepare (crates/sunset-prepare), the Rust port of what this
 script did; this wrapper keeps its command line for the development tools that call it. It runs
-the sunrise-prepare beside this folder (a release folder), else builds it with cargo. Arguments
+the sunset-prepare beside this folder (a release folder), else builds it with cargo. Arguments
 are passed through: --prepare, --server-jar PATH, --minecraft-dir PATH.
 """
 import os
@@ -16,11 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     arguments = ['--root', str(ROOT), *sys.argv[1:]]
-    beside = ROOT / ('sunrise-prepare.exe' if os.name == 'nt' else 'sunrise-prepare')
+    beside = ROOT / ('sunset-prepare.exe' if os.name == 'nt' else 'sunset-prepare')
     if beside.is_file():
         command = [str(beside), *arguments]
     else:
-        command = ['cargo', 'run', '--quiet', '--release', '-p', 'sunrise-prepare', '--', *arguments]
+        command = ['cargo', 'run', '--quiet', '--release', '-p', 'sunset-prepare', '--', *arguments]
     return subprocess.call(command, cwd=ROOT)
 
 

@@ -1,4 +1,4 @@
-"""Runtime transfer proof in an exclusive checkout; set SUNRISE_TEST_RESOURCES.
+"""Runtime transfer proof in an exclusive checkout; set SUNSET_TEST_RESOURCES.
 
 Compile errors are not kills. Each mutant changes one production site; originals
 are restored even on interruption. Logs are private build output under target.
@@ -15,17 +15,17 @@ def terminate(signum, _frame):
 
 
 signal.signal(signal.SIGTERM, terminate)
-if not os.environ.get('SUNRISE_TEST_RESOURCES'):
-    raise SystemExit('Set SUNRISE_TEST_RESOURCES')
-join = Path('crates/sunrise-sim/src/join_seq.rs')
-travel = Path('crates/sunrise-gameplay/src/game/world/server_travel.rs')
-levels = Path('crates/sunrise-gameplay/src/game/world/levels.rs')
+if not os.environ.get('SUNSET_TEST_RESOURCES'):
+    raise SystemExit('Set SUNSET_TEST_RESOURCES')
+join = Path('crates/sunset-sim/src/join_seq.rs')
+travel = Path('crates/sunset-gameplay/src/game/world/server_travel.rs')
+levels = Path('crates/sunset-gameplay/src/game/world/levels.rs')
 originals = {p: p.read_text() for p in (join, travel, levels)}
 logs = Path('target/transfer-lifetime-proof')
 logs.mkdir(parents=True, exist_ok=True)
 commands = {
-    'removal': ['cargo', 'test', '-p', 'sunrise-gameplay', '--lib'],
-    'arrival': ['cargo', 'test', '-p', 'sunrise-client', '--lib', '--no-default-features'],
+    'removal': ['cargo', 'test', '-p', 'sunset-gameplay', '--lib'],
+    'arrival': ['cargo', 'test', '-p', 'sunset-client', '--lib', '--no-default-features'],
 }
 removal = 'transfer_removal_retires_before_returning_the_vehicle'
 arrival = 'transfer_arrival_rebinds_only_bound_owners_with_the_same_id'
@@ -37,7 +37,7 @@ cases = [
      'self.common\n                .attachment_indexes\n                .entry(self.common.lv.dim)',
      'self.common.attachment_indexes.entry(Dim::Overworld)', arrival),
     ('keep-source-join', travel,
-     'v.set_join_seq(sunrise_sim::join_seq::JoinSeq::UNJOINED);', ';', arrival),
+     'v.set_join_seq(sunset_sim::join_seq::JoinSeq::UNJOINED);', ';', arrival),
 ]
 for short, name, variant, family in [
     ('b', 'boat', 'Boat', 'boats'),

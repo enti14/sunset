@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """A dedicated server saves connected players on save-all/stop/SIGTERM and keeps safe data after a panic.
 
-`MinecraftServer.runServer` catches what the tick throws and still stops the server. Sunrise's
+`MinecraftServer.runServer` catches what the tick throws and still stops the server. Sunset's
 `run_server_lifecycle` crash stop does the same, but a panic can interrupt a guest's turn (the game
-holds that player's state swapped in) or a tick that has the hub out. `SUNRISE_CRASH_FIXTURE` makes
-the tick panic at one of those points. Each run below joins a real Sunrise client, panics the server,
+holds that player's state swapped in) or a tick that has the hub out. `SUNSET_CRASH_FIXTURE` makes
+the tick panic at one of those points. Each run below joins a real Sunset client, panics the server,
 and checks, from the files the server leaves:
 
 - Connected player: save-all writes five diamonds while the player stays joined;
@@ -20,12 +20,12 @@ and checks, from the files the server leaves:
   player keeps the files the previous clean stop wrote, and a lost hub saves only the world.
 - Vanilla: the pinned 26.3 server runs the same bystander and crashes while they ride
   (`VanillaCrashServer`); what it leaves of them (their diamonds, their RootVehicle, the boat in the
-  world) must be Sunrise's. A second pair of runs refuses every player write during the crash. Each
+  world) must be Sunset's. A second pair of runs refuses every player write during the crash. Each
   server must show the bystander on the tagged boat, log their refused write and leave no data file
   of theirs (a runner whose read-only folder still takes a file, as root's does, fails the case
   instead of passing it). `PlayerDataStorage.save` only logs the failure and `PlayerList.remove`
-  still takes the boat out, so vanilla loses it, and Sunrise must too. Vanilla has no interrupted
-  player or lost hub (a throw leaves no player's state half applied); those two are Sunrise's own
+  still takes the boat out, so vanilla loses it, and Sunset must too. Vanilla has no interrupted
+  player or lost hub (a throw leaves no player's state half applied); those two are Sunset's own
   answers, unverified against vanilla and not compared.
 """
 import hashlib
@@ -54,21 +54,21 @@ PLAYER = 'Tester'
 def binary():
     metadata = subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True)
     import json
-    return Path(json.loads(metadata)['target_directory']) / 'fast' / 'sunrise-client'
+    return Path(json.loads(metadata)['target_directory']) / 'fast' / 'sunset-client'
 
 
 def start(directory, fixture=None, guest=None):
     """The server, with `fixture` set to panic at that point (in `guest`'s turn only, when named)."""
     if fixture:
-        os.environ['SUNRISE_CRASH_FIXTURE'] = fixture
+        os.environ['SUNSET_CRASH_FIXTURE'] = fixture
     if guest:
-        os.environ['SUNRISE_CRASH_FIXTURE_GUEST'] = guest
+        os.environ['SUNSET_CRASH_FIXTURE_GUEST'] = guest
     try:
         server = Server([binary(), '--resources', lab.RESOURCES, '--dedicated', '--nogui'], directory,
                         f'server-{fixture or "clean"}{"-" + guest if guest else ""}')
     finally:
-        os.environ.pop('SUNRISE_CRASH_FIXTURE', None)
-        os.environ.pop('SUNRISE_CRASH_FIXTURE_GUEST', None)
+        os.environ.pop('SUNSET_CRASH_FIXTURE', None)
+        os.environ.pop('SUNSET_CRASH_FIXTURE_GUEST', None)
     server.wait_for(r'Done \(', timeout=600)
     return server
 
@@ -81,7 +81,7 @@ def join(port, out):
         try:
             run_game([str(c) for c in [binary(), '--resources', lab.RESOURCES, '--render-distance', 2, '--server',
                                        f'127.0.0.1:{port}', '--name', PLAYER]],
-                     cwd=out, env=lab.game_env(SUNRISE_NET_REPORT=report), stdout=subprocess.DEVNULL,
+                     cwd=out, env=lab.game_env(SUNSET_NET_REPORT=report), stdout=subprocess.DEVNULL,
                      stderr=subprocess.STDOUT, timeout=120)
         except subprocess.TimeoutExpired:
             pass
@@ -140,7 +140,7 @@ def connected_saves(build):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('autosave', binary().with_name('sunrise-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('autosave', binary().with_name('sunset-ctl'), lab.RESOURCES)
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(PLAYER)}.dat'
 
     def diamonds():
@@ -180,7 +180,7 @@ def signal_saves(build):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('sigterm', binary().with_name('sunrise-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('sigterm', binary().with_name('sunset-ctl'), lab.RESOURCES)
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(PLAYER)}.dat'
     try:
         client.raw('launch', '--headless', '--game', binary())
@@ -241,7 +241,7 @@ def ride_then_crash(server, directory, port, crash, refused=None):
     except ImportError:
         import lan_e2e
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(BYSTANDER)}.dat'
-    other = lan_e2e.Game('bystander', binary().with_name('sunrise-ctl'), lab.RESOURCES)
+    other = lan_e2e.Game('bystander', binary().with_name('sunset-ctl'), lab.RESOURCES)
     try:
         other.raw('launch', '--headless', '--game', binary())
         other.raw('connect', f'127.0.0.1:{port}', BYSTANDER)
@@ -364,7 +364,7 @@ def vanilla_crash_saves_bystander(build, refuse=False):
     """The same bystander on the pinned vanilla server, crashed by `VanillaCrashServer` while the bystander rides: an
     error leaves a task on the server thread, as a throw in a player's packet would, and `runServer` stops the
     server. Vanilla has no interrupted player: the throw leaves no player's state half applied, so `stopServer`
-    saves everyone. Sunrise keeping the interrupted player's last clean files, and a lost hub saving only the
+    saves everyone. Sunset keeping the interrupted player's last clean files, and a lost hub saving only the
     world, are its own answers to state vanilla never has; only the bystander is compared."""
     try:
         from . import test_rust_parity as base
@@ -374,13 +374,13 @@ def vanilla_crash_saves_bystander(build, refuse=False):
     classes = build / 'vanilla-classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    java_root = lab.ROOT / 'mods/sunrise/src/test/java'
+    java_root = lab.ROOT / 'mods/sunset/src/test/java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
                     str(java_root), '-cp', dependencies, '-d', str(classes),
-                    str(java_root / 'dev/sunriselab/parity/VanillaCrashServer.java')], check=True)
+                    str(java_root / 'dev/sunsetlab/parity/VanillaCrashServer.java')], check=True)
     java = ['java', '-Xmx2g', '-Duser.timezone=UTC']
     crashing = [*java, '--add-opens', 'java.base/java.lang=ALL-UNNAMED', '-cp', str(classes) + os.pathsep + dependencies,
-                'dev.sunriselab.parity.VanillaCrashServer', 'nogui']
+                'dev.sunsetlab.parity.VanillaCrashServer', 'nogui']
     plain = [*java, '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
     name = 'refused' if refuse else 'bystander'
     directory = build / f'vanilla-{name}-server'
@@ -410,7 +410,7 @@ def vanilla_crash_saves_bystander(build, refuse=False):
 
 
 def main():
-    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '-p', 'sunrise-client-lib', '--bin', 'sunrise-client', '--bin', 'sunrise-ctl', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
+    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '-p', 'sunset-client-lib', '--bin', 'sunset-client', '--bin', 'sunset-ctl', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
     build = lab.LOCAL / 'dedicated-crash-save'
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir(parents=True)
@@ -423,11 +423,11 @@ def main():
     connected_saves(build)
     signal_saves(build)
     for refuse in (False, True):
-        sunrise = crash_saves_bystander(build, refuse)
+        sunset = crash_saves_bystander(build, refuse)
         vanilla = vanilla_crash_saves_bystander(build, refuse)
         case = 'with every player write refused' if refuse else 'saved'
-        if sunrise != vanilla:
-            problems.append(f'{case}: the crash left the bystander as {sunrise}; vanilla 26.3 left them as {vanilla}')
+        if sunset != vanilla:
+            problems.append(f'{case}: the crash left the bystander as {sunset}; vanilla 26.3 left them as {vanilla}')
         else:
             print(f'crash {case}: the bystander as vanilla 26.3 leaves them ({vanilla}): ok', flush=True)
 

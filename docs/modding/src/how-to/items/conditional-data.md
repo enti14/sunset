@@ -51,21 +51,21 @@ object, or a list that must all hold, each named by `condition`:
   not a valid ID) and `values`. Every entry must be registered, read as `neoforge:registered` reads it, or
   every tag bound by this load. A bound tag counts even when it holds nothing, for example one whose entries
   are all optional and absent; `neoforge:tag_empty` calls that tag empty.
-- `fabric:features_enabled` (`features`): every flag enabled; an unknown flag fails the test. Sunrise answers
+- `fabric:features_enabled` (`features`): every flag enabled; an unknown flag fails the test. Sunset answers
   from the vanilla feature flag set in worldgen/registry codecs (matching NeoForge's
   `ResourceManagerRegistryLoadTask`) and from the world's enabled flags in downstream loaders such as
   recipes. Fabric reads a flag set captured at its last data reload instead: none during the first world's
   registry load (the test fails there), an older one later.
 - Any other ID goes to the handler registered under it, which reads the object without `condition`.
 
-Sunrise loads a file that has both keys only when both hold. That is Sunrise's own rule: NeoForge reads
+Sunset loads a file that has both keys only when both hold. That is Sunset's own rule: NeoForge reads
 only its key and Fabric only its own, so neither loader defines the pair. Unlike NeoForge's key, a Fabric
 key that does not decode (an unknown ID or a malformed node) is logged once per load candidate and the
 file loads, as Fabric API does. Fabric's `fabric:overlays` pack metadata is not read.
 
 One known difference: while vanilla loads the dynamic registries together (worldgen, damage types), each
 co-loaded registry's tag lookup is a registration getter in which every tag is present, so on Fabric a
-`fabric:tags_populated` naming a tag of one of those registries always holds there. Sunrise answers from the
+`fabric:tags_populated` naming a tag of one of those registries always holds there. Sunset answers from the
 tags that load has bound, so such a tag that no file defines does not count.
 
 ## Registry conditions

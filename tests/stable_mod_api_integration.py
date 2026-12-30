@@ -1,4 +1,4 @@
-"""Daily binary-level test, selected by the sunrise-mod-api-gen integration test."""
+"""Daily binary-level test, selected by the sunset-mod-api-gen integration test."""
 import json
 import os
 from pathlib import Path
@@ -16,7 +16,7 @@ LATER_HASH = "0123456789abcdef0123456789abcdef"
 
 PARENT = nightly.train.Release(PREVIOUS, OLD, nightly.train.github_time("2026-11-01T00:00:00Z"))
 
-CHANGES = Path("crates/sunrise-mod-vocab/changes")
+CHANGES = Path("crates/sunset-mod-vocab/changes")
 
 
 def without_break_glass():
@@ -25,7 +25,7 @@ def without_break_glass():
 
 class StableModApiIntegration(unittest.TestCase):
     def test_patch_and_minor_use_the_parent_stage_verdict_without_note_waivers(self):
-        stage = str(Path(os.environ["SUNRISE_STAGE_TOOL"]).resolve(strict=True))
+        stage = str(Path(os.environ["SUNSET_STAGE_TOOL"]).resolve(strict=True))
         directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         notes = directory / "release.md"
         parent = PARENT
@@ -92,7 +92,7 @@ class StableModApiIntegration(unittest.TestCase):
         # The real reader reads the signed file against its export of the candidate's tree (ADDITIVE). What it
         # doesn't know (a field, a collection) is no change; a file it refuses (a repeated id, a missing hash, a
         # schema that is no integer), native internals, or a record it reads as changed are refused.
-        stage = str(Path(os.environ["SUNRISE_STAGE_TOOL"]).resolve(strict=True))
+        stage = str(Path(os.environ["SUNSET_STAGE_TOOL"]).resolve(strict=True))
         notes = Path(self.enterContext(tempfile.TemporaryDirectory())) / "release.md"
         surfaces = {OLD: SURFACE, HEAD: ADDITIVE}
         hashless = {key: value for key, value in ADDITIVE.items() if key != "hash"}

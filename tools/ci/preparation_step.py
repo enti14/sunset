@@ -11,13 +11,13 @@ import subprocess
 STEPS = ("preparer-build", "resource-export", "seed-extras")
 # These are diagnostic hints, not a claim about the root cause. Never interpolate matches.
 REASONS = (
-    # sunrise-prepare refusing the imported game files: a version JSON or a jar other than research-lock.json pins
-    # (crates/sunrise-prepare/src/artifacts.rs), as when Mojang re-issues the version JSON with new libraries. First,
+    # sunset-prepare refusing the imported game files: a version JSON or a jar other than research-lock.json pins
+    # (crates/sunset-prepare/src/artifacts.rs), as when Mojang re-issues the version JSON with new libraries. First,
     # since such a log may also hold the other markers on lines before the refusal.
-    ("version file sunrise knows", "pinned-version-differs"),
+    ("version file sunset knows", "pinned-version-differs"),
     ("does not describe the pinned", "pinned-version-differs"),
     ("is not the pinned file", "pinned-file-differs"),
-    # sunrise-prepare finding no JDK of the pinned major, or an explicit one too old (crates/sunrise-prepare/src/java.rs):
+    # sunset-prepare finding no JDK of the pinned major, or an explicit one too old (crates/sunset-prepare/src/java.rs):
     # fixed texts of its own, so no path or version of the log is ever published.
     ("set java_home to it, and try again", "missing-java"),
     ("or newer is needed", "missing-java"),
@@ -38,10 +38,10 @@ def run(step: str, log: Path, command: list[str]) -> int:
     safe_line = "unclassified: see private log (not retained on per-job runners)"
     # The cache has no content-key marker: .entries lists names, not a digest.
     # Validate environment strings once before they can enter public diagnostics.
-    expected = os.environ.get("SUNRISE_DIAGNOSTIC_EXPECTED_KEY", "")
+    expected = os.environ.get("SUNSET_DIAGNOSTIC_EXPECTED_KEY", "")
     expected = expected if re.fullmatch(r"[0-9a-f]{16}", expected) else "unavailable-or-invalid"
-    state = os.environ.get("SUNRISE_DIAGNOSTIC_CACHE_STATE", "")
-    state = state if state in ("missing-entry-list", "missing-sunrise-client") else "unavailable"
+    state = os.environ.get("SUNSET_DIAGNOSTIC_CACHE_STATE", "")
+    state = state if state in ("missing-entry-list", "missing-sunset-client") else "unavailable"
     try:
         with log.open("wb") as output:
             result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT, check=False)

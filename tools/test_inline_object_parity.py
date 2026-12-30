@@ -36,11 +36,11 @@ def main():
     report.unlink(missing_ok=True)
     sources = [lab.ROOT / path for path in (
         'tools/test_inline_object_parity.py',
-        'crates/sunrise-client-render/src/hud.rs',
-        'crates/sunrise-client-render/src/hud/batch.rs',
-        'crates/sunrise-client-render/src/hud/batch_text.rs',
-        'crates/sunrise-client/examples/probe/inline_object_fixture.rs',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaInlineObjectOracle.java')]
+        'crates/sunset-client-render/src/hud.rs',
+        'crates/sunset-client-render/src/hud/batch.rs',
+        'crates/sunset-client-render/src/hud/batch_text.rs',
+        'crates/sunset-client/examples/probe/inline_object_fixture.rs',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaInlineObjectOracle.java')]
     tested = base.source_hashes(sources)
     inputs, count = make_input(build)
     classes, dependencies, _ = harness.compile_oracle(
@@ -49,7 +49,7 @@ def main():
                      [inputs, build / 'client.txt'], 'client')
     # Text geometry needs neither an audio device nor controller system libraries.
     harness.run_logged(['cargo', 'build', '--locked', '--no-default-features',
-                        '-p', 'sunrise-client-lib', '--example', 'client_probe'], build, 'compile-rust')
+                        '-p', 'sunset-client-lib', '--example', 'client_probe'], build, 'compile-rust')
     harness.run_logged([lab.cargo_target() / 'debug/examples/client_probe', 'inline_object_fixture',
                         inputs, build / 'rust.txt'], build, 'rust')
     matched = base.compare(build / 'client.txt', build / 'rust.txt')

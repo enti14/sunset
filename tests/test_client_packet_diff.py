@@ -57,39 +57,39 @@ class ClientPacketDiffTests(unittest.TestCase):
         late = [tick(), tick(), tick(('player_input', {'keys': ['forward']}), move(0.6)), tick(move(0.8)),
                 tick(move(1.0))]
         rep = diff.report([run('vanilla-1', walk), run('vanilla-2', late)],
-                          [run('sunrise-1', late), run('sunrise-2', walk)])
+                          [run('sunset-1', late), run('sunset-2', walk)])
         self.assertEqual(rep['findings'], [])
         self.assertFalse(rep['strict']['bit_exact'], 'the strict verdict still lists the tick it moved by')
         self.assertEqual([d['runs'] for d in rep['strict']['differences']],
-                         [['vanilla-1', 'sunrise-1'], ['vanilla-2', 'sunrise-2']])
+                         [['vanilla-1', 'sunset-1'], ['vanilla-2', 'sunset-2']])
 
     def test_strict_compares_every_field_unrounded_and_passes_only_identical_runs(self):
         same = [tick(move(0.6, 10.0))]
-        rep = diff.report([run('vanilla-1', same)], [run('sunrise-1', same)])
+        rep = diff.report([run('vanilla-1', same)], [run('sunset-1', same)])
         self.assertTrue(rep['strict']['bit_exact'])
-        rep = diff.report([run('vanilla-1', same)], [run('sunrise-1', [tick(move(0.6, 10.0000001))])])
+        rep = diff.report([run('vanilla-1', same)], [run('sunset-1', [tick(move(0.6, 10.0000001))])])
         self.assertFalse(rep['strict']['bit_exact'])
         self.assertEqual(rep['strict']['differences'][0]['changed'], 2)
 
     def test_runs_that_played_something_else_are_problems(self):
         same = [tick(move(0.6))]
-        rep = diff.report([run('vanilla-1', same)], [run('sunrise-1', same, recording='other')])
+        rep = diff.report([run('vanilla-1', same)], [run('sunset-1', same, recording='other')])
         self.assertEqual([p['kind'] for p in rep['strict']['problems']], ['manifests_differ'])
         self.assertFalse(rep['strict']['bit_exact'])
 
     def test_a_tick_shape_only_one_client_sends_in_every_run_is_a_finding(self):
         vanilla = [tick(('swing', {'raw': '00'}), ('attack', {'entity': 'e1'}))]
-        sunrise = [tick(('attack', {'entity': 'e1'}), ('swing', {'raw': '00'}))]
+        sunset = [tick(('attack', {'entity': 'e1'}), ('swing', {'raw': '00'}))]
         rep = diff.report([run('vanilla-1', vanilla), run('vanilla-2', vanilla)],
-                          [run('sunrise-1', sunrise), run('sunrise-2', sunrise)])
-        self.assertIn(('shapes', 'only_sunrise'), kinds(rep))
+                          [run('sunset-1', sunset), run('sunset-2', sunset)])
+        self.assertIn(('shapes', 'only_sunset'), kinds(rep))
         self.assertIn(('shapes', 'only_vanilla'), kinds(rep))
 
     def test_a_difference_one_run_lacks_is_noise(self):
         vanilla = [tick(move(1.0))]
         odd = [tick(move(1.0)), tick(('swing', {'raw': '00'}))]
         rep = diff.report([run('vanilla-1', vanilla), run('vanilla-2', vanilla)],
-                          [run('sunrise-1', odd), run('sunrise-2', vanilla)])
+                          [run('sunset-1', odd), run('sunset-2', vanilla)])
         self.assertEqual(rep['findings'], [])
 
     def test_block_sequences_compare_as_steps_not_absolute_numbers(self):
@@ -98,20 +98,20 @@ class ClientPacketDiffTests(unittest.TestCase):
                     tick(('player_action', {'action': 2, 'pos': [0, 101, 2], 'direction': 2,
                                             'sequence': first + 1}))]
         rep = diff.report([run('vanilla-1', digs(4)), run('vanilla-2', digs(9))],
-                          [run('sunrise-1', digs(1)), run('sunrise-2', digs(30))])
+                          [run('sunset-1', digs(1)), run('sunset-2', digs(30))])
         self.assertEqual(rep['findings'], [])
 
     def test_an_end_yaw_outside_the_other_clients_range_is_a_finding(self):
         rep = diff.report([run('vanilla-1', [tick(move(0, 0.0)), tick(move(0, 59.7))])] * 2,
-                          [run('sunrise-1', [tick(move(0, 0.0)), tick(move(0, 119.7))])] * 2)
+                          [run('sunset-1', [tick(move(0, 0.0)), tick(move(0, 119.7))])] * 2)
         ends = [f for f in rep['findings'] if f['kind'] == 'end_yaw']
         self.assertEqual(ends[0]['vanilla'], [59.7, 59.7])
-        self.assertEqual(ends[0]['sunrise'], [119.7, 119.7])
+        self.assertEqual(ends[0]['sunset'], [119.7, 119.7])
 
 
 class StrictTests(unittest.TestCase):
     def strict(self, a, b):
-        return diff.report([run('vanilla-1', a)], [run('sunrise-1', b)])['strict']
+        return diff.report([run('vanilla-1', a)], [run('sunset-1', b)])['strict']
 
     def test_bytes_the_decoder_hides_still_differ(self):
         decoded = ('attack', {'entity': 'e1'})
@@ -139,7 +139,7 @@ class StrictTests(unittest.TestCase):
     def test_runs_pair_by_number_and_a_pending_keep_alive_is_a_note(self):
         same = [tick(move(0.6))]
         rep = diff.report([run('vanilla-1', same), run('vanilla-2', same)],
-                          [run('sunrise-2', same, keep_alive=[{'kind': 'keep_alive_pending', 'id': '07'}])])
+                          [run('sunset-2', same, keep_alive=[{'kind': 'keep_alive_pending', 'id': '07'}])])
         self.assertEqual([p['kind'] for p in rep['strict']['problems']], ['unpaired'])
         self.assertEqual([n['kind'] for n in rep['strict']['notes']], ['keep_alive_pending'])
 
@@ -147,7 +147,7 @@ class StrictTests(unittest.TestCase):
         same = [tick(move(0.6))]
         played = [{'route': 'walk', 'mark': 1, 'end_tick': 1, 'fixture': {'mode': '0'}}]
         other = [dict(played[0], fixture={'mode': '1'})]
-        rep = diff.report([run('vanilla-1', same, played=played)], [run('sunrise-1', same, played=other)])
+        rep = diff.report([run('vanilla-1', same, played=played)], [run('sunset-1', same, played=other)])
         self.assertEqual([p['kind'] for p in rep['strict']['problems']], ['fixture_differs'])
 
 
@@ -162,10 +162,10 @@ class StrictExitTests(unittest.TestCase):
         played = [{'route': 'walk', 'mark': 1, 'end_tick': 1, 'fixture': {}}]
         (run / 'run.json').write_text(json.dumps(dict(MANIFEST, played=played, **manifest)))
 
-    def strict_exit(self, sunrise_swing, **sunrise_manifest):
+    def strict_exit(self, sunset_swing, **sunset_manifest):
         with tempfile.TemporaryDirectory() as tmp:
             self.write_run(Path(tmp), 'vanilla-1', '00')
-            self.write_run(Path(tmp), 'sunrise-1', sunrise_swing, **sunrise_manifest)
+            self.write_run(Path(tmp), 'sunset-1', sunset_swing, **sunset_manifest)
             with mock.patch.object(sys, 'argv', ['client_packet_diff.py', tmp, '--strict']), \
                     mock.patch('builtins.print'):
                 try:
@@ -187,7 +187,7 @@ class RunFolderTests(unittest.TestCase):
                 with self.subTest(label), self.assertRaises(ValueError):
                     parity_runs.run_folder(tmp, 'vanilla', 1, label or '..')
             first = parity_runs.run_folder(tmp, 'vanilla', 1, 'x')
-            other = parity_runs.run_folder(tmp, 'sunrise', 1, 'x')
+            other = parity_runs.run_folder(tmp, 'sunset', 1, 'x')
             self.assertNotEqual(first, other, 'two clients of one label keep their own folders')
             self.assertEqual(first.parent, Path(tmp))
             with self.assertRaises(FileExistsError):

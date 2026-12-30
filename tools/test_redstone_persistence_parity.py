@@ -23,22 +23,22 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     build = lab.ROOT / '.local/redstone-persistence-parity'
     build.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaRedstonePersistenceOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaRedstonePersistenceOracle.java'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', dependencies, '-d', str(build), str(oracle),
                     str(oracle.with_name('ParityData.java'))], check=True, timeout=120)
     reference = build / 'vanilla.txt'
     subprocess.run(['java', '-Xmx512M', '-cp', str(build) + os.pathsep + dependencies,
-                    'dev.sunriselab.parity.VanillaRedstonePersistenceOracle', str(reference)],
+                    'dev.sunsetlab.parity.VanillaRedstonePersistenceOracle', str(reference)],
                    cwd=build, check=True, timeout=120)
     if args.java_only:
         print(reference.read_text())
         return
-    resources = (args.resources or lab.LOCAL / 'sunrise-client' / lock['minecraft']['version']).resolve()
-    env = lab.game_env(SUNRISE_TEST_RESOURCES=resources, SUNRISE_PERSISTENCE_ORACLE=reference)
+    resources = (args.resources or lab.LOCAL / 'sunset-client' / lock['minecraft']['version']).resolve()
+    env = lab.game_env(SUNSET_TEST_RESOURCES=resources, SUNSET_PERSISTENCE_ORACLE=reference)
     executables = [lab.parity_fixtures()]
-    with tempfile.TemporaryDirectory(prefix='sunrise-redstone-persistence-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-redstone-persistence-') as scratch:
         result = subprocess.run([executables[0], 'cut_layout::game::server_side::persist::tests::comparator_and_hopper_live_state_survives_chunk_reload',
                                  '--ignored', '--exact', '--nocapture'], cwd=scratch, env=env,
                                 capture_output=True, text=True, timeout=180)

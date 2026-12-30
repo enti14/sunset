@@ -3,10 +3,10 @@
 
 Reads the string literals of shipped Rust (every crate tools/layers.json doesn't call a tool),
 without tests, examples or #[cfg(test)] modules, and finds the hosts in them: a URL's host anywhere in a string,
-or a whole string that is a host name (`play.playsunrise.net`, `stun.l.google.com:19302`). Placeholders
+or a whole string that is a host name (`play.sunset.nureinfach.net`, `stun.l.google.com:19302`). Placeholders
 (`example.com`, `*.test`, `*.invalid`, `localhost`) and loopback, private and documentation IPs are skipped.
 tools/addresses.json says where each host may be:
-- `homes`: the files that hold the Sunrise layer's addresses; anything goes there;
+- `homes`: the files that hold the Sunset layer's addresses; anything goes there;
 - `vanilla`: the endpoints vanilla itself contacts; allowed anywhere;
 - `not_addresses`: strings that look like hosts but are not contacted (a suffix matcher, a translation key);
 - `renamed_hosts`: a host's old name to its new one, so renaming a domain doesn't count as adding a host;
@@ -242,7 +242,7 @@ def check(config, found, base=None):
             used.add((rel, host))
             continue
         problems.append(f"{rel}: {host} is a built-in address outside the address list. A vanilla endpoint goes in "
-                        f"'vanilla', anything else in the Sunrise layer's address home ({DOC})")
+                        f"'vanilla', anything else in the Sunset layer's address home ({DOC})")
     if base is not None:
         renamed = config.get("renamed_hosts", {})
         before = {(rel, renamed.get(host, host)) for rel, host in

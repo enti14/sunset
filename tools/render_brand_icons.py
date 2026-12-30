@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Sunrise's app icon (docs/media/brand/icon.svg, the website's 16-unit pixel-art sunrise) into every icon
+"""Render Sunset's app icon (docs/media/brand/icon.svg, the website's 16-unit pixel-art sunset) into every icon
 file the launcher, the game and the packages use, with no dependency beyond Python.
 
 The master is drawn on whole units of a 16 grid with crispEdges, so each output pixel takes the colour of the shape
@@ -138,21 +138,23 @@ def main():
     # Apple's grid: the tile is 13/16 of the canvas (832 of 1024), centred, so it sits with other Mac icons.
     mac = {size: png(render(svg, size, tile=size * 13 // 16)) for size in (128, 256, 512, 1024)}
     for size in SIZES:
-        (ICONS / f'hicolor/{size}x{size}/apps/sunrise.png').write_bytes(at[size])
-    shutil.copyfile(MASTER, ICONS / 'hicolor/scalable/apps/sunrise.svg')
+        (ICONS / f'hicolor/{size}x{size}/apps/sunset.png').write_bytes(at[size])
+    shutil.copyfile(MASTER, ICONS / 'hicolor/scalable/apps/sunset.svg')
     windows = ico([(size, at[size]) for size in (16, 24, 32, 48, 64, 256)])
     mac_icns = icns([(b'ic07', mac[128]), (b'ic08', mac[256]), (b'ic09', mac[512]), (b'ic10', mac[1024])])
-    (ICONS / 'sunrise.ico').write_bytes(windows)
-    (ICONS / 'sunrise.icns').write_bytes(mac_icns)
+    (ICONS / 'sunset.ico').write_bytes(windows)
+    (ICONS / 'sunset.icns').write_bytes(mac_icns)
     (BRAND / 'icon-1024.png').write_bytes(at[1024])
     (BRAND / 'icon-macos-1024.png').write_bytes(mac[1024])
     (BRAND / 'web/favicon-32.png').write_bytes(at[32])
     (BRAND / 'web/apple-touch-icon.png').write_bytes(png(render(svg, 180)))
     shutil.copyfile(MASTER, BRAND / 'web/favicon.svg')
+    # The GitHub avatar, from the full-bleed avatar master.
+    (BRAND / 'social/github-avatar-500.png').write_bytes(png(render((BRAND / 'avatar.svg').read_text(), 500)))
     (ROOT / 'docs/media/icon-256.png').write_bytes(at[256])
-    (ROOT / 'crates/sunrise-theme/icons/sunrise-64.png').write_bytes(at[64])
+    (ROOT / 'crates/sunset-theme/icons/sunset-64.png').write_bytes(at[64])
     # The game's inline text sprite, on its 8 px text grid.
-    (ROOT / 'crates/sunrise-client/assets/sunrise/textures/gui/mark.png').write_bytes(png(render(svg, 8)))
+    (ROOT / 'crates/sunset-client/assets/sunset/textures/gui/mark.png').write_bytes(png(render(svg, 8)))
 
 
 if __name__ == '__main__':

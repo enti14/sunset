@@ -5,7 +5,7 @@ This is a conservative token-based source audit, not a Rust type checker. It sca
 all source files (including generator export fragments and cfg-gated code), follows
 use aliases, and checks public declarations and catalog signatures. Cargo then
 proves type correctness. Private implementation bodies are not public signatures.
-The only engine-owned vocabulary permitted is the explicit sunrise-core leaf list
+The only engine-owned vocabulary permitted is the explicit sunset-core leaf list
 below. Additions require a reason, not a wildcard or a whole-file exemption.
 """
 from __future__ import annotations
@@ -20,15 +20,15 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 ENGINE = {
-    "sunrise_world", "sunrise_client", "sunrise_client_lib",
-    "sunrise_game_data", "sunrise_client_render", "sunrise_items",
-    "sunrise_assets", "sunrise_mod_package", "sunrise_mods", "sunrise_core",
+    "sunset_world", "sunset_client", "sunset_client_lib",
+    "sunset_game_data", "sunset_client_render", "sunset_items",
+    "sunset_assets", "sunset_mod_package", "sunset_mods", "sunset_core",
     # The gameplay split (#6527): the server, client and shared halves of the game.
-    "sunrise_gameplay", "sunrise_client_gameplay", "sunrise_gameplay_common",
+    "sunset_gameplay", "sunset_client_gameplay", "sunset_gameplay_common",
 }
 # Shared Minecraft vocabulary: plain, engine-independent values, parity RNG,
 # and the JSON/NBT format converter (JavaString is the key and string type of
-# nbt::Compound and nbt::Tag, a plain UTF-16 vector). Never allow all of sunrise-core.
+# nbt::Compound and nbt::Tag, a plain UTF-16 vector). Never allow all of sunset-core.
 LEAVES = {
     "arm_pose::ArmPose", "game_mode::GameMode", "geometry::Direction",
     "position::BlockPos", "position::ChunkPos", "random::LegacyRandom",
@@ -185,7 +185,7 @@ def source_findings(path: Path, source: str):
                 continue
             if parts[0] in ENGINE:
                 leaf = "::".join(parts[1:])
-                if parts[0] != "sunrise_core" or leaf not in LEAVES:
+                if parts[0] != "sunset_core" or leaf not in LEAVES:
                     findings.append(Finding(str(path), token.line, "engine-type", "::".join(parts)))
             if parts[0] == "serde_json":
                 allowed = path.name == "serde_json.rs" and path.parent.name == "exports"
@@ -275,7 +275,7 @@ def check(crate: Path):
                 for alias, spec in value.items():
                     package = spec.get("package", alias) if isinstance(spec, dict) else alias
                     normalized = package.replace("-", "_")
-                    if normalized in ENGINE and normalized != "sunrise_core":
+                    if normalized in ENGINE and normalized != "sunset_core":
                         findings.append(Finding(str(manifest_path), 1, "engine-dependency", package))
             elif isinstance(value, dict):
                 dependencies(value)
@@ -288,12 +288,12 @@ def check(crate: Path):
 
 
 def vocab_output(path: Path) -> bool:
-    """Whether `path` is in sunrise-mod-vocab's build script output: `build/sunrise-mod-vocab-<hash>/out`, or
-    `build/sunrise-mod-vocab/<hash>/out` in the layout newer Cargo writes (Starling: its `checks` builds with
+    """Whether `path` is in sunset-mod-vocab's build script output: `build/sunset-mod-vocab-<hash>/out`, or
+    `build/sunset-mod-vocab/<hash>/out` in the layout newer Cargo writes (Sunset: its `checks` builds with
     `+stable`, which found none in the old layout's place)."""
     build = path.parent.parent
-    return bool(re.fullmatch(r"sunrise-mod-vocab-[0-9a-f]+", build.name)) or (
-        bool(re.fullmatch(r"[0-9a-f]+", build.name)) and build.parent.name == "sunrise-mod-vocab")
+    return bool(re.fullmatch(r"sunset-mod-vocab-[0-9a-f]+", build.name)) or (
+        bool(re.fullmatch(r"[0-9a-f]+", build.name)) and build.parent.name == "sunset-mod-vocab")
 
 
 def generated_findings(target: Path):
@@ -303,14 +303,14 @@ def generated_findings(target: Path):
     from generation. Checking only the catalog would miss those public types.
     Cargo must run first; callers may not silently skip missing build output.
     """
-    # Cargo's build folder: `build/sunrise-mod-vocab-<hash>/out`, or `build/sunrise-mod-vocab/<hash>/out` in the
+    # Cargo's build folder: `build/sunset-mod-vocab-<hash>/out`, or `build/sunset-mod-vocab/<hash>/out` in the
     # layout newer Cargo uses.
     candidates = [p for p in target.rglob("mod_api_generated.rs")
-                  if re.fullmatch(r"sunrise-mod-vocab-[0-9a-f]+", p.parent.parent.name)
-                  or (p.parent.parent.parent.name == "sunrise-mod-vocab"
+                  if re.fullmatch(r"sunset-mod-vocab-[0-9a-f]+", p.parent.parent.name)
+                  or (p.parent.parent.parent.name == "sunset-mod-vocab"
                       and re.fullmatch(r"[0-9a-f]+", p.parent.parent.name))]
     if not candidates:
-        return [Finding(str(target), 1, "missing-generated", "build sunrise-mod-vocab before the full boundary audit")]
+        return [Finding(str(target), 1, "missing-generated", "build sunset-mod-vocab before the full boundary audit")]
     newest = max(candidates, key=lambda p: p.stat().st_mtime_ns)
     findings = []
     for name in ("mod_api_generated.rs", "mod_api_generated_host.rs"):
@@ -323,19 +323,19 @@ def generated_findings(target: Path):
 
 
 NEGATIVE = '''
-use sunrise_items::items::ItemStack as Borrowed;
-pub use sunrise_world::fluid::FluidState as Innocent;
-pub use sunrise_game_data::text::*;
+use sunset_items::items::ItemStack as Borrowed;
+pub use sunset_world::fluid::FluidState as Innocent;
+pub use sunset_game_data::text::*;
 pub fn stack() -> Borrowed { todo!() }
 pub fn json() -> serde_json::Value { todo!() }
-pub mod __private { pub use sunrise_world::fluid::FluidState; }
+pub mod __private { pub use sunset_world::fluid::FluidState; }
 pub use crate::__private::FluidState as Public;
-pub fn server() -> sunrise_gameplay::game::ServerGame { todo!() }
-pub fn client() -> sunrise_client_gameplay::game::ClientGame { todo!() }
-pub fn common() -> sunrise_gameplay_common::game::CommonGame { todo!() }
+pub fn server() -> sunset_gameplay::game::ServerGame { todo!() }
+pub fn client() -> sunset_client_gameplay::game::ClientGame { todo!() }
+pub fn common() -> sunset_gameplay_common::game::CommonGame { todo!() }
 '''
 # Every engine package the probe's manifest depends on, each by a name the audit must see through.
-NEGATIVE_DEPENDENCIES = {"sunrise-world", "sunrise-gameplay", "sunrise-client-gameplay", "sunrise-gameplay-common"}
+NEGATIVE_DEPENDENCIES = {"sunset-world", "sunset-gameplay", "sunset-client-gameplay", "sunset-gameplay-common"}
 
 
 def negative_control():
@@ -344,10 +344,10 @@ def negative_control():
         crate = Path(directory)
         (crate / "src/exports").mkdir(parents=True)
         (crate / "Cargo.toml").write_text(
-            '[dependencies]\nrenamed = { package = "sunrise-world", version = "1" }\n'
-            'sunrise-gameplay = "1"\n'
-            '[dev-dependencies]\nsunrise-client-gameplay = "1"\n'
-            '[build-dependencies]\ncommon = { package = "sunrise-gameplay-common", version = "1" }\n'
+            '[dependencies]\nrenamed = { package = "sunset-world", version = "1" }\n'
+            'sunset-gameplay = "1"\n'
+            '[dev-dependencies]\nsunset-client-gameplay = "1"\n'
+            '[build-dependencies]\ncommon = { package = "sunset-gameplay-common", version = "1" }\n'
         )
         (crate / "src/exports/probe.rs").write_text(NEGATIVE)
         found = check(crate)
@@ -360,7 +360,7 @@ def negative_control():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--crate", type=Path, default=ROOT / "crates/sunrise-mod-api")
+    parser.add_argument("--crate", type=Path, default=ROOT / "crates/sunset-mod-api")
     parser.add_argument("--source-only", action="store_true", help="early pre-build dependency/source gate only")
     parser.add_argument("--generated-root", type=Path, default=Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")))
     args = parser.parse_args()

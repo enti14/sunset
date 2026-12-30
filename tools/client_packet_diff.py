@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compares the serverbound packets of two clients' runs (tools/client_packet_parity.py) route by route.
 
-  client_packet_diff.py .local/packet-parity/runs                    # vanilla-N against sunrise-N
-  client_packet_diff.py RUNS --a vanilla --b sunrise --json report.json
+  client_packet_diff.py .local/packet-parity/runs                    # vanilla-N against sunset-N
+  client_packet_diff.py RUNS --a vanilla --b sunset --json report.json
   client_packet_diff.py RUNS --strict                                # exit 1 unless bit for bit
 
 The verdict is `strict`: run N of one client against run N of the other (by the manifest's run number), every
@@ -55,7 +55,7 @@ MANIFEST_KEYS = ("recording", "settings", "course", "routes", "server_jar")
 # Serverbound packets whose payload is an id the server picked: checked by keep_alive_problems, not as rows.
 SERVER_IDS = {"keep_alive", "pong"}
 # Schema header for recorded vanilla 26.3 X11 mouse-look witnesses.
-LOOK_WITNESS_FORMAT = {"format": "sunrise-x11-mouse-look-witness", "version": 1, "minecraft": "26.3"}
+LOOK_WITNESS_FORMAT = {"format": "sunset-x11-mouse-look-witness", "version": 1, "minecraft": "26.3"}
 # Focused 26.3 X11 mouse-look routes compared in raw IEEE-754 float bits.
 DEFAULT_LOOK_ROUTES = ("look_x", "look_y", "look_counts", "regrab")
 
@@ -209,7 +209,7 @@ def expectation_problems(run, cut):
 
 
 def runs_of(folder, client, indices=None):
-    """Every run folder of `client` (a prefix: `vanilla`, `x-sunrise`), in number order, with what it played and the
+    """Every run folder of `client` (a prefix: `vanilla`, `x-sunset`), in number order, with what it played and the
     problems that keep it out; only the run numbers in `indices` when given."""
     out = []
     numbered = [(run_number(p, client), p) for p in folder.glob(f"{client}-*")]
@@ -251,7 +251,7 @@ def rows(ticks):
     return out
 
 
-def strict(a, b, names=("vanilla", "sunrise")):
+def strict(a, b, names=("vanilla", "sunset")):
     """Run N against run N, packet for packet; every problem and every difference, and whether there are none."""
     problems, differences = [], []
     for runs, name in ((a, names[0]), (b, names[1])):
@@ -373,7 +373,7 @@ def compare_actions(a, b, route, names):
     return [{"route": route, "kind": "actions", names[0]: list(x), names[1]: list(y)} for x, y in sorted(seen or [])]
 
 
-def report(a, b, names=("vanilla", "sunrise")):
+def report(a, b, names=("vanilla", "sunset")):
     verdict = strict(a, b, names)
     a, b = [r for r in a if r["routes"]], [r for r in b if r["routes"]]
     routes = [r for r in a[0]["routes"] if all(r in run["routes"] for run in a + b)] if a and b else []
@@ -387,7 +387,7 @@ def report(a, b, names=("vanilla", "sunrise")):
             "routes": routes, "findings": findings}
 
 
-def report_runs(folder, names=("vanilla", "sunrise"), indices=None):
+def report_runs(folder, names=("vanilla", "sunset"), indices=None):
     return report(runs_of(Path(folder), names[0], indices), runs_of(Path(folder), names[1], indices), names)
 
 
@@ -589,7 +589,7 @@ def _collect_run_problems(run_sets):
     return problems, notes
 
 
-def compare_look_runs(a, b, routes=DEFAULT_LOOK_ROUTES, names=("vanilla", "sunrise")):
+def compare_look_runs(a, b, routes=DEFAULT_LOOK_ROUTES, names=("vanilla", "sunset")):
     """Bit-exact 26.3 rotation and look-dependent action comparison across paired runs of two clients."""
     routes = list(routes)
     problems, notes = _collect_run_problems(((a, names[0]), (b, names[1])))
@@ -678,7 +678,7 @@ def build_look_witness(vanilla_runs, routes=DEFAULT_LOOK_ROUTES, recording_path=
     }
 
 
-def compare_look_against_witness(runs, witness, client_name="sunrise"):
+def compare_look_against_witness(runs, witness, client_name="sunset"):
     """Bit-exact comparison of captured client runs against a recorded vanilla 26.3 X11 mouse-look witness."""
     problems, notes = _collect_run_problems(((runs, client_name),))
     if {k: witness.get(k) for k in LOOK_WITNESS_FORMAT} != LOOK_WITNESS_FORMAT:
@@ -749,7 +749,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("runs", type=Path)
     parser.add_argument("--a", default="vanilla")
-    parser.add_argument("--b", default="sunrise")
+    parser.add_argument("--b", default="sunset")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--strict", action="store_true", help="exit 1 unless every packet of every route matches")
     parser.add_argument("--look", action="store_true",

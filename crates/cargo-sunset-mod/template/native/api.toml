@@ -1,0 +1,9 @@
+[package]
+name = "mod-{id}"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# The pinned SDK's API crate, fetched into .sunset/sdk/ by any `cargo sunset-mod` command. Any other
+# registry dependency is pinned in Cargo.lock by `cargo sunset-mod build`.
+sunset-mod-api = { path = ".sunset/sdk/api/crates/sunset-mod-api" }

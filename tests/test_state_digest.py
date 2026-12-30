@@ -131,7 +131,7 @@ class LaunchTests(unittest.TestCase):
 
     def test_bots_are_admitted_after_two_configuration_ticks(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(state_digest_players.subprocess, 'Popen') as spawn:
-            bots = state_digest_players.Bots('sunrise-bots', 25565, Path(temp))
+            bots = state_digest_players.Bots('sunset-bots', 25565, Path(temp))
             server = Mock(lines=[])
             bots.join(server, 'Alice')
         self.assertIn('--scene-ticks', spawn.call_args.args[0])

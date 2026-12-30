@@ -1,0 +1,13 @@
+id = "sunset_inventory"
+name = "Sunset Inventory"
+version = "0.1.0"
+description = "Mouse Tweaks-style inventory dragging, scroll-wheel transfers, and inventory sorting."
+authors = ["The Sunset contributors"]
+license = "PolyForm Shield 1.0.0"
+side = "client"
+builtin = true
+default_enabled = false
+legacy_enabled_from = [
+    { file = "sunset-extras.txt", key = "mouseTweaks" },
+    { file = "sunset-extras.txt", key = "sort" },
+]

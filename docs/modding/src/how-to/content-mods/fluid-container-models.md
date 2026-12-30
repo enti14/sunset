@@ -39,7 +39,7 @@ struct Canister {
     oil: FluidKey,
 }
 
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl ItemPart for Canister {
     fn contained_fluid(&self, _: &dyn ClientHost, event: &mut ContainedFluidEvent<'_>) {
         // Read the stack's own component, written when the canister was filled.
@@ -56,7 +56,7 @@ impl ItemPart for Canister {
 }
 
 struct MyMod;
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let part = Canister {
@@ -70,7 +70,7 @@ impl Hooks for MyMod {
 ```
 
 - The answer is a fluid, never a sprite or a colour: the model draws the fluid's own still sprite and item tint, as
-  for a water bucket. A mod fluid needs a look (`data/<mod>/sunrise/fluid/<name>.json`) to draw in an item.
+  for a water bucket. A mod fluid needs a look (`data/<mod>/sunset/fluid/<name>.json`) to draw in an item.
   To supply model sprites for a fluid that has a look, call `event.register(model)` with a `FluidModel` in
   `Hooks::register_fluid_models`. The client collects those declarations at startup and again before
   each resource reload's bake. A model alone does not supply a look: a registered fluid with no look

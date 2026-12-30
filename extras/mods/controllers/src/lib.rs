@@ -1,4 +1,4 @@
-//! Sunrise Controllers — built-in typed-API client mod (`sunrise_controllers`).
+//! Sunset Controllers — built-in typed-API client mod (`sunset_controllers`).
 //!
 //! Owns every part of controller support cleanly outside engine crates:
 //! - gilrs hardware polling, SDL/HID layout fallbacks, DualSense rumble / adaptive triggers /
@@ -9,11 +9,11 @@
 //! - gameplay and inventory button guide (`gameplay_guide`, `guide`)
 //! - focus & pointer menu navigation, magnetic snapping, direct crafting, action glyphs via
 //!   `ScreenWidgets::set_message`, and on-screen keyboard (`menu`, `snap`, `craft`, `actions`, `osk`)
-//! - controller settings & radial page editor (`settings_ui`) on `ModScreen("sunrise_controllers")`
+//! - controller settings & radial page editor (`settings_ui`) on `ModScreen("sunset_controllers")`
 //! - connect/disconnect notice (`controller_notice`), button glyphs (`pad_glyph`), and cursor
 //!   (`pad_cursor`)
 //!
-//! Can be toggled at launch via `mod.sunrise_controllers:false` in `sunrise-mods.txt` with zero
+//! Can be toggled at launch via `mod.sunset_controllers:false` in `sunset-mods.txt` with zero
 //! rebuild on both static and dylib game binaries.
 
 pub mod actions;
@@ -65,13 +65,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-/// Built-in mod identifier (matches `id` in `sunrise-mod.toml`).
-pub const MOD_ID: &str = "sunrise_controllers";
-/// Embedded `sunrise-mod.toml` — the single source of truth for `id`, `version`, `side`, and
-/// `default_enabled` passed to `sunrise_game::BuiltInMod`.
-pub const MANIFEST_TOML: &str = include_str!("../sunrise-mod.toml");
+/// Built-in mod identifier (matches `id` in `sunset-mod.toml`).
+pub const MOD_ID: &str = "sunset_controllers";
+/// Embedded `sunset-mod.toml` — the single source of truth for `id`, `version`, `side`, and
+/// `default_enabled` passed to `sunset_game::BuiltInMod`.
+pub const MANIFEST_TOML: &str = include_str!("../sunset-mod.toml");
 
-/// Active while `sunrise_controllers` itself is injecting synthetic input into `ClientHost`,
+/// Active while `sunset_controllers` itself is injecting synthetic input into `ClientHost`,
 /// so input hooks never yield to our own synthetic events and never need to touch `RUNTIME`.
 pub(crate) static INJECTING: AtomicBool = AtomicBool::new(false);
 
@@ -324,15 +324,15 @@ impl RuntimeState {
         }
         let notice = match change {
             Connection::Connected(family) => Notice::new(
-                canvas_kit::tr(host, "sunrise.controller.notice.controller_connected"),
-                canvas_kit::tr(host, "sunrise.pad.notice.connected.press"),
+                canvas_kit::tr(host, "sunset.controller.notice.controller_connected"),
+                canvas_kit::tr(host, "sunset.pad.notice.connected.press"),
             )
             .with_glyph(Glyph::menu(MenuJob::Confirm, Glyphs::of(settings, family))),
             Connection::Disconnected { .. } => Notice::new(
-                canvas_kit::tr(host, "sunrise.controller.notice.controller_disconnected"),
+                canvas_kit::tr(host, "sunset.controller.notice.controller_disconnected"),
                 canvas_kit::tr(
                     host,
-                    "sunrise.controller.notice.controller_disconnected.hint",
+                    "sunset.controller.notice.controller_disconnected.hint",
                 ),
             ),
         };
@@ -756,7 +756,7 @@ impl RuntimeState {
         down: bool,
     ) {
         let Some(route) = gamepad::route(action) else {
-            log::warn!("Sunrise Controllers: action {action} has no route");
+            log::warn!("Sunset Controllers: action {action} has no route");
             return;
         };
         match route {
@@ -992,11 +992,11 @@ impl RuntimeState {
     }
 }
 
-/// The `sunrise_controllers` built-in mod hooks implementation.
+/// The `sunset_controllers` built-in mod hooks implementation.
 #[derive(Default)]
 pub struct Controllers;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for Controllers {
     fn register(&self, registrar: &mut dyn Registrar, _context: &RegistrationContext) {
         let _ = registrar.register_config_screen(Arc::new(|_host: &dyn ClientHost| {
@@ -1016,9 +1016,9 @@ impl mod_api::Hooks for Controllers {
             sh.config_dir = Some(dir);
             sh.loaded = true;
         }
-        // Starling: on a phone the mod plays its controllers, not the game's own pad.
+        // Sunset: on a phone the mod plays its controllers, not the game's own pad.
         if cfg!(target_os = "android") {
-            hardware::starling::claim();
+            hardware::sunset::claim();
         }
     }
 
@@ -1138,7 +1138,7 @@ impl mod_api::Hooks for Controllers {
         if let Ok(mut actions) = ACTIONS.lock() {
             actions.clear();
         }
-        // Starling: a phone's Controls page has its own Controller Settings row (options_ui).
+        // Sunset: a phone's Controls page has its own Controller Settings row (options_ui).
         if event.screen.id == "options" && !cfg!(target_os = "android") {
             SettingsUi::mount_controls_button(host, event.screen.rect, event.widgets);
         } else if event.screen.mod_screen == Some(MOD_ID) {
@@ -1492,7 +1492,7 @@ impl mod_api::Hooks for Controllers {
 /// `MovementTutorialStepInstance.onInput`) see controller movement. The keys are those of the
 /// nearest of their eight directions: a thumb never pushes exactly ahead, and the slightest
 /// slant turned a boat, which steers by the keys, and told a server the player went sideways
-/// (starling#1391, starling#1395).
+/// (sunset#1391, sunset#1395).
 fn apply_pad_move(input: &mut mod_api::MovementInput, [x, z]: [f32; 2]) {
     if input.move_vector == [0.0, 0.0] {
         input.move_vector = [x, z];
@@ -1504,7 +1504,7 @@ fn apply_pad_move(input: &mut mod_api::MovementInput, [x, z]: [f32; 2]) {
     input.key_presses.right |= right;
 }
 
-/// Entry point passed to `sunrise_game::BuiltInMod { hooks: sunrise_controllers::mod_hooks, .. }`.
+/// Entry point passed to `sunset_game::BuiltInMod { hooks: sunset_controllers::mod_hooks, .. }`.
 pub fn mod_hooks() -> Box<dyn mod_api::Hooks> {
     hooks()
 }
@@ -1520,7 +1520,7 @@ mod asset_and_config_tests {
 
     #[test]
     fn all_49_controller_textures_are_packaged_in_builtin_mod() {
-        let tex_dir = pkg_dir().join("assets/sunrise_controllers/textures/gui/controller");
+        let tex_dir = pkg_dir().join("assets/sunset_controllers/textures/gui/controller");
         assert!(
             tex_dir.is_dir(),
             "missing texture dir {}",
@@ -1543,7 +1543,7 @@ mod asset_and_config_tests {
 
     #[test]
     fn all_99_locale_files_are_valid_json_and_have_en_us_keys() {
-        let lang_dir = pkg_dir().join("assets/sunrise_controllers/lang");
+        let lang_dir = pkg_dir().join("assets/sunset_controllers/lang");
         assert!(lang_dir.is_dir(), "missing lang dir {}", lang_dir.display());
         let files: Vec<_> = std::fs::read_dir(&lang_dir)
             .unwrap()
@@ -1564,11 +1564,11 @@ mod asset_and_config_tests {
         let en = std::fs::read_to_string(lang_dir.join("en_us.json")).unwrap();
         let map: serde_json::Map<String, Value> = serde_json::from_str(&en).unwrap();
         for key in [
-            "sunrise.pages.open.controller",
-            "sunrise.pages.controller",
-            "sunrise.controller.notice.controller_connected",
-            "sunrise.controller.guide.break",
-            "sunrise.radial.page.general",
+            "sunset.pages.open.controller",
+            "sunset.pages.controller",
+            "sunset.controller.notice.controller_connected",
+            "sunset.controller.guide.break",
+            "sunset.radial.page.general",
         ] {
             assert!(map.contains_key(key), "missing en_us key {key}");
         }
@@ -1577,7 +1577,7 @@ mod asset_and_config_tests {
     #[test]
     fn config_load_or_migrate_moves_legacy_file_without_overwriting_existing() {
         let tmp = std::env::temp_dir().join(format!(
-            "sunrise-controllers-migrate-{}",
+            "sunset-controllers-migrate-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&tmp);
@@ -1589,7 +1589,7 @@ mod asset_and_config_tests {
         assert!(cfg.join(gamepad::FILE).is_file());
         assert!(!tmp.join(gamepad::FILE).exists());
 
-        // Existing config/sunrise-controller.txt is never overwritten by a legacy file.
+        // Existing config/sunset-controller.txt is never overwritten by a legacy file.
         std::fs::write(tmp.join(gamepad::FILE), "invertY:false\n").unwrap();
         let kept = PadSettings::load_or_migrate(&cfg);
         assert!(kept.invert_y);

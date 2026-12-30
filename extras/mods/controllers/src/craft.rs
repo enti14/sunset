@@ -1,4 +1,4 @@
-//! Crafting a recipe straight into the inventory with a controller (Sunrise's own;
+//! Crafting a recipe straight into the inventory with a controller (Sunset's own;
 //! docs/controllers.md): LT + A crafts once, and with both still held past the repeat delay it
 //! goes on until either is let go, the items run out or the inventory is full.
 //!

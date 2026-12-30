@@ -1,0 +1,5 @@
+manifest:
+refused: sunset-mod.toml: capabilities = [] but the tool writes ["registries"]; delete the capabilities line
+
+icon:
+unavailable

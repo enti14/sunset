@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """What a client announces on joining: every serverbound packet from the handshake through login,
 configuration and the first seconds of play, recorded at a vanilla 26.3 dedicated server's side of
-tools/net_capture.py, for vanilla's own client and for a Sunrise build, and the side-by-side diff.
+tools/net_capture.py, for vanilla's own client and for a Sunset build, and the side-by-side diff.
 
   python3 tools/join_announce.py record vanilla  --out .local/join-announce/vanilla
-  python3 tools/join_announce.py record sunrise  --bin .local/bin/official --out .local/join-announce/official
+  python3 tools/join_announce.py record sunset  --bin .local/bin/official --out .local/join-announce/official
   python3 tools/join_announce.py diff .local/join-announce/vanilla .local/join-announce/official [--md FILE]
 
 `record` writes `capture.jsonl` (the proxy's lines) and `serverbound.json` (the client's packets in order:
-state, id, name, payload hex). `--bin` is a folder holding `sunrise-client` (and `sunrise-ctl` beside it).
-The server has no plugins and signals nothing Sunrise-specific. Games run in fresh temporary folders
-(HOME, SUNRISE_HOME, SUNRISE_LAUNCHER_HOME, XDG_*, no audio); the vanilla client runs on a private Xvfb screen.
-Needs .local (vanilla jars, prepared resources), and for `sunrise` a built sunrise-client and sunrise-ctl.
+state, id, name, payload hex). `--bin` is a folder holding `sunset-client` (and `sunset-ctl` beside it).
+The server has no plugins and signals nothing Sunset-specific. Games run in fresh temporary folders
+(HOME, SUNSET_HOME, SUNSET_LAUNCHER_HOME, XDG_*, no audio); the vanilla client runs on a private Xvfb screen.
+Needs .local (vanilla jars, prepared resources), and for `sunset` a built sunset-client and sunset-ctl.
 
 Outputs (`client.log`, `capture.jsonl`, `serverbound.json`, and `diff` / `--md` tables) are derived from the
 vanilla client: keep every output under `.local/` and never commit, attach, or paste them publicly. Only packet
@@ -44,7 +44,7 @@ PLAY_SECONDS = 5.0
 
 def headless_game(bins, resources, work):
     """server_pack_e2e's Game launched headless with telemetry disabled."""
-    return Game(bins, resources, work, mode='--headless', env={'SUNRISE_TELEMETRY_URL': 'off'},
+    return Game(bins, resources, work, mode='--headless', env={'SUNSET_TELEMETRY_URL': 'off'},
                 log=work / 'home' / 'logs' / 'latest.log')
 
 
@@ -147,7 +147,7 @@ def record(args):
     with contextlib.ExitStack() as stack:
         work = Path(tempfile.mkdtemp(prefix='join-announce-'))
         stack.callback(shutil.rmtree, work, ignore_errors=True)
-        for var, sub in (('SUNRISE_HOME', 'home'), ('SUNRISE_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
+        for var, sub in (('SUNSET_HOME', 'home'), ('SUNSET_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
                          ('XDG_CONFIG_HOME', 'config')):
             (work / 'servers' / sub).mkdir(parents=True)
             os.environ[var] = str(work / 'servers' / sub)
@@ -226,7 +226,7 @@ def diff(args):
     a = json.loads((Path(args.a) / 'serverbound.json').read_text())
     b = json.loads((Path(args.b) / 'serverbound.json').read_text())
     la, lb = packet_lines(a), packet_lines(b)
-    rows = ['| # | vanilla | sunrise |', '|---|---|---|']
+    rows = ['| # | vanilla | sunset |', '|---|---|---|']
     matcher = difflib.SequenceMatcher(None, la, lb, autojunk=False)
     n = 0
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
@@ -248,7 +248,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
     r = sub.add_parser('record')
-    r.add_argument('client', choices=['vanilla', 'sunrise'])
+    r.add_argument('client', choices=['vanilla', 'sunset'])
     r.add_argument('--bin', default=str(lab.cargo_target() / 'fast'))
     r.add_argument('--out', required=True)
     d = sub.add_parser('diff')

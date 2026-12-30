@@ -3,7 +3,7 @@
 # Backs this checkout's .local with tmpfs scratch while the prepared data and build caches stay on disk.
 set -euo pipefail
 
-base=${PARITY_TMPFS_BASE:-/dev/shm/sunrise-parity}
+base=${PARITY_TMPFS_BASE:-/dev/shm/sunset-parity}
 min_gib=${PARITY_TMPFS_MIN_GIB:-4}
 min_mem_gib=${PARITY_TMPFS_MIN_MEM_GIB:-8}
 skip_mount_check=${PARITY_TMPFS_SKIP_MOUNT_CHECK:-0}
@@ -33,7 +33,7 @@ linked() {
 
 persistent_name() {
   case "$1" in
-    parity-target | parity-runner | rea | logs | gate | witness | datafix | state_transcript | network-parity-witness | command-registries | tools | datagen | minecraft | sunrise-client | sunrise-client-*) return 0 ;;
+    parity-target | parity-runner | rea | logs | gate | witness | datafix | state_transcript | network-parity-witness | command-registries | tools | datagen | minecraft | sunset-client | sunset-client-*) return 0 ;;
   esac
   return 1
 }

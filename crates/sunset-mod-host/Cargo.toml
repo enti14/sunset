@@ -1,0 +1,71 @@
+[package]
+name = "sunset-mod-host"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The mod host above the engine: loading, Host implementations, registries and hook dispatch (#2534)"
+
+[dependencies]
+sunset-core = { path = "../sunset-core" }
+mod-render = { package = "sunset-mod-render", path = "../sunset-mod-render", optional = true }
+sunset-client = { path = "../sunset-client", default-features = false }
+sunset-hooks = { path = "../sunset-hooks" }
+
+sunset-mod-package = { path = "../sunset-mod-package", default-features = false, features = ["runtime-process"] }
+mod-api = { package = "sunset-mod-api", path = "../sunset-mod-api" }
+
+log = "0.4"
+libloading = "0.8"
+memchr = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+object = { version = "0.39", default-features = false, features = ["read_core", "std"] }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+object = { version = "0.39", default-features = false, features = ["elf"] }
+
+# Sunset's copy (`[patch.crates-io]`): the game's Android context, handed to each native mod it loads.
+[target.'cfg(target_os = "android")'.dependencies]
+ndk-context = "0.1.1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+object = { version = "0.39", default-features = false, features = ["macho"] }
+
+[target.'cfg(windows)'.dependencies]
+object = { version = "0.39", default-features = false, features = ["pe"] }
+
+[lints]
+workspace = true
+
+[features]
+alloc-count = ["sunset-client/alloc-count"]
+default = ["client", "audio", "sunset-extras"]
+client = ["sunset-client/client", "dep:mod-render"]
+audio = ["client", "sunset-client/audio"]
+sunset-extras = ["sunset-client/sunset-extras"]
+testing = ["sunset-client/testing"]
+friends = ["sunset-client/friends"]
+rng-trace = ["sunset-core/rng-trace", "sunset-client/rng-trace"]
+rng-count = ["sunset-core/rng-count", "sunset-client/rng-count"]
+net-trace = ["sunset-client/net-trace"]
+system-allocator = ["sunset-client/system-allocator"]
+alloc-census = ["sunset-client/alloc-census"]
+windows-segment-heap = ["sunset-client/windows-segment-heap"]
+
+[dev-dependencies]
+serde_json = "1"
+
+[[example]]
+name = "wind_burst_hook_probe"
+required-features = ["client"]
+
+[[example]]
+name = "native_waypoints"
+required-features = ["client"]
+
+[[example]]
+name = "native_gui_overlay_probe"
+required-features = ["client"]

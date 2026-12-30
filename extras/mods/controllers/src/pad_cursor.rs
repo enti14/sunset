@@ -1,14 +1,14 @@
 //! The controller's menu cursor in inventories: a crosshair whose centre is
-//! the point it clicks, shipped in `sunrise_controllers`'s package assets
-//! (overridable by a player's resource pack at `assets/sunrise/textures/gui/controller/crosshair_inv.png`).
+//! the point it clicks, shipped in `sunset_controllers`'s package assets
+//! (overridable by a player's resource pack at `assets/sunset/textures/gui/controller/crosshair_inv.png`).
 
 use mod_api::{GuiBlitRegion, GuiCanvas, GuiDrawError, Identifier};
 
 /// Resource-pack override texture path (checked first so existing packs win).
-pub const OVERRIDE_TEXTURE: (&str, &str) = ("sunrise", "textures/gui/controller/crosshair_inv.png");
+pub const OVERRIDE_TEXTURE: (&str, &str) = ("sunset", "textures/gui/controller/crosshair_inv.png");
 /// Built-in mod package texture path (fallback when no resource pack overrides it).
 pub const PACKAGED_TEXTURE: (&str, &str) = (
-    "sunrise_controllers",
+    "sunset_controllers",
     "textures/gui/controller/crosshair_inv.png",
 );
 /// The size it's drawn at in GUI pixels (an item's); its texture is twice that.
@@ -21,8 +21,8 @@ pub fn origin(at: (f32, f32)) -> (f32, f32) {
 }
 
 /// Draw the crosshair centred on `at` using a resource-pack override at
-/// `sunrise:textures/gui/controller/crosshair_inv.png` when present, falling back to
-/// `sunrise_controllers:textures/gui/controller/crosshair_inv.png` and finally a crisp
+/// `sunset:textures/gui/controller/crosshair_inv.png` when present, falling back to
+/// `sunset_controllers:textures/gui/controller/crosshair_inv.png` and finally a crisp
 /// procedural plus when no texture stack is loaded.
 pub fn draw(canvas: &mut dyn GuiCanvas, at: (f32, f32)) {
     let (left, top) = origin(at);

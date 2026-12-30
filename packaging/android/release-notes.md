@@ -1,15 +1,15 @@
-**Starling 0.9.3: fixes for 0.9.2.**
+**Sunset 0.9.3: fixes for 0.9.2.**
 
 ## Install
 
-- **Already have Starling:** tap **Update** inside the game.
-- **New here, or coming from Horizon Android:** download the APK for your phone below and open it. Almost every phone takes **`starling-0.9.3-arm64-v8a.apk`**. Older 32-bit phones take `armeabi-v7a`, and x86 tablets and emulators take `x86_64` or `x86`.
+- **Already have Sunset:** tap **Update** inside the game.
+- **New here, or coming from Horizon Android:** download the APK for your phone below and open it. Almost every phone takes **`sunset-0.9.3-arm64-v8a.apk`**. Older 32-bit phones take `armeabi-v7a`, and x86 tablets and emulators take `x86_64` or `x86`.
 
 ## What's new in 0.9.3
 
 ### New
 
-- **Native mods update by themselves** to the newest version the store has built for your Starling, with the catalog's automatic updates on. Compile is offered when one moved.
+- **Native mods update by themselves** to the newest version the store has built for your Sunset, with the catalog's automatic updates on. Compile is offered when one moved.
 - **Preparing the game keeps going in the background:** you can leave the app while it gets the game files ready.
 
 ### Controls

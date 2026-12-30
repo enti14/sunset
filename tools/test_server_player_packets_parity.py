@@ -2,7 +2,7 @@
 """Compare authoritative movement, use, interact and spectator packet handling with 26.3.
 
 Vanilla calls the real play listener on a flat GameTestServer with no socket.
-Sunrise feeds equivalent packets through the normal Hub inbox and Game dispatch.
+Sunset feeds equivalent packets through the normal Hub inbox and Game dispatch.
 The packet clock advances deterministically; poses are compared as IEEE bits.
 Recordings stay under .local; the harness prints only case names and verdicts.
 """
@@ -42,20 +42,20 @@ def main():
     vanilla, rust = build / 'vanilla.json', build / 'rust.json'
     for output in (vanilla, rust, build / 'report.json'):
         output.unlink(missing_ok=True)
-    resources = Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
+    resources = Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity' / (ORACLE + '.java')
+    source = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity' / (ORACLE + '.java')
     sources = [Path(__file__), source, lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-client/src/cut_layout/game/network/lan/player_packet_tests.rs']
+               lab.ROOT / 'crates/sunset-client/src/cut_layout/game/network/lan/player_packet_tests.rs']
     hashes = base.source_hashes(sources)
     cp = os.pathsep.join(map(str, (jars['server'], *libraries)))
     oracle_harness.run_logged(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
                                '-cp', cp, '-d', classes, source], build, 'compile-java')
     with tempfile.TemporaryDirectory(dir=build) as scratch:
-        env = lab.game_env(SUNRISE_TEST_RESOURCES=resources, SUNRISE_PLAYER_PACKET_REPORT=rust)
+        env = lab.game_env(SUNSET_TEST_RESOURCES=resources, SUNSET_PLAYER_PACKET_REPORT=rust)
         with (build / 'vanilla.log').open('w', encoding='utf-8') as log:
             subprocess.run(['java', '-Xmx2g', '-Djava.awt.headless=true', '-Duser.home=' + scratch,
-                            '-cp', str(classes) + os.pathsep + cp, 'dev.sunriselab.parity.' + ORACLE,
+                            '-cp', str(classes) + os.pathsep + cp, 'dev.sunsetlab.parity.' + ORACLE,
                             scratch, vanilla], cwd=scratch, env=env, stdout=log,
                            stderr=subprocess.STDOUT, timeout=180, check=True)
         oracle_harness.run_tests([lab.parity_fixtures(),

@@ -37,7 +37,7 @@ from tools import (
     test_item_model_parity as item_model,
 )
 
-PARITY = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+PARITY = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
 TEST = 'cut_layout::game::server_side::campfire::block_entity_items_tests::block_entity_items_match_the_vanilla_cases'
 FACINGS = ['north', 'south', 'west', 'east']
 # Near the origin, below zero, at the top of the world, near the world border.
@@ -122,7 +122,7 @@ def cases():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--filter', default='')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     lock, jars, _ = base.verify_artifacts()
     libraries = baking.client_libraries()
@@ -132,7 +132,7 @@ def main():
     classes.mkdir(exist_ok=True)
     resources = build / 'resources'
     item_model.extract(jars['client'], resources)
-    defaults = lab.LOCAL / 'sunrise-client' / lock['minecraft']['version'] / 'items.json'
+    defaults = lab.LOCAL / 'sunset-client' / lock['minecraft']['version'] / 'items.json'
     dependencies = os.pathsep.join(map(str, [jars['client'], *libraries]))
     chosen = [c for c in cases() if args.filter in c['name']]
     inputs = build / 'inputs.jsonl'
@@ -154,15 +154,15 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-nowarn', '-cp', dependencies, '-d', classes,
          *oracles], 'compile-java')
     run(['java', '-Xmx2G', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.sunriselab.parity.VanillaBlockEntityItemOracle', resources, defaults, inputs, build / 'vanilla.jsonl'], 'vanilla')
-    with tempfile.TemporaryDirectory(prefix='sunrise-block-entity-items-') as tmp:
+         'dev.sunsetlab.parity.VanillaBlockEntityItemOracle', resources, defaults, inputs, build / 'vanilla.jsonl'], 'vanilla')
+    with tempfile.TemporaryDirectory(prefix='sunset-block-entity-items-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
         binaries = [lab.parity_fixtures()]
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_BLOCK_ENTITY_ITEM_CASES'] = str(inputs)
-        env['SUNRISE_BLOCK_ENTITY_ITEM_OUT'] = str(build / 'rust.jsonl')
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_BLOCK_ENTITY_ITEM_CASES'] = str(inputs)
+        env['SUNSET_BLOCK_ENTITY_ITEM_OUT'] = str(build / 'rust.jsonl')
         log = run([binaries[0], TEST, '--exact', '--ignored', '--nocapture'], 'game', cwd=scratch, env=env)
         assert '1 passed; 0 failed' in log.read_text(encoding='utf-8'), 'the game test did not run'
     vanilla = [json.loads(l) for l in (build / 'vanilla.jsonl').read_text().splitlines()]
@@ -175,7 +175,7 @@ def main():
         elif bool(v['submits']) != c.get('expect_items', bool(c.get('item') or c.get('items'))):
             lines.append(f'UNEXPECTED VANILLA VISIBILITY {c["name"]}')
         elif v['submits'] != r['submits']:
-            lines.append(f'MISMATCH {c["name"]}\n  vanilla {json.dumps(v["submits"])}\n  sunrise {json.dumps(r["submits"])}')
+            lines.append(f'MISMATCH {c["name"]}\n  vanilla {json.dumps(v["submits"])}\n  sunset {json.dumps(r["submits"])}')
         else:
             continue
         failed += 1

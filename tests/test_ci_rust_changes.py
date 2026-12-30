@@ -47,11 +47,11 @@ class RustChangesTests(unittest.TestCase):
             "tools/parity.py", "tools/test_tick_parity.py", "tests/test_ci_runners.py", "docs/setup.md",
         ]))
         for path in [
-            "crates/sunrise-gameplay-common/src/game.rs", "xtask/src/main.rs", "Cargo.lock",
+            "crates/sunset-gameplay-common/src/game.rs", "xtask/src/main.rs", "Cargo.lock",
             ".cargo/config.toml", ".github/workflows/ci.yml", "tools/ci/rust_changes.py",
             "tools/release_train.py", "tools/ci/sign_release.sh", "tools/native-hook-fragments/a.json",
-            "tools/parity_hosts.json", "mods/sunrise/src/x.py",
-            "research-lock.json", "crates/sunrise-theme/tokens.css", "unknown-file",
+            "tools/parity_hosts.json", "mods/sunset/src/x.py",
+            "research-lock.json", "crates/sunset-theme/tokens.css", "unknown-file",
         ]:
             with self.subTest(path=path):
                 self.assertTrue(needs_rust(["README.md", path]))
@@ -59,7 +59,7 @@ class RustChangesTests(unittest.TestCase):
     def test_documentation_that_rust_embeds_or_tests_requires_rust(self):
         for path in [
             # Generated references that Rust tests compare with their generator's output.
-            "docs/api/server-reference.md", "docs/sunrise-ctl-commands.md",
+            "docs/api/server-reference.md", "docs/sunset-ctl-commands.md",
             # Embedded with include_str!.
             "docs/modpacks/atm10-mods.csv",
             # A page a Rust test requires to be absent: adding it fails that test.
@@ -72,14 +72,14 @@ class RustChangesTests(unittest.TestCase):
         self.assertFalse(needs_rust(["docs/hosting.md", "docs/modding/src/introduction.md"]))
 
     def test_the_server_build_clippy_follows_the_client_crates_and_manifests(self):
-        for path in ["crates/sunrise-world/src/lib.rs", "crates/sunrise-perf/src/lib.rs", "tools/parity.py",
+        for path in ["crates/sunset-world/src/lib.rs", "crates/sunset-perf/src/lib.rs", "tools/parity.py",
                      "docs/setup.md"]:
             with self.subTest(path=path):
                 self.assertFalse(needs_server_build([path]))
-        for path in ["crates/sunrise-client/src/entry.rs", "crates/sunrise-client-render/src/hud.rs",
-                     "crates/sunrise-gameplay-common/src/game.rs", "crates/sunrise-gameplay/src/game.rs",
-                     "crates/sunrise-client-gameplay/src/game.rs", "crates/sunrise-game/src/main.rs",
-                     "crates/sunrise-game-data/src/lang.rs", "crates/sunrise-world/Cargo.toml", "Cargo.lock",
+        for path in ["crates/sunset-client/src/entry.rs", "crates/sunset-client-render/src/hud.rs",
+                     "crates/sunset-gameplay-common/src/game.rs", "crates/sunset-gameplay/src/game.rs",
+                     "crates/sunset-client-gameplay/src/game.rs", "crates/sunset-game/src/main.rs",
+                     "crates/sunset-game-data/src/lang.rs", "crates/sunset-world/Cargo.toml", "Cargo.lock",
                      "Cargo.toml", ".cargo/config.toml", ".github/workflows/ci.yml", "tools/ci/rust_changes.py"]:
             with self.subTest(path=path):
                 self.assertTrue(needs_server_build(["docs/setup.md", path]))
@@ -116,7 +116,7 @@ class RustChangesTests(unittest.TestCase):
             "tools/README.md", "tests/fixtures/example.md", ".github/pull_request_template.md",
             "docs/modding/src/introduction.md", "roadmap/journal/example.md",
             "README.md", "ROADMAP.md", "docs/README.md",
-            "crates/sunrise-gameplay-common/src/game.rs", "packaging/server/start.sh", "research-lock.json",
+            "crates/sunset-gameplay-common/src/game.rs", "packaging/server/start.sh", "research-lock.json",
             "unknown-file",
         ]:
             with self.subTest(path=path):
@@ -171,7 +171,7 @@ class RustChangesTests(unittest.TestCase):
             self.assertTrue(selected["rust_required"])
             self.assertTrue(selected["tooling_required"])
         # The machine sample is a daily leg: a mod API change selects nothing extra in dyna-checks.
-        self.assertFalse(selections([("M", "crates/sunrise-mod-api/README.md")])["rust_required"])
+        self.assertFalse(selections([("M", "crates/sunset-mod-api/README.md")])["rust_required"])
 
     def test_git_status_and_cli_selections_for_actual_documentation_changes(self):
         selector = Path(__file__).resolve().parents[1] / "tools/ci/rust_changes.py"

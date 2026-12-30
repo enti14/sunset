@@ -1,7 +1,7 @@
 """The counterparts chapter is a live, virtual chapter: xtask renders it from the catalog, the
 book preprocessor expands the draft at its published URL, and nothing is committed.
 
-The declarations' parsing and row grouping are tested in Rust (`sunrise-mod-api-gen`'s
+The declarations' parsing and row grouping are tested in Rust (`sunset-mod-api-gen`'s
 `counterparts` module); this file covers the mdBook side.
 """
 from pathlib import Path
@@ -72,7 +72,7 @@ class Counterparts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as elsewhere:
             # A stand-in `cargo` answers for xtask, which would otherwise compile here: it renders the page only when
             # asked from the checkout for `mod-api counterparts`. The real page is the Rust tests' (`counterparts`
-            # in sunrise-mod-api-gen) and the modding-book workflow's `mdbook build`, which runs this command.
+            # in sunset-mod-api-gen) and the modding-book workflow's `mdbook build`, which runs this command.
             cargo = Path(elsewhere, "cargo.py")
             cargo.write_text(f"""import os, sys
 assert os.path.samefile(os.getcwd(), {str(ROOT)!r}), os.getcwd()

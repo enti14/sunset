@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real block-hit arrow category, captured by the headless client packet log (`SUNRISE_NET_PACKETS`).
+"""Real block-hit arrow category, captured by the headless client packet log (`SUNSET_NET_PACKETS`).
 
 The contract is admission, air-to-ground, one arrow hit on NEUTRAL, and two
 independent RECORDS controls. Full packets (including random pitch/seed and
@@ -86,9 +86,9 @@ def run_side(label, command, client, folder, decoder):
         passed('execute if block 4 201 4 minecraft:air')
         # The final silent command keeps the existing net harness connected
         # while the console runs this bounded scene. The harness writes the log before leaving.
-        env = lab.game_env(SUNRISE_NET_REPORT=folder / 'client-report.json',
-            SUNRISE_NET_PACKETS=folder / 'packets.jsonl',
-            SUNRISE_NET_CHAT='h331_capture_ready;/scoreboard players set #hold h331 0')
+        env = lab.game_env(SUNSET_NET_REPORT=folder / 'client-report.json',
+            SUNSET_NET_PACKETS=folder / 'packets.jsonl',
+            SUNSET_NET_CHAT='h331_capture_ready;/scoreboard players set #hold h331 0')
         with (folder / 'client.log').open('w') as log:
             process = subprocess.Popen([str(client), '--resources', str(lab.RESOURCES.resolve()),
                 '--server', f'127.0.0.1:{port}', '--name', 'Tester', '--render-distance', '2'],
@@ -146,7 +146,7 @@ def run_side(label, command, client, folder, decoder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, help='prebuilt server; otherwise build fast')
-    parser.add_argument('--client-binary', type=Path, help='client with SUNRISE_NET_PACKETS support; defaults to server binary')
+    parser.add_argument('--client-binary', type=Path, help='client with SUNSET_NET_PACKETS support; defaults to server binary')
     parser.add_argument('--out', type=Path, help='fresh capture directory; default retains a new run')
     parser.add_argument('--reference-dir', type=Path, help='retained fresh Java capture; never rewritten')
     parser.add_argument('--reference-only', action='store_true')
@@ -156,15 +156,15 @@ def main():
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunrise-game',
-                        '--bin', 'sunrise-client', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
-        binary = lab.cargo_target() / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+        subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunset-game',
+                        '--bin', 'sunset-client', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
+        binary = lab.cargo_target() / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     client_binary = args.client_binary.resolve(strict=True) if args.client_binary else binary
     lock, jars, libraries = base.verify_artifacts()
     classes, dependencies, _ = oracle_harness.compile_oracle(out, 'VanillaEntitySoundPacketOracle',
         jars, libraries, lock['minecraft']['java_major'])
     decoder = ['java', '-Xmx1g', '-cp', str(classes)+os.pathsep+dependencies,
-               'dev.sunriselab.parity.VanillaEntitySoundPacketOracle']
+               'dev.sunsetlab.parity.VanillaEntitySoundPacketOracle']
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     reference = args.reference_dir.resolve() if args.reference_dir else out
     if not args.reference_dir:
@@ -174,8 +174,8 @@ def main():
         (out / 'reference.json').write_text(json.dumps(java, indent=2)+'\n')
     if args.reference_only:
         return 0
-    rust = run_side('sunrise', [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui'],
-                    client_binary, out / 'sunrise', decoder)
+    rust = run_side('sunset', [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui'],
+                    client_binary, out / 'sunset', decoder)
     assert json.loads((reference / 'reference.json').read_text())['contract_pass']
     (out / 'report.json').write_text(json.dumps(rust, indent=2)+'\n')
     print(f"Arrow block-hit source: {rust['category']} (expected 6); {len(rust['admission'])} admission/control checks passed")

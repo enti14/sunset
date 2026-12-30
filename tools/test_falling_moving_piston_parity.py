@@ -5,8 +5,8 @@ Runs tools/test_command_exec_parity.py on the `falling block resting in moving p
 against VanillaCommandExecOracle (cached through tools/parity_shim.py when run under
 tools/parity.py), writing falling_block_moving_piston.jsonl and meta.json under
 .local/witness/<version>/falling_moving_piston/ (gitignored). Unless --record / --record-only
-is given, runs the sunrise-client parity fixture against that file via
-SUNRISE_FALLING_MOVING_PISTON_WITNESS.
+is given, runs the sunset-client parity fixture against that file via
+SUNSET_FALLING_MOVING_PISTON_WITNESS.
 
   test_falling_moving_piston_parity.py [--prepare] [--record | --record-only] [--resources DIR]
 """
@@ -29,7 +29,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--record', '--record-only', dest='record_only', action='store_true')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     build = lab.LOCAL / 'falling-moving-piston-parity'
@@ -57,12 +57,12 @@ def main():
         print(f'Recorded falling-block moving-piston witness into {witness_dir}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-falling-moving-piston-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-falling-moving-piston-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_FALLING_MOVING_PISTON_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_FALLING_MOVING_PISTON_WITNESS'] = str(witness.resolve())
         binary = lab.parity_fixtures()
         log_path = build / 'rust.log'
         with log_path.open('w', encoding='utf-8') as log:

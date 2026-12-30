@@ -66,12 +66,12 @@ KEEP_FORMAT = 3
 ROOT_TOKEN = "$ROOT"
 # Read by the JVM itself: the same command line runs differently under each.
 JVM_ENVIRONMENT = ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "JDK_JAVAC_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH")
-# Read by the oracles (System.getenv in mods/sunrise/src/test/java): harnesses pass files and choices through them. A
+# Read by the oracles (System.getenv in mods/sunset/src/test/java): harnesses pass files and choices through them. A
 # variable an oracle starts reading belongs here.
 ORACLE_ENVIRONMENT = ("AI_TRACE", "CAULDRON_TRACE", "DUMP_TOOLTIPS", "MENU_TRACE", "ORACLE_TRACE", "SCULK_TRACE",
-                      "SUNRISE_CATALOG_TRACE", "SUNRISE_CHUNKS", "SUNRISE_DATAPACKS", "SUNRISE_DIMENSION", "SUNRISE_FLAT",
-                      "SUNRISE_HEIGHTS", "SUNRISE_ISOLATED", "SUNRISE_OLD_CHUNKS", "SUNRISE_ORDER", "SUNRISE_PHASE",
-                      "SUNRISE_PIECES", "SUNRISE_PLACED", "SUNRISE_RINGS", "SUNRISE_START_NBT")
+                      "SUNSET_CATALOG_TRACE", "SUNSET_CHUNKS", "SUNSET_DATAPACKS", "SUNSET_DIMENSION", "SUNSET_FLAT",
+                      "SUNSET_HEIGHTS", "SUNSET_ISOLATED", "SUNSET_OLD_CHUNKS", "SUNSET_ORDER", "SUNSET_PHASE",
+                      "SUNSET_PIECES", "SUNSET_PLACED", "SUNSET_RINGS", "SUNSET_START_NBT")
 # The files of a JDK that decide what its programs do, relative to its home (the launcher's folder's parent): an
 # update in place changes at least these.
 JDK_FILES = ("release", "lib/modules", "lib/server/libjvm.so", "lib/server/libjvm.dylib")

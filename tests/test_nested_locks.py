@@ -24,7 +24,7 @@ class NestedLockTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        # A game crate, and a nested workspace that takes it by path, as the telemetry server takes sunrise-core.
+        # A game crate, and a nested workspace that takes it by path, as the telemetry server takes sunset-core.
         package(self.root / "crates/core", "core")
         self.server = self.root / "crates/server"
         package(self.server, "server", '\n[workspace]\n\n[dependencies]\ncore = { path = "../core" }\n')

@@ -115,7 +115,7 @@ A mod can change any registered mapping's binding as the player does in Controls
 `mapping.set_binding(host, key, modifiers)` with a key or mouse button name (`key.keyboard.x`,
 `key.mouse.left`, `key.keyboard.unknown` for none) and shift (1), control (2) or alt (4).
 `mapping.reset_binding(host)` restores the declared default key and modifiers. Changes take effect
-from the next input and are saved to `sunrise-mods.txt`. Any mod with a resolved handle can read,
+from the next input and are saved to `sunset-mods.txt`. Any mod with a resolved handle can read,
 rebind or reset another mod's mapping. An invalid key or modifier word returns `UnknownKey` or
 `UnknownModifiers`. A refused write changes nothing.
 

@@ -10,13 +10,13 @@ from tests.git_fixture import isolated_git_env
 from tools import check_layers, merge_base
 
 CONFIG = {
-    "may_depend": {"engine": ["engine"], "platform": ["engine", "platform"], "sunrise": ["platform", "sunrise"]},
+    "may_depend": {"engine": ["engine"], "platform": ["engine", "platform"], "sunset": ["platform", "sunset"]},
     "crates": {
         "core": "engine",
         "game": "engine",
         "mod-api": "platform",
-        "cosmetics": "sunrise",
-        "launcher": "sunrise",
+        "cosmetics": "sunset",
+        "launcher": "sunset",
         "xtask": "tool",
     },
     "allowed": [],
@@ -42,21 +42,21 @@ class CheckLayersTests(unittest.TestCase):
         problems, notes = run(package("mod-api", "core"), package("launcher", "mod-api", "cosmetics"))
         self.assertEqual((problems, notes), ([], []))
 
-    def test_engine_may_not_depend_on_platform_or_sunrise(self):
+    def test_engine_may_not_depend_on_platform_or_sunset(self):
         problems, _ = run(package("game", "mod-api", "cosmetics"))
         self.assertEqual(len(problems), 2)
         self.assertTrue(any("game -> mod-api: engine may not depend on platform" in p for p in problems))
         self.assertTrue(all("docs/layers.md#engine" in p for p in problems))
 
-    def test_platform_may_not_depend_on_sunrise(self):
+    def test_platform_may_not_depend_on_sunset(self):
         problems, _ = run(package("mod-api", "cosmetics"))
         self.assertIn("docs/layers.md#platform", problems[0])
 
-    def test_sunrise_uses_the_platform_not_the_engine(self):
-        # The Sunrise layer builds against the platform's public API, so it can live in its own repository.
+    def test_sunset_uses_the_platform_not_the_engine(self):
+        # The Sunset layer builds against the platform's public API, so it can live in its own repository.
         problems, _ = run(package("launcher", "game"))
-        self.assertIn("launcher -> game: sunrise may not depend on engine", problems[0])
-        self.assertIn("docs/layers.md#sunrise", problems[0])
+        self.assertIn("launcher -> game: sunset may not depend on engine", problems[0])
+        self.assertIn("docs/layers.md#sunset", problems[0])
 
     def test_an_allowed_exception_passes(self):
         self.assertEqual(run(package("game", "cosmetics"), allowed=["game -> cosmetics"]), ([], []))
@@ -85,27 +85,27 @@ class CheckLayersTests(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_only_witnessed_transfers_keep_their_exception(self):
-        old, new = "sunrise-client", "sunrise-client-gameplay"
-        source = f"{old} -> sunrise-friends"
-        dest = f"{new} -> sunrise-friends"
-        old_telemetry = f"{old} -> sunrise-telemetry"
-        new_telemetry = f"{new} -> sunrise-telemetry"
+        old, new = "sunset-client", "sunset-client-gameplay"
+        source = f"{old} -> sunset-friends"
+        dest = f"{new} -> sunset-friends"
+        old_telemetry = f"{old} -> sunset-telemetry"
+        new_telemetry = f"{new} -> sunset-telemetry"
         layers = dict(CONFIG["crates"], **{old: "engine", new: "engine",
-                                          "sunrise-friends": "sunrise", "sunrise-telemetry": "sunrise"})
-        graph = {old: {"sunrise-telemetry"}, new: {"sunrise-friends", "sunrise-telemetry"}}
+                                          "sunset-friends": "sunset", "sunset-telemetry": "sunset"})
+        graph = {old: {"sunset-telemetry"}, new: {"sunset-friends", "sunset-telemetry"}}
         base = dict(CONFIG, crates=layers, allowed=[source, old_telemetry])
         config = dict(CONFIG, crates=layers, allowed=[dest, old_telemetry, new_telemetry])
         self.assertEqual(check_layers.check(config, graph, base, {dest}), ([], []))
         self.assertIn("added to 'allowed'", check_layers.check(config, graph, base)[0][0])
         self.assertIn("added to 'allowed'", check_layers.check(
             config, graph, dict(base, allowed=[old_telemetry]), {dest})[0][0])
-        graph[old].add("sunrise-friends")
+        graph[old].add("sunset-friends")
         copied = dict(config, allowed=config["allowed"] + [source])
         self.assertIn("added to 'allowed'", check_layers.check(copied, graph, base, {dest})[0][0])
 
     def test_a_moved_client_exception_may_become_optional(self):
-        old, new = "sunrise-client", "sunrise-client-gameplay"
-        for dep in ("sunrise-optifine", "sunrise-theme"):
+        old, new = "sunset-client", "sunset-client-gameplay"
+        for dep in ("sunset-optifine", "sunset-theme"):
             with self.subTest(dep=dep):
                 source, dest = f"{old} -> {dep}", f"{new} -> {dep}"
                 layers = dict(CONFIG["crates"], **{old: "engine", new: "engine", dep: "platform"})
@@ -124,7 +124,7 @@ class CheckLayersTests(unittest.TestCase):
                     self.assertTrue(any("added to 'optional'" in problem for problem in problems))
 
     def test_a_portable_gameplay_generator_edge_must_be_build_only(self):
-        owner, generator = "sunrise-gameplay-common", "sunrise-mod-api-gen"
+        owner, generator = "sunset-gameplay-common", "sunset-mod-api-gen"
         config = dict(CONFIG, crates={owner: "engine", generator: "engine"},
                       portable={"crates": [owner, generator], "forbidden": ["wgpu"]})
         self.assertEqual(check_layers.portable(config, [package(owner, (generator, "build"))]), [])
@@ -136,7 +136,7 @@ class CheckLayersTests(unittest.TestCase):
 
     def test_a_new_dependency_target_excuses_nothing(self):
         base = {"crates": CONFIG["crates"], "allowed": []}
-        problems, _ = run(package("game", "shop"), allowed=["game -> shop"], base=base, crates={"shop": "sunrise"})
+        problems, _ = run(package("game", "shop"), allowed=["game -> shop"], base=base, crates={"shop": "sunset"})
         self.assertIn("added to 'allowed'", problems[0])
 
     def test_unknown_crate_fails(self):
@@ -314,7 +314,7 @@ class RollupTests(unittest.TestCase):
             run("commit", "-q", "-m", "base")
             base = run("rev-parse", "HEAD")
             run("checkout", "-q", "-b", "member")
-            config = dict(CONFIG, crates=dict(CONFIG["crates"], rule="sunrise"))
+            config = dict(CONFIG, crates=dict(CONFIG["crates"], rule="sunset"))
             (root / "tools/layers.json").write_text(json.dumps(config))
             run("commit", "-q", "-am", "a new crate")
             run("checkout", "-q", "-b", "rollup", base)
@@ -351,14 +351,14 @@ class PullRequestMergeTests(unittest.TestCase):
             (root / "work.txt").write_text("b\n")
             run("commit", "-q", "-am", "unrelated change")
             run("checkout", "-q", "main")
-            (root / "tools/layers.json").write_text(json.dumps({"allowed": ["core -> sunrise"]}))
+            (root / "tools/layers.json").write_text(json.dumps({"allowed": ["core -> sunset"]}))
             run("commit", "-q", "-am", "main allows an exception")
             run("checkout", "-q", "--detach", "main")
             run("merge", "-q", "--no-ff", "-m", "merge work", "work")
             with mock.patch.object(check_layers, "ROOT", root), mock.patch.object(merge_base, "ROOT", root):
                 merged, error = merge_base.pull_request_base(base, True)
                 self.assertIsNone(error)
-                self.assertEqual(check_layers.base_config(merged), {"allowed": ["core -> sunrise"]})
+                self.assertEqual(check_layers.base_config(merged), {"allowed": ["core -> sunset"]})
                 self.assertEqual(check_layers.base_config(base), {"allowed": []})
                 run("checkout", "-q", "work")
                 self.assertEqual(merge_base.pull_request_base(base, True)[1],

@@ -89,7 +89,7 @@ class HotPathsScheduleTests(unittest.TestCase):
     def test_heavy_gate_entries_block_at_any_unfinished_status(self):
         for status, event, branch in (("queued", "push", "main"), ("in_progress", "push", "release/26.3"),
                                       ("waiting", "workflow_dispatch", "main"),
-                                      ("pending", "pull_request", "sunrise-review-rollup-240"),
+                                      ("pending", "pull_request", "sunset-review-rollup-240"),
                                       ("requested", "pull_request", "sync/upstream-next")):
             with self.subTest(status=status, event=event):
                 self.assert_skips({workflow_runs("dyna-ci.yml", status): page(
@@ -122,7 +122,7 @@ class HotPathsScheduleTests(unittest.TestCase):
         code, posts, _, _ = self.tick({
             workflow_runs("dyna-ci.yml", "in_progress"): page("workflow_runs", [run(), run(event="schedule", run_id=9)]),
             workflow_runs("dyna-ci.yml", "queued"): page("workflow_runs", [
-                run(status="queued", branch="rollup-fork", repo="contributor/sunrise", run_id=8)]),
+                run(status="queued", branch="rollup-fork", repo="contributor/sunset", run_id=8)]),
             JOBS: page("jobs", jobs),
         })
         self.assertEqual((code, posts), (0, [{"ref": "main", "inputs": {}}]))
@@ -150,7 +150,7 @@ class HotPathsScheduleTests(unittest.TestCase):
 
     def test_reads_a_heavy_run_on_a_later_page(self):
         status = "queued"
-        first = [run(status=status, repo="fork/sunrise", run_id=n) for n in range(100, 200)]
+        first = [run(status=status, repo="fork/sunset", run_id=n) for n in range(100, 200)]
         second = [run(status=status, branch="rollup-240")]
         self.assert_skips({workflow_runs("dyna-ci.yml", status): page("workflow_runs", first, 101)
                            + "\n" + page("workflow_runs", second, 101)}, "integration gate")
@@ -165,7 +165,7 @@ class HotPathsScheduleTests(unittest.TestCase):
                 self.assertIn("could not read complete GitHub Actions run or job metadata", message)
 
     def test_untrusted_schedule_context_never_calls_gh(self):
-        for context in ({"GITHUB_EVENT_NAME": "workflow_dispatch"}, {"GITHUB_REPOSITORY": "fork/sunrise"},
+        for context in ({"GITHUB_EVENT_NAME": "workflow_dispatch"}, {"GITHUB_REPOSITORY": "fork/sunset"},
                         {"GITHUB_REF": "refs/heads/topic"}, {"GH_TOKEN": ""}):
             with self.subTest(context=context):
                 code, posts, gets, message = self.tick(**context)

@@ -42,10 +42,10 @@ def main():
     report.unlink(missing_ok=True)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaServerPropertyNumbersOracle.java'
-    sources = [oracle, lab.ROOT / 'crates/sunrise-core/src/text.rs',
-               lab.ROOT / 'crates/sunrise-server-files/src/properties.rs',
-               lab.ROOT / 'crates/sunrise-server-files/examples/properties_numbers.rs',
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaServerPropertyNumbersOracle.java'
+    sources = [oracle, lab.ROOT / 'crates/sunset-core/src/text.rs',
+               lab.ROOT / 'crates/sunset-server-files/src/properties.rs',
+               lab.ROOT / 'crates/sunset-server-files/examples/properties_numbers.rs',
                lab.ROOT / 'tools/test_server_property_numbers_parity.py', lab.ROOT / 'Cargo.lock']
     hashes = base.source_hashes(sources)
     values = number_cases()
@@ -63,8 +63,8 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
          '-cp', classpath, '-d', classes, oracle], 'compile-java')
     expected = run(['java', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + classpath,
-                    'dev.sunriselab.parity.VanillaServerPropertyNumbersOracle', inputs], 'vanilla')
-    actual = run(['cargo', 'run', '--locked', '-p', 'sunrise-server-files', '--example',
+                    'dev.sunsetlab.parity.VanillaServerPropertyNumbersOracle', inputs], 'vanilla')
+    actual = run(['cargo', 'run', '--locked', '-p', 'sunset-server-files', '--example',
                   'properties_numbers', '--', inputs], 'rust')
     if len(expected) != len(actual) or len(actual) != len(values) * 3:
         raise AssertionError(f'incomplete corpus: {len(expected)} vanilla / {len(actual)} native records')

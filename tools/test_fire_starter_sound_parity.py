@@ -34,7 +34,7 @@ def main():
              'item damage are not compared.')
     harness.differential(
         'rust-fire-starter-sound-parity', 'VanillaFireStarterSoundOracle', 'fire_starter_sound_probe', make_cases,
-        scope, sources=[lab.ROOT / 'crates/sunrise-items/src/items.rs'])
+        scope, sources=[lab.ROOT / 'crates/sunset-items/src/items.rs'])
 
 
 if __name__ == '__main__':

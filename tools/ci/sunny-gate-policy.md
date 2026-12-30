@@ -1,4 +1,4 @@
-# Sunrise's Sunny CI gate policy
+# Sunset's Sunny CI gate policy
 
 The candidate scope is open, ready PRs against `refs/heads/main` in `sunrise-org/sunrise` (GitHub ID
 `1438526794`). Test the exact head tree, with the exact leased base as its ancestor. The policy authoring
@@ -49,7 +49,7 @@ and independent workflow coverage stay in their respective workflows.
 - Prepare locked local Cargo inputs, including MinGW and the base and head surface reports' dependency
   inputs, in the worker's private overlays. Keep compiler outputs and Cargo writable cache contents local.
   Use a read-only runtime, deny network egress, and keep GitHub API credentials outside candidate jobs.
-  Supply scratch game homes and set `SUNRISE_TELEMETRY_URL=off` and `CARGO_INCREMENTAL=0` from the trusted
+  Supply scratch game homes and set `SUNSET_TELEMETRY_URL=off` and `CARGO_INCREMENTAL=0` from the trusted
   runtime.
 - Scope Git metadata to the staged checkout while keeping its object store read-only. The worker must
   let fixture repositories created by the tooling suite use their own Git metadata through normal
@@ -61,8 +61,8 @@ and independent workflow coverage stay in their respective workflows.
   these prerequisites.
 - For parity only, provide Xvfb, lavapipe, JDK **25** and verified prepared Minecraft **26.3** inputs in the
   runtime. Verify the runtime manifests and keep the vanilla files outside Git.
-- Install the reviewed checkout under `/opt/sunny/sunrise` in the sealed runtime. The trusted admission
-  path must provide `/run/sunny/sunrise-pr.json` read-only for this lease. It carries `base`, `head`,
+- Install the reviewed checkout under `/opt/sunny/sunset` in the sealed runtime. The trusted admission
+  path must provide `/run/sunny/sunset-pr.json` read-only for this lease. It carries `base`, `head`,
   the boolean `heavy` from the pinned `pr_gate.py` using verified PR facts, and `body` as text or explicit
   null. Capture the body after verifying the exact PR, base, head and target, and use it only as data.
   A fresh body or changed route needs fresh evidence. Missing staging inputs are infrastructure errors
@@ -142,7 +142,7 @@ shadowing. Check the remaining coverage before retiring any triggers on main:
 | --- | --- |
 | `dyna-ci.yml` | Map the five candidate jobs above and retire candidate dispatch only after overlap. Keep trusted main pushes used by release evidence. |
 | `ci.yml` | Map fork verification and the `ci:verify` label path, including independent tree, Rust and launcher coverage. Keep trusted schedules and dispatch. |
-| `cargo-sunrise-mod.yml` | Map selected PR tooling build and tests. Keep tag releases and trusted reusable callers. |
+| `cargo-sunset-mod.yml` | Map selected PR tooling build and tests. Keep tag releases and trusted reusable callers. |
 | `dco.yml`, `modding-book.yml` | Preserve informational DCO verification and the selected book build. Keep trusted docs and Pages. |
 | `cancel-on-close.yml`, `merge-updates.yml`, `overlap-note.yml`, `pr-labels.yml` | Verify lease cancellation, notices, overlap evidence and routing or release label consumers before retirement. |
 | `fork-review-batch.yml`, `fork-claim.yml`, `triage-command.yml` | Retire candidate paths after equivalent classification and dispatch. Keep unrelated trusted triage. |

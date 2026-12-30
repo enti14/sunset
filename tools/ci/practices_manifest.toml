@@ -7,51 +7,51 @@ test_path_markers = ["/tests/", "/proof/", "/benches/", "/examples/", "tests.rs"
 
 [scopes.simulation]
 roots = [
-    "crates/sunrise-sim/src",
-    "crates/sunrise-world/src",
-    "crates/sunrise-gameplay/src",
-    "crates/sunrise-gameplay-common/src",
-    "crates/sunrise-items/src",
-    "crates/sunrise-level/src",
-    "crates/sunrise-core/src",
-    "crates/sunrise-command/src",
-    "crates/sunrise-entity-data/src",
-    "crates/sunrise-game-data/src",
-    "crates/sunrise-client-gameplay/src",
-    "crates/sunrise-client/src",
+    "crates/sunset-sim/src",
+    "crates/sunset-world/src",
+    "crates/sunset-gameplay/src",
+    "crates/sunset-gameplay-common/src",
+    "crates/sunset-items/src",
+    "crates/sunset-level/src",
+    "crates/sunset-core/src",
+    "crates/sunset-command/src",
+    "crates/sunset-entity-data/src",
+    "crates/sunset-game-data/src",
+    "crates/sunset-client-gameplay/src",
+    "crates/sunset-client/src",
 ]
 exclude = []
 
 [scopes.math]
 roots = [
-    "crates/sunrise-sim/src",
-    "crates/sunrise-world/src",
-    "crates/sunrise-gameplay/src",
-    "crates/sunrise-gameplay-common/src",
-    "crates/sunrise-items/src",
-    "crates/sunrise-level/src",
-    "crates/sunrise-core/src",
-    "crates/sunrise-client-gameplay/src",
-    "crates/sunrise-client/src/cut_layout",
-    "crates/sunrise-client/src/locator_bar.rs",
-    "crates/sunrise-client/src/first_person.rs",
-    "crates/sunrise-client/src/debug_overlay.rs",
+    "crates/sunset-sim/src",
+    "crates/sunset-world/src",
+    "crates/sunset-gameplay/src",
+    "crates/sunset-gameplay-common/src",
+    "crates/sunset-items/src",
+    "crates/sunset-level/src",
+    "crates/sunset-core/src",
+    "crates/sunset-client-gameplay/src",
+    "crates/sunset-client/src/cut_layout",
+    "crates/sunset-client/src/locator_bar.rs",
+    "crates/sunset-client/src/first_person.rs",
+    "crates/sunset-client/src/debug_overlay.rs",
 ]
 # The Mth and Math ports themselves use the std functions they wrap.
-exclude = ["crates/sunrise-core/src/jmath", "crates/sunrise-core/src/mth.rs", "crates/sunrise-core/src/geometry/trig.rs"]
+exclude = ["crates/sunset-core/src/jmath", "crates/sunset-core/src/mth.rs", "crates/sunset-core/src/geometry/trig.rs"]
 
 [scopes.decoders]
 roots = [
-    "crates/sunrise-sim/src",
-    "crates/sunrise-world/src",
-    "crates/sunrise-items/src",
-    "crates/sunrise-level/src",
-    "crates/sunrise-command/src",
-    "crates/sunrise-game-data/src",
-    "crates/sunrise-protocol/src",
-    "crates/sunrise-server-files/src",
-    "crates/sunrise-client-render/src",
-    "crates/sunrise-client-gameplay/src",
+    "crates/sunset-sim/src",
+    "crates/sunset-world/src",
+    "crates/sunset-items/src",
+    "crates/sunset-level/src",
+    "crates/sunset-command/src",
+    "crates/sunset-game-data/src",
+    "crates/sunset-protocol/src",
+    "crates/sunset-server-files/src",
+    "crates/sunset-client-render/src",
+    "crates/sunset-client-gameplay/src",
 ]
 exclude = []
 
@@ -66,124 +66,124 @@ scope = "math"
 annotation = "java-math:"
 
 [java_math.baseline]
-"crates/sunrise-client-gameplay/src/game.rs" = 1
-"crates/sunrise-client-gameplay/src/game/blocks/stations.rs" = 2
-"crates/sunrise-client-gameplay/src/game/blocks/stations/tooltip.rs" = 1
-"crates/sunrise-client-gameplay/src/game/host/draw.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/chat.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/debug_keys.rs" = 4
-"crates/sunrise-client-gameplay/src/game/interface/locator_bar.rs" = 10
-"crates/sunrise-client-gameplay/src/game/interface/screen_widgets.rs" = 1
-"crates/sunrise-client-gameplay/src/game/items/recipe_book.rs" = 2
-"crates/sunrise-client-gameplay/src/game/mobs/mob_blocks.rs" = 16
-"crates/sunrise-client-gameplay/src/game/mobs/ominous_item_spawner/mod_client.rs" = 2
-"crates/sunrise-client-gameplay/src/game/modding/native_block_entity_draw.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/lan_screen.rs" = 1
-"crates/sunrise-core/src/noise/mod.rs" = 1
-"crates/sunrise-gameplay/src/game.rs" = 1
-"crates/sunrise-gameplay/src/game/administration/commands/extra.rs" = 7
-"crates/sunrise-gameplay/src/game/administration/commands/test_runs.rs" = 7
-"crates/sunrise-gameplay/src/game/blocks/respawn_anchor.rs" = 1
-"crates/sunrise-sim/src/benchmark.rs" = 2
-"crates/sunrise-sim/src/mobs/llama.rs" = 2
-"crates/sunrise-sim/src/mobs/nautilus.rs" = 12
-"crates/sunrise-sim/src/store/sim_caps.rs" = 1
+"crates/sunset-client-gameplay/src/game.rs" = 1
+"crates/sunset-client-gameplay/src/game/blocks/stations.rs" = 2
+"crates/sunset-client-gameplay/src/game/blocks/stations/tooltip.rs" = 1
+"crates/sunset-client-gameplay/src/game/host/draw.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/chat.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/debug_keys.rs" = 4
+"crates/sunset-client-gameplay/src/game/interface/locator_bar.rs" = 10
+"crates/sunset-client-gameplay/src/game/interface/screen_widgets.rs" = 1
+"crates/sunset-client-gameplay/src/game/items/recipe_book.rs" = 2
+"crates/sunset-client-gameplay/src/game/mobs/mob_blocks.rs" = 16
+"crates/sunset-client-gameplay/src/game/mobs/ominous_item_spawner/mod_client.rs" = 2
+"crates/sunset-client-gameplay/src/game/modding/native_block_entity_draw.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/lan_screen.rs" = 1
+"crates/sunset-core/src/noise/mod.rs" = 1
+"crates/sunset-gameplay/src/game.rs" = 1
+"crates/sunset-gameplay/src/game/administration/commands/extra.rs" = 7
+"crates/sunset-gameplay/src/game/administration/commands/test_runs.rs" = 7
+"crates/sunset-gameplay/src/game/blocks/respawn_anchor.rs" = 1
+"crates/sunset-sim/src/benchmark.rs" = 2
+"crates/sunset-sim/src/mobs/llama.rs" = 2
+"crates/sunset-sim/src/mobs/nautilus.rs" = 12
+"crates/sunset-sim/src/store/sim_caps.rs" = 1
 
 [random_sources]
 seeded = true
 scope = "simulation"
 # Paths that may call LegacyRandom::new directly (substring match).
 allow_new = [
-    "crates/sunrise-core/src/random",
-    "crates/sunrise-core/src/noise",
-    "crates/sunrise-core/src/density",
-    "crates/sunrise-core/src/carving",
-    "crates/sunrise-level/src/random_source.rs",
-    "crates/sunrise-sim/src/structure_blocks.rs",
-    "crates/sunrise-gameplay-common/src/structure_blocks.rs",
-    "crates/sunrise-gameplay-common/src/game/world/world_loading.rs",
-    "crates/sunrise-gameplay/src/game/world/world_loading.rs",
-    "crates/sunrise-world/src/worldgen/",
+    "crates/sunset-core/src/random",
+    "crates/sunset-core/src/noise",
+    "crates/sunset-core/src/density",
+    "crates/sunset-core/src/carving",
+    "crates/sunset-level/src/random_source.rs",
+    "crates/sunset-sim/src/structure_blocks.rs",
+    "crates/sunset-gameplay-common/src/structure_blocks.rs",
+    "crates/sunset-gameplay-common/src/game/world/world_loading.rs",
+    "crates/sunset-gameplay/src/game/world/world_loading.rs",
+    "crates/sunset-world/src/worldgen/",
 ]
 # The only paths that may seed with LegacyRandom::new(unique_seed()).
-unique_seed_paths = ["crates/sunrise-level/src/random_source.rs"]
+unique_seed_paths = ["crates/sunset-level/src/random_source.rs"]
 # The only paths that may call TagAuthority mutators or hold &mut .tags (R-B's record file joins when W2 names it).
-tag_write_allow = ["crates/sunrise-sim/src/store/tags.rs", "crates/sunrise-sim/src/store/cold.rs"]
+tag_write_allow = ["crates/sunset-sim/src/store/tags.rs", "crates/sunset-sim/src/store/cold.rs"]
 # Lines around a seeding call that must not read the clock.
 clock_window = 5
 
 [random_sources.baseline]
-"crates/sunrise-client-gameplay/src/dragon_render.rs" = 1
-"crates/sunrise-client-gameplay/src/game/blocks/stations/draw.rs" = 1
-"crates/sunrise-client-gameplay/src/game/native_hooks/block_particle_effects_tests_client.rs" = 1
-"crates/sunrise-client/src/ambience.rs" = 3
-"crates/sunrise-client/src/cut_layout/game/administration/commands/registered_damage_tests/creaking_borrowed.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/entities/tnt.rs" = 5
-"crates/sunrise-client/src/cut_layout/game/items/projectile_spawned_tests_client.rs" = 4
-"crates/sunrise-client/src/cut_layout/game/items/trident/impact_tests_client.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/borrowed_panic_tests_server.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/breeding_tests_server.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/death_weapon_tests_server.rs" = 4
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/enchanted_entity_loot_tests_server.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/general_creature_tests_server.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/mob_dispatch_panic_tests_server.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/mob_pearl_hook_tests_server.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/mobs/creatures/rabbit_colour_tests_server.rs" = 4
-"crates/sunrise-client/src/cut_layout/game/mobs/dragon/thorns_tests_client.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/mobs/natural_spawning/spawn_obstruction_fixture.rs" = 4
-"crates/sunrise-client/src/cut_layout/game/modding/native_level_sound_except_tests_client.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/network/lan_pvp.rs" = 2
-"crates/sunrise-client/src/cut_layout/game/network/remote/client_admission_tests_client.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/network/remote/client_emitters_tests_client.rs" = 1
-"crates/sunrise-client/src/item_render.rs" = 1
-"crates/sunrise-client/src/mobs/render.rs" = 2
-"crates/sunrise-client/src/music.rs" = 1
-"crates/sunrise-client/src/win_screen.rs" = 1
-"crates/sunrise-core/src/bin/density_parity.rs" = 4
-"crates/sunrise-core/src/bin/noise_parity.rs" = 3
-"crates/sunrise-core/src/bin/parity.rs" = 4
-"crates/sunrise-gameplay-common/src/game/modding/native_datapack_values_common.rs" = 2
-"crates/sunrise-gameplay-common/src/game/modding/native_rain_read.rs" = 2
-"crates/sunrise-gameplay-common/src/game/modding/native_survive.rs" = 4
-"crates/sunrise-gameplay-common/src/game/network/remote/dry_level.rs" = 2
-"crates/sunrise-gameplay-common/src/game/world/container_loot_level.rs" = 1
-"crates/sunrise-gameplay-common/src/game/world/end_state.rs" = 1
-"crates/sunrise-gameplay/src/game/administration/command_harness.rs" = 1
-"crates/sunrise-gameplay/src/game/blocks/sculk_fixture.rs" = 2
-"crates/sunrise-gameplay/src/game/items/consume.rs" = 1
-"crates/sunrise-gameplay/src/game/mobs/creatures/pending_birth_matrix_tests_server.rs" = 3
-"crates/sunrise-gameplay/src/game/mobs/dragon.rs" = 3
-"crates/sunrise-gameplay/src/game/mobs/trial_spawner.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/native_structures.rs" = 1
-"crates/sunrise-gameplay/src/game/native_hooks/shared/item_fall_on_tests_server.rs" = 1
-"crates/sunrise-gameplay/src/game/runtime/hot_paths/chunks.rs" = 1
-"crates/sunrise-gameplay/src/game/runtime/hot_paths/ticks.rs" = 2
-"crates/sunrise-gameplay/src/game/world/end.rs" = 2
-"crates/sunrise-gameplay/src/rng_count.rs" = 1
-"crates/sunrise-items/src/enchant.rs" = 22
-"crates/sunrise-level/src/biome.rs" = 2
-"crates/sunrise-level/src/world.rs" = 1
-"crates/sunrise-sim/src/block_transform.rs" = 2
-"crates/sunrise-sim/src/lan/player_body.rs" = 1
-"crates/sunrise-sim/src/merchant.rs" = 2
-"crates/sunrise-sim/src/mobs/animal_brain.rs" = 3
-"crates/sunrise-sim/src/mobs/copper_golem.rs" = 1
-"crates/sunrise-sim/src/mobs/goat.rs" = 1
-"crates/sunrise-sim/src/mobs/monster_brain.rs" = 1
-"crates/sunrise-sim/src/mobs/piglin.rs" = 1
-"crates/sunrise-sim/src/mobs/villager_brain.rs" = 4
-"crates/sunrise-sim/src/mobs/warden_brain.rs" = 1
-"crates/sunrise-sim/src/motion.rs" = 1
-"crates/sunrise-sim/src/raid.rs" = 3
-"crates/sunrise-sim/src/stations.rs" = 3
-"crates/sunrise-world/src/bin/worldgen_parity.rs" = 2
-"crates/sunrise-world/src/level/bonemeal.rs" = 2
-"crates/sunrise-world/src/loot/eval.rs" = 1
-"crates/sunrise-world/src/loot/providers.rs" = 2
-"crates/sunrise-world/src/worldgen/generator.rs" = 1
-"crates/sunrise-world/src/worldgen/generator_decoration.rs" = 2
-"crates/sunrise-world/src/worldgen/structure/monument.rs" = 1
-"crates/sunrise-world/src/worldgen/structure/start.rs" = 5
+"crates/sunset-client-gameplay/src/dragon_render.rs" = 1
+"crates/sunset-client-gameplay/src/game/blocks/stations/draw.rs" = 1
+"crates/sunset-client-gameplay/src/game/native_hooks/block_particle_effects_tests_client.rs" = 1
+"crates/sunset-client/src/ambience.rs" = 3
+"crates/sunset-client/src/cut_layout/game/administration/commands/registered_damage_tests/creaking_borrowed.rs" = 2
+"crates/sunset-client/src/cut_layout/game/entities/tnt.rs" = 5
+"crates/sunset-client/src/cut_layout/game/items/projectile_spawned_tests_client.rs" = 4
+"crates/sunset-client/src/cut_layout/game/items/trident/impact_tests_client.rs" = 2
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/borrowed_panic_tests_server.rs" = 2
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/breeding_tests_server.rs" = 2
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/death_weapon_tests_server.rs" = 4
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/enchanted_entity_loot_tests_server.rs" = 1
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/general_creature_tests_server.rs" = 2
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/mob_dispatch_panic_tests_server.rs" = 1
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/mob_pearl_hook_tests_server.rs" = 2
+"crates/sunset-client/src/cut_layout/game/mobs/creatures/rabbit_colour_tests_server.rs" = 4
+"crates/sunset-client/src/cut_layout/game/mobs/dragon/thorns_tests_client.rs" = 1
+"crates/sunset-client/src/cut_layout/game/mobs/natural_spawning/spawn_obstruction_fixture.rs" = 4
+"crates/sunset-client/src/cut_layout/game/modding/native_level_sound_except_tests_client.rs" = 2
+"crates/sunset-client/src/cut_layout/game/network/lan_pvp.rs" = 2
+"crates/sunset-client/src/cut_layout/game/network/remote/client_admission_tests_client.rs" = 1
+"crates/sunset-client/src/cut_layout/game/network/remote/client_emitters_tests_client.rs" = 1
+"crates/sunset-client/src/item_render.rs" = 1
+"crates/sunset-client/src/mobs/render.rs" = 2
+"crates/sunset-client/src/music.rs" = 1
+"crates/sunset-client/src/win_screen.rs" = 1
+"crates/sunset-core/src/bin/density_parity.rs" = 4
+"crates/sunset-core/src/bin/noise_parity.rs" = 3
+"crates/sunset-core/src/bin/parity.rs" = 4
+"crates/sunset-gameplay-common/src/game/modding/native_datapack_values_common.rs" = 2
+"crates/sunset-gameplay-common/src/game/modding/native_rain_read.rs" = 2
+"crates/sunset-gameplay-common/src/game/modding/native_survive.rs" = 4
+"crates/sunset-gameplay-common/src/game/network/remote/dry_level.rs" = 2
+"crates/sunset-gameplay-common/src/game/world/container_loot_level.rs" = 1
+"crates/sunset-gameplay-common/src/game/world/end_state.rs" = 1
+"crates/sunset-gameplay/src/game/administration/command_harness.rs" = 1
+"crates/sunset-gameplay/src/game/blocks/sculk_fixture.rs" = 2
+"crates/sunset-gameplay/src/game/items/consume.rs" = 1
+"crates/sunset-gameplay/src/game/mobs/creatures/pending_birth_matrix_tests_server.rs" = 3
+"crates/sunset-gameplay/src/game/mobs/dragon.rs" = 3
+"crates/sunset-gameplay/src/game/mobs/trial_spawner.rs" = 1
+"crates/sunset-gameplay/src/game/modding/native_structures.rs" = 1
+"crates/sunset-gameplay/src/game/native_hooks/shared/item_fall_on_tests_server.rs" = 1
+"crates/sunset-gameplay/src/game/runtime/hot_paths/chunks.rs" = 1
+"crates/sunset-gameplay/src/game/runtime/hot_paths/ticks.rs" = 2
+"crates/sunset-gameplay/src/game/world/end.rs" = 2
+"crates/sunset-gameplay/src/rng_count.rs" = 1
+"crates/sunset-items/src/enchant.rs" = 22
+"crates/sunset-level/src/biome.rs" = 2
+"crates/sunset-level/src/world.rs" = 1
+"crates/sunset-sim/src/block_transform.rs" = 2
+"crates/sunset-sim/src/lan/player_body.rs" = 1
+"crates/sunset-sim/src/merchant.rs" = 2
+"crates/sunset-sim/src/mobs/animal_brain.rs" = 3
+"crates/sunset-sim/src/mobs/copper_golem.rs" = 1
+"crates/sunset-sim/src/mobs/goat.rs" = 1
+"crates/sunset-sim/src/mobs/monster_brain.rs" = 1
+"crates/sunset-sim/src/mobs/piglin.rs" = 1
+"crates/sunset-sim/src/mobs/villager_brain.rs" = 4
+"crates/sunset-sim/src/mobs/warden_brain.rs" = 1
+"crates/sunset-sim/src/motion.rs" = 1
+"crates/sunset-sim/src/raid.rs" = 3
+"crates/sunset-sim/src/stations.rs" = 3
+"crates/sunset-world/src/bin/worldgen_parity.rs" = 2
+"crates/sunset-world/src/level/bonemeal.rs" = 2
+"crates/sunset-world/src/loot/eval.rs" = 1
+"crates/sunset-world/src/loot/providers.rs" = 2
+"crates/sunset-world/src/worldgen/generator.rs" = 1
+"crates/sunset-world/src/worldgen/generator_decoration.rs" = 2
+"crates/sunset-world/src/worldgen/structure/monument.rs" = 1
+"crates/sunset-world/src/worldgen/structure/start.rs" = 5
 
 [hardcoded_data]
 seeded = true
@@ -192,69 +192,69 @@ annotation = "tag:"
 # matches!() with at least this many Species:: arms is a hardcoded tag.
 species_arms = 3
 # The only paths that may match on DamageKind:: directly.
-damage_kind_allow = ["crates/sunrise-entity-data/src/damage.rs"]
+damage_kind_allow = ["crates/sunset-entity-data/src/damage.rs"]
 
 [hardcoded_data.baseline]
-"crates/sunrise-client-gameplay/src/game/entities/cushions_client.rs" = 2
-"crates/sunrise-client-gameplay/src/game/entities/text_displays.rs" = 3
-"crates/sunrise-client-gameplay/src/game/mobs/creatures/living_draw_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/mobs/mob_blocks.rs" = 1
-"crates/sunrise-client-gameplay/src/game/native_hooks/customize_boss_event_progress_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote_camera.rs" = 1
-"crates/sunrise-client-gameplay/src/mob_ambient.rs" = 1
-"crates/sunrise-client-gameplay/src/mob_light.rs" = 1
-"crates/sunrise-client/src/animate_tick.rs" = 1
-"crates/sunrise-client/src/mobs/render.rs" = 4
-"crates/sunrise-gameplay-common/src/game/blocks/block_props.rs" = 1
-"crates/sunrise-gameplay-common/src/game/network/remote/mod.rs" = 4
-"crates/sunrise-gameplay-common/src/hoppers.rs" = 1
-"crates/sunrise-gameplay/src/dispense_rules.rs" = 2
-"crates/sunrise-gameplay/src/game/administration/commands/execute.rs" = 1
-"crates/sunrise-gameplay/src/game/game_server.rs" = 1
-"crates/sunrise-gameplay/src/game/interface/dispense_fixture.rs" = 6
-"crates/sunrise-gameplay/src/game/mobs/creatures/mod_server.rs" = 1
-"crates/sunrise-gameplay/src/game/mobs/creatures/pending_birth_matrix_tests_server.rs" = 1
-"crates/sunrise-gameplay/src/game/mobs/dragon.rs" = 2
-"crates/sunrise-gameplay/src/game/mobs/loot_facts.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/native_mob_goals.rs" = 1
-"crates/sunrise-gameplay/src/game/network/lan_actions/sleep_server.rs" = 1
-"crates/sunrise-gameplay/src/game/network/lan_attributes.rs" = 1
-"crates/sunrise-gameplay/src/game/world/state_transcript.rs" = 2
-"crates/sunrise-gameplay/src/lan/mob_players.rs" = 1
-"crates/sunrise-level/src/containers.rs" = 6
-"crates/sunrise-level/src/signs_data.rs" = 1
-"crates/sunrise-sim/src/health/attack.rs" = 1
-"crates/sunrise-sim/src/menu.rs" = 1
-"crates/sunrise-sim/src/mobs.rs" = 3
-"crates/sunrise-sim/src/mobs/animal_brain.rs" = 2
-"crates/sunrise-sim/src/mobs/breeding.rs" = 1
-"crates/sunrise-sim/src/mobs/climbing.rs" = 1
-"crates/sunrise-sim/src/mobs/cube.rs" = 2
-"crates/sunrise-sim/src/mobs/data.rs" = 1
-"crates/sunrise-sim/src/mobs/doors.rs" = 5
-"crates/sunrise-sim/src/mobs/equip.rs" = 3
-"crates/sunrise-sim/src/mobs/goals.rs" = 1
-"crates/sunrise-sim/src/mobs/goals/target.rs" = 1
-"crates/sunrise-sim/src/mobs/guardian.rs" = 1
-"crates/sunrise-sim/src/mobs/living.rs" = 1
-"crates/sunrise-sim/src/mobs/llama.rs" = 4
-"crates/sunrise-sim/src/mobs/mod_behaviors.rs" = 1
-"crates/sunrise-sim/src/mobs/neutral_anger.rs" = 1
-"crates/sunrise-sim/src/mobs/parrot.rs" = 1
-"crates/sunrise-sim/src/mobs/ravager.rs" = 2
-"crates/sunrise-sim/src/mobs/spawner.rs" = 1
-"crates/sunrise-sim/src/mobs/species.rs" = 1
-"crates/sunrise-sim/src/mobs/suffocation.rs" = 1
-"crates/sunrise-sim/src/mobs/tame.rs" = 2
-"crates/sunrise-sim/src/mobs/villager_brain.rs" = 1
-"crates/sunrise-sim/src/mobs/villager_brain/tasks.rs" = 2
-"crates/sunrise-sim/src/mobs/villager_jobs.rs" = 2
-"crates/sunrise-sim/src/stand_up.rs" = 2
-"crates/sunrise-world/src/datafix/chunk_flatten.rs" = 1
-"crates/sunrise-world/src/level/place.rs" = 1
-"crates/sunrise-world/src/level/removal.rs" = 1
-"crates/sunrise-world/src/poi.rs" = 1
-"crates/sunrise-world/src/worldgen/structure.rs" = 1
+"crates/sunset-client-gameplay/src/game/entities/cushions_client.rs" = 2
+"crates/sunset-client-gameplay/src/game/entities/text_displays.rs" = 3
+"crates/sunset-client-gameplay/src/game/mobs/creatures/living_draw_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/mobs/mob_blocks.rs" = 1
+"crates/sunset-client-gameplay/src/game/native_hooks/customize_boss_event_progress_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote_camera.rs" = 1
+"crates/sunset-client-gameplay/src/mob_ambient.rs" = 1
+"crates/sunset-client-gameplay/src/mob_light.rs" = 1
+"crates/sunset-client/src/animate_tick.rs" = 1
+"crates/sunset-client/src/mobs/render.rs" = 4
+"crates/sunset-gameplay-common/src/game/blocks/block_props.rs" = 1
+"crates/sunset-gameplay-common/src/game/network/remote/mod.rs" = 4
+"crates/sunset-gameplay-common/src/hoppers.rs" = 1
+"crates/sunset-gameplay/src/dispense_rules.rs" = 2
+"crates/sunset-gameplay/src/game/administration/commands/execute.rs" = 1
+"crates/sunset-gameplay/src/game/game_server.rs" = 1
+"crates/sunset-gameplay/src/game/interface/dispense_fixture.rs" = 6
+"crates/sunset-gameplay/src/game/mobs/creatures/mod_server.rs" = 1
+"crates/sunset-gameplay/src/game/mobs/creatures/pending_birth_matrix_tests_server.rs" = 1
+"crates/sunset-gameplay/src/game/mobs/dragon.rs" = 2
+"crates/sunset-gameplay/src/game/mobs/loot_facts.rs" = 1
+"crates/sunset-gameplay/src/game/modding/native_mob_goals.rs" = 1
+"crates/sunset-gameplay/src/game/network/lan_actions/sleep_server.rs" = 1
+"crates/sunset-gameplay/src/game/network/lan_attributes.rs" = 1
+"crates/sunset-gameplay/src/game/world/state_transcript.rs" = 2
+"crates/sunset-gameplay/src/lan/mob_players.rs" = 1
+"crates/sunset-level/src/containers.rs" = 6
+"crates/sunset-level/src/signs_data.rs" = 1
+"crates/sunset-sim/src/health/attack.rs" = 1
+"crates/sunset-sim/src/menu.rs" = 1
+"crates/sunset-sim/src/mobs.rs" = 3
+"crates/sunset-sim/src/mobs/animal_brain.rs" = 2
+"crates/sunset-sim/src/mobs/breeding.rs" = 1
+"crates/sunset-sim/src/mobs/climbing.rs" = 1
+"crates/sunset-sim/src/mobs/cube.rs" = 2
+"crates/sunset-sim/src/mobs/data.rs" = 1
+"crates/sunset-sim/src/mobs/doors.rs" = 5
+"crates/sunset-sim/src/mobs/equip.rs" = 3
+"crates/sunset-sim/src/mobs/goals.rs" = 1
+"crates/sunset-sim/src/mobs/goals/target.rs" = 1
+"crates/sunset-sim/src/mobs/guardian.rs" = 1
+"crates/sunset-sim/src/mobs/living.rs" = 1
+"crates/sunset-sim/src/mobs/llama.rs" = 4
+"crates/sunset-sim/src/mobs/mod_behaviors.rs" = 1
+"crates/sunset-sim/src/mobs/neutral_anger.rs" = 1
+"crates/sunset-sim/src/mobs/parrot.rs" = 1
+"crates/sunset-sim/src/mobs/ravager.rs" = 2
+"crates/sunset-sim/src/mobs/spawner.rs" = 1
+"crates/sunset-sim/src/mobs/species.rs" = 1
+"crates/sunset-sim/src/mobs/suffocation.rs" = 1
+"crates/sunset-sim/src/mobs/tame.rs" = 2
+"crates/sunset-sim/src/mobs/villager_brain.rs" = 1
+"crates/sunset-sim/src/mobs/villager_brain/tasks.rs" = 2
+"crates/sunset-sim/src/mobs/villager_jobs.rs" = 2
+"crates/sunset-sim/src/stand_up.rs" = 2
+"crates/sunset-world/src/datafix/chunk_flatten.rs" = 1
+"crates/sunset-world/src/level/place.rs" = 1
+"crates/sunset-world/src/level/removal.rs" = 1
+"crates/sunset-world/src/poi.rs" = 1
+"crates/sunset-world/src/worldgen/structure.rs" = 1
 
 [collections]
 # Regex fragments naming the vanilla-order ports (class ORDER) and the lookup types (class LOOKUP).
@@ -271,276 +271,276 @@ seeded = true
 scope = "simulation"
 
 [iteration_order.baseline]
-"crates/sunrise-client-gameplay/src/game/blocks/block_entity_anims_common_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/client_side.rs" = 1
-"crates/sunrise-client-gameplay/src/game/entities/pickups.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/advancements_screen.rs" = 6
-"crates/sunrise-client-gameplay/src/game/interface/chat.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/client_reload/texture_atlases.rs" = 3
-"crates/sunrise-client-gameplay/src/game/interface/frame_geometry.rs" = 2
-"crates/sunrise-client-gameplay/src/game/interface/item_draw.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/pack_layers.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/perspective.rs" = 2
-"crates/sunrise-client-gameplay/src/game/interface/screen_build_fixture.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/screen_widgets.rs" = 2
-"crates/sunrise-client-gameplay/src/game/interface/shader_packs.rs" = 3
-"crates/sunrise-client-gameplay/src/game/items/recipe_book.rs" = 1
-"crates/sunrise-client-gameplay/src/game/mobs/creatures/world_view_client.rs" = 2
-"crates/sunrise-client-gameplay/src/game/modding/native_client_particles_fixture.rs" = 2
-"crates/sunrise-client-gameplay/src/game/modding/native_datapack_values_client.rs" = 6
-"crates/sunrise-client-gameplay/src/game/modding/native_entity_layers.rs" = 1
-"crates/sunrise-client-gameplay/src/game/modding/native_entity_renderers.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/connection_client.rs" = 2
-"crates/sunrise-client-gameplay/src/game/network/remote/general_client.rs" = 4
-"crates/sunrise-client-gameplay/src/game/network/remote/kept_columns_client.rs" = 9
-"crates/sunrise-client-gameplay/src/game/network/remote/menu_interactions_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/packets_player_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/raw_ingress_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/session_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/session_state.rs" = 29
-"crates/sunrise-client-gameplay/src/game/network/remote/tab_entries.rs" = 2
-"crates/sunrise-client-gameplay/src/game/network/remote/tables_client.rs" = 3
-"crates/sunrise-client-gameplay/src/game/network/remote_chunks.rs" = 2
-"crates/sunrise-client-gameplay/src/game/network/remote_mob_data.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/replicas.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/social.rs" = 2
-"crates/sunrise-client-gameplay/src/game/side_ops/modapi_modding.rs" = 1
-"crates/sunrise-client-gameplay/src/game/world/packs/mod.rs" = 1
-"crates/sunrise-client-gameplay/src/game/world/world_entry_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/world/world_update.rs" = 1
-"crates/sunrise-client-gameplay/src/tick_script.rs" = 1
-"crates/sunrise-client/src/animate_tick.rs" = 2
-"crates/sunrise-client/src/creative.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/administration/commands/summon_bolt_tests_server.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/interface/advancements/icons/tests_client.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/native_hooks/piston_push_reaction_tests_server.rs" = 1
-"crates/sunrise-client/src/debug_overlay.rs" = 1
-"crates/sunrise-client/src/fire_render.rs" = 1
-"crates/sunrise-client/src/item_render.rs" = 18
-"crates/sunrise-client/src/item_render/gui.rs" = 9
-"crates/sunrise-client/src/item_render/special.rs" = 8
-"crates/sunrise-client/src/mobs/cem.rs" = 2
-"crates/sunrise-client/src/mobs/cem_anim.rs" = 1
-"crates/sunrise-client/src/mobs/render.rs" = 1
-"crates/sunrise-client/src/mobs_render.rs" = 6
-"crates/sunrise-client/src/net.rs" = 1
-"crates/sunrise-client/src/realms.rs" = 5
-"crates/sunrise-client/src/realms/client.rs" = 6
-"crates/sunrise-client/src/realms/page.rs" = 2
-"crates/sunrise-client/src/realms/screen.rs" = 4
-"crates/sunrise-client/src/spectator_menu.rs" = 1
-"crates/sunrise-command/src/lib.rs" = 2
-"crates/sunrise-core/src/fast_hash.rs" = 2
-"crates/sunrise-core/src/ticks/mod.rs" = 2
-"crates/sunrise-game-data/src/lang.rs" = 15
-"crates/sunrise-gameplay-common/src/brushing.rs" = 1
-"crates/sunrise-gameplay-common/src/class_tags.rs" = 4
-"crates/sunrise-gameplay-common/src/container_openers.rs" = 1
-"crates/sunrise-gameplay-common/src/game.rs" = 8
-"crates/sunrise-gameplay-common/src/game/administration/test_registry_tables.rs" = 4
-"crates/sunrise-gameplay-common/src/game/blocks/cartography.rs" = 2
-"crates/sunrise-gameplay-common/src/game/blocks/location_world.rs" = 1
-"crates/sunrise-gameplay-common/src/game/blocks/maps/data.rs" = 2
-"crates/sunrise-gameplay-common/src/game/blocks/piston_carry_common.rs" = 1
-"crates/sunrise-gameplay-common/src/game/blocks/piston_push.rs" = 1
-"crates/sunrise-gameplay-common/src/game/interface/advancements/common.rs" = 1
-"crates/sunrise-gameplay-common/src/game/interface/command_registries.rs" = 2
-"crates/sunrise-gameplay-common/src/game/mobs/creatures/world_view.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/api_values/block_edit.rs" = 2
-"crates/sunrise-gameplay-common/src/game/modding/attachment_indexes.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/entity_sections.rs" = 2
-"crates/sunrise-gameplay-common/src/game/modding/load_conditions.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/mods/mod.rs" = 3
-"crates/sunrise-gameplay-common/src/game/modding/mods/package_files.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/native_book_placement.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/native_collider_state.rs" = 2
-"crates/sunrise-gameplay-common/src/game/modding/native_data_maps_common.rs" = 7
-"crates/sunrise-gameplay-common/src/game/modding/native_datapack_values_common.rs" = 8
-"crates/sunrise-gameplay-common/src/game/modding/native_level_signals.rs" = 4
-"crates/sunrise-gameplay-common/src/game/modding/native_net_common.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/native_passages.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/native_registry_entries.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/native_server.rs" = 6
-"crates/sunrise-gameplay-common/src/game/modding/native_server/argument_kinds.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/native_server/registered_commands.rs" = 1
-"crates/sunrise-gameplay-common/src/game/modding/scheduled_tasks.rs" = 2
-"crates/sunrise-gameplay-common/src/game/network/lan_menu_data.rs" = 6
-"crates/sunrise-gameplay-common/src/game/network/remote/mod.rs" = 1
-"crates/sunrise-gameplay-common/src/game/runtime/blockctl.rs" = 1
-"crates/sunrise-gameplay-common/src/game/runtime/events_common.rs" = 1
-"crates/sunrise-gameplay-common/src/game/runtime/memory_common.rs" = 1
-"crates/sunrise-gameplay-common/src/game/runtime/resource_load.rs" = 1
-"crates/sunrise-gameplay-common/src/game/runtime/transactions.rs" = 2
-"crates/sunrise-gameplay-common/src/game/runtime/transactions/entities.rs" = 1
-"crates/sunrise-gameplay-common/src/game/runtime/transactions/frame.rs" = 17
-"crates/sunrise-gameplay-common/src/game/side_ops/modapi_modding.rs" = 2
-"crates/sunrise-gameplay-common/src/game/side_ops/world.rs" = 1
-"crates/sunrise-gameplay-common/src/game/test_fixtures.rs" = 1
-"crates/sunrise-gameplay-common/src/game/world/condition_reload_state.rs" = 1
-"crates/sunrise-gameplay-common/src/game/world/end_state.rs" = 1
-"crates/sunrise-gameplay-common/src/game/world/entity_memory.rs" = 5
-"crates/sunrise-gameplay-common/src/game/world/integrated_link.rs" = 1
-"crates/sunrise-gameplay-common/src/hoppers.rs" = 1
-"crates/sunrise-gameplay-common/src/stats.rs" = 4
-"crates/sunrise-gameplay/src/custom_spawner.rs" = 2
-"crates/sunrise-gameplay/src/game/administration/commands/extra.rs" = 3
-"crates/sunrise-gameplay/src/game/administration/commands/terrain_cmds.rs" = 2
-"crates/sunrise-gameplay/src/game/administration/functions.rs" = 1
-"crates/sunrise-gameplay/src/game/blocks/cartography_server.rs" = 1
-"crates/sunrise-gameplay/src/game/blocks/piston_push_server.rs" = 1
-"crates/sunrise-gameplay/src/game/entities/entity.rs" = 14
-"crates/sunrise-gameplay/src/game/entities/explosion_settings.rs" = 1
-"crates/sunrise-gameplay/src/game/entities/general_server.rs" = 1
-"crates/sunrise-gameplay/src/game/interface/scoreboard/mod.rs" = 2
-"crates/sunrise-gameplay/src/game/mobs/custom_spawner_level.rs" = 1
-"crates/sunrise-gameplay/src/game/mobs/raids/mod.rs" = 6
-"crates/sunrise-gameplay/src/game/modding/entity_initialization.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/mods/mod.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/native_datapack_values_server.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/native_server/registered_commands_server.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/native_server_server.rs" = 1
-"crates/sunrise-gameplay/src/game/modding/neoforge_block_maps.rs" = 3
-"crates/sunrise-gameplay/src/game/modding/neoforge_mob_maps.rs" = 2
-"crates/sunrise-gameplay/src/game/native_hooks/block_entity_tick_server.rs" = 1
-"crates/sunrise-gameplay/src/game/runtime/transactions_server.rs" = 6
-"crates/sunrise-gameplay/src/game/side_ops/modapi_modding.rs" = 1
-"crates/sunrise-gameplay/src/game/side_ops/world.rs" = 1
-"crates/sunrise-gameplay/src/game/world/entity_io.rs" = 1
-"crates/sunrise-gameplay/src/game/world/levels.rs" = 4
-"crates/sunrise-gameplay/src/game/world/persist.rs" = 25
-"crates/sunrise-gameplay/src/game/world/runtime_levels.rs" = 3
-"crates/sunrise-gameplay/src/game/world/saving_server.rs" = 1
-"crates/sunrise-gameplay/src/game/world/world_entry_server.rs" = 2
-"crates/sunrise-gameplay/src/village_siege.rs" = 2
-"crates/sunrise-items/src/cooldowns.rs" = 1
-"crates/sunrise-items/src/creative_catalog.rs" = 2
-"crates/sunrise-items/src/enchant.rs" = 12
-"crates/sunrise-items/src/enchant/holder_sets.rs" = 4
-"crates/sunrise-items/src/items.rs" = 47
-"crates/sunrise-items/src/recipe_filters.rs" = 1
-"crates/sunrise-level/src/biome.rs" = 4
-"crates/sunrise-level/src/chunk.rs" = 1
-"crates/sunrise-level/src/chunk/block_entity.rs" = 1
-"crates/sunrise-level/src/chunk_map.rs" = 1
-"crates/sunrise-level/src/chunk_streamer.rs" = 24
-"crates/sunrise-level/src/containers.rs" = 1
-"crates/sunrise-level/src/light.rs" = 1
-"crates/sunrise-level/src/pack_tags.rs" = 1
-"crates/sunrise-level/src/sculk.rs" = 1
-"crates/sunrise-level/src/world/modified.rs" = 2
-"crates/sunrise-sim/src/advancements.rs" = 1
-"crates/sunrise-sim/src/block_transform.rs" = 10
-"crates/sunrise-sim/src/crafting.rs" = 18
-"crates/sunrise-sim/src/crafting/ingredient.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/axolotl_variant.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/chicken_variant.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/colour.rs" = 11
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/custom_data.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4203.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4209.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4212.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4217.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4218.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4219.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_contracts.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/enums.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/fuel.rs" = 4
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4092.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4095.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4100.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4105.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4109.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4112.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4119.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4124.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4221.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4222.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/mooshroom_variant.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/numeric.rs" = 6
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/pet_contracts.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/pet_variants.rs" = 1
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/record_contracts.rs" = 2
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/records.rs" = 3
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/rest.rs" = 8
-"crates/sunrise-sim/src/crafting/ingredient/builtin_kinds_tests/families/salmon_size.rs" = 1
-"crates/sunrise-sim/src/crafting/recipe_content.rs" = 1
-"crates/sunrise-sim/src/custom_registry_net.rs" = 2
-"crates/sunrise-sim/src/data_map_net.rs" = 2
-"crates/sunrise-sim/src/entity_nbt.rs" = 1
-"crates/sunrise-sim/src/health/kill_credit.rs" = 1
-"crates/sunrise-sim/src/item_damage.rs" = 1
-"crates/sunrise-sim/src/item_models.rs" = 3
-"crates/sunrise-sim/src/item_names.rs" = 1
-"crates/sunrise-sim/src/lan/advancements.rs" = 1
-"crates/sunrise-sim/src/lan/chunks.rs" = 1
-"crates/sunrise-sim/src/lan/data.rs" = 5
-"crates/sunrise-sim/src/lan/hub/advancements.rs" = 1
-"crates/sunrise-sim/src/lan/player_progress.rs" = 2
-"crates/sunrise-sim/src/lan/player_store.rs" = 1
-"crates/sunrise-sim/src/lan/scoreboard.rs" = 5
-"crates/sunrise-sim/src/menu.rs" = 1
-"crates/sunrise-sim/src/merchant.rs" = 2
-"crates/sunrise-sim/src/mobs.rs" = 8
-"crates/sunrise-sim/src/mobs/anim.rs" = 1
-"crates/sunrise-sim/src/mobs/body_anim.rs" = 1
-"crates/sunrise-sim/src/mobs/breeze.rs" = 1
-"crates/sunrise-sim/src/mobs/copper_golem.rs" = 1
-"crates/sunrise-sim/src/mobs/creaking.rs" = 1
-"crates/sunrise-sim/src/mobs/data.rs" = 1
-"crates/sunrise-sim/src/mobs/finalize.rs" = 1
-"crates/sunrise-sim/src/mobs/keyframes.rs" = 1
-"crates/sunrise-sim/src/mobs/nautilus.rs" = 1
-"crates/sunrise-sim/src/mobs/sniffer.rs" = 1
-"crates/sunrise-sim/src/mobs/spawner.rs" = 2
-"crates/sunrise-sim/src/mobs/sulfur_cube.rs" = 2
-"crates/sunrise-sim/src/mobs/type_attributes.rs" = 2
-"crates/sunrise-sim/src/mobs/villager_professions.rs" = 2
-"crates/sunrise-sim/src/mobs/world.rs" = 1
-"crates/sunrise-sim/src/modgen.rs" = 2
-"crates/sunrise-sim/src/neoforge_mob_maps.rs" = 1
-"crates/sunrise-sim/src/recipe_book.rs" = 4
-"crates/sunrise-sim/src/recipe_book/placement_catalogue.rs" = 2
-"crates/sunrise-sim/src/save.rs" = 2
-"crates/sunrise-sim/src/save/column.rs" = 2
-"crates/sunrise-sim/src/save/handoff.rs" = 5
-"crates/sunrise-sim/src/save/level.rs" = 2
-"crates/sunrise-sim/src/save/ownership.rs" = 6
-"crates/sunrise-sim/src/save/writes.rs" = 2
-"crates/sunrise-sim/src/stand_up.rs" = 1
-"crates/sunrise-sim/src/store/journal.rs" = 2
-"crates/sunrise-sim/src/store/level_lifetime.rs" = 2
-"crates/sunrise-sim/src/store/owner.rs" = 5
-"crates/sunrise-sim/src/store/riding.rs" = 2
-"crates/sunrise-sim/src/store/section_index.rs" = 4
-"crates/sunrise-sim/src/store/tick_list.rs" = 1
-"crates/sunrise-sim/src/structure_blocks.rs" = 3
-"crates/sunrise-sim/src/vanillagen/structure_mobs.rs" = 1
-"crates/sunrise-world/src/attributes/entity.rs" = 2
-"crates/sunrise-world/src/damage_source/resources.rs" = 2
-"crates/sunrise-world/src/datafix/files.rs" = 3
-"crates/sunrise-world/src/datafix/world_upgrader.rs" = 2
-"crates/sunrise-world/src/enchantment_answers.rs" = 1
-"crates/sunrise-world/src/environment_system.rs" = 2
-"crates/sunrise-world/src/fluid_definitions.rs" = 1
-"crates/sunrise-world/src/level/mod.rs" = 3
-"crates/sunrise-world/src/level/ticks.rs" = 1
-"crates/sunrise-world/src/loot.rs" = 15
-"crates/sunrise-world/src/loot/global_modifiers.rs" = 2
-"crates/sunrise-world/src/loot/predicates.rs" = 1
-"crates/sunrise-world/src/loot/tags.rs" = 2
-"crates/sunrise-world/src/loot_copy.rs" = 2
-"crates/sunrise-world/src/loot_types.rs" = 3
-"crates/sunrise-world/src/native_load_context.rs" = 2
-"crates/sunrise-world/src/native_load_context/recipe_properties.rs" = 1
-"crates/sunrise-world/src/tag_layers.rs" = 7
-"crates/sunrise-world/src/tag_layers/convention.rs" = 3
-"crates/sunrise-world/src/worldgen/biome_predicate.rs" = 1
-"crates/sunrise-world/src/worldgen/biome_source/codec.rs" = 2
-"crates/sunrise-world/src/worldgen/generator/data.rs" = 2
-"crates/sunrise-world/src/worldgen/generator_decoration.rs" = 1
-"crates/sunrise-world/src/worldgen/overrides.rs" = 1
-"crates/sunrise-world/src/worldgen/structure/start.rs" = 6
-"crates/sunrise-world/src/worldgen/tags.rs" = 2
+"crates/sunset-client-gameplay/src/game/blocks/block_entity_anims_common_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/client_side.rs" = 1
+"crates/sunset-client-gameplay/src/game/entities/pickups.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/advancements_screen.rs" = 6
+"crates/sunset-client-gameplay/src/game/interface/chat.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/client_reload/texture_atlases.rs" = 3
+"crates/sunset-client-gameplay/src/game/interface/frame_geometry.rs" = 2
+"crates/sunset-client-gameplay/src/game/interface/item_draw.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/pack_layers.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/perspective.rs" = 2
+"crates/sunset-client-gameplay/src/game/interface/screen_build_fixture.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/screen_widgets.rs" = 2
+"crates/sunset-client-gameplay/src/game/interface/shader_packs.rs" = 3
+"crates/sunset-client-gameplay/src/game/items/recipe_book.rs" = 1
+"crates/sunset-client-gameplay/src/game/mobs/creatures/world_view_client.rs" = 2
+"crates/sunset-client-gameplay/src/game/modding/native_client_particles_fixture.rs" = 2
+"crates/sunset-client-gameplay/src/game/modding/native_datapack_values_client.rs" = 6
+"crates/sunset-client-gameplay/src/game/modding/native_entity_layers.rs" = 1
+"crates/sunset-client-gameplay/src/game/modding/native_entity_renderers.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/connection_client.rs" = 2
+"crates/sunset-client-gameplay/src/game/network/remote/general_client.rs" = 4
+"crates/sunset-client-gameplay/src/game/network/remote/kept_columns_client.rs" = 9
+"crates/sunset-client-gameplay/src/game/network/remote/menu_interactions_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/packets_player_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/raw_ingress_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/session_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/session_state.rs" = 29
+"crates/sunset-client-gameplay/src/game/network/remote/tab_entries.rs" = 2
+"crates/sunset-client-gameplay/src/game/network/remote/tables_client.rs" = 3
+"crates/sunset-client-gameplay/src/game/network/remote_chunks.rs" = 2
+"crates/sunset-client-gameplay/src/game/network/remote_mob_data.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/replicas.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/social.rs" = 2
+"crates/sunset-client-gameplay/src/game/side_ops/modapi_modding.rs" = 1
+"crates/sunset-client-gameplay/src/game/world/packs/mod.rs" = 1
+"crates/sunset-client-gameplay/src/game/world/world_entry_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/world/world_update.rs" = 1
+"crates/sunset-client-gameplay/src/tick_script.rs" = 1
+"crates/sunset-client/src/animate_tick.rs" = 2
+"crates/sunset-client/src/creative.rs" = 1
+"crates/sunset-client/src/cut_layout/game/administration/commands/summon_bolt_tests_server.rs" = 1
+"crates/sunset-client/src/cut_layout/game/interface/advancements/icons/tests_client.rs" = 1
+"crates/sunset-client/src/cut_layout/game/native_hooks/piston_push_reaction_tests_server.rs" = 1
+"crates/sunset-client/src/debug_overlay.rs" = 1
+"crates/sunset-client/src/fire_render.rs" = 1
+"crates/sunset-client/src/item_render.rs" = 18
+"crates/sunset-client/src/item_render/gui.rs" = 9
+"crates/sunset-client/src/item_render/special.rs" = 8
+"crates/sunset-client/src/mobs/cem.rs" = 2
+"crates/sunset-client/src/mobs/cem_anim.rs" = 1
+"crates/sunset-client/src/mobs/render.rs" = 1
+"crates/sunset-client/src/mobs_render.rs" = 6
+"crates/sunset-client/src/net.rs" = 1
+"crates/sunset-client/src/realms.rs" = 5
+"crates/sunset-client/src/realms/client.rs" = 6
+"crates/sunset-client/src/realms/page.rs" = 2
+"crates/sunset-client/src/realms/screen.rs" = 4
+"crates/sunset-client/src/spectator_menu.rs" = 1
+"crates/sunset-command/src/lib.rs" = 2
+"crates/sunset-core/src/fast_hash.rs" = 2
+"crates/sunset-core/src/ticks/mod.rs" = 2
+"crates/sunset-game-data/src/lang.rs" = 15
+"crates/sunset-gameplay-common/src/brushing.rs" = 1
+"crates/sunset-gameplay-common/src/class_tags.rs" = 4
+"crates/sunset-gameplay-common/src/container_openers.rs" = 1
+"crates/sunset-gameplay-common/src/game.rs" = 8
+"crates/sunset-gameplay-common/src/game/administration/test_registry_tables.rs" = 4
+"crates/sunset-gameplay-common/src/game/blocks/cartography.rs" = 2
+"crates/sunset-gameplay-common/src/game/blocks/location_world.rs" = 1
+"crates/sunset-gameplay-common/src/game/blocks/maps/data.rs" = 2
+"crates/sunset-gameplay-common/src/game/blocks/piston_carry_common.rs" = 1
+"crates/sunset-gameplay-common/src/game/blocks/piston_push.rs" = 1
+"crates/sunset-gameplay-common/src/game/interface/advancements/common.rs" = 1
+"crates/sunset-gameplay-common/src/game/interface/command_registries.rs" = 2
+"crates/sunset-gameplay-common/src/game/mobs/creatures/world_view.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/api_values/block_edit.rs" = 2
+"crates/sunset-gameplay-common/src/game/modding/attachment_indexes.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/entity_sections.rs" = 2
+"crates/sunset-gameplay-common/src/game/modding/load_conditions.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/mods/mod.rs" = 3
+"crates/sunset-gameplay-common/src/game/modding/mods/package_files.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/native_book_placement.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/native_collider_state.rs" = 2
+"crates/sunset-gameplay-common/src/game/modding/native_data_maps_common.rs" = 7
+"crates/sunset-gameplay-common/src/game/modding/native_datapack_values_common.rs" = 8
+"crates/sunset-gameplay-common/src/game/modding/native_level_signals.rs" = 4
+"crates/sunset-gameplay-common/src/game/modding/native_net_common.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/native_passages.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/native_registry_entries.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/native_server.rs" = 6
+"crates/sunset-gameplay-common/src/game/modding/native_server/argument_kinds.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/native_server/registered_commands.rs" = 1
+"crates/sunset-gameplay-common/src/game/modding/scheduled_tasks.rs" = 2
+"crates/sunset-gameplay-common/src/game/network/lan_menu_data.rs" = 6
+"crates/sunset-gameplay-common/src/game/network/remote/mod.rs" = 1
+"crates/sunset-gameplay-common/src/game/runtime/blockctl.rs" = 1
+"crates/sunset-gameplay-common/src/game/runtime/events_common.rs" = 1
+"crates/sunset-gameplay-common/src/game/runtime/memory_common.rs" = 1
+"crates/sunset-gameplay-common/src/game/runtime/resource_load.rs" = 1
+"crates/sunset-gameplay-common/src/game/runtime/transactions.rs" = 2
+"crates/sunset-gameplay-common/src/game/runtime/transactions/entities.rs" = 1
+"crates/sunset-gameplay-common/src/game/runtime/transactions/frame.rs" = 17
+"crates/sunset-gameplay-common/src/game/side_ops/modapi_modding.rs" = 2
+"crates/sunset-gameplay-common/src/game/side_ops/world.rs" = 1
+"crates/sunset-gameplay-common/src/game/test_fixtures.rs" = 1
+"crates/sunset-gameplay-common/src/game/world/condition_reload_state.rs" = 1
+"crates/sunset-gameplay-common/src/game/world/end_state.rs" = 1
+"crates/sunset-gameplay-common/src/game/world/entity_memory.rs" = 5
+"crates/sunset-gameplay-common/src/game/world/integrated_link.rs" = 1
+"crates/sunset-gameplay-common/src/hoppers.rs" = 1
+"crates/sunset-gameplay-common/src/stats.rs" = 4
+"crates/sunset-gameplay/src/custom_spawner.rs" = 2
+"crates/sunset-gameplay/src/game/administration/commands/extra.rs" = 3
+"crates/sunset-gameplay/src/game/administration/commands/terrain_cmds.rs" = 2
+"crates/sunset-gameplay/src/game/administration/functions.rs" = 1
+"crates/sunset-gameplay/src/game/blocks/cartography_server.rs" = 1
+"crates/sunset-gameplay/src/game/blocks/piston_push_server.rs" = 1
+"crates/sunset-gameplay/src/game/entities/entity.rs" = 14
+"crates/sunset-gameplay/src/game/entities/explosion_settings.rs" = 1
+"crates/sunset-gameplay/src/game/entities/general_server.rs" = 1
+"crates/sunset-gameplay/src/game/interface/scoreboard/mod.rs" = 2
+"crates/sunset-gameplay/src/game/mobs/custom_spawner_level.rs" = 1
+"crates/sunset-gameplay/src/game/mobs/raids/mod.rs" = 6
+"crates/sunset-gameplay/src/game/modding/entity_initialization.rs" = 1
+"crates/sunset-gameplay/src/game/modding/mods/mod.rs" = 1
+"crates/sunset-gameplay/src/game/modding/native_datapack_values_server.rs" = 1
+"crates/sunset-gameplay/src/game/modding/native_server/registered_commands_server.rs" = 1
+"crates/sunset-gameplay/src/game/modding/native_server_server.rs" = 1
+"crates/sunset-gameplay/src/game/modding/neoforge_block_maps.rs" = 3
+"crates/sunset-gameplay/src/game/modding/neoforge_mob_maps.rs" = 2
+"crates/sunset-gameplay/src/game/native_hooks/block_entity_tick_server.rs" = 1
+"crates/sunset-gameplay/src/game/runtime/transactions_server.rs" = 6
+"crates/sunset-gameplay/src/game/side_ops/modapi_modding.rs" = 1
+"crates/sunset-gameplay/src/game/side_ops/world.rs" = 1
+"crates/sunset-gameplay/src/game/world/entity_io.rs" = 1
+"crates/sunset-gameplay/src/game/world/levels.rs" = 4
+"crates/sunset-gameplay/src/game/world/persist.rs" = 25
+"crates/sunset-gameplay/src/game/world/runtime_levels.rs" = 3
+"crates/sunset-gameplay/src/game/world/saving_server.rs" = 1
+"crates/sunset-gameplay/src/game/world/world_entry_server.rs" = 2
+"crates/sunset-gameplay/src/village_siege.rs" = 2
+"crates/sunset-items/src/cooldowns.rs" = 1
+"crates/sunset-items/src/creative_catalog.rs" = 2
+"crates/sunset-items/src/enchant.rs" = 12
+"crates/sunset-items/src/enchant/holder_sets.rs" = 4
+"crates/sunset-items/src/items.rs" = 47
+"crates/sunset-items/src/recipe_filters.rs" = 1
+"crates/sunset-level/src/biome.rs" = 4
+"crates/sunset-level/src/chunk.rs" = 1
+"crates/sunset-level/src/chunk/block_entity.rs" = 1
+"crates/sunset-level/src/chunk_map.rs" = 1
+"crates/sunset-level/src/chunk_streamer.rs" = 24
+"crates/sunset-level/src/containers.rs" = 1
+"crates/sunset-level/src/light.rs" = 1
+"crates/sunset-level/src/pack_tags.rs" = 1
+"crates/sunset-level/src/sculk.rs" = 1
+"crates/sunset-level/src/world/modified.rs" = 2
+"crates/sunset-sim/src/advancements.rs" = 1
+"crates/sunset-sim/src/block_transform.rs" = 10
+"crates/sunset-sim/src/crafting.rs" = 18
+"crates/sunset-sim/src/crafting/ingredient.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/axolotl_variant.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/chicken_variant.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/colour.rs" = 11
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/custom_data.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4203.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4209.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4212.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4217.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4218.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_4219.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/decoder_contracts.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/enums.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/fuel.rs" = 4
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4092.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4095.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4100.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4105.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4109.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4112.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4119.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4124.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4221.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/member_4222.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/mooshroom_variant.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/numeric.rs" = 6
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/pet_contracts.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/pet_variants.rs" = 1
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/record_contracts.rs" = 2
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/records.rs" = 3
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/rest.rs" = 8
+"crates/sunset-sim/src/crafting/ingredient/builtin_kinds_tests/families/salmon_size.rs" = 1
+"crates/sunset-sim/src/crafting/recipe_content.rs" = 1
+"crates/sunset-sim/src/custom_registry_net.rs" = 2
+"crates/sunset-sim/src/data_map_net.rs" = 2
+"crates/sunset-sim/src/entity_nbt.rs" = 1
+"crates/sunset-sim/src/health/kill_credit.rs" = 1
+"crates/sunset-sim/src/item_damage.rs" = 1
+"crates/sunset-sim/src/item_models.rs" = 3
+"crates/sunset-sim/src/item_names.rs" = 1
+"crates/sunset-sim/src/lan/advancements.rs" = 1
+"crates/sunset-sim/src/lan/chunks.rs" = 1
+"crates/sunset-sim/src/lan/data.rs" = 5
+"crates/sunset-sim/src/lan/hub/advancements.rs" = 1
+"crates/sunset-sim/src/lan/player_progress.rs" = 2
+"crates/sunset-sim/src/lan/player_store.rs" = 1
+"crates/sunset-sim/src/lan/scoreboard.rs" = 5
+"crates/sunset-sim/src/menu.rs" = 1
+"crates/sunset-sim/src/merchant.rs" = 2
+"crates/sunset-sim/src/mobs.rs" = 8
+"crates/sunset-sim/src/mobs/anim.rs" = 1
+"crates/sunset-sim/src/mobs/body_anim.rs" = 1
+"crates/sunset-sim/src/mobs/breeze.rs" = 1
+"crates/sunset-sim/src/mobs/copper_golem.rs" = 1
+"crates/sunset-sim/src/mobs/creaking.rs" = 1
+"crates/sunset-sim/src/mobs/data.rs" = 1
+"crates/sunset-sim/src/mobs/finalize.rs" = 1
+"crates/sunset-sim/src/mobs/keyframes.rs" = 1
+"crates/sunset-sim/src/mobs/nautilus.rs" = 1
+"crates/sunset-sim/src/mobs/sniffer.rs" = 1
+"crates/sunset-sim/src/mobs/spawner.rs" = 2
+"crates/sunset-sim/src/mobs/sulfur_cube.rs" = 2
+"crates/sunset-sim/src/mobs/type_attributes.rs" = 2
+"crates/sunset-sim/src/mobs/villager_professions.rs" = 2
+"crates/sunset-sim/src/mobs/world.rs" = 1
+"crates/sunset-sim/src/modgen.rs" = 2
+"crates/sunset-sim/src/neoforge_mob_maps.rs" = 1
+"crates/sunset-sim/src/recipe_book.rs" = 4
+"crates/sunset-sim/src/recipe_book/placement_catalogue.rs" = 2
+"crates/sunset-sim/src/save.rs" = 2
+"crates/sunset-sim/src/save/column.rs" = 2
+"crates/sunset-sim/src/save/handoff.rs" = 5
+"crates/sunset-sim/src/save/level.rs" = 2
+"crates/sunset-sim/src/save/ownership.rs" = 6
+"crates/sunset-sim/src/save/writes.rs" = 2
+"crates/sunset-sim/src/stand_up.rs" = 1
+"crates/sunset-sim/src/store/journal.rs" = 2
+"crates/sunset-sim/src/store/level_lifetime.rs" = 2
+"crates/sunset-sim/src/store/owner.rs" = 5
+"crates/sunset-sim/src/store/riding.rs" = 2
+"crates/sunset-sim/src/store/section_index.rs" = 4
+"crates/sunset-sim/src/store/tick_list.rs" = 1
+"crates/sunset-sim/src/structure_blocks.rs" = 3
+"crates/sunset-sim/src/vanillagen/structure_mobs.rs" = 1
+"crates/sunset-world/src/attributes/entity.rs" = 2
+"crates/sunset-world/src/damage_source/resources.rs" = 2
+"crates/sunset-world/src/datafix/files.rs" = 3
+"crates/sunset-world/src/datafix/world_upgrader.rs" = 2
+"crates/sunset-world/src/enchantment_answers.rs" = 1
+"crates/sunset-world/src/environment_system.rs" = 2
+"crates/sunset-world/src/fluid_definitions.rs" = 1
+"crates/sunset-world/src/level/mod.rs" = 3
+"crates/sunset-world/src/level/ticks.rs" = 1
+"crates/sunset-world/src/loot.rs" = 15
+"crates/sunset-world/src/loot/global_modifiers.rs" = 2
+"crates/sunset-world/src/loot/predicates.rs" = 1
+"crates/sunset-world/src/loot/tags.rs" = 2
+"crates/sunset-world/src/loot_copy.rs" = 2
+"crates/sunset-world/src/loot_types.rs" = 3
+"crates/sunset-world/src/native_load_context.rs" = 2
+"crates/sunset-world/src/native_load_context/recipe_properties.rs" = 1
+"crates/sunset-world/src/tag_layers.rs" = 7
+"crates/sunset-world/src/tag_layers/convention.rs" = 3
+"crates/sunset-world/src/worldgen/biome_predicate.rs" = 1
+"crates/sunset-world/src/worldgen/biome_source/codec.rs" = 2
+"crates/sunset-world/src/worldgen/generator/data.rs" = 2
+"crates/sunset-world/src/worldgen/generator_decoration.rs" = 1
+"crates/sunset-world/src/worldgen/overrides.rs" = 1
+"crates/sunset-world/src/worldgen/structure/start.rs" = 6
+"crates/sunset-world/src/worldgen/tags.rs" = 2
 
 [java_strings]
 seeded = true
@@ -550,40 +550,40 @@ annotation = "java-string:"
 map_new_path_markers = ["save"]
 
 [java_strings.baseline]
-"crates/sunrise-client-gameplay/src/game/entities/armor_stands_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/entities/equipment_piece.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/books.rs" = 1
-"crates/sunrise-client-gameplay/src/game/interface/chat.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/skin_client.rs" = 3
-"crates/sunrise-client/src/cut_layout/game/administration/commands/effect_attribute_tests_server.rs" = 1
-"crates/sunrise-client/src/cut_layout/game/native_hooks/base_tests/screen_widgets_tests_client.rs" = 6
-"crates/sunrise-client/src/debug_overlay.rs" = 8
-"crates/sunrise-client/src/realms/client.rs" = 5
-"crates/sunrise-client/src/realms/pack.rs" = 1
-"crates/sunrise-client/src/server_startup_settings.rs" = 2
-"crates/sunrise-client/src/ui_theme.rs" = 3
-"crates/sunrise-core/src/java_character.rs" = 2
-"crates/sunrise-core/src/java_string.rs" = 3
-"crates/sunrise-core/src/text.rs" = 1
-"crates/sunrise-core/src/ticks/mod.rs" = 2
-"crates/sunrise-game-data/src/text.rs" = 2
-"crates/sunrise-gameplay-common/src/game/modding/data_map_files.rs" = 3
-"crates/sunrise-gameplay-common/src/game/modding/native_server.rs" = 1
-"crates/sunrise-gameplay/src/game/interface/dispense_fixture.rs" = 3
-"crates/sunrise-gameplay/src/game/world/integrated.rs" = 1
-"crates/sunrise-items/src/item_data.rs" = 4
-"crates/sunrise-level/src/pack_meta.rs" = 1
-"crates/sunrise-sim/src/advancements.rs" = 1
-"crates/sunrise-sim/src/item_sync/net_stack.rs" = 2
-"crates/sunrise-sim/src/lan/code_of_conduct.rs" = 1
-"crates/sunrise-sim/src/mobs.rs" = 7
-"crates/sunrise-sim/src/recipe_book.rs" = 2
-"crates/sunrise-sim/src/world_options.rs" = 4
-"crates/sunrise-world/src/datafix/items.rs" = 1
-"crates/sunrise-world/src/worldgen/feature_catalog.rs" = 1
-"crates/sunrise-world/src/worldgen/feature_graph.rs" = 1
-"crates/sunrise-world/src/worldgen/generator.rs" = 1
-"crates/sunrise-world/src/worldgen/structure/template.rs" = 4
+"crates/sunset-client-gameplay/src/game/entities/armor_stands_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/entities/equipment_piece.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/books.rs" = 1
+"crates/sunset-client-gameplay/src/game/interface/chat.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/skin_client.rs" = 3
+"crates/sunset-client/src/cut_layout/game/administration/commands/effect_attribute_tests_server.rs" = 1
+"crates/sunset-client/src/cut_layout/game/native_hooks/base_tests/screen_widgets_tests_client.rs" = 6
+"crates/sunset-client/src/debug_overlay.rs" = 8
+"crates/sunset-client/src/realms/client.rs" = 5
+"crates/sunset-client/src/realms/pack.rs" = 1
+"crates/sunset-client/src/server_startup_settings.rs" = 2
+"crates/sunset-client/src/ui_theme.rs" = 3
+"crates/sunset-core/src/java_character.rs" = 2
+"crates/sunset-core/src/java_string.rs" = 3
+"crates/sunset-core/src/text.rs" = 1
+"crates/sunset-core/src/ticks/mod.rs" = 2
+"crates/sunset-game-data/src/text.rs" = 2
+"crates/sunset-gameplay-common/src/game/modding/data_map_files.rs" = 3
+"crates/sunset-gameplay-common/src/game/modding/native_server.rs" = 1
+"crates/sunset-gameplay/src/game/interface/dispense_fixture.rs" = 3
+"crates/sunset-gameplay/src/game/world/integrated.rs" = 1
+"crates/sunset-items/src/item_data.rs" = 4
+"crates/sunset-level/src/pack_meta.rs" = 1
+"crates/sunset-sim/src/advancements.rs" = 1
+"crates/sunset-sim/src/item_sync/net_stack.rs" = 2
+"crates/sunset-sim/src/lan/code_of_conduct.rs" = 1
+"crates/sunset-sim/src/mobs.rs" = 7
+"crates/sunset-sim/src/recipe_book.rs" = 2
+"crates/sunset-sim/src/world_options.rs" = 4
+"crates/sunset-world/src/datafix/items.rs" = 1
+"crates/sunset-world/src/worldgen/feature_catalog.rs" = 1
+"crates/sunset-world/src/worldgen/feature_graph.rs" = 1
+"crates/sunset-world/src/worldgen/generator.rs" = 1
+"crates/sunset-world/src/worldgen/structure/template.rs" = 4
 
 [no_silent_fallback]
 seeded = true
@@ -592,38 +592,38 @@ annotation = "fallback:"
 # Decoder paths for .as_*().unwrap_or(, .ok()? on decode, and palette unwrap_or(0).
 decoder_markers = ["/worldgen/", "/loot", "/text", "/pack", "/datafix/", "/save/", "/advancements", "/chunk.rs", "/user_lists.rs"]
 # Wire paths for .clamp( on ids and palette unwrap_or(0).
-wire_markers = ["/packets/", "sunrise-protocol/", "/remote_", "/network/remote"]
+wire_markers = ["/packets/", "sunset-protocol/", "/remote_", "/network/remote"]
 
 [no_silent_fallback.baseline]
-"crates/sunrise-client-gameplay/src/game/interface/client_reload/texture_atlases.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/abilities_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/break_prediction_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/interaction_prediction_client.rs" = 1
-"crates/sunrise-client-gameplay/src/game/network/remote/use_client.rs" = 3
-"crates/sunrise-client-render/src/pack_formats/item_bars.rs" = 3
-"crates/sunrise-client-render/src/pack_screen.rs" = 1
-"crates/sunrise-items/src/loot_caps.rs" = 1
-"crates/sunrise-protocol/src/chunk.rs" = 3
-"crates/sunrise-sim/src/advancements.rs" = 4
-"crates/sunrise-sim/src/save/carrier/slots.rs" = 1
-"crates/sunrise-sim/src/save/column.rs" = 1
-"crates/sunrise-sim/src/text_grammar.rs" = 6
-"crates/sunrise-world/src/datafix/json.rs" = 1
-"crates/sunrise-world/src/datafix/world_upgrader.rs" = 1
-"crates/sunrise-world/src/loot.rs" = 2
-"crates/sunrise-world/src/loot/functions.rs" = 2
-"crates/sunrise-world/src/loot/number.rs" = 1
-"crates/sunrise-world/src/loot/number_validation.rs" = 1
-"crates/sunrise-world/src/loot/pool.rs" = 1
-"crates/sunrise-world/src/loot_copy.rs" = 1
-"crates/sunrise-world/src/loot_copy/custom_data.rs" = 3
-"crates/sunrise-world/src/loot_types.rs" = 1
-"crates/sunrise-world/src/worldgen/generator/data.rs" = 4
-"crates/sunrise-world/src/worldgen/structure.rs" = 1
-"crates/sunrise-world/src/worldgen/structure/enhanced_terrain.rs" = 3
-"crates/sunrise-world/src/worldgen/structure/processor.rs" = 1
-"crates/sunrise-world/src/worldgen/structure/ruined_portal.rs" = 3
-"crates/sunrise-world/src/worldgen/structure/start.rs" = 23
+"crates/sunset-client-gameplay/src/game/interface/client_reload/texture_atlases.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/abilities_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/break_prediction_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/interaction_prediction_client.rs" = 1
+"crates/sunset-client-gameplay/src/game/network/remote/use_client.rs" = 3
+"crates/sunset-client-render/src/pack_formats/item_bars.rs" = 3
+"crates/sunset-client-render/src/pack_screen.rs" = 1
+"crates/sunset-items/src/loot_caps.rs" = 1
+"crates/sunset-protocol/src/chunk.rs" = 3
+"crates/sunset-sim/src/advancements.rs" = 4
+"crates/sunset-sim/src/save/carrier/slots.rs" = 1
+"crates/sunset-sim/src/save/column.rs" = 1
+"crates/sunset-sim/src/text_grammar.rs" = 6
+"crates/sunset-world/src/datafix/json.rs" = 1
+"crates/sunset-world/src/datafix/world_upgrader.rs" = 1
+"crates/sunset-world/src/loot.rs" = 2
+"crates/sunset-world/src/loot/functions.rs" = 2
+"crates/sunset-world/src/loot/number.rs" = 1
+"crates/sunset-world/src/loot/number_validation.rs" = 1
+"crates/sunset-world/src/loot/pool.rs" = 1
+"crates/sunset-world/src/loot_copy.rs" = 1
+"crates/sunset-world/src/loot_copy/custom_data.rs" = 3
+"crates/sunset-world/src/loot_types.rs" = 1
+"crates/sunset-world/src/worldgen/generator/data.rs" = 4
+"crates/sunset-world/src/worldgen/structure.rs" = 1
+"crates/sunset-world/src/worldgen/structure/enhanced_terrain.rs" = 3
+"crates/sunset-world/src/worldgen/structure/processor.rs" = 1
+"crates/sunset-world/src/worldgen/structure/ruined_portal.rs" = 3
+"crates/sunset-world/src/worldgen/structure/start.rs" = 23
 
 [vanilla_rule_owners]
 seeded = true

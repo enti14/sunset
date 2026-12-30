@@ -4,14 +4,14 @@
     python3 tools/ci/check_gameplay_layers.py
 
 Rules checked without running Cargo:
-- `sunrise-gameplay-common` depends on neither side crate (`sunrise-gameplay`,
-  `sunrise-client-gameplay`), on no desktop crate (name containing `client`,
+- `sunset-gameplay-common` depends on neither side crate (`sunset-gameplay`,
+  `sunset-client-gameplay`), on no desktop crate (name containing `client`,
   `render`, `audio`, `window`, `winit`, `wgpu`, `input`, or `theme`), and not on
-  `mod_platform` (`sunrise-mod-api`) outside dev-dependencies.
-- `sunrise-gameplay` depends neither on `sunrise-client-gameplay` nor on any
+  `mod_platform` (`sunset-mod-api`) outside dev-dependencies.
+- `sunset-gameplay` depends neither on `sunset-client-gameplay` nor on any
   desktop crate.
-- `sunrise-client-gameplay` does not depend on `sunrise-gameplay`.
-- None of the three gameplay crates depends on `sunrise-client`.
+- `sunset-client-gameplay` does not depend on `sunset-gameplay`.
+- None of the three gameplay crates depends on `sunset-client`.
 """
 
 from __future__ import annotations
@@ -24,14 +24,14 @@ from typing import Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 
-COMMON_CRATE = "sunrise-gameplay-common"
-SERVER_CRATE = "sunrise-gameplay"
-CLIENT_CRATE = "sunrise-client-gameplay"
-ENTRY_CRATE = "sunrise-client"
+COMMON_CRATE = "sunset-gameplay-common"
+SERVER_CRATE = "sunset-gameplay"
+CLIENT_CRATE = "sunset-client-gameplay"
+ENTRY_CRATE = "sunset-client"
 GAMEPLAY_CRATES = (COMMON_CRATE, SERVER_CRATE, CLIENT_CRATE)
 SIDE_CRATES = frozenset({SERVER_CRATE, CLIENT_CRATE})
 DESKTOP_TOKENS = ("client", "render", "audio", "window", "winit", "wgpu", "input", "theme")
-MOD_PLATFORM_NAMES = frozenset({"mod-platform", "sunrise-mod-api"})
+MOD_PLATFORM_NAMES = frozenset({"mod-platform", "sunset-mod-api"})
 DEP_SECTIONS = (
     ("dependencies", False),
     ("build-dependencies", False),

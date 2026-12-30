@@ -1,8 +1,8 @@
 """A tool or harness that starts the game must not write into a real player's folders.
 
-The game logs into SUNRISE_HOME and falls back to the player's own game folder when it is unset, so every
+The game logs into SUNSET_HOME and falls back to the player's own game folder when it is unset, so every
 spawn goes through lab.game_env, which sets fresh scratch folders. This test fails for a script in tools/
-that starts the game (or sunrise-ctl, the launcher or the dedicated server) without it."""
+that starts the game (or sunset-ctl, the launcher or the dedicated server) without it."""
 
 import ast
 import os
@@ -17,14 +17,14 @@ TOOLS = Path(lab.ROOT) / "tools"
 
 # Strings that mean "this script starts the game": a binary a harness runs, or the audio switch every game run sets.
 SPAWN_MARKERS = {
-    "SUNRISE_NO_AUDIO", "sunrise-ctl", "sunrise-ctl.exe", "sunrise-server", "sunrise-server.exe",
-    "sunrise-client.exe", "release/sunrise-client", "fast/sunrise-client", "debug/sunrise-client",
+    "SUNSET_NO_AUDIO", "sunset-ctl", "sunset-ctl.exe", "sunset-server", "sunset-server.exe",
+    "sunset-client.exe", "release/sunset-client", "fast/sunset-client", "debug/sunset-client",
 }
 
 # Scripts that mention those strings without starting a game themselves, and why.
 EXEMPT = {
     "lab.py": "defines game_env",
-    "parity.py": "runs the harnesses and gives each its own SUNRISE_HOME",
+    "parity.py": "runs the harnesses and gives each its own SUNSET_HOME",
     "package_native_client.py": "packs the binaries into an archive",
     "build_release.py": "builds and packs the release",
     "release_train.py": "release bookkeeping",
@@ -58,26 +58,26 @@ def uses_game_env(tree):
 
 
 def sets_audio_by_hand(tree):
-    return "SUNRISE_NO_AUDIO" in set(constants(tree))
+    return "SUNSET_NO_AUDIO" in set(constants(tree))
 
 
 class GameEnvTests(unittest.TestCase):
     def test_gives_every_game_scratch_folders(self):
         with mock.patch.dict(os.environ, {}, clear=False):
-            for key in ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+            for key in ("SUNSET_HOME", "SUNSET_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
                 os.environ.pop(key, None)
             first, second = lab.game_env(), lab.game_env()
-        self.assertEqual(first["SUNRISE_NO_AUDIO"], "1")
-        self.assertEqual(first["SUNRISE_LAUNCHER_NO_SELF_UPDATE"], "1")
-        for key in ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        self.assertEqual(first["SUNSET_NO_AUDIO"], "1")
+        self.assertEqual(first["SUNSET_LAUNCHER_NO_SELF_UPDATE"], "1")
+        for key in ("SUNSET_HOME", "SUNSET_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
             self.assertTrue(Path(first[key]).is_dir(), key)
             self.assertNotEqual(first[key], second[key], key)
 
     def test_keeps_the_callers_folders(self):
         with tempfile.TemporaryDirectory() as temp:
-            env = lab.game_env({"PATH": "x", "SUNRISE_HOME": "/from/base"}, SUNRISE_LAUNCHER_HOME=Path(temp), A=1)
-        self.assertEqual(env["SUNRISE_HOME"], "/from/base")
-        self.assertEqual(env["SUNRISE_LAUNCHER_HOME"], temp)
+            env = lab.game_env({"PATH": "x", "SUNSET_HOME": "/from/base"}, SUNSET_LAUNCHER_HOME=Path(temp), A=1)
+        self.assertEqual(env["SUNSET_HOME"], "/from/base")
+        self.assertEqual(env["SUNSET_LAUNCHER_HOME"], temp)
         self.assertEqual((env["PATH"], env["A"]), ("x", "1"))
 
     def test_does_not_touch_the_process_environment(self):
@@ -105,7 +105,7 @@ class SpawnerTests(unittest.TestCase):
         for path, starts_game, game_env, _ in self.scripts:
             if starts_game and not game_env:
                 offenders.append(str(path.relative_to(lab.ROOT)))
-        self.assertEqual(offenders, [], "these start the game without lab.game_env (SUNRISE_HOME falls back to a "
+        self.assertEqual(offenders, [], "these start the game without lab.game_env (SUNSET_HOME falls back to a "
                                         "real player's folder); use it, or list the script in EXEMPT")
 
     def test_nobody_sets_the_audio_switch_by_hand(self):
@@ -126,14 +126,14 @@ class SpawnerDetectorTests(unittest.TestCase):
             # Exercise the real file scanner, not mocked detector results. Each
             # suite includes setUpClass and must see the latest file contents.
             cases = (
-                ("lab.game_env(); run('sunrise-ctl')", set()),
-                ("run('sunrise-ctl')", {"test_every_script_that_starts_the_game_uses_game_env"}),
-                ("lab.game_env(); env['SUNRISE_NO_AUDIO'] = '1'",
+                ("lab.game_env(); run('sunset-ctl')", set()),
+                ("run('sunset-ctl')", {"test_every_script_that_starts_the_game_uses_game_env"}),
+                ("lab.game_env(); env['SUNSET_NO_AUDIO'] = '1'",
                  {"test_nobody_sets_the_audio_switch_by_hand"}),
-                ("lab.game_env(); run('sunrise-ctl')", set()),
+                ("lab.game_env(); run('sunset-ctl')", set()),
             )
             # An exempt file still stays exempt, including in subdirectories.
-            (script.parent / "lab.py").write_text("run('sunrise-ctl')", encoding="utf-8")
+            (script.parent / "lab.py").write_text("run('sunset-ctl')", encoding="utf-8")
             with mock.patch(__name__ + ".TOOLS", tools):
                 for source, expected in cases:
                     script.write_text(source, encoding="utf-8")

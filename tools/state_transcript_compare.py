@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and compare version 1 Sunrise state transcripts."""
+"""Validate and compare version 1 Sunset state transcripts."""
 
 import argparse
 from dataclasses import dataclass, field
@@ -10,7 +10,7 @@ import re
 import sys
 
 
-FORMAT = 'sunrise-state-transcript'
+FORMAT = 'sunset-state-transcript'
 UINT = r'0|[1-9][0-9]{0,19}'
 INT = rf'{UINT}|-[1-9][0-9]{{0,18}}'
 SHA256 = r'[0-9a-f]{64}'
@@ -21,7 +21,7 @@ F64 = r'[0-9a-f]{16}'
 RANDOM = rf'[0-9a-f]{{12}},(?:{F64}|-)'
 UUID = r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 UNKNOWN = r'\?[a-zA-Z0-9_.$:/+-]*'
-HEADER = dict(format=FORMAT, version='1', engine='vanilla|sunrise', script_sha256=SHA256,
+HEADER = dict(format=FORMAT, version='1', engine='vanilla|sunset', script_sha256=SHA256,
               fixture_sha256=SHA256, build=r'[\x21-\x7e]+', game_version=r'26\.3')
 DISTANCES = dict(view_distance=r'[1-9][0-9]?', simulation_distance=r'[1-9][0-9]?')
 POINT = dict(step=UINT, phase='after_op|after_tick', ord=UINT, op=r'[1-9][0-9]{0,19}',

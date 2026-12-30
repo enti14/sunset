@@ -40,10 +40,10 @@ class WindowsPath(type(Path())):
 class SaveRoundtripPathsTests(unittest.TestCase):
     def test_windows_paths_accept_expected_changes_but_retain_real_differences(self):
         with tempfile.TemporaryDirectory() as folder:
-            vanilla, sunrise = WindowsPath(folder) / 'vanilla', WindowsPath(folder) / 'sunrise'
+            vanilla, sunset = WindowsPath(folder) / 'vanilla', WindowsPath(folder) / 'sunset'
             for world, rule, health, slot, score in (
                 (vanilla, 24, 20.0, 0, 1),
-                (sunrise, 30, 18.0, 1, 2),
+                (sunset, 30, 18.0, 1, 2),
             ):
                 files = {
                     'level.dat': compound(),
@@ -62,7 +62,7 @@ class SaveRoundtripPathsTests(unittest.TestCase):
                     path.write_bytes(gzip.compress(tag(10, '', payload)))
             # This fixture has no region entities or leash holders.
             with patch.object(roundtrip.scene, 'LEADS', 0):
-                report = roundtrip.compare_worlds(vanilla, sunrise)
+                report = roundtrip.compare_worlds(vanilla, sunset)
             self.assertCountEqual(report, [
                 ('data/minecraft/custom.dat.score', 1, 2),
                 ('players/data/player.dat.Health', ('f', 20.0), ('f', 18.0)),
@@ -111,8 +111,8 @@ class SaveRoundtripChunkTests(unittest.TestCase):
         for missing in [('block_states',), ('biomes',), ('block_states', 'biomes')]:
             with self.subTest(missing=missing):
                 invalid = {tag: value for tag, value in rows[-4].items() if tag not in missing}
-                sunrise = [invalid] + list(rows.values())[1:]
-                self.assertEqual(self.compare(vanilla, sunrise), [
+                sunset = [invalid] + list(rows.values())[1:]
+                self.assertEqual(self.compare(vanilla, sunset), [
                     (f'chunk.sections.{tag}[-4] @{self.key}', 'present', 'missing') for tag in missing])
 
         # A common omission is still an invalid layout, not equality.
@@ -156,7 +156,7 @@ class SaveRoundtripChunkTests(unittest.TestCase):
 
 
 class SaveRoundtripModeTests(unittest.TestCase):
-    def test_only_the_sunrise_resave_created_by_this_run_is_warm(self):
+    def test_only_the_sunset_resave_created_by_this_run_is_warm(self):
         def utf(value):
             data = value.encode()
             return struct.pack('>H', len(data)) + data
@@ -188,12 +188,12 @@ class SaveRoundtripModeTests(unittest.TestCase):
         for supplied in (False, True):
             with self.subTest(supplied=supplied), tempfile.TemporaryDirectory() as folder:
                 run = Path(folder)
-                v0, h = run / 'vanilla', run / 'sunrise'
+                v0, h = run / 'vanilla', run / 'sunset'
                 world_with_pad(v0, False)
                 world_with_pad(h, True)
                 key = ('r.0.0.mca', 0, 0)
                 argv = ['save_roundtrip', '--vanilla', str(v0), '--keep']
-                argv += ['--sunrise', str(h)] if supplied else ['--bin-dir', str(run)]
+                argv += ['--sunset', str(h)] if supplied else ['--bin-dir', str(run)]
                 # Only the game/process boundaries are stubs; parse both regions and compare them.
                 def view(directory, observe):
                     layer = 'empty' if directory.name == 'v0view' else 'packed-zero'
@@ -201,7 +201,7 @@ class SaveRoundtripModeTests(unittest.TestCase):
 
                 with (patch.object(roundtrip, 'RUN', run), patch.object(sys, 'argv', argv),
                       patch.object(roundtrip.scene, 'LEADS', 0),
-                      patch.object(roundtrip, 'sunrise_resave', return_value=h) as resave,
+                      patch.object(roundtrip, 'sunset_resave', return_value=h) as resave,
                       patch.object(roundtrip, 'lower_sky_observer'), patch.object(roundtrip, 'view_of_world', view),
                       contextlib.redirect_stdout(io.StringIO()) as log, self.assertRaises(SystemExit) as stopped):
                     roundtrip.main()

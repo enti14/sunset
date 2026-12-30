@@ -49,7 +49,7 @@ Use the `AudioStreamRef` handle to set placement (`set_flat`, `set_position(at)`
 
 ## The player's switch
 
-With Sunrise Extras' “Mod audio streams” switch off, streams still open, advance in silence, and check tracked entity lifetime (so losing a tracked entity stops the stream even while muted). A mod needs no special case, and switching it back on does not play a backlog. The Extras switch is in `crates/sunrise-official/src/mod_audio.rs`; the engine only owns the gain it sets.
+With Sunset Extras' “Mod audio streams” switch off, streams still open, advance in silence, and check tracked entity lifetime (so losing a tracked entity stops the stream even while muted). A mod needs no special case, and switching it back on does not play a backlog. The Extras switch is in `crates/sunset-official/src/mod_audio.rs`; the engine only owns the gain it sets.
 
 ## Placement
 

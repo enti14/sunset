@@ -1,6 +1,6 @@
 name: modding book generated
 # Generated modding-book chapters and SDK tables for one SDK commit, published to the orphan branch
-# `modding-book-generated` (playsunrise.net's docs-sync reads it). Called once that commit's sdk-<sha> is public: by
+# `modding-book-generated` (sunset.nureinfach.net's docs-sync reads it). Called once that commit's sdk-<sha> is public: by
 # sdk-publish.yml after it publishes a release, and by promote-dev.yml after it makes a Dev build's SDK draft public.
 on:
   workflow_call:

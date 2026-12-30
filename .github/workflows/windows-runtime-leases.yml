@@ -1,6 +1,6 @@
 name: windows-runtime-leases
 # The game's Windows-only tests that start child processes, in the daily run (daily.yml calls this workflow with a
-# commit) and by dispatch: sunrise-mod-package's runtime leases and the `windows` daily rows. Nothing is published.
+# commit) and by dispatch: sunset-mod-package's runtime leases and the `windows` daily rows. Nothing is published.
 # Windows needs GitHub's runners, and the gate never waits on them (root, 2026-11-16), so no push, pull request,
 # rollup or sync starts it; a Windows red becomes a daily issue like any other leg's.
 on:
@@ -44,14 +44,14 @@ jobs:
           workspaces: .
           shared-key: runtime-leases-windows-check
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo build --release --locked -p sunrise-mod-package --features runtime-process --example holder_actor
+      - run: cargo build --release --locked -p sunset-mod-package --features runtime-process --example holder_actor
         working-directory: .
         shell: bash
-      - run: "cargo test --no-fail-fast --release --locked -p sunrise-mod-package --features runtime-process --lib -- --skip durable::"
+      - run: "cargo test --no-fail-fast --release --locked -p sunset-mod-package --features runtime-process --lib -- --skip durable::"
         working-directory: .
         shell: bash
-      # sunrise-mod-package's durable writes use MoveFileExW on Windows; Linux cannot exercise that path.
-      - run: "cargo test --no-fail-fast --release --locked -p sunrise-mod-package --features runtime-process --lib durable::"
+      # sunset-mod-package's durable writes use MoveFileExW on Windows; Linux cannot exercise that path.
+      - run: "cargo test --no-fail-fast --release --locked -p sunset-mod-package --features runtime-process --lib durable::"
         working-directory: .
         shell: bash
       # The package's daily tests (its rows in tools/ci/ignored-tests/, the ones that start processes among them) run
@@ -61,13 +61,13 @@ jobs:
         shell: bash
         # bash -eo pipefail: a failure of the policy reader fails the step, never an empty selection.
         run: |
-          listed=$(python tools/ci/ignored_tests.py --daily-tests sunrise-mod-package lib | tr -d '\r')
+          listed=$(python tools/ci/ignored_tests.py --daily-tests sunset-mod-package lib | tr -d '\r')
           if [ -z "$listed" ]; then
-            echo "sunrise-mod-package's library has no daily rows: nothing to run"
+            echo "sunset-mod-package's library has no daily rows: nothing to run"
             exit 0
           fi
           mapfile -t tests <<< "$listed"
-          cargo test --no-fail-fast --release --locked -p sunrise-mod-package --features runtime-process --lib \
+          cargo test --no-fail-fast --release --locked -p sunset-mod-package --features runtime-process --lib \
             -- --ignored --exact "${tests[@]}"
       # The `windows` daily rows (tools/ci/ignored-tests/README.md): tests whose target compiles only on Windows, so no
       # Linux leg runs or expects them. Each runs by name, and a row that runs no test fails the step.

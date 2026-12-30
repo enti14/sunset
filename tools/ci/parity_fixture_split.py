@@ -1,8 +1,8 @@
-"""One-off conversion for #4907: makes sunrise-client lib tests runnable by the `sunrise-parity-fixtures` binary.
+"""One-off conversion for #4907: makes sunset-client lib tests runnable by the `sunset-parity-fixtures` binary.
 
 For each named test it moves the body into a function beside it, `run_<test>`, that a build without `test` compiles,
 and leaves the `#[test]` (its attributes, name and ignore reason untouched, so test rows and discovery still see it)
-calling that function: crates/sunrise-parity-fixtures/build.rs's table finds exactly that shape. The inline module that
+calling that function: crates/sunset-parity-fixtures/build.rs's table finds exactly that shape. The inline module that
 holds it becomes visible to `game`, where the table is; a test at the top of a file module is reported, for the
 module's declaration to be made visible by hand.
 

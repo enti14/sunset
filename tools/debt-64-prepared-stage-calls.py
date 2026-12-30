@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-path = Path('crates/sunrise-client-render/src/gfx/draw_frame.rs')
+path = Path('crates/sunset-client-render/src/gfx/draw_frame.rs')
 source = path.read_text()
 source, changes = re.subn(
     r'(oit_on,\n                    \);\n                    self\.world_primitives\n)'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Sunrise's ParticleEngine with the pinned client's ParticleProviders:
+"""Compare Sunset's ParticleEngine with the pinned client's ParticleProviders:
 every supported particle type is built through its real registered provider
 (real ParticleResources, sprite sets bound to stand-in sprites named after the
 vanilla particles/*.json textures) in a stand-in ClientLevel (air, optionally a
@@ -24,7 +24,7 @@ from tools import lab, oracle_harness as harness, test_rust_parity as base, test
 
 STONE = 1  # Block.stateById(1) in 26.3
 
-# Types Sunrise implements, with the options each is built with.
+# Types Sunset implements, with the options each is built with.
 SIMPLE = """angry_villager ash bubble bubble_column_up bubble_pop campfire_cosy_smoke campfire_signal_smoke
 cherry_leaves cloud composter crimson_spore crit current_down damage_indicator dolphin dripping_dripstone_lava
 dripping_dripstone_water dripping_honey dripping_lava dripping_obsidian_tear dripping_water egg_crack enchant
@@ -182,9 +182,9 @@ def main():
     report.unlink(missing_ok=True)
     sources = [lab.ROOT / p for p in [
         'tools/test_particle_providers_parity.py', 'tools/oracle_harness.py', 'tools/test_rust_parity.py', 'tools/lab.py',
-        f'mods/sunrise/src/test/java/dev/sunriselab/parity/{oracle}.java', 'Cargo.toml', 'Cargo.lock',
-        'crates/sunrise-client/Cargo.toml', 'crates/sunrise-client-render/src/particles.rs',
-        f'crates/sunrise-client/examples/probe/{probe}.rs', 'crates/sunrise-core/src/random.rs']]
+        f'mods/sunset/src/test/java/dev/sunsetlab/parity/{oracle}.java', 'Cargo.toml', 'Cargo.lock',
+        'crates/sunset-client/Cargo.toml', 'crates/sunset-client-render/src/particles.rs',
+        f'crates/sunset-client/examples/probe/{probe}.rs', 'crates/sunset-core/src/random.rs']]
     tested = base.source_hashes(sources)
     cases_path, units = make_cases(build)
     classes, dependencies, _ = harness.compile_oracle(build, oracle, jars, libraries, lock['minecraft']['java_major'])
@@ -203,7 +203,7 @@ def main():
         sources_sha256=tested, input_sha256=lab.digest(cases_path, 'sha256'),
         client_jar_sha256=lab.digest(jars['client'], 'sha256'), matched_output_lines=matched,
         output_sha256=lab.digest(build / 'rust.txt', 'sha256'),
-        scope=('Real ParticleResources providers for every type Sunrise implements, ticked in an air level with an optional '
+        scope=('Real ParticleResources providers for every type Sunset implements, ticked in an air level with an optional '
                'stone floor and, for the bubbles, still water: construction (provider, level, SpellParticle and particle-local random draws), per-tick '
                'position, previous position, motion, age, lifetime, removal, onGround, quad size at partial 0 and 0.5, '
                'colour, alpha, roll, sprite, UVs and light at partial 0.5 (unloaded chunk), and the particles and sounds '

@@ -31,9 +31,9 @@ def main():
     report.unlink(missing_ok=True)
     (build / 'rust.json').unlink(missing_ok=True)
     sources = [lab.ROOT / path for path in (
-        'crates/sunrise-gameplay-common/src/game/network/lan_actions/mod.rs',
-        'crates/sunrise-client/src/cut_layout/game/network/lan_actions/tests/crack_feedback_tests.rs',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCrackFeedbackOracle.java',
+        'crates/sunset-gameplay-common/src/game/network/lan_actions/mod.rs',
+        'crates/sunset-client/src/cut_layout/game/network/lan_actions/tests/crack_feedback_tests.rs',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCrackFeedbackOracle.java',
         'tools/test_crack_feedback_parity.py')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
@@ -41,8 +41,8 @@ def main():
         lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaCrackFeedbackOracle',
                      [build / 'java.json'], 'java')
-    env = lab.game_env(SUNRISE_TEST_RESOURCES=args.resources.resolve(),
-                       SUNRISE_CRACK_TRACE=build / 'rust.json')
+    env = lab.game_env(SUNSET_TEST_RESOURCES=args.resources.resolve(),
+                       SUNSET_CRACK_TRACE=build / 'rust.json')
     with (build / 'rust.log').open('w') as log:
         subprocess.run(
             [lab.parity_fixtures(),

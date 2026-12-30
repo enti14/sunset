@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 
-root = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src"
+root = Path(__file__).resolve().parents[1] / "crates/sunset-client/src"
 completion_paths = (
     "game/items/totem.rs",
     "game/mobs/creatures/mod.rs",

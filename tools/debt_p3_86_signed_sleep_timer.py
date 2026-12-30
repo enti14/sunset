@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Migrate Sunrise's sleep counter storage to vanilla's signed int."""
+"""Migrate Sunset's sleep counter storage to vanilla's signed int."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "crates"
-CLIENT = ROOT / "sunrise-client/src"
-VOCAB = ROOT / "sunrise-mod-vocab/src"
+CLIENT = ROOT / "sunset-client/src"
+VOCAB = ROOT / "sunset-mod-vocab/src"
 WRITES = {
     CLIENT / "game.rs": [("sleep_timer: u32,", "sleep_timer: i32,"),
                 ("self.sleep_timer as i32", "self.sleep_timer"),

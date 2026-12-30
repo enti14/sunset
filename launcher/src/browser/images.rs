@@ -334,7 +334,7 @@ mod tests {
 
     #[test]
     fn images_are_scaled_stored_and_pruned() {
-        let home = std::env::temp_dir().join(format!("sunrise-images-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("sunset-images-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         let big = image::RgbaImage::from_pixel(300, 150, image::Rgba([1, 2, 3, 255]));
         let mut png = Vec::new();

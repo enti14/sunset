@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src"
+ROOT = Path(__file__).resolve().parents[1] / "crates/sunset-client/src"
 updates = {}
 
 

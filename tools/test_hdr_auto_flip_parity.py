@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """HDR Auto follows the display without meshing the world again (#12989): Auto on -> off -> on.
 
-One game runs offscreen on the float frame (SUNRISE_HDR_FRAME=float, SUNRISE_HDR_OUTPUT=pq) with HDR on Auto, under
-SUNRISE_STILL=1. No HDR display is needed: SUNRISE_HDR_DISPLAY names a file that says what the system reports for the
+One game runs offscreen on the float frame (SUNSET_HDR_FRAME=float, SUNSET_HDR_OUTPUT=pq) with HDR on Auto, under
+SUNSET_STILL=1. No HDR display is needed: SUNSET_HDR_DISPLAY names a file that says what the system reports for the
 display, `on` or `off`, which the game reads every two seconds as it reads the system. The file starts at `on`, turns
 `off`, then `on` again, and the scenes are shot in each state. A second game starts with the file at `off`.
 
 It fails unless:
 - HDR output follows the file: the shots have their -hdr.png while it says `on`, and none while it says `off`;
 - the renderer was made again for each frame (the 8-bit one, then the float one), so the flips were real;
-- no section was meshed again by either flip (`meshed_sections` of sunrise-ctl status), and as many stay resident;
+- no section was meshed again by either flip (`meshed_sections` of sunset-ctl status), and as many stay resident;
 - the pictures after on -> off -> on are the first ones, pixel for pixel, the -hdr.png too;
 - the pictures while `off` are those of the game that started at `off`.
 
-Sunrise's own feature: there is no vanilla oracle, and the pictures compared are all this build's.
+Sunset's own feature: there is no vanilla oracle, and the pictures compared are all this build's.
 
   test_hdr_auto_flip_parity.py [--bin-dir DIR] [--resources DIR] [-j N]
 """
@@ -30,7 +30,7 @@ from tools import lab, test_frame_identity_parity as identity
 
 RUN = lab.LOCAL / 'hdr-auto-flip'
 SCENES = ['day_water', 'night_lights']
-ENV = {'SUNRISE_HDR_FRAME': 'float', 'SUNRISE_HDR_OUTPUT': 'pq'}
+ENV = {'SUNSET_HDR_FRAME': 'float', 'SUNSET_HDR_OUTPUT': 'pq'}
 MADE_AGAIN = 'the renderer was made again for the frame'
 
 
@@ -65,11 +65,11 @@ def session(name, bin_dir, out, env_base, args, flips):
     folder = RUN / 'games' / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    (folder / 'sunrise-graphics.txt').write_text(identity.GRAPHICS + 'hdr:auto\n')
+    (folder / 'sunset-graphics.txt').write_text(identity.GRAPHICS + 'hdr:auto\n')
     (folder / 'options.txt').write_text('chatVisibility:2\ntutorialStep:none\npauseOnLostFocus:false\n')
     display = folder / 'display.txt'
     display.write_text(flips[0])
-    env = lab.game_env(env_base, SUNRISE_STILL='1', SUNRISE_HDR_DISPLAY=display, **ENV)
+    env = lab.game_env(env_base, SUNSET_STILL='1', SUNSET_HDR_DISPLAY=display, **ENV)
     game = identity.Game(bin_dir, folder, env, args)
     counts = []
     try:
@@ -115,7 +115,7 @@ def checks(out, name, counts):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='prebuilt sunrise-client and sunrise-ctl (default: build them)')
+    parser.add_argument('--bin-dir', help='prebuilt sunset-client and sunset-ctl (default: build them)')
     parser.add_argument('--resources', default=str(lab.RESOURCES), help='the prepared resources the game reads')
     parser.add_argument('-j', '--jobs', type=int, help='cargo build jobs')
     args = parser.parse_args()

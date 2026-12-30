@@ -9,7 +9,7 @@ function with no `[[native.loop]]` row, so the copy is the game's own loop with 
 its own that counts only those.
 
 `api_only` has a typed hook and no native patches. Alone (`FNR_ROUTE=prebuilt-api`) it
-takes the API route: the package's prebuilt API executable with the launcher's `sunrise_native_mods` library. In the
+takes the API route: the package's prebuilt API executable with the launcher's `sunset_native_mods` library. In the
 main set, beside mods with `[[native.mixin]]` rows (`FNR_ROUTE=prebuilt`), the whole set takes the engine route.
 
 `shared_left`, `shared_right` and `shared_tip` are their own set: the tip depends on the other two, and all three use

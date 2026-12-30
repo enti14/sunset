@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Богато присъствие на Discord",
+  "sunset.extras.discord_presence.tooltip": "Показва Playing Sunset във вашия Discord профил, докато Discord работи: менюта, един играч или мултиплейър, измерението и времето на игра. Никога име на света или адрес на сървър."
+}

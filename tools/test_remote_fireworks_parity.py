@@ -15,14 +15,14 @@ from tools import lab, lan_e2e as lan
 
 
 def main():
-    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunrise-game', '-p', 'sunrise-client-lib',
-                    '--bin', 'sunrise-client', '--bin', 'sunrise-ctl', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
+    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunset-game', '-p', 'sunset-client-lib',
+                    '--bin', 'sunset-client', '--bin', 'sunset-ctl', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
     metadata = json.loads(subprocess.check_output(
         ['cargo', 'metadata', '--format-version', '1', '--no-deps'], cwd=lab.ROOT, text=True))
-    ctl = lab.ROOT / metadata['target_directory'] / 'fast' / 'sunrise-ctl'
+    ctl = lab.ROOT / metadata['target_directory'] / 'fast' / 'sunset-ctl'
     # CI supplies the display; each game still gets fresh scratch homes.
     lan.game_env = lambda _screen, home: lab.game_env(
-        SUNRISE_HOME=home)
+        SUNSET_HOME=home)
     out = lab.LOCAL / 'remote-fireworks-parity'
     out.mkdir(parents=True, exist_ok=True)
     report = lan.run(ctl, out, lab.RESOURCES.resolve(), ['fireworks'])

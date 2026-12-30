@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes sunrise-release.json, the facts a launcher reads from a game build before it runs anything in it.
+"""Writes sunset-release.json, the facts a launcher reads from a game build before it runs anything in it.
 
-    python3 tools/release_file.py write --channel nightly --date 2026-11-16 --commit <sha> sunrise-release.json
-    python3 tools/release_file.py write --channel dev --date 2026-11-16 --commit <sha> sunrise-release.json
+    python3 tools/release_file.py write --channel nightly --date 2026-11-16 --commit <sha> sunset-release.json
+    python3 tools/release_file.py write --channel dev --date 2026-11-16 --commit <sha> sunset-release.json
     python3 tools/release_file.py write --channel stable --build 26.3-0.1.0 --date 2026-11-20 --commit <sha> out.json
 
 The contract is docs/api/release-file.md. Values come from the built commit through `git show`, so nothing of the
@@ -35,7 +35,7 @@ LEGACY_GAME_LINE = "26.3"
 # A stable release's build is its tag, `<target>-<semver>` (tools/release_train.py STABLE_TAG).
 STABLE_BUILD = rf"({MC_VERSION})-(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 BRANCH_RE = rf"(dev|nightly|release)/({MC_VERSION})"
-VERSION_RS = "crates/sunrise-core/src/version.rs"
+VERSION_RS = "crates/sunset-core/src/version.rs"
 RUST_VERSION = "tools/ci/rust-version"
 
 

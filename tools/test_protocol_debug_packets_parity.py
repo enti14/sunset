@@ -15,13 +15,13 @@ def main():
     (build/'report.json').unlink(missing_ok=True)
     lock,jars,libraries=base.verify_artifacts()
     cp=os.pathsep.join(map(str,[jars['server'],*libraries])); classes=build/'classes';classes.mkdir(exist_ok=True)
-    source=lab.ROOT/'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaDebugPacketOracle.java'
-    sources=[source,lab.ROOT/'crates/sunrise-protocol/src/packets/play.rs',lab.ROOT/'crates/sunrise-protocol/examples/debug_packet_probe.rs']
+    source=lab.ROOT/'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaDebugPacketOracle.java'
+    sources=[source,lab.ROOT/'crates/sunset-protocol/src/packets/play.rs',lab.ROOT/'crates/sunset-protocol/examples/debug_packet_probe.rs']
     tested=base.source_hashes(sources)
     run=lambda cmd,name:harness.run_logged(cmd,build,name)
     run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-cp',cp,'-d',classes,source],'compile-java')
-    run(['java','-cp',str(classes)+os.pathsep+cp,'dev.sunriselab.parity.VanillaDebugPacketOracle',build/'java.jsonl'],'java')
-    run(['cargo','build','-p','sunrise-protocol','--example','debug_packet_probe'],'compile-rust')
+    run(['java','-cp',str(classes)+os.pathsep+cp,'dev.sunsetlab.parity.VanillaDebugPacketOracle',build/'java.jsonl'],'java')
+    run(['cargo','build','-p','sunset-protocol','--example','debug_packet_probe'],'compile-rust')
     run([lab.cargo_target()/'debug/examples/debug_packet_probe',build/'java.jsonl',build/'rust.jsonl'],'rust')
     java=[json.loads(x) for x in (build/'java.jsonl').read_text().splitlines()]
     rust=[json.loads(x) for x in (build/'rust.jsonl').read_text().splitlines()]

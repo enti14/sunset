@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""State-digest scene with players: BINARY RESOURCES TEMPLATE OUT BOTS [--integrated] [--ctl CTL] [--nether] [--detail] [--ticks N] [--no-digest] [--coverage], or --compare OUT_A OUT_B [--ignore-group GROUP]...; template from `state_digest_scene.py --generate`, gate in SUNRISE_SCENE_GATE. --coverage adds the base scene's coverage commands, stands Alice in its village and Bob south of it, makes both immune to damage, gives Alice a returning Loyalty trident, defaults --ticks to 2500 and fails when a spot of coverage.txt is missed."""
+"""State-digest scene with players: BINARY RESOURCES TEMPLATE OUT BOTS [--integrated] [--ctl CTL] [--nether] [--detail] [--ticks N] [--no-digest] [--coverage], or --compare OUT_A OUT_B [--ignore-group GROUP]...; template from `state_digest_scene.py --generate`, gate in SUNSET_SCENE_GATE. --coverage adds the base scene's coverage commands, stands Alice in its village and Bob south of it, makes both immune to damage, gives Alice a returning Loyalty trident, defaults --ticks to 2500 and fails when a spot of coverage.txt is missed."""
 import argparse
 import json
 import os
@@ -105,7 +105,7 @@ def uuid_ints(lines):
 
 
 class Bots:
-    """Scripted `sunrise-bots` that stand where the server puts them: their per-tick moves repeat one position."""
+    """Scripted `sunset-bots` that stand where the server puts them: their per-tick moves repeat one position."""
 
     def __init__(self, binary, port, directory):
         self.binary, self.port, self.directory = binary, port, directory
@@ -231,7 +231,7 @@ def run_dedicated(args, home, timings):
         base.seed_coverage_world(run_dir / 'world')
     digest = None if args.no_digest else out / 'digest.txt'
     env = base.scratch_env(home, digest, args.detail)
-    env['SUNRISE_TEST_SCENE_TICKS'] = '1'
+    env['SUNSET_TEST_SCENE_TICKS'] = '1'
     server = base.Server(args.binary, args.resources, run_dir, env, freeze=True)
     players = Bots(args.bots, port, out)
     ticks = args.ticks
@@ -289,7 +289,7 @@ def ctl_run(ctl, socket_path, env, cwd, *words, timeout=600):
 def run_integrated(args, home, timings):
     """The host's window runs a server thread, opened to LAN; one bot joins as a guest beside the host's own player."""
     out = args.out
-    ctl = Path(args.ctl or os.environ.get('SUNRISE_SCENE_CTL') or args.binary.parent / 'sunrise-ctl').resolve()
+    ctl = Path(args.ctl or os.environ.get('SUNSET_SCENE_CTL') or args.binary.parent / 'sunset-ctl').resolve()
     work = out / 'host'
     if work.exists():
         shutil.rmtree(work)
@@ -301,7 +301,7 @@ def run_integrated(args, home, timings):
     if coverage:
         base.seed_coverage_world(world)
     digest = None if args.no_digest else out / 'digest.txt'
-    env = lab.game_env(base.scratch_env(home, digest, args.detail), SUNRISE_HOME=work / 'home')
+    env = lab.game_env(base.scratch_env(home, digest, args.detail), SUNSET_HOME=work / 'home')
     sock = work / 'c.sock'
 
     def run(*words, timeout=600):

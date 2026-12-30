@@ -4,7 +4,7 @@
 The Java oracle (VanillaBlockEntityReachOracle) lists every block whose block entity has a
 renderer, then asks that renderer BlockEntityRenderDispatcher's questions for each case:
 shouldRenderOffScreen, getViewDistance and shouldRender (camera position and render distance).
-`examples/probe/block_entity_render_fixture reach` answers the same cases with Sunrise's `Reach`, which
+`examples/probe/block_entity_render_fixture reach` answers the same cases with Sunset's `Reach`, which
 every block entity draw asks (the BlockEntityRenderer path, beacon and test instance beams,
 structure and test instance outlines, moving pistons, campfire, brushable, shelf, vault and
 spawner items). Cameras sit on each view distance's edge, one float step either side of it,
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base, test_model_baking_parity as baking
 
-PARITY = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+PARITY = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
 POSITIONS = [[0, 64, 0], [-37, -20, 1205], [29_999_983, 100, -29_999_983], [5, 319, -8]]
 # The fixed view distances (getViewDistance), seen at a short and a long render distance,
 # and the beacon's, 16 blocks per chunk of render distance, at its own.
@@ -102,7 +102,7 @@ def main():
          *(PARITY / f'{n}.java' for n in ('ParityData', 'ParityFont', 'VanillaTextDisplayRenderOracle',
                                           'VanillaBlockEntityReachOracle'))], 'compile-java')
     java = ['java', '-Xmx2G', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-            'dev.sunriselab.parity.VanillaBlockEntityReachOracle']
+            'dev.sunsetlab.parity.VanillaBlockEntityReachOracle']
     run([*java, 'list', build / 'blocks.txt'], 'vanilla-list')
     blocks = [b for b in (build / 'blocks.txt').read_text().split() if args.filter in b]
     assert blocks, 'no block entity renderers listed'
@@ -117,15 +117,15 @@ def main():
     game_inputs.write_text(''.join(json.dumps(c) + '\n' for c in drawn))
     run([*java, 'cases', inputs, build / 'vanilla.jsonl'], 'vanilla')
     run([*java, 'cases', game_inputs, build / 'vanilla-game.jsonl'], 'vanilla-game')
-    run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'sunrise-client-lib', '--example', 'client_probe', '--',
+    run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'sunset-client-lib', '--example', 'client_probe', '--',
          'block_entity_render_fixture', 'reach', inputs, build / 'rust.jsonl'], 'rust')
-    with tempfile.TemporaryDirectory(prefix='sunrise-reach-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-reach-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
         binaries = [lab.parity_fixtures()]
-        env.update(SUNRISE_TEST_RESOURCES=str(Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)).resolve()),
-                   SUNRISE_REACH_DRAW_CASES=str(game_inputs), SUNRISE_REACH_DRAW_OUT=str(build / 'game.jsonl'))
+        env.update(SUNSET_TEST_RESOURCES=str(Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)).resolve()),
+                   SUNSET_REACH_DRAW_CASES=str(game_inputs), SUNSET_REACH_DRAW_OUT=str(build / 'game.jsonl'))
         run([binaries[0], GAME_TEST, '--exact', '--ignored'], 'game', cwd=scratch, env=env)
         assert '1 passed; 0 failed' in (build / 'game.log').read_text(encoding='utf-8'), 'the game test did not run'
     vanilla = [json.loads(l) for l in (build / 'vanilla.jsonl').read_text().splitlines()]

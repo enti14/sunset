@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Java Math and Mth results come from sunrise_core::jmath and mth, not std float math: a shrink-only ratchet."""
+"""Java Math and Mth results come from sunset_core::jmath and mth, not std float math: a shrink-only ratchet."""
 import argparse
 import json
 import os
@@ -160,7 +160,7 @@ def check(scan, manifest, args):
 
 
 RULES = [
-    ("std-trig", re.compile(r"\.(?:sin|cos|tan|asin|acos|atan|atan2|exp|ln|powf)\("), "use sunrise_core::jmath or mth"),
+    ("std-trig", re.compile(r"\.(?:sin|cos|tan|asin|acos|atan|atan2|exp|ln|powf)\("), "use sunset_core::jmath or mth"),
     ("degrees", re.compile(r"\.to_degrees\(|\.to_radians\("), "use jmath::to_degrees/to_radians"),
     ("float-rem-euclid", re.compile(r"rem_euclid\(\s*-?\d+\.\d|rem_euclid\(360"), "use mth::positive_modulo or wrap_degrees"),
     ("round-cast", re.compile(r"\.round\(\) as i"), "use jmath::round_f32/round_f64"),

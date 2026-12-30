@@ -218,7 +218,7 @@ at their slots.
 
 Registered renderers draw these routes:
 
-- content-defined thrown types: a `data/<id>/sunrise/entity_type/<name>.json` using the
+- content-defined thrown types: a `data/<id>/sunset/entity_type/<name>.json` using the
   `minecraft:snowball` template ([content mods](../content-mods.md)) draws the renderer's geometry
   instead of its flying item. Without a renderer, it draws its item;
 - living types drawn as mobs, vanilla's (`minecraft:zombie`) and the content mods' living types: the

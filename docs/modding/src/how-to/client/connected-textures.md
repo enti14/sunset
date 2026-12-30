@@ -9,7 +9,7 @@ overrides your models, and they are read again when resources reload.
 
 ## A rule
 
-`assets/<mod>/sunrise/connected/<name>.json`, one rule per file:
+`assets/<mod>/sunset/connected/<name>.json`, one rule per file:
 
 ```json
 {
@@ -44,7 +44,7 @@ is logged by its path and left out; the block keeps its own sprite.
 ## A table
 
 A table says which neighbours a face looks at and what each outcome draws. Shared tables live in
-`assets/<mod>/sunrise/connected_tables/<name>.json`, so many blocks can use one; a rule's `table` may also hold the
+`assets/<mod>/sunset/connected_tables/<name>.json`, so many blocks can use one; a rule's `table` may also hold the
 same object inline.
 
 ```json
@@ -204,5 +204,5 @@ west 4, east 5): the sides the block is presented toward.
 - There is no hook that decides a connection with code. A block presents another block's look to its
   neighbours' connected textures only through a published appearance (above), never to culling or light.
 
-The rules, the table and the neighbour geometry live in `sunrise-connected`; OptiFine's `.properties` files are
-turned into the same rules by `sunrise-optifine`, so the two formats render through one path.
+The rules, the table and the neighbour geometry live in `sunset-connected`; OptiFine's `.properties` files are
+turned into the same rules by `sunset-optifine`, so the two formats render through one path.

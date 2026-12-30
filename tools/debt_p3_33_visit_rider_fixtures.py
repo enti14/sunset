@@ -4,8 +4,8 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT / "crates/sunrise-client/src/game"
-VOCAB = ROOT / "crates/sunrise-mod-vocab/src"
+GAME = ROOT / "crates/sunset-client/src/game"
+VOCAB = ROOT / "crates/sunset-mod-vocab/src"
 COLLECT = "collect_entity_visit"
 IMPORT = f"    use crate::game::native_entity_refs::tests::{COLLECT};"
 STALE = "Err(mod_api::EntityReadError::Stale)"

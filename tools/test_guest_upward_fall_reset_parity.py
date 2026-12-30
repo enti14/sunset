@@ -5,7 +5,7 @@
 above the last one: the fall distance goes back to 0, and `fall_from_height` is awarded for the distance fallen
 until then.
 
-A real protocol client joins a vanilla 26.3 dedicated server and Sunrise's as a survival player in the air. The
+A real protocol client joins a vanilla 26.3 dedicated server and Sunset's as a survival player in the air. The
 world is frozen and stepped by hand. One position down, then one up, establish the single-report behavior.
 A down/up/down batch ends the old fall at the middle report and starts a new one at the last. A landing
 followed by a rise must damage the player and grant the landing criterion, not use the position of the rise.
@@ -126,7 +126,7 @@ def run(side, command, client_command, out, world):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, help='prebuilt Sunrise game (otherwise build fast)')
+    parser.add_argument('--binary', type=Path, help='prebuilt Sunset game (otherwise build fast)')
     parser.add_argument('--out', type=Path, default=lab.LOCAL / 'guest-upward-fall-reset-parity')
     args = parser.parse_args()
     lock, jars, libraries = net.base.verify_artifacts()
@@ -135,29 +135,29 @@ def main():
     out.mkdir(parents=True)
     classes = out / 'classes'
     classes.mkdir()
-    source = lab.ROOT / 'mods/sunrise/src/test/java'
+    source = lab.ROOT / 'mods/sunset/src/test/java'
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                     '-sourcepath', source, '-cp', cp, '-d', classes,
-                    source / 'dev/sunriselab/parity/LocatorBarClient.java'], check=True)
-    client = ['java', '-Xmx512m', '-cp', str(classes) + os.pathsep + cp, 'dev.sunriselab.parity.LocatorBarClient']
+                    source / 'dev/sunsetlab/parity/LocatorBarClient.java'], check=True)
+    client = ['java', '-Xmx512m', '-cp', str(classes) + os.pathsep + cp, 'dev.sunsetlab.parity.LocatorBarClient']
     vanilla = ['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', cp, 'net.minecraft.server.Main', 'nogui']
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME],
+        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME],
                        cwd=lab.ROOT, check=True)
         metadata = json.loads(subprocess.check_output(
             ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
         binary = Path(metadata['target_directory']) / 'fast' / (
-            'sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
-    sunrise = [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']
+            'sunset-client.exe' if os.name == 'nt' else 'sunset-client')
+    sunset = [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']
     net.PLAYERS = [PLAYER]
     net.PROPERTIES.update({'force-gamemode': 'false'})
     world = generate(vanilla, out)
     pack(world)
     seen = {side: run(side, command, client, out, world)
-            for side, command in [('vanilla', vanilla), ('sunrise', sunrise)]}
+            for side, command in [('vanilla', vanilla), ('sunset', sunset)]}
     lab.write_json(out / 'report.json', seen)
     # Admission: on vanilla the player was falling before it moved up, and the move up ended that fall.
     falling = seen['vanilla']['down']
@@ -172,9 +172,9 @@ def main():
     assert landed['fall_distance'] == '0.0d' and landed['Pos'] == '[12.5d, 100.5d, 12.5d]', landed
     assert landed['Health'] == '19.0f', landed
     assert landed['advancements'] == {'any': True, 'short': False, 'five': False, 'landing': True}, landed
-    differences = [label for label in seen['vanilla'] if seen['vanilla'][label] != seen['sunrise'][label]]
+    differences = [label for label in seen['vanilla'] if seen['vanilla'][label] != seen['sunset'][label]]
     for label in differences:
-        print(f"difference after {label}: vanilla {seen['vanilla'][label]}, sunrise {seen['sunrise'][label]}",
+        print(f"difference after {label}: vanilla {seen['vanilla'][label]}, sunset {seen['sunset'][label]}",
               flush=True)
     print(f"{len(seen['vanilla']) - len(differences)}/{len(seen['vanilla'])} observations match", flush=True)
     if differences:

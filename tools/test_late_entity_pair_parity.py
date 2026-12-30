@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare actual ServerEntity late pairing and first updates with Sunrise's tracker."""
+"""Compare actual ServerEntity late pairing and first updates with Sunset's tracker."""
 import os
 from pathlib import Path
 import tempfile
@@ -31,17 +31,17 @@ def main():
     paths = [
         'tools/test_late_entity_pair_parity.py', 'tools/oracle_harness.py',
         'tools/test_rust_parity.py', 'tools/lab.py', 'tools/integration_env.py',
-        'Cargo.toml', 'Cargo.lock', 'crates/sunrise-sim/src/lan/entity.rs',
-        'crates/sunrise-sim/src/lan/track/mod.rs',
-        'crates/sunrise-sim/src/lan/track/lifecycle.rs',
-        'crates/sunrise-sim/src/lan/track/settings.rs',
-        'crates/sunrise-sim/src/store/classes_generated.rs',
-        'crates/sunrise-protocol/src/packets/play.rs',
-        'crates/sunrise-protocol/src/packets/mod.rs',
-        'crates/sunrise-protocol/src/buf.rs',
-        'crates/sunrise-client/examples/probe/main.rs',
-        'crates/sunrise-client/examples/probe/late_entity_pair_fixture.rs',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaLateEntityPairOracle.java',
+        'Cargo.toml', 'Cargo.lock', 'crates/sunset-sim/src/lan/entity.rs',
+        'crates/sunset-sim/src/lan/track/mod.rs',
+        'crates/sunset-sim/src/lan/track/lifecycle.rs',
+        'crates/sunset-sim/src/lan/track/settings.rs',
+        'crates/sunset-sim/src/store/classes_generated.rs',
+        'crates/sunset-protocol/src/packets/play.rs',
+        'crates/sunset-protocol/src/packets/mod.rs',
+        'crates/sunset-protocol/src/buf.rs',
+        'crates/sunset-client/examples/probe/main.rs',
+        'crates/sunset-client/examples/probe/late_entity_pair_fixture.rs',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaLateEntityPairOracle.java',
     ]
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
@@ -54,7 +54,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='late-pair-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.sunriselab.parity.VanillaLateEntityPairOracle', build / 'client.txt'],
+                      'dev.sunsetlab.parity.VanillaLateEntityPairOracle', build / 'client.txt'],
                      build, 'client', env=env)
         native_type = (build / 'client.txt').read_text(encoding='utf-8').splitlines()[0].removeprefix('type ')
         int(native_type)

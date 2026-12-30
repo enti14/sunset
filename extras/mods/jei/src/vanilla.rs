@@ -1,5 +1,5 @@
 //! Built-in JEI Vanilla plugin: vanilla recipe categories, catalysts, clickable areas,
-//! recipe transfer handlers, and ingredient list indexing from Sunrise's typed mod API.
+//! recipe transfer handlers, and ingredient list indexing from Sunset's typed mod API.
 
 use crate::api::ingredient::text_plain_fallback;
 use crate::api::{
@@ -36,7 +36,7 @@ fn item_stack_by_id(host: &dyn Host, id: &str, count: u32) -> Option<ItemStack> 
     ItemStack::new(key, count.max(1))
 }
 
-/// Collect the initial ingredient list from Sunrise's live creative tabs and item registry,
+/// Collect the initial ingredient list from Sunset's live creative tabs and item registry,
 /// pre-indexed for JEI's search bar.
 pub fn collect_base_ingredients(host: &mut dyn ClientHost) -> Vec<(TypedIngredient, SearchEntry)> {
     let mut stacks: Vec<(String, ItemStack)> = Vec::new();
@@ -362,7 +362,7 @@ impl JeiPlugin for VanillaPlugin {
     }
 
     fn register_recipe_transfer_handlers(&self, reg: &mut TransferRegistration) {
-        // Reuse Sunrise's built-in server-authoritative transfer_recipe_id / transfer_recipe_check.
+        // Reuse Sunset's built-in server-authoritative transfer_recipe_id / transfer_recipe_check.
         reg.add_transfer_handler(Arc::new(VanillaCraftingTransferHandler {
             menu: Some("minecraft:crafting"),
         }));

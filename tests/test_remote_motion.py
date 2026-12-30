@@ -14,18 +14,18 @@ ROOT = Path(__file__).resolve().parents[1]
 @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
 class RemoteMotionTests(unittest.TestCase):
     def test_mob_velocity_reaches_squid_animation(self):
-        source = (ROOT / "crates/sunrise-client-gameplay/src/game/network/remote/motion_client.rs").read_text(encoding="utf-8")
+        source = (ROOT / "crates/sunset-client-gameplay/src/game/network/remote/motion_client.rs").read_text(encoding="utf-8")
         code = rust_tests.blank(source)
         start = code.index("fn remote_motion(")
         opening = code.index("{", start)
         method_source = source[start:rust_tests.matching_brace(code, opening)]
         motion_start = code.index("struct Motion {")
         motion_struct = "#[derive(Default)]\n" + source[motion_start:rust_tests.matching_brace(code, code.index("{", motion_start))]
-        family_source = (ROOT / "crates/sunrise-sim/src/store/family.rs").read_text(encoding="utf-8")
+        family_source = (ROOT / "crates/sunset-sim/src/store/family.rs").read_text(encoding="utf-8")
         family_code = rust_tests.blank(family_source)
         family_start = family_code.index("pub enum Family {")
         family_enum = "#[derive(Clone, Copy, PartialEq)]\n" + family_source[family_start:rust_tests.matching_brace(family_code, family_code.index("{", family_start))]
-        column_source = (ROOT / "crates/sunrise-client-gameplay/src/game/network/replicas.rs").read_text(encoding="utf-8")
+        column_source = (ROOT / "crates/sunset-client-gameplay/src/game/network/replicas.rs").read_text(encoding="utf-8")
         column_code = rust_tests.blank(column_source)
         column_start = column_code.index("pub enum ReplicaColumn {")
         column_enum = "#[derive(Clone, Copy)]\n" + column_source[column_start:rust_tests.matching_brace(column_code, column_code.index("{", column_start))]
@@ -172,7 +172,7 @@ fn main() {
     assert!(!t.in_ground);
     assert_eq!(t.life, 0);
 }
-'''.replace("METHOD", method_source).replace("MOTION_STRUCT", motion_struct).replace("FAMILY_ENUM", family_enum).replace("COLUMN_ENUM", column_enum).replace("WRITE_MOTION", rust_fn("write_replica_motion", owner="sunrise-client-gameplay"))
+'''.replace("METHOD", method_source).replace("MOTION_STRUCT", motion_struct).replace("FAMILY_ENUM", family_enum).replace("COLUMN_ENUM", column_enum).replace("WRITE_MOTION", rust_fn("write_replica_motion", owner="sunset-client-gameplay"))
         with tempfile.TemporaryDirectory(prefix="remote-motion-") as directory:
             path = Path(directory)
             (path / "main.rs").write_text(fixture)

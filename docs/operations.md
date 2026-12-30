@@ -1,6 +1,6 @@
-# Operations: running Sunrise by hand
+# Operations: running Sunset by hand
 
-How the Sunrise Team and the council keep Sunrise working when no AI agent is running and the maintainer's machines
+How the Sunset Team and the council keep Sunset working when no AI agent is running and the maintainer's machines
 are off. Each section says what normally happens by itself, who can do it by hand, and what to do when it breaks.
 How decisions are made is in [GOVERNANCE.md](../GOVERNANCE.md); how a change reaches players is in
 [release-flow.md](release-flow.md). This page only says how to operate them.
@@ -9,7 +9,7 @@ How decisions are made is in [GOVERNANCE.md](../GOVERNANCE.md); how a change rea
 
 | Who | Can |
 | --- | --- |
-| **Sunrise Team** (GitHub team `sunrise-team`, write access) | Review, label and merge pull requests; approve a fork's workflow runs; re-run failed jobs; start workflows by hand (`gh workflow run`); add `release-blocker` to an issue; merge in sunrise-mods the pull requests its merger leaves (below) |
+| **Sunset Team** (GitHub team `sunset-team`, write access) | Review, label and merge pull requests; approve a fork's workflow runs; re-run failed jobs; start workflows by hand (`gh workflow run`); add `release-blocker` to an issue; merge in sunset-mods the pull requests its merger leaves (below) |
 | **Trusted reviewers** (`.github/trusted-reviewers.txt`) | `/nightly`, `/close`, `/reopen`, `/label`, `/unlabel`, `/unclaim` by comment ([release-flow.md](release-flow.md#trusted-reviewers)) |
 | **Council** (🏛️ Council on Discord) | Decide by poll (`/vote`, `/poll start`); emergency actions (GOVERNANCE.md 4.6) |
 | **Organisation owners** (Ludovic and rdbtCVS since 2026-11-11, council poll P28) | Repository variables and secrets (`SELF_HOSTED_CI`, `RELEASES_PAUSED`), branch protection, adding people to GitHub teams, merging past a missing review, the security advisories |
@@ -69,11 +69,11 @@ is waiting, and closes it once the runners are back.
 
 | Runner label | What waits | What to do |
 | --- | --- | --- |
-| `sunrise-light` (bots) | Triage commands, labels, overlap notes, the Mojang check | An organisation owner sets `SELF_HOSTED_CI` to `off` (Settings → Secrets and variables → Actions → Variables). Then everything runs on GitHub |
-| `sunrise-checks` | `verify` of this repository's own pull requests ending in 0 or 1 | Same switch (`off` or `light`), then re-run the waiting checks. Forks' pull requests never use these runners |
-| `sunrise-game` | By-hand game tools | Use local tools or wait for the maintainer's runner |
+| `sunset-light` (bots) | Triage commands, labels, overlap notes, the Mojang check | An organisation owner sets `SELF_HOSTED_CI` to `off` (Settings → Secrets and variables → Actions → Variables). Then everything runs on GitHub |
+| `sunset-checks` | `verify` of this repository's own pull requests ending in 0 or 1 | Same switch (`off` or `light`), then re-run the waiting checks. Forks' pull requests never use these runners |
+| `sunset-game` | By-hand game tools | Use local tools or wait for the maintainer's runner |
 | `dyna-large` | Daily vanilla parity | Inspect Dyna's runner pool; no other CI workflow runs it |
-| `sunrise-nightly`, `sunrise-release` | The Nightly's and the launcher's macOS builds | Nothing can be done on GitHub. No Nightly or launcher release until the Mac is back |
+| `sunset-nightly`, `sunset-release` | The Nightly's and the launcher's macOS builds | Nothing can be done on GitHub. No Nightly or launcher release until the Mac is back |
 
 What keeps working without them: `verify` and merging, claims (on GitHub's hosted runners), triage and labels (once
 `SELF_HOSTED_CI=off`), Kira, the website, the mods registry and its checks, the official server.
@@ -95,7 +95,7 @@ is out, so label that pull request `release-now` (or ask the council to) once it
 - **Releases:** a signed release pull request is reviewed for malware, dangerous patterns and suspicious or
   obfuscated code only (never licences, provenance or copyright). The merger merges it only when the saved
   verdict for its live head is approved and the checks are green.
-- **Everything else** in sunrise-mods is reviewed and merged by hand by a Team member. Publishing to the registry is
+- **Everything else** in sunset-mods is reviewed and merged by hand by a Team member. Publishing to the registry is
   hourly (`publish.yml`).
 - **Taking a mod down:** a pull request adding it to `revoked.toml`. That file is a code-owner path: today only
   Ludovic can approve it. For malware, two council members act at once as an emergency (GOVERNANCE.md 4.6), post
@@ -114,7 +114,7 @@ Kira runs on Railway and needs nobody's machine.
 
 ## The official server
 
-The server (play.playsunrise.net) runs on its host's panel, not on the maintainer's machines, and keeps running the
+The server (play.sunset.nureinfach.net) runs on its host's panel, not on the maintainer's machines, and keeps running the
 engine it has. Engine updates, backups and disk clean-ups are done by people with panel access; who has it, and the
 steps, are in the council's private notes. Players' reports go to #mod-chat as usual. If the server is down, a
 council member tells the panel holders and the host.
@@ -129,7 +129,7 @@ council member tells the panel holders and the host.
 
 ## Who to ask
 
-- Code and merges: the Sunrise Team, in #sunrise-team.
+- Code and merges: the Sunset Team, in #sunset-team.
 - Decisions: the council, by poll.
 - Accounts (GitHub organisation, Discord ownership, Railway, the server panel, domains): the account holders; the
   list is in GOVERNANCE.md section 11.

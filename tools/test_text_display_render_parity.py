@@ -7,8 +7,8 @@ TextDisplayRenderer.submitInner (line split, alignment, default background from 
 options) and turns its submits into vertices as TextFeatureRenderer does, with glyphs
 baked from the real font providers. `examples/probe/text_display_render_fixture`
 decodes the same entity data from vanilla's wire bytes and lays the text out with
-`sunrise_client::display_render`. Each case's pose must agree, and its quads
-[x, y, z, ARGB] in text units as multisets (Sunrise draws all shadows first): the
+`sunset_client::display_render`. Each case's pose must agree, and its quads
+[x, y, z, ARGB] in text units as multisets (Sunset draws all shadows first): the
 depths keep the background behind the shadow, behind the glyph and its bold copy.
 Every coordinate and pose entry is compared as binary32 bits (both sides emit floats).
 
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base, oracle_harness as harness, test_model_baking_parity as baking
 
-PARITY = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+PARITY = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
 # Glyphs of the `default` include (ascii, accented, nonlatin_european); no Unihex.
 CHARS = ('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
          ' .,:;!?\'"()[]{}<>-_+=*/\\|@#$%^&~`' 'äöüßéèêñçÅØæ' 'АБВГДабвгдΩλπ')
@@ -109,7 +109,7 @@ def readable(quad):
 
 
 def pose_difference(a, b):
-    """Each differing pose entry: (index, vanilla, Sunrise, ULPs apart)."""
+    """Each differing pose entry: (index, vanilla, Sunset, ULPs apart)."""
     if len(a) != len(b):
         return [('length', len(a), len(b), None)]
     return [(i, x, y, lab.ulps(lab.f32_bits(x), lab.f32_bits(y))) for i, (x, y) in enumerate(zip(a, b))
@@ -128,8 +128,8 @@ def main():
     (build / 'report.json').unlink(missing_ok=True)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = [PARITY / 'VanillaTextDisplayRenderOracle.java', lab.ROOT / 'crates/sunrise-client/src/display_render.rs',
-               lab.ROOT / 'crates/sunrise-client-render/src/hud.rs', lab.ROOT / 'crates/sunrise-client-render/src/hud/batch.rs', lab.ROOT / 'crates/sunrise-client-render/src/hud/batch_text.rs', lab.ROOT / 'crates/sunrise-client-render/src/font.rs']
+    sources = [PARITY / 'VanillaTextDisplayRenderOracle.java', lab.ROOT / 'crates/sunset-client/src/display_render.rs',
+               lab.ROOT / 'crates/sunset-client-render/src/hud.rs', lab.ROOT / 'crates/sunset-client-render/src/hud/batch.rs', lab.ROOT / 'crates/sunset-client-render/src/hud/batch_text.rs', lab.ROOT / 'crates/sunset-client-render/src/font.rs']
     tested = base.source_hashes(sources)
     chosen = cases(args.count)
     inputs = build / 'cases.jsonl'
@@ -139,7 +139,7 @@ def main():
                         '-d', classes, *(PARITY / f'{n}.java' for n in ('ParityData', 'ParityFont', 'VanillaTextDisplayRenderOracle'))],
                        build, 'compile-java')
     harness.run_logged(['java', '-Xmx1G', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-                        'dev.sunriselab.parity.VanillaTextDisplayRenderOracle', inputs, build / 'vanilla.jsonl'], build, 'vanilla')
+                        'dev.sunsetlab.parity.VanillaTextDisplayRenderOracle', inputs, build / 'vanilla.jsonl'], build, 'vanilla')
     vanilla = [lab.exact_json(l) for l in (build / 'vanilla.jsonl').read_text(encoding='utf-8').splitlines()]
     errors = [(c, v['error']) for c, v in zip(chosen, vanilla) if 'error' in v]
     for c, e in errors[:3]:
@@ -163,11 +163,11 @@ def main():
     for c, v, r, pose in bad[:args.detail]:
         print('MISMATCH', json.dumps(c, ensure_ascii=False))
         if not pose:
-            print('   pose (index, vanilla, Sunrise, ulp):', pose_difference(v['pose'], r['pose']))
+            print('   pose (index, vanilla, Sunset, ulp):', pose_difference(v['pose'], r['pose']))
         a, b = canonical(v['quads']), canonical(r['quads'])
         only_v = [readable(q) for q in a if q not in b][:3]
         only_r = [readable(q) for q in b if q not in a][:3]
-        print(f'   {len(a)} vanilla quads, {len(b)} Sunrise; only vanilla {only_v}; only Sunrise {only_r}')
+        print(f'   {len(a)} vanilla quads, {len(b)} Sunset; only vanilla {only_v}; only Sunset {only_r}')
     print(f'{len(chosen) - len(bad) - len(errors)}/{len(chosen)} text display cases match ({quads} quads); '
           f'{len(errors)} oracle errors')
     if bad or errors:

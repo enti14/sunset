@@ -4,15 +4,15 @@ Native mods run with your rights. Read their source and dependencies before allo
 Install them into the selected instance from the Mods page, then choose **Build**, or run:
 
 ```sh
-sunrise-launcher native-build path/to/mod --instance INSTANCE --trust-native-code
+sunset-launcher native-build path/to/mod --instance INSTANCE --trust-native-code
 ```
 
-The compile steps below are `cargo sunrise-mod native-build`'s too, the tool every SDK ships for each host
+The compile steps below are `cargo sunset-mod native-build`'s too, the tool every SDK ships for each host
 ([`native-build`](../../reference/sdk/08-native-build.md)).
-This is the player's side: a developer builds and runs with `cargo sunrise-mod build` and `run` ([Your first native mod](../../start/first-mod.md#5-build-against-the-prebuilt-game)).
+This is the player's side: a developer builds and runs with `cargo sunset-mod build` and `run` ([Your first native mod](../../start/first-mod.md#5-build-against-the-prebuilt-game)).
 
 Omit the folder to build the instance's enabled native mods. The launcher keeps the instance on
-its pinned Sunrise commit; `--update` selects a newer installed base and rebuilds the mods against
+its pinned Sunset commit; `--update` selects a newer installed base and rebuilds the mods against
 that commit's SDK.
 
 ## Build steps
@@ -59,10 +59,10 @@ transformations are refusals, not reasons to build the game locally.
 
 ## Mods made for another build
 
-A native mod is made for one game build (its `[native] sunrise` pin). On another build the
+A native mod is made for one game build (its `[native] sunset` pin). On another build the
 launcher compiles it when it fits: the mod uses only the mod API (no `[native.*]` table, no
 internals), its package lists what it uses (`uses.json`, written by
-`cargo sunrise-mod build`), and every item on that list is unchanged in the build's
+`cargo sunset-mod build`), and every item on that list is unchanged in the build's
 `surface.json`. The compile stays the final check: a mod that fits and still doesn't compile is
 left out of that build and the others build.
 
@@ -82,7 +82,7 @@ fails stops the build with nothing changed.
 
 ## Where SDKs come from
 
-SDK releases are read from this repository's releases. `SUNRISE_SDK_BASE` replaces that base with
+SDK releases are read from this repository's releases. `SUNSET_SDK_BASE` replaces that base with
 a mirror URL or a folder holding `sdk-<build id>/` folders (and the game releases' folders, for
 their build ids), for example a copy for building offline. Every base is checked the same way,
 against the release signature. Offline, a build whose SDK files are already kept works; one whose
@@ -92,7 +92,7 @@ files are missing says so, with the size to download. What a release holds and h
 
 ## Rebuilds, updates and toolchain isolation
 
-A native build uses the instance's pinned Sunrise commit. Editing or disabling a mod rebuilds
+A native build uses the instance's pinned Sunset commit. Editing or disabling a mod rebuilds
 the mods against that same prebuilt SDK; building never repins a mod.
 
 `native-build --update` selects a newer installed release or Nightly and checks every mod against
@@ -117,7 +117,7 @@ whole file, **Open full log** opens it outside the launcher, **Show in folder** 
 refresh, not a live stream: a running build's later output appears only on the next refresh. Nothing is
 uploaded; the log stays on the player's computer.
 
-`cargo sunrise-mod build` keeps its own log and prints that log's path when it ends, built or failed.
+`cargo sunset-mod build` keeps its own log and prints that log's path when it ends, built or failed.
 
 The launcher's `native-build` command writes build progress to stderr. A terminal keeps
 detailed download updates; redirected stderr reports only the first and completed updates for each
@@ -158,7 +158,7 @@ The launcher keeps these managed caches under its data folder:
 inputs and embedded mod inventory. Client builds share their base version's prepared resources,
 so retain that base while its native builds are installed. Dedicated server exports are standalone.
 
-Run `sunrise-launcher storage` to inspect disk use and cleanup eligibility. Storage keeps
+Run `sunset-launcher storage` to inspect disk use and cleanup eligibility. Storage keeps
 in-use versions and shared caches protected through runtime leases and publication locks. A busy
 or unverifiable unit is retained with a reason; it is not counted as freed. Cargo lock files also
 prevent unsafe cleanup. Do not delete managed cache directories while a build or game is running.

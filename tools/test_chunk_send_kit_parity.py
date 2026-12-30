@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """26.3's own chunk sending on a scripted readiness schedule (the JVM kit), checked against the real server first.
 
-`mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaChunkSendOracle.java` drives the pinned jar's own
+`mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaChunkSendOracle.java` drives the pinned jar's own
 PlayerChunkSender and ChunkMap (onChunkReadyToSend, applyChunkTrackingView, markChunkPendingToSend, dropChunk,
 getChunkToSend, sendNextChunks, onChunkBatchReceivedByClient) for one player, from a script that says which chunks
 become ready when, where the player moves and when the client acknowledges a batch. One method is rewritten
@@ -16,9 +16,9 @@ join, the held step and every order step (their views inside the square, where r
 kit's centres, chunks, forgets and batch sizes must be the jar's, packet for packet. Edge steps are left out: past the
 square, when a chunk is ready is the server's own loading, which the kit is told rather than finds.
 
-Then the cases (`crates/sunrise-sim/src/lan/hub/chunk_send_cases.json`): scripts with a controlled readiness
+Then the cases (`crates/sunset-sim/src/lan/hub/chunk_send_cases.json`): scripts with a controlled readiness
 schedule, each with the packets 26.3 sends for it (`vanilla`), which the hub's own test
-(`lan::hub::tests::the_kit_cases_send_what_26_3_sends`) holds Sunrise to. The kit must give each case's `vanilla`
+(`lan::hub::tests::the_kit_cases_send_what_26_3_sends`) holds Sunset to. The kit must give each case's `vanilla`
 lines exactly. `--write-cases` fills them in from the kit instead (a new or changed script), into the work folder
 and as one `CASES_JSON` line, for the file.
 
@@ -43,8 +43,8 @@ import test_rust_parity as base  # noqa: E402
 
 NAME = 'chunk-send-kit-parity'
 ORACLE = 'VanillaChunkSendOracle'
-AGENT_SOURCE = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/ChunkSendAgent.java'
-AGENT_MANIFEST = 'Manifest-Version: 1.0\r\nPremain-Class: dev.sunriselab.parity.ChunkSendAgent\r\n\r\n'
+AGENT_SOURCE = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/ChunkSendAgent.java'
+AGENT_MANIFEST = 'Manifest-Version: 1.0\r\nPremain-Class: dev.sunsetlab.parity.ChunkSendAgent\r\n\r\n'
 STAMP = (1980, 1, 1, 0, 0, 0)
 # Ticks a step is given to settle in the kit: a view of radius 4 sends at most a few batches of 64.
 SETTLE_TICKS = 8
@@ -64,7 +64,7 @@ def agent_option(build, release):
     return f'-javaagent:{jar}'
 
 
-CASES = lab.ROOT / 'crates/sunrise-sim/src/lan/hub/chunk_send_cases.json'
+CASES = lab.ROOT / 'crates/sunset-sim/src/lan/hub/chunk_send_cases.json'
 
 
 def kit_lines(build, classes, dependencies, agent, script, name):
@@ -72,7 +72,7 @@ def kit_lines(build, classes, dependencies, agent, script, name):
     path = build / f'{name}.json'
     path.write_text(json.dumps(script))
     result = subprocess.run(['java', '-Xmx2g', '-Djava.awt.headless=true', agent, '-cp',
-                             str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.' + ORACLE, str(path)],
+                             str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.' + ORACLE, str(path)],
                             capture_output=True, text=True, timeout=600)
     (build / f'{name}.log').write_text(result.stdout + result.stderr)
     if result.returncode != 0:
@@ -147,10 +147,10 @@ def by_centre(ticks):
 def sanity(build, classes, dependencies, agent):
     """Problems: where the kit's sends part from the jar's on the jar harness's own run."""
     _, jars, libraries = base.verify_artifacts()
-    oh.run_logged(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-bots', '--bin', 'sunrise-bots'], build,
+    oh.run_logged(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-bots', '--bin', 'sunset-bots'], build,
                   'compile-rust')
     exe = '.exe' if os.name == 'nt' else ''
-    bots = lab.cargo_target() / 'fast' / f'sunrise-bots{exe}'
+    bots = lab.cargo_target() / 'fast' / f'sunset-bots{exe}'
     server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', os.pathsep.join(map(str, [jars['server'], *libraries])),
               'net.minecraft.server.Main', 'nogui']
     world = jar_harness.generate(build, server)

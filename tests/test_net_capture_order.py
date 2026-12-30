@@ -223,7 +223,7 @@ class NetCaptureOrderTests(unittest.TestCase):
         self.assertIn("window anchors are out of order", output)
 
     def test_disconnect_inside_bundle_is_accepted(self):
-        # crates/sunrise-client/src/net/play_bundle.rs:63,167 accepts a bundled disconnect.
+        # crates/sunset-client/src/net/play_bundle.rs:63,167 accepts a bundled disconnect.
         packets = [DELIMITER, (32, "disconnect", "080004646f6e65"), DELIMITER]
         write_capture(self.reference, clientbound(packets))
         self.assertEqual(self.diff(packets)[0], 0)
@@ -324,7 +324,7 @@ class NetCaptureOrderTests(unittest.TestCase):
     @staticmethod
     def add_entity(*, entity_id="ac02", uuid="aa", kind="8101", position="00" * 24,
                    velocity="00", angles="102030", data="ac02"):
-        # Layout from crates/sunrise-protocol/src/packets/play.rs:89, buf.rs:816 and ids.rs:139.
+        # Layout from crates/sunset-protocol/src/packets/play.rs:89, buf.rs:816 and ids.rs:139.
         return (1, "add_entity", entity_id + uuid * 16 + kind + position + velocity + angles + data)
 
     def test_uuid_mask_leaves_variable_width_id_and_every_other_byte_exact(self):
@@ -448,7 +448,7 @@ class NetCaptureOrderTests(unittest.TestCase):
                 self.assertIn("Clientbound order and payloads match", run.stdout)
 
     def test_rotation_and_motion_masks_preserve_entity_ids_and_other_spawn_fields(self):
-        # Layouts from crates/sunrise-protocol/src/packets/play.rs:89,553 and generated ids.rs.
+        # Layouts from crates/sunset-protocol/src/packets/play.rs:89,553 and generated ids.rs.
         a = [self.add_entity(), (103, "set_entity_motion", "ac02" + "00")]
         b = [self.add_entity(angles="040506"), (103, "set_entity_motion", "ac02" + "0401020304058001")]
         write_capture(self.reference, clientbound(a))
@@ -475,7 +475,7 @@ class NetCaptureOrderTests(unittest.TestCase):
         self.assertIn("delete A packet 2; B end of compared range", output)
 
     def test_set_time_game_time_mask_preserves_clock_entries(self):
-        # SetTime and ClockState codecs are in crates/sunrise-protocol/src/packets/play.rs:617–626.
+        # SetTime and ClockState codecs are in crates/sunset-protocol/src/packets/play.rs:617–626.
         clocks = "0180017f3f0000003f800000"
         a = (115, "set_time", "0000000000000001" + clocks)
         b = (115, "set_time", "0000000000000002" + clocks)

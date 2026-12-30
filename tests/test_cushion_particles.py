@@ -26,8 +26,8 @@ impl Registry {
 struct Assets { registry: Registry }
 struct Pack { assets: Assets }
 struct Audio { capture: Option<()> }
-mod sunrise_world { pub mod registry { pub type BlockStateId = u32; } }
-mod sunrise_client { pub mod particles {
+mod sunset_world { pub mod registry { pub type BlockStateId = u32; } }
+mod sunset_client { pub mod particles {
     pub enum ParticleType { Block }
     pub struct ParticleOptions;
     impl ParticleOptions {
@@ -37,7 +37,7 @@ mod sunrise_client { pub mod particles {
 #[derive(Default)]
 struct Particles { count: u32 }
 impl Particles {
-    fn send_particles(&mut self, _: &sunrise_client::particles::ParticleOptions,
+    fn send_particles(&mut self, _: &sunset_client::particles::ParticleOptions,
         at: [f64; 3], spread: [f64; 3], speed: f64, count: u32, _: Option<&()>) {
         assert!((at[1] - (10.0 + 1.0/6.0)).abs() < 1e-12);
         assert_eq!(spread, [0.25, 0.0625, 0.25]);

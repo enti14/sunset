@@ -98,8 +98,8 @@ mod inner_culled {
                              [(live, 2, "live", {"game"}, "lib", True)])
 
 
-LEGACY_VARIABLES = ("SUNRISE_TEST_RESOURCES", "SUNRISE_RESOURCES", "SUNRISE_MESH_TEST_RESOURCES",
-                    "SUNRISE_FISHING_RESOURCES")
+LEGACY_VARIABLES = ("SUNSET_TEST_RESOURCES", "SUNSET_RESOURCES", "SUNSET_MESH_TEST_RESOURCES",
+                    "SUNSET_FISHING_RESOURCES")
 
 
 def test(name, reason=None, target="test:lane"):
@@ -238,7 +238,7 @@ class BaseScanScope(unittest.TestCase):
         self.assertEqual(affected(legacy, files, {"crates/game/src/lib.rs"}), {("game", "lib")})
         self.assertEqual(affected(legacy, files, {"crates/other/Cargo.toml"}), legacy)
         self.assertEqual(affected(legacy, files, {"Cargo.toml"}), legacy)
-        self.assertEqual(affected(legacy, files, {"crates/sunrise-mod-vocab/src/exports/a.rs"}), legacy)
+        self.assertEqual(affected(legacy, files, {"crates/sunset-mod-vocab/src/exports/a.rs"}), legacy)
         self.assertEqual(affected(legacy, files, {"README.md"}), set())
         self.assertEqual(affected(legacy, {}, {"crates/x/y.rs"}), legacy)
 
@@ -329,7 +329,7 @@ def git(root, *args):
                         "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"})
 
 
-@unittest.skipUnless(os.environ.get("SUNRISE_GAME_DISCOVERY") or shutil.which("cargo"),
+@unittest.skipUnless(os.environ.get("SUNSET_GAME_DISCOVERY") or shutil.which("cargo"),
                      "needs the discovery tool or cargo")
 class BaseScanInARepository(unittest.TestCase):
     """base_records over a real git history: the base is archived (partially) from a commit and scanned."""
@@ -365,7 +365,7 @@ class BaseScanInARepository(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_a_newly_added_legacy_reader_is_found_when_a_rust_file_changes(self):
-        with (self.root / "crates/sunrise-client/src/menu.rs").open("a", encoding="utf-8") as menu:
+        with (self.root / "crates/sunset-client/src/menu.rs").open("a", encoding="utf-8") as menu:
             menu.write("#[test] fn a_second_menu_test() { with_game(|| ()) }\n")
         self.commit("head")
         problems = self.problems()
@@ -373,7 +373,7 @@ class BaseScanInARepository(unittest.TestCase):
         self.assertIn("menu::a_second_menu_test", problems[0])
 
     def test_new_reads_of_every_legacy_resource_variable_are_refused_and_the_base_ones_tolerated(self):
-        menu = self.root / "crates/sunrise-client/src/menu.rs"
+        menu = self.root / "crates/sunset-client/src/menu.rs"
         with menu.open("a", encoding="utf-8") as source:
             for variable in LEGACY_VARIABLES:
                 source.write(f'#[test] fn old_{variable.lower()}() {{ let _ = std::env::var_os("{variable}"); }}\n')
@@ -391,23 +391,23 @@ class BaseScanInARepository(unittest.TestCase):
         self.assertFalse(any("menu::old_" in problem for problem in problems))
 
     def test_a_renamed_file_keeps_its_debt(self):
-        git(self.root, "mv", "crates/sunrise-client/src/menu.rs", "crates/sunrise-client/src/menu_moved.rs")
-        self.write("crates/sunrise-client/src/lib.rs",
+        git(self.root, "mv", "crates/sunset-client/src/menu.rs", "crates/sunset-client/src/menu_moved.rs")
+        self.write("crates/sunset-client/src/lib.rs",
                    '#[path = "menu_moved.rs"]\nmod menu;\nmod test_resources;\nmod refs;\nmod synthetic;\n')
         self.commit("head")
         renames, _ = check.changes(self.base)
-        self.assertEqual(renames, {"crates/sunrise-client/src/menu.rs": "crates/sunrise-client/src/menu_moved.rs"})
+        self.assertEqual(renames, {"crates/sunset-client/src/menu.rs": "crates/sunset-client/src/menu_moved.rs"})
         self.assertEqual(self.problems(), [])
 
     def test_a_file_and_a_crate_the_base_lacks_are_new_debt_not_a_failure(self):
-        self.write("crates/sunrise-client/src/lib.rs",
+        self.write("crates/sunset-client/src/lib.rs",
                    "mod test_resources;\nmod refs;\nmod menu;\nmod synthetic;\nmod added;\n")
-        self.write("crates/sunrise-client/src/added.rs",
-                   '#[test] fn added_test() { let _ = std::env::var_os("SUNRISE_TEST_RESOURCES"); }\n')
-        self.write("Cargo.toml", '[workspace]\nmembers = ["crates/sunrise-client", "crates/fresh"]\n')
+        self.write("crates/sunset-client/src/added.rs",
+                   '#[test] fn added_test() { let _ = std::env::var_os("SUNSET_TEST_RESOURCES"); }\n')
+        self.write("Cargo.toml", '[workspace]\nmembers = ["crates/sunset-client", "crates/fresh"]\n')
         self.write("crates/fresh/Cargo.toml", '[package]\nname = "fresh"\n')
         self.write("crates/fresh/src/lib.rs",
-                   '#[test] fn fresh_test() { let _ = std::env::var_os("SUNRISE_TEST_RESOURCES"); }\n')
+                   '#[test] fn fresh_test() { let _ = std::env::var_os("SUNSET_TEST_RESOURCES"); }\n')
         self.commit("head")
         problems = self.problems()
         self.assertEqual(len(problems), 2)
@@ -416,27 +416,27 @@ class BaseScanInARepository(unittest.TestCase):
 
 
 FIXTURE_CRATE = {
-    "Cargo.toml": '[workspace]\nmembers = ["crates/sunrise-client"]\n',
-    "crates/sunrise-client/Cargo.toml": '[package]\nname = "sunrise-client"\n',
-    "crates/sunrise-client/src/lib.rs": "mod test_resources;\nmod refs;\nmod menu;\nmod synthetic;\n",
-    "crates/sunrise-client/src/test_resources.rs":
-        '#[path = "../../sunrise-core/src/prepared_test_root.rs"]\n'
+    "Cargo.toml": '[workspace]\nmembers = ["crates/sunset-client"]\n',
+    "crates/sunset-client/Cargo.toml": '[package]\nname = "sunset-client"\n',
+    "crates/sunset-client/src/lib.rs": "mod test_resources;\nmod refs;\nmod menu;\nmod synthetic;\n",
+    "crates/sunset-client/src/test_resources.rs":
+        '#[path = "../../sunset-core/src/prepared_test_root.rs"]\n'
         'mod prepared_test_root;\n'
         'pub use prepared_test_root::prepared_root;\n',
-    "crates/sunrise-core/src/prepared_test_root.rs":
+    "crates/sunset-core/src/prepared_test_root.rs":
         'pub fn prepared_root(needs: &[&str]) -> std::path::PathBuf {\n'
-        '    std::env::var_os("SUNRISE_TEST_RESOURCES").map(Into::into).unwrap_or_default()\n}\n',
-    "crates/sunrise-client/src/refs.rs":
+        '    std::env::var_os("SUNSET_TEST_RESOURCES").map(Into::into).unwrap_or_default()\n}\n',
+    "crates/sunset-client/src/refs.rs":
         'pub mod tests {\n'
         '    pub fn with_game(run: impl FnOnce()) {\n'
-        '        let _ = std::env::var_os("SUNRISE_TEST_RESOURCES");\n'
+        '        let _ = std::env::var_os("SUNSET_TEST_RESOURCES");\n'
         '        run()\n'
         '    }\n}\n',
-    "crates/sunrise-client/src/menu.rs":
+    "crates/sunset-client/src/menu.rs":
         'use crate::refs::tests::with_game as with_base_game;\n'
         'fn with_game(run: impl FnOnce()) { with_base_game(|| run()) }\n'
         '#[test] fn a_menu_test() { with_game(|| ()) }\n',
-    "crates/sunrise-client/src/synthetic.rs":
+    "crates/sunset-client/src/synthetic.rs":
         'use crate::test_resources::prepared_root;\n'
         'fn with_game(run: impl FnOnce()) { run() }\n'
         '#[test] fn builds_its_own_data() { with_game(|| ()) }\n'
@@ -445,7 +445,7 @@ FIXTURE_CRATE = {
 }
 
 
-@unittest.skipUnless(os.environ.get("SUNRISE_GAME_DISCOVERY") or shutil.which("cargo"),
+@unittest.skipUnless(os.environ.get("SUNSET_GAME_DISCOVERY") or shutil.which("cargo"),
                      "needs the discovery tool or cargo")
 class ResolvedEndToEnd(unittest.TestCase):
     """The shape of tests/native_menu_places: a legacy wrapper imported under another name and wrapped by a local
@@ -475,22 +475,22 @@ class ResolvedEndToEnd(unittest.TestCase):
     def test_a_new_test_through_the_old_wrapper_is_refused_against_the_base(self):
         head = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve() / "head"
         shutil.copytree(self.root, head)
-        with (head / "crates/sunrise-client/src/menu.rs").open("a", encoding="utf-8") as menu:
+        with (head / "crates/sunset-client/src/menu.rs").open("a", encoding="utf-8") as menu:
             menu.write("#[test] fn a_second_menu_test() { with_game(|| ()) }\n")
         problems = check.legacy_problems(self.records(head), self.records(), {})
         self.assertEqual(len(problems), 1)
         self.assertIn("menu::a_second_menu_test", problems[0])
 
     def test_a_second_crate_including_the_shared_boundary_is_held_to_it_too(self):
-        self.write("Cargo.toml", '[workspace]\nmembers = ["crates/sunrise-client", "crates/sunrise-world"]\n')
-        self.write("crates/sunrise-world/Cargo.toml", '[package]\nname = "sunrise-world"\n')
-        self.write("crates/sunrise-world/src/lib.rs",
-                   '#[path = "../../sunrise-core/src/prepared_test_root.rs"]\n'
+        self.write("Cargo.toml", '[workspace]\nmembers = ["crates/sunset-client", "crates/sunset-world"]\n')
+        self.write("crates/sunset-world/Cargo.toml", '[package]\nname = "sunset-world"\n')
+        self.write("crates/sunset-world/src/lib.rs",
+                   '#[path = "../../sunset-core/src/prepared_test_root.rs"]\n'
                    'mod prepared_test_root;\n'
                    '#[test] #[ignore = "daily"] fn world_marked() { prepared_test_root::prepared_root(&[]); }\n'
                    '#[test] fn world_unmarked() { prepared_test_root::prepared_root(&[]); }\n')
         problems = [problem for problem in check.prepared_problems(ignored_inventory.tests(self.root), self.records())
-                    if "sunrise-world" in problem]
+                    if "sunset-world" in problem]
         self.assertEqual(len(problems), 1)
         self.assertIn("world_unmarked", problems[0])
         self.assertNotIn("world_marked", problems[0].replace("world_unmarked", ""))

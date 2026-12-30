@@ -7,7 +7,7 @@ use mod_api::{ClientHost, Flow, Hooks, ScreenKeyPressedPreEvent};
 #[derive(Default)]
 pub struct TitleQuit;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for TitleQuit {
     fn screen_key_pressed_pre(
         &self,

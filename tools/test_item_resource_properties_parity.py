@@ -35,8 +35,8 @@ def main():
     golden = fixture.with_name('item_resource_properties_expected.jsonl')
     source_paths = [Path(__file__), fixture, golden,
         lab.ROOT / 'tests/fixture_support/item_resource_properties.rs',
-        lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaItemResourcePropertiesOracle.java',
-        lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java',
+        lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaItemResourcePropertiesOracle.java',
+        lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java',
         lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
         lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
         lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/integration_env.py']
@@ -63,16 +63,16 @@ def main():
             assert values == expected, 'Vanilla client/server outcomes differ'
         expected = values
     executable = lab.parity_fixtures()
-    with tempfile.TemporaryDirectory(prefix='sunrise-item-properties-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-item-properties-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        for key in ('XDG_CACHE_HOME', 'SUNRISE_LAUNCHER_TRASH', 'SUNRISE_LAUNCHER_CLIPBOARD',
-                    'SUNRISE_LAUNCHER_DESKTOP', 'TMPDIR'):
+        for key in ('XDG_CACHE_HOME', 'SUNSET_LAUNCHER_TRASH', 'SUNSET_LAUNCHER_CLIPBOARD',
+                    'SUNSET_LAUNCHER_DESKTOP', 'TMPDIR'):
             directory = Path(scratch) / key
             directory.mkdir()
             env[key] = str(directory)
-        env.update(SUNRISE_TEST_RESOURCES=str(lab.RESOURCES),
-                   SUNRISE_ITEM_PROPERTIES_CASES=str(inputs),
-                   SUNRISE_ITEM_PROPERTIES_EXPECTED=str(build / 'server-expected.jsonl'))
+        env.update(SUNSET_TEST_RESOURCES=str(lab.RESOURCES),
+                   SUNSET_ITEM_PROPERTIES_CASES=str(inputs),
+                   SUNSET_ITEM_PROPERTIES_EXPECTED=str(build / 'server-expected.jsonl'))
         text = harness.run_tests([executable, 'item_resource_property_tests', '--ignored', '--test-threads=1',
                                   '--nocapture'], build, 'rust', cwd=scratch, env=env)
         assert re.search(r'^test result: ok\. 2 passed;', text, re.MULTILINE), text

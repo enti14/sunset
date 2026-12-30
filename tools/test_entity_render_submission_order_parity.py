@@ -2,7 +2,7 @@
 """Compare body submission order after admission, removal, riding and camera changes.
 
 The vanilla side runs client level storage, camera filtering and submission;
-the Sunrise probe sends packets through the client and observes nonempty body
+the Sunset probe sends packets through the client and observes nonempty body
 submissions. This compares order, not frustum culling, fire, pixels or GPU draw order.
 """
 import json
@@ -34,10 +34,10 @@ def main():
     oracle = "VanillaEntityDrawOrderOracle"
     classes, dependencies, _ = oracle_harness.compile_oracle(
         build, oracle, {"client": client}, libraries, lock["minecraft"]["java_major"])
-    scene = lab.ROOT / "crates/sunrise-client-gameplay/src/game/modding/entity-draw-order.txt"
+    scene = lab.ROOT / "crates/sunset-client-gameplay/src/game/modding/entity-draw-order.txt"
     oracle_harness.java_run(build, classes, dependencies, oracle, [scene], "vanilla")
     env = lab.game_env(
-        SUNRISE_TEST_RESOURCES=os.environ.get("SUNRISE_TEST_RESOURCES", lab.RESOURCES),
+        SUNSET_TEST_RESOURCES=os.environ.get("SUNSET_TEST_RESOURCES", lab.RESOURCES),
         CARGO_TARGET_DIR=lab.LOCAL / "parity-target",
     )
     oracle_harness.run_tests(

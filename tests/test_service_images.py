@@ -3,7 +3,7 @@
 The service is its own workspace with its own Cargo.lock. When one of its crates gains a path dependency on
 another crate of the repository, the image must copy that crate too, and Railway must rebuild when it changes:
 otherwise the next deploy fails (`no matching package named ...`) while the old deployment keeps running, and nobody
-sees it (2026-11-09: it failed after sunrise-addresses and sunrise-release-sign joined it).
+sees it (2026-11-09: it failed after sunset-addresses and sunset-release-sign joined it).
 """
 
 import json
@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVICES = ["sunrise-telemetry-server"]
+SERVICES = ["sunset-telemetry-server"]
 
 
 def all_crates() -> set[str]:
@@ -64,13 +64,13 @@ class ServiceImageTests(unittest.TestCase):
     def test_the_checks_read_real_dockerfile_lines(self):
         # A COPY of a crate is recognised, a COPY of anything else is not, and a lockfile's registry packages
         # are not path packages.
-        sample = ROOT / "crates" / "sunrise-telemetry-server" / "Dockerfile"
-        self.assertIn("sunrise-telemetry-server", copied_crates(sample))
+        sample = ROOT / "crates" / "sunset-telemetry-server" / "Dockerfile"
+        self.assertIn("sunset-telemetry-server", copied_crates(sample))
         self.assertNotIn("Cargo.toml", copied_crates(sample))
-        self.assertNotIn("serde", path_packages(ROOT / "crates" / "sunrise-telemetry-server" / "Cargo.lock"))
+        self.assertNotIn("serde", path_packages(ROOT / "crates" / "sunset-telemetry-server" / "Cargo.lock"))
         # A Dockerfile that names its crates one by one copies only those.
         self.assertFalse(copies_every_crate(sample))
-        self.assertNotIn("sunrise-client", copied_crates(sample))
+        self.assertNotIn("sunset-client", copied_crates(sample))
 
 
 if __name__ == "__main__":

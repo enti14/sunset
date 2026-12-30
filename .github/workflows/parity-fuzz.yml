@@ -19,7 +19,7 @@ jobs:
     runs-on: dyna-large
     timeout-minutes: 45
     env:
-      SUNRISE_TELEMETRY_URL: 'off'
+      SUNSET_TELEMETRY_URL: 'off'
     steps:
       - name: Start this attempt's private directory
         id: private
@@ -67,7 +67,7 @@ jobs:
           ln -s "$CARGO_TARGET_DIR/parity" .local/parity-target
           export TMPDIR="$DYNA_CI_BUILD/fuzz-tmp"
           echo "TMPDIR=$TMPDIR" >> "$GITHUB_ENV"
-          SUNRISE_DYNA_CACHE=true SUNRISE_PREPARED_CACHE="$DYNA_CI_BUILD/vanilla" SUNRISE_SHARED_SOURCE=/cache/sunrise-local \
+          SUNSET_DYNA_CACHE=true SUNSET_PREPARED_CACHE="$DYNA_CI_BUILD/vanilla" SUNSET_SHARED_SOURCE=/cache/sunset-local \
             bash tools/ci/vanilla-data.sh > "$FUZZ_DIR/setup.log" 2>&1
       - name: Virtual display
         run: |
@@ -86,7 +86,7 @@ jobs:
           export CARGO_TARGET_DIR="$PWD/.local/parity-target"
           left=$((FUZZ_DEADLINE - $(date +%s)))
           ((left > 0)) || exit 1
-          timeout --kill-after=10s "${left}s" cargo build --profile fast -p sunrise-game --bin sunrise-client \
+          timeout --kill-after=10s "${left}s" cargo build --profile fast -p sunset-game --bin sunset-client \
             > "$FUZZ_DIR/build.log" 2>&1
       - name: Run smoke, corpus, issue replays and the day's fuzz batch
         run: |
@@ -95,7 +95,7 @@ jobs:
           if ((left > 0)); then
             # Its own process group, which timeout signals as a whole, so the game and JVM children stop with the driver.
             setsid --wait timeout --kill-after=10s "${left}s" python3 tools/ci/daily_fuzz.py run --work-dir "$FUZZ_DIR" \
-              --binary "$PWD/.local/parity-target/fast/sunrise-client" --scenarios "$RUNNER_TEMP/fuzz-scenarios.json" \
+              --binary "$PWD/.local/parity-target/fast/sunset-client" --scenarios "$RUNNER_TEMP/fuzz-scenarios.json" \
               > "$FUZZ_DIR/run.log" 2>&1 || echo 'The fuzz batch did not complete; see the issue report.'
           fi
       - name: Report outcomes and file or close fuzz issues

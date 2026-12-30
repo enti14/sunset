@@ -1,4 +1,4 @@
-"""Source-only ignored-test inventory, using sunrise-game-discovery's module traversal.
+"""Source-only ignored-test inventory, using sunset-game-discovery's module traversal.
 
 The small Rust tool parses source with syn and follows each crate's `mod` items as the compiler does.
 It never builds the game or loads prepared data. One invocation covers every workspace and test target.
@@ -101,16 +101,16 @@ def target_roots(root=ROOT, tested=False):
 
 
 def discovery(root, arguments=(), targets=None):
-    """The lines sunrise-game-discovery writes for every tested target of the tree at `root`, one batched run;
+    """The lines sunset-game-discovery writes for every tested target of the tree at `root`, one batched run;
     with `targets` (a set of (package, target)), only for those."""
-    binary = os.environ.get("SUNRISE_GAME_DISCOVERY")
-    command = [binary] if binary else ["cargo", "run", "--quiet", "--locked", "-p", "sunrise-game-discovery",
-                                      "--bin", "sunrise-game-discovery", "--"]
+    binary = os.environ.get("SUNSET_GAME_DISCOVERY")
+    command = [binary] if binary else ["cargo", "run", "--quiet", "--locked", "-p", "sunset-game-discovery",
+                                      "--bin", "sunset-game-discovery", "--"]
     inputs = "".join("\t".join(row) + "\n" for row in target_roots(root, tested=True)
                      if targets is None or row[:2] in targets)
     result = subprocess.run([*command, str(root), *arguments], input=inputs, capture_output=True, text=True, cwd=ROOT)
     if result.returncode:
-        raise SystemExit(f"sunrise-game-discovery {' '.join(arguments)} failed ({result.returncode}):\n{result.stderr}")
+        raise SystemExit(f"sunset-game-discovery {' '.join(arguments)} failed ({result.returncode}):\n{result.stderr}")
     return result.stdout.splitlines()
 
 
@@ -121,7 +121,7 @@ def tests(root=ROOT):
 
 
 def references_with_files(root, boundary, literals, fragments, targets=None):
-    """What each test target's functions reach (crates/sunrise-game-discovery/src/references.rs), and the source
+    """What each test target's functions reach (crates/sunset-game-discovery/src/references.rs), and the source
     files of every target that spells a seed: (records, {(package, target): files}). Records are of `kind`
     `reaches` or `unresolved`, for the seeds `boundary` (`FILE::NAME`), string `literals` read in full and string
     `fragments` they contain. `targets` limits the scan to those (package, target) pairs."""

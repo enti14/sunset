@@ -4,8 +4,8 @@
 from pathlib import Path
 
 CRATES = Path(__file__).resolve().parents[1] / "crates"
-PORT_PACK = CRATES / "sunrise-port-pack/src/net.rs"
-PROXY = CRATES / "sunrise-proxy/src/lib.rs"
+PORT_PACK = CRATES / "sunset-port-pack/src/net.rs"
+PROXY = CRATES / "sunset-proxy/src/lib.rs"
 
 
 def main():
@@ -19,13 +19,13 @@ def main():
     PROXY.parent.mkdir(parents=True, exist_ok=True)
     with PROXY.open("x", encoding="utf-8") as out:
         out.write(
-            "//! Shared HTTP proxy selection and connection pools for Sunrise downloads.\n\n"
+            "//! Shared HTTP proxy selection and connection pools for Sunset downloads.\n\n"
             + rules + "/// The agent `url` is fetched with" + rest
         )
     PORT_PACK.write_text(
         "//! Port-pack's download agents and redirect checks.\n\n"
-        "use sunrise_proxy::proxy_spec_for;\n"
-        "pub use sunrise_proxy::{direct, env_for, host_of, keep, parse, redacted, scheme_of, set_proxy};\n\n"
+        "use sunset_proxy::proxy_spec_for;\n"
+        "pub use sunset_proxy::{direct, env_for, host_of, keep, parse, redacted, scheme_of, set_proxy};\n\n"
         + downloads.rstrip() + "\n",
         encoding="utf-8",
     )

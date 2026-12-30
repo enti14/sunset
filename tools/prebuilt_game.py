@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""The prebuilt game (#589): sunrise-client as a Rust dylib plus every crate's metadata, so the launcher builds
+"""The prebuilt game (#589): sunset-client as a Rust dylib plus every crate's metadata, so the launcher builds
 native trait mods against it with rustc alone, in seconds, without the game's source or a game build.
 
-    python3 tools/prebuilt_game.py build OUT [--server]   # build and collect the folder, write sunrise-prebuilt.json
+    python3 tools/prebuilt_game.py build OUT [--server]   # build and collect the folder, write sunset-prebuilt.json
     python3 tools/prebuilt_game.py smoke OUT              # build the starter mod and the game executable against OUT only
     python3 tools/prebuilt_game.py start OUT              # start smoke's executable, as installed, as far as no game data allows
     python3 tools/prebuilt_game.py exports OUT            # each DLL's exported names, toward Windows' limit
     python3 tools/prebuilt_game.py pack OUT DIST          # the SDK's assets from OUT: runtime-, api- and
                                                           # engine-<target>[-server].tar.xz, build-data.tar.xz
                                                           # and surface.json, in DIST; for the client side also
-                                                          # tool-<target>.tar.xz (cargo-sunrise-mod); --stage-tool the
-                                                          # sunrise-stage `build` compiled, instead of compiling it;
+                                                          # tool-<target>.tar.xz (cargo-sunset-mod); --stage-tool the
+                                                          # sunset-stage `build` compiled, instead of compiling it;
                                                           # --programs also programs-<target>[-server].tar.xz
     python3 tools/prebuilt_game.py stage TARGET          # HEAD staged with replacement slots in TARGET/stage (Android)
     python3 tools/prebuilt_game.py tool DIST              # just this computer's tool-<target>.tar.xz, as `pack` makes it
@@ -51,10 +51,10 @@ from tools.ci.surface_report import source_layout
 PROFILE = "release"
 # What rustc writes for a dylib or proc macro on each OS, plus metadata and the MinGW import libraries.
 SUFFIXES = (".rmeta", ".so", ".dll", ".dll.a", ".dylib")
-IDENTITY = "sunrise-prebuilt.json"
+IDENTITY = "sunset-prebuilt.json"
 # The crate the game's library is built from; its build resolves what mods compile against.
-GAME = "sunrise-mod-host"
-OFFICIAL = "sunrise-official"
+GAME = "sunset-mod-host"
+OFFICIAL = "sunset-official"
 LOCK = "Cargo.lock"
 # `git archive` of the whole commit takes seconds on every runner; past this it is stuck, not slow.
 ARCHIVE_SECONDS = 600
@@ -65,13 +65,13 @@ COPY_WATCH_SECONDS = 120
 SMOKE = "prebuilt-smoke"
 # Where `smoke` installs the same executable without selected mods, for `start`.
 SMOKE_API = "prebuilt-smoke-api"
-# SUNRISE_PREBUILT_TARGET builds for another target than this computer's (a cross build): the platform below is the target's.
-CROSS_TARGET = os.environ.get("SUNRISE_PREBUILT_TARGET")
+# SUNSET_PREBUILT_TARGET builds for another target than this computer's (a cross build): the platform below is the target's.
+CROSS_TARGET = os.environ.get("SUNSET_PREBUILT_TARGET")
 PLATFORM = ("darwin" if CROSS_TARGET.endswith("-apple-darwin") else "win32" if "-windows-" in CROSS_TARGET else "linux") if CROSS_TARGET else sys.platform
-EXECUTABLE = "sunrise-client.exe" if PLATFORM == "win32" else "sunrise-client"
+EXECUTABLE = "sunset-client.exe" if PLATFORM == "win32" else "sunset-client"
 # The furthest a game started without its prepared files gets (`loading_screen::preflight_resources`): past loading the
 # game's libraries and the mods' runtime environment (`entry::main_with`), where a split allocator aborts (#3877).
-NO_RESOURCES = "Sunrise's prepared game files are missing"
+NO_RESOURCES = "Sunset's prepared game files are missing"
 # The MinGW runtime the game's GNU DLLs import on Windows, installed beside the executable.
 MINGW_RUNTIME = ("libgcc_s_seh-1.dll", "libwinpthread-1.dll")
 # Windows' STATUS_DLL_NOT_FOUND, the exit status of a process whose imports could not all be loaded.
@@ -79,25 +79,25 @@ DLL_NOT_FOUND = 0xC0000135
 # The launcher's generated `main.rs` comes from the game it links against.
 TEMPLATE = "native_main.rs.template"
 NATIVE_MODS_TEMPLATE = "native_mod_entry.rs.template"
-API_MAIN = ROOT / "crates/sunrise-client/src/native_main.rs.template"
+API_MAIN = ROOT / "crates/sunset-client/src/native_main.rs.template"
 # The fixed executable folder in the runtime slice.
 RUNTIME = "bin"
-# The required inputs (`sunrise_mod_package::sdk::Inputs`): `members` lists what each slice must hold.
-INPUTS = ROOT / "crates/sunrise-mod-package/src/sdk/inputs.json"
+# The required inputs (`sunset_mod_package::sdk::Inputs`): `members` lists what each slice must hold.
+INPUTS = ROOT / "crates/sunset-mod-package/src/sdk/inputs.json"
 # The game libraries outside the API closure, in the runtime archive.
-GAME_LIBRARIES = ("sunrise_mod_host", "sunrise_official")
+GAME_LIBRARIES = ("sunset_mod_host", "sunset_official")
 # Statically linked built-in mod packages shipped beside the executable in the runtime slice.
 BUILTIN_MODS_SRC = "extras"
-BUILTIN_MODS_DIR = "sunrise-native-mods"
+BUILTIN_MODS_DIR = "sunset-native-mods"
 # The lowest of the libraries the prebuilt game is split into: every other one links it.
-SDK_BASE = "sunrise-core"
+SDK_BASE = "sunset-core"
 # Source files the folder carries besides compiler outputs.
-CARRIED = {"Cargo.toml": None, IDENTITY: None, LOCK: ROOT / LOCK, TEMPLATE: ROOT / "crates/sunrise-client/src" / TEMPLATE,
-           NATIVE_MODS_TEMPLATE: ROOT / "crates/sunrise-client/src" / NATIVE_MODS_TEMPLATE}
+CARRIED = {"Cargo.toml": None, IDENTITY: None, LOCK: ROOT / LOCK, TEMPLATE: ROOT / "crates/sunset-client/src" / TEMPLATE,
+           NATIVE_MODS_TEMPLATE: ROOT / "crates/sunset-client/src" / NATIVE_MODS_TEMPLATE}
 # The one Git source the game can ship as SDK-owned path patches.
 WGPU_FORK = "https://github.com/sunrise-org/sunrise-wgpu"
 WGPU_PATCHES = ("naga", "naga-types", "wgpu-hal", "wgpu-naga-bridge", "wgpu-types")
-WGPU_ROOT_FILES = ("Cargo.toml", "LICENSE.APACHE", "LICENSE.MIT", "SUNRISE.md")
+WGPU_ROOT_FILES = ("Cargo.toml", "LICENSE.APACHE", "LICENSE.MIT", "SUNSET.md")
 # These dev-only workspace members live inside naga but are not part of its patch payload.
 WGPU_OMIT = ("naga/fuzz/", "naga/hlsl-snapshots/", "naga/xtask/")
 # Native libraries the build scripts point the final link at (the `windows` crates' MinGW import libraries):
@@ -106,7 +106,7 @@ NATIVE = "native"
 NATIVE_SUFFIXES = (".a", ".lib")
 # The staged internals signatures, checked against a mod's declared access list.
 INTERNALS = "internals.json"
-# The published loops (`#[sunrise_loop]`), which a mod's `[[native.loop]]` rows name.
+# The published loops (`#[sunset_loop]`), which a mod's `[[native.loop]]` rows name.
 LOOPS = "loops.json"
 # The function index: where each function a mixin may target is, and whether it takes a replacement; the
 # launcher's patch step reads it instead of walking the game's source. Only the engine route patches functions, so it
@@ -118,20 +118,20 @@ BUILD_DATA = (FUNCTIONS, INTERNALS, LOOPS)
 API_BUILD_DATA = (INTERNALS, LOOPS)
 BUILD_DATA_SCHEMA = 1
 BUILD_DATA_ARCHIVE = "build-data.tar.xz"
-# The surface export (`sunrise-stage surface`), an SDK asset of its own.
+# The surface export (`sunset-stage surface`), an SDK asset of its own.
 SURFACE = "surface.json"
 # xz's default preset: the dictionary covers the large metadata files; the publish legs' time is measured by PR 5.
 XZ_PRESET = 6
-# The SDK's `tool` asset: `cargo sunrise-mod native-build` compiles native mods as the launcher does.
-TOOL = "cargo-sunrise-mod"
+# The SDK's `tool` asset: `cargo sunset-mod native-build` compiles native mods as the launcher does.
+TOOL = "cargo-sunset-mod"
 TOOL_PROGRAM = TOOL + (".exe" if PLATFORM == "win32" else "")
 # The SDK's `programs` asset: what the player folder holds besides the game program, so the runtime slice's game installs
 # from the SDK alone.
 PROGRAMS = "programs"
 
 
-LAUNCHER_FILES = ("src/game_app.rs", "assets/icons/sunrise.icns")  # game_app.rs include_bytes!es the icon
-# The sunrise-launcher commit the bundle preparation is fetched at (tools/ci/launcher_pin.sh reads the same file).
+LAUNCHER_FILES = ("src/game_app.rs", "assets/icons/sunset.icns")  # game_app.rs include_bytes!es the icon
+# The sunset-launcher commit the bundle preparation is fetched at (tools/ci/launcher_pin.sh reads the same file).
 LAUNCHER_PIN = ROOT / "tools/ci/launcher-pin"
 
 
@@ -143,7 +143,7 @@ def launcher_pin() -> str:
 
 
 def fetch_launcher_files(destination: Path, pin: str, fetch=lambda url: urllib.request.urlopen(url, timeout=60).read()) -> Path:
-    """The files of the bundle preparation at the sunrise-launcher commit `pin`, in their own layout under `destination`
+    """The files of the bundle preparation at the sunset-launcher commit `pin`, in their own layout under `destination`
     (game_app.rs reads the icon by the relative path ../assets/icons/)."""
     for name in LAUNCHER_FILES:
         target = destination / name
@@ -174,7 +174,7 @@ def rustc_host() -> str:
 
 def package_format(root: Path) -> int:
     """The package layout's one number, from its one place (`sdk::PACKAGE_FORMAT` includes the same file)."""
-    text = (root / "crates/sunrise-mod-package/src/sdk/package-format").read_text().rstrip()
+    text = (root / "crates/sunset-mod-package/src/sdk/package-format").read_text().rstrip()
     if not re.fullmatch(r"[0-9]+", text):
         raise ValueError(f"sdk/package-format must hold one number, not {text!r}")
     return int(text)
@@ -258,7 +258,7 @@ def stage(target_dir: Path, stage_tool: Path | None = None, *, sdk_dylibs: bool 
             if os.name == "posix" and mode & 0o111:
                 path.chmod(stat.S_IMODE(path.stat().st_mode) | (mode & 0o111))
         if widen:
-            # Starling's Android game (`stage TARGET --widen`): its crates fully public before the pass reads them
+            # Sunset's Android game (`stage TARGET --widen`): its crates fully public before the pass reads them
             # (tools/android_widen.py), so the function index, the copies a mixin build makes and the APK agree.
             import android_widen
             android_widen.widen_tree(scratch)
@@ -267,8 +267,8 @@ def stage(target_dir: Path, stage_tool: Path | None = None, *, sdk_dylibs: bool 
             # Build the tool from a stable copy of the unmodified commit, not the disposable rewrite tree.
             source = target_dir / "stage-in"
             sync_stage(scratch, source)
-            command = ["cargo", "run", "--locked", "--release", "-q", "-p", "sunrise-stage",
-                       "--bin", "sunrise-stage", "--"]
+            command = ["cargo", "run", "--locked", "--release", "-q", "-p", "sunset-stage",
+                       "--bin", "sunset-stage", "--"]
             env = {**os.environ, "CARGO_TARGET_DIR": str(target_dir / "tools")}
             label = "Stage release build and execution"
         else:
@@ -393,7 +393,7 @@ def cargo_features(server: bool, platform: str) -> list[str]:
     freed on the other heap aborts. So everywhere but Linux the game keeps no allocator of its own and every
     library shares std's (the system heap)."""
     # The released server has the extras (docs/forking.md), so its prebuilt game does too.
-    features = ["--no-default-features", "--features", "sunrise-extras"] if server else []
+    features = ["--no-default-features", "--features", "sunset-extras"] if server else []
     if platform != "linux":
         features += ["--features", "system-allocator"]
     return features
@@ -467,7 +467,7 @@ def lower_crate_cfgs(metadata: dict, messages: list[dict], staged: Path, target_
 
 def discover_builtin_libraries(metadata: dict) -> list[dict]:
     """Discover built-in library crates exported into the SDK by scanning
-    `extras/mods/*/sunrise-mod.toml` and `extras/libraries/*/sunrise-mod.toml` for manifests
+    `extras/mods/*/sunset-mod.toml` and `extras/libraries/*/sunset-mod.toml` for manifests
     declaring both `builtin = true` and `library = true`. Any crate under `extras/libraries/`
     without `library = true` is refused. Feature built-ins under `extras/mods/` omit
     `library = true` and never enter the SDK."""
@@ -489,7 +489,7 @@ def discover_builtin_libraries(metadata: dict) -> list[dict]:
         category_dir = builtin_root / subdir
         if not category_dir.is_dir():
             continue
-        for mod_toml in sorted(category_dir.glob("*/sunrise-mod.toml")):
+        for mod_toml in sorted(category_dir.glob("*/sunset-mod.toml")):
             data = tomllib.loads(mod_toml.read_text(encoding="utf-8"))
             if subdir == "libraries" and data.get("library") is not True:
                 sys.exit(f"{mod_toml}: crate under {BUILTIN_MODS_SRC}/libraries/ must declare library = true")
@@ -512,12 +512,12 @@ def discover_builtin_libraries(metadata: dict) -> list[dict]:
 
 
 def api_closure(metadata: dict) -> set[str]:
-    """The package IDs an API-only mod's build reads: sunrise-mod-api, every discovered built-in
+    """The package IDs an API-only mod's build reads: sunset-mod-api, every discovered built-in
     library (`builtin = true`, `library = true`), and their normal dependencies.
     A proc macro is a leaf, since its own dependencies are inside its library."""
     packages = {package["id"]: package for package in metadata["packages"]}
     nodes = {node["id"]: node for node in metadata["resolve"]["nodes"]}
-    pending = [package["id"] for package in metadata["packages"] if package["name"] == "sunrise-mod-api"]
+    pending = [package["id"] for package in metadata["packages"] if package["name"] == "sunset-mod-api"]
     pending.extend(lib["package_id"] for lib in discover_builtin_libraries(metadata))
     closure = set()
     while pending:
@@ -533,7 +533,7 @@ def api_closure(metadata: dict) -> set[str]:
 
 
 def copy_builtins(staged: Path, out: Path, server: bool) -> list[str]:
-    """Validate and copy statically linked built-in mod packages into `out/sunrise-native-mods/<id>/`
+    """Validate and copy statically linked built-in mod packages into `out/sunset-native-mods/<id>/`
     via xtask's single Rust validator and copier, returning their relative POSIX paths for the
     runtime slice."""
     source_root = staged / BUILTIN_MODS_SRC
@@ -570,8 +570,8 @@ def slices(metadata: dict, copied: dict[str, list[str]], api_route: list[str], b
 
 def official_externs(deps: Path) -> list[str]:
     """Enable the generated entry point's official feature when its layer is in the build."""
-    library = dylib(deps, "sunrise_official")
-    return ["--cfg", 'feature="official"', "--extern", f"sunrise_official={library}"] if library else []
+    library = dylib(deps, "sunset_official")
+    return ["--cfg", 'feature="official"', "--extern", f"sunset_official={library}"] if library else []
 
 
 def api_route(out: Path, host: str, extra_libraries: list[dict] = ()) -> list[str]:
@@ -589,8 +589,8 @@ def api_route(out: Path, host: str, extra_libraries: list[dict] = ()) -> list[st
     linker = os.environ.get("CARGO_TARGET_" + host.upper().replace("-", "_") + "_LINKER")
     cross_args = ["--target", host, *(["-C", f"linker={linker}"] if linker else [])] if CROSS_TARGET else []
     # Pure library built-ins (`extras/libraries/*`) may not be statically linked into
-    # `sunrise-official`, so the dynamic game links their SDK dylibs and appends any not already
-    # present in `sunrise_official::BUILTINS`.
+    # `sunset-official`, so the dynamic game links their SDK dylibs and appends any not already
+    # present in `sunset_official::BUILTINS`.
     library_externs = []
     library_entries = []
     for lib in extra_libraries:
@@ -601,13 +601,13 @@ def api_route(out: Path, host: str, extra_libraries: list[dict] = ()) -> list[st
             sys.exit(f"built-in library {lib['package']} ({lib['crate']}) has no dylib in {deps}")
         library_externs.extend(["--extern", f"{lib['crate']}={found_dylib}"])
         library_entries.append(
-            f"sunrise_mod_host::BuiltInMod {{ manifest_toml: {lib['crate']}::MANIFEST_TOML, hooks: {lib['crate']}::mod_hooks }}"
+            f"sunset_mod_host::BuiltInMod {{ manifest_toml: {lib['crate']}::MANIFEST_TOML, hooks: {lib['crate']}::mod_hooks }}"
         )
     main_source = API_MAIN
     temp_main = None
     if library_entries:
         template_text = API_MAIN.read_text(encoding="utf-8")
-        needle = "sunrise_mod_host::main(builtins);"
+        needle = "sunset_mod_host::main(builtins);"
         if needle not in template_text:
             sys.exit(f"{API_MAIN} no longer contains {needle!r}; cannot append built-in libraries")
         joined = ",\n        ".join(library_entries)
@@ -619,17 +619,17 @@ def api_route(out: Path, host: str, extra_libraries: list[dict] = ()) -> list[st
             "            all_builtins.push(extra);\n"
             "        }\n"
             "    }\n"
-            "    sunrise_mod_host::main(&all_builtins);",
+            "    sunset_mod_host::main(&all_builtins);",
             1,
         )
         temp_main = out / "_native_main_with_libs.rs"
         temp_main.write_text(patched, encoding="utf-8")
         main_source = temp_main
     try:
-        run(["rustc", *common, *cross_args, "--crate-type", "bin", "--crate-name", "sunrise_native_game",
+        run(["rustc", *common, *cross_args, "--crate-type", "bin", "--crate-name", "sunset_native_game",
              *(flag for arg in link_args for flag in ("-C", f"link-arg={arg}")),
-             *extern_args(deps, "sunrise_client"), *extern_args(deps, "mod_api"), *extern_args(deps, "sunrise_mod_package"),
-             *extern_args(deps, "sunrise_mod_host"), *official_externs(deps), *library_externs,
+             *extern_args(deps, "sunset_client"), *extern_args(deps, "mod_api"), *extern_args(deps, "sunset_mod_package"),
+             *extern_args(deps, "sunset_mod_host"), *official_externs(deps), *library_externs,
              "-o", str(folder / EXECUTABLE), str(main_source)])
     finally:
         if temp_main is not None and temp_main.exists():
@@ -651,7 +651,7 @@ def runtime_support() -> list[Path]:
     """What the fixed executable loads besides the game's libraries: Rust's standard library, and on Windows the MinGW
     runtime the GNU DLLs import. The runtime slice carries them beside the executable in `bin/`, so it runs as is with no
     Rust toolchain. Not in `deps/`: the build tool installs every runtime `deps/` library as the game's and adds these
-    from the player's toolchain itself (sunrise-native-build's `runtime_libraries`), so a second copy there would be
+    from the player's toolchain itself (sunset-native-build's `runtime_libraries`), so a second copy there would be
     listed twice."""
     libdir = Path(run(["rustc", "--print", "target-libdir", *(["--target", CROSS_TARGET] if CROSS_TARGET else [])]).strip())
     libraries = [path for path in libdir.iterdir() if runtime_support_file(path.name) and path.name not in MINGW_RUNTIME]
@@ -673,7 +673,7 @@ def runtime_support_file(name: str) -> bool:
 def holder_mark() -> bytes:
     """The bytes the launcher looks for in an executable before it runs it under the holder (`holder::capable`),
     read from their one definition, `holder.rs`'s `CAPABILITY`."""
-    source = ROOT / "crates/sunrise-mod-package/src/holder.rs"
+    source = ROOT / "crates/sunset-mod-package/src/holder.rs"
     found = re.search(rb'CAPABILITY: \[u8; \d+\] = \*b"([^"]+)"', source.read_bytes())
     if not found:
         sys.exit(f"{source.relative_to(ROOT)} no longer defines CAPABILITY as `[u8; N] = *b\"...\"`: "
@@ -797,7 +797,7 @@ def facade_crates(deps: Path, runtime: set[str]) -> list[str]:
 
 def assert_externs(out: Path, eligible: list[str]) -> None:
     """Runs in the SDK build on every OS, including macOS, before publication."""
-    for crate in set(eligible) | {"mod_api", "sunrise_mod_package"}:
+    for crate in set(eligible) | {"mod_api", "sunset_mod_package"}:
         extern_args(out / "deps", crate)
 
 
@@ -825,16 +825,16 @@ def runtime_feature_fields(root: Path, metadata: dict, artifacts: list[dict], ta
     if layout == "split":
         side = "server" if server else "client"
         role = runtime_role_facts(metadata, GAME, artifacts, target_dir, side)
-        shells = [library for library in role["libraries"].values() if library["package"] == "sunrise-client"]
+        shells = [library for library in role["libraries"].values() if library["package"] == "sunset-client"]
         if len(shells) != 1:
-            raise ValueError(f"{side} SDK needs exactly one sunrise-client runtime library, found {len(shells)}")
+            raise ValueError(f"{side} SDK needs exactly one sunset-client runtime library, found {len(shells)}")
         return {"game_features": shells[0]["features"], "source_layout": layout, "runtime_role": role}
     if layout != "legacy":
         raise ValueError(f"unknown SDK source layout: {layout}")
     return {"game_features": sorted(next(
         message["features"] for message in artifacts
         if message["reason"] == "compiler-artifact"
-        and message["package_id"].split("#")[0].endswith("/sunrise-client")
+        and message["package_id"].split("#")[0].endswith("/sunset-client")
         and "lib" in message["target"]["kind"]
     ))}
 
@@ -878,7 +878,7 @@ def _build_locked(out: Path, server: bool, target_dir: Path) -> None:
         ["cargo", "build", "--locked", *packages, "--lib",
          "--target", host, "--profile", PROFILE, "--message-format", "json-render-diagnostics", *features],
         cwd=staged,
-        env={**environment, "SUNRISE_GAME_BUILD_ID": head(), "RUSTFLAGS": rustflags + " -D warnings", "CARGO_TARGET_DIR": str(target_dir)},
+        env={**environment, "SUNSET_GAME_BUILD_ID": head(), "RUSTFLAGS": rustflags + " -D warnings", "CARGO_TARGET_DIR": str(target_dir)},
     )
     artifacts = list(map(json.loads, messages.splitlines()))
     scripts = [
@@ -919,8 +919,8 @@ def _build_locked(out: Path, server: bool, target_dir: Path) -> None:
     patches, registry_lock = carry_cargo_inputs(staged, out, metadata, blobs[carried[LOCK]])
     for manifest in BUILD_DATA:
         shutil.copy2(staged / manifest, out / manifest)
-    if official and dylib(deps, "sunrise_official") is None:
-        sys.exit("prebuilt client is missing the sunrise-official dylib")
+    if official and dylib(deps, "sunset_official") is None:
+        sys.exit("prebuilt client is missing the sunset-official dylib")
     builtin_mods = copy_builtins(staged, out, server)
     sliced = slices(metadata, copied, api_route(out, host, discovered_libs), builtin_mods)
     files = {str(path.relative_to(out).as_posix()): sha256(path) for path in sorted(out.rglob("*")) if path.is_file()}
@@ -1305,8 +1305,8 @@ def check(out: Path) -> None:
     ]
     if stray:
         sys.exit(f"prebuilt folder holds files that aren't compiler outputs: {stray}")
-    if dylib(out / "deps", "sunrise_mod_host") is None:
-        sys.exit("prebuilt folder has no sunrise-mod-host dylib")
+    if dylib(out / "deps", "sunset_mod_host") is None:
+        sys.exit("prebuilt folder has no sunset-mod-host dylib")
 
     commit = identity.get("commit")
     for name in BUILD_DATA:
@@ -1345,15 +1345,15 @@ def smoke(out: Path) -> None:
     if installed.exists():
         shutil.rmtree(installed)
     installed.mkdir()
-    # Use the same dylib link arguments as sunrise-native-build, not the executable's link policy.
+    # Use the same dylib link arguments as sunset-native-build, not the executable's link policy.
     platform = {"darwin": "macos", "win32": "windows"}.get(PLATFORM, PLATFORM)
     prefix = f"{platform} "
-    policy = ROOT / "crates/sunrise-native-build/src/dylib-link-args.txt"
+    policy = ROOT / "crates/sunset-native-build/src/dylib-link-args.txt"
     link_args = [line.removeprefix(prefix) for line in policy.read_text(encoding="utf-8").splitlines()
                  if line.startswith(prefix)]
     identity = json.loads((out / IDENTITY).read_text())
     release = next(line.removeprefix("release: ") for line in identity["rustc"].splitlines() if line.startswith("release: "))
-    starter = (ROOT / "crates/cargo-sunrise-mod/template/native/lib.rs").read_text()
+    starter = (ROOT / "crates/cargo-sunset-mod/template/native/lib.rs").read_text()
     template = (out / NATIVE_MODS_TEMPLATE).read_text()
     smoke_library = installed / f"{dylib_prefix()}smoke{dylib_suffix()}"
     # `smoke_user` calls `smoke` through its library, as a mod calls a declared dependency: rustc links it against
@@ -1367,7 +1367,7 @@ def smoke(out: Path) -> None:
         scratch = Path(scratch)
         for mod, (item, externs, dependencies, links) in mods.items():
             source = starter.replace("{id}", mod) + item
-            # The identity names each linked mod's recorded identity (`library_identity` in sunrise-mod-package).
+            # The identity names each linked mod's recorded identity (`library_identity` in sunset-mod-package).
             recorded = {r["mod"]: r["identity"] for r in records}
             linked = ",".join(f"{m}={hashlib.sha256(recorded[m].encode()).hexdigest()}" for m in links) or "none"
             build = f"{identity['commit']} {mod} 0.1.0 {release} {hashlib.sha256(source.encode()).hexdigest()} {linked}"
@@ -1381,12 +1381,12 @@ def smoke(out: Path) -> None:
             (scratch / f"{mod}.rs").write_text(source + f'\n#[path = "{mod}_entry.rs"] mod entry;\n')
             library = installed / f"{dylib_prefix()}{mod}{dylib_suffix()}"
             run(["rustc", *common, "-L", f"dependency={installed}", "--crate-type", "dylib", "--crate-name", mod,
-                 *extern("mod_api"), "--extern", f"sunrise_mod_host={dylib(deps, 'sunrise_mod_host')}", *externs,
+                 *extern("mod_api"), "--extern", f"sunset_mod_host={dylib(deps, 'sunset_mod_host')}", *externs,
                  *(flag for arg in link_args for flag in ("-C", f"link-arg={arg}")),
                  "-o", str(library), str(scratch / f"{mod}.rs")])
             records.append({"file": library.name, "sha256": sha256(library), "kind": "mod", "mod": mod,
                             "identity": f"{build} unwind"})
-            install_package(installed / "sunrise-native-mods" / mod, mod, source, dependencies)
+            install_package(installed / "sunset-native-mods" / mod, mod, source, dependencies)
     shutil.copy2(out / RUNTIME / EXECUTABLE, installed / EXECUTABLE)
     (installed / "native-mods.json").write_text(json.dumps({"libraries": records}))
     if holder_mark() not in (installed / EXECUTABLE).read_bytes():
@@ -1420,18 +1420,18 @@ pub fn library_name_length() -> usize {
 
 def install_package(folder: Path, mod: str, source: str, dependencies: str) -> None:
     """Mod MOD's package as the launcher leaves it beside the executable, which reads it back at start
-    (sunrise-mod-package `runtime::Runtime::load_with_builtins`): the starter manifest with its DEPENDENCIES table and its
+    (sunset-mod-package `runtime::Runtime::load_with_builtins`): the starter manifest with its DEPENDENCIES table and its
     [native] pins, and its source."""
-    manifest = (ROOT / "crates/cargo-sunrise-mod/template/native/sunrise-mod.toml").read_text()
+    manifest = (ROOT / "crates/cargo-sunset-mod/template/native/sunset-mod.toml").read_text()
     manifest = manifest.replace("{id}", mod).replace("{name}", json.dumps(mod)) + dependencies
     mixins = re.search(r'pub const REV: &str = "([0-9a-f]{40})";',
-                       (ROOT / "crates/sunrise-mod-package/src/mixins_tool.rs").read_text())[1]
+                       (ROOT / "crates/sunset-mod-package/src/mixins_tool.rs").read_text())[1]
     game = re.search(r'pub const VERSION_ID: &str = "([^"]+)";',
-                     (ROOT / "crates/sunrise-core/src/version.rs").read_text())[1]
-    sunrise = run(["git", "rev-parse", "HEAD"], cwd=ROOT).strip()
-    manifest += f'\n[native]\ngame = "{game}"\nsunrise = "{sunrise}"\nmixins = "{mixins}"\n'
+                     (ROOT / "crates/sunset-core/src/version.rs").read_text())[1]
+    sunset = run(["git", "rev-parse", "HEAD"], cwd=ROOT).strip()
+    manifest += f'\n[native]\ngame = "{game}"\nsunset = "{sunset}"\nmixins = "{mixins}"\n'
     (folder / "src").mkdir(parents=True)
-    (folder / "sunrise-mod.toml").write_text(manifest)
+    (folder / "sunset-mod.toml").write_text(manifest)
     (folder / "Cargo.toml").write_text(f'[package]\nname = "{mod}"\nversion = "0.1.0"\nedition = "2024"\n')
     (folder / "src/lib.rs").write_text(source)
 
@@ -1439,7 +1439,7 @@ def install_package(folder: Path, mod: str, source: str, dependencies: str) -> N
 def runtime_slice_files(out: Path) -> tuple[list[Path], list[tuple[Path, Path]]]:
     """The runtime-slice payloads staged beside the executable: flat shared libraries from
     `deps/` and `bin/` (`runtime_support`), and built-in mod package files under
-    `sunrise-native-mods/` keeping their relative paths."""
+    `sunset-native-mods/` keeping their relative paths."""
     runtime = json.loads((out / IDENTITY).read_text())["slices"]["runtime"]
     libraries: list[Path] = []
     packages: list[tuple[Path, Path]] = []
@@ -1484,7 +1484,7 @@ def start(out: Path) -> None:
             scratch = Path(scratch)
             # Never a real player's folders, even ones this process inherited: every home is a folder of the scratch.
             homes = {key: scratch / key.lower() for key in
-                     ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
+                     ("SUNSET_HOME", "SUNSET_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
             for home in homes.values():
                 home.mkdir()
             environment = lab.game_env(RUST_BACKTRACE="1")
@@ -1502,7 +1502,7 @@ def start(out: Path) -> None:
             executable = installed / EXECUTABLE
             if sys.platform == "darwin":
                 # Use the launcher's actual bundle preparation, not a second list of libraries: its source from the
-                # sunrise-launcher commit pinned in tools/ci/launcher-pin.
+                # sunset-launcher commit pinned in tools/ci/launcher-pin.
                 bundle_source = scratch / "bundle.rs"
                 pin = launcher_pin()
                 game_app = fetch_launcher_files(scratch / "launcher", pin) / "src/game_app.rs"
@@ -1515,7 +1515,7 @@ def start(out: Path) -> None:
                 bundle_tool = scratch / "bundle"
                 run(["rustc", "--edition=2021", str(bundle_source), "-o", str(bundle_tool)])
                 run([str(bundle_tool), str(installed)])
-                bundled = installed / "Sunrise.app/Contents/MacOS/sunrise-client"
+                bundled = installed / "Sunset.app/Contents/MacOS/sunset-client"
                 executable = bundled
                 probe = subprocess.run([str(bundled), "--launch-api"], cwd=game, env=environment,
                                        capture_output=True, text=True, timeout=60)
@@ -1616,7 +1616,7 @@ def pack(out: Path, dist: Path, stage_tool: Path | None = None, with_tool: bool 
     if failures:
         sys.exit("SDK archive compression failed: " + "; ".join(failures))
     command = ([str(stage_tool.resolve())] if stage_tool is not None else
-               ["cargo", "run", "--locked", "--release", "-q", "-p", "sunrise-stage", "--bin", "sunrise-stage", "--"])
+               ["cargo", "run", "--locked", "--release", "-q", "-p", "sunset-stage", "--bin", "sunset-stage", "--"])
     run(command + ["surface", str(ROOT), str(dist / SURFACE)], cwd=ROOT)
     for asset in sorted(dist.iterdir()):
         print(f"{asset.name}: {asset.stat().st_size} bytes")
@@ -1655,22 +1655,22 @@ def programs(identity: dict, folder: Path) -> Path:
 
 
 def tool(target: str) -> Path:
-    """The folder holding `cargo-sunrise-mod` built from this source for `target`, which must be this computer."""
+    """The folder holding `cargo-sunset-mod` built from this source for `target`, which must be this computer."""
     if (CROSS_TARGET or rustc_host()) != target:
         sys.exit(f"the tool for {target} is built on that computer, not on {rustc_host()}")
     # `--version` names the commit; a build that names none says `dev`.
-    environment = {**os.environ, "SUNRISE_TOOL_COMMIT": os.environ.get("SUNRISE_TOOL_COMMIT") or head()}
+    environment = {**os.environ, "SUNSET_TOOL_COMMIT": os.environ.get("SUNSET_TOOL_COMMIT") or head()}
     run(["cargo", "build", "--locked", "--release", *(["--target", CROSS_TARGET] if CROSS_TARGET else []), "-p", TOOL, "--bin", TOOL],
         cwd=ROOT, env=environment)
     folder = lab.cargo_target().resolve() / (CROSS_TARGET or ".") / "release"
     if not (folder / TOOL_PROGRAM).is_file():
         sys.exit(f"cargo built no {folder / TOOL_PROGRAM}")
-    # Only a debug-assertions build reads SUNRISE_SDK_TRUSTED_KEY (sunrise-release-sign's sdk_keys_for), and the
+    # Only a debug-assertions build reads SUNSET_SDK_TRUSTED_KEY (sunset-release-sign's sdk_keys_for), and the
     # variable's name is in the binary exactly when it does: a tool that ships never trusts a key from the
     # environment, whatever a profile, a per-package override or the environment turned on.
-    if b"SUNRISE_SDK_TRUSTED_KEY" in (folder / TOOL_PROGRAM).read_bytes():
+    if b"SUNSET_SDK_TRUSTED_KEY" in (folder / TOOL_PROGRAM).read_bytes():
         sys.exit(f"{folder / TOOL_PROGRAM} was built with debug assertions: it would trust an SDK key from "
-                 "SUNRISE_SDK_TRUSTED_KEY")
+                 "SUNSET_SDK_TRUSTED_KEY")
     return folder
 
 
@@ -1735,8 +1735,8 @@ def gather(legs: Path, dist: Path) -> None:
 
 
 def index(dist: Path, nightly: str | None, previous: tuple[str, Path] | None = None) -> None:
-    """DIST/sdk.json over every asset in DIST, written and checked by the one implementation (`sunrise_mod_package::sdk`).
-    `previous` is the SDK published before this one and the `sunrise-stage surface-diff --json` of its surface
+    """DIST/sdk.json over every asset in DIST, written and checked by the one implementation (`sunset_mod_package::sdk`).
+    `previous` is the SDK published before this one and the `sunset-stage surface-diff --json` of its surface
     against DIST's, which fill the index's surface comparison."""
     commit = head()
     date = run(["git", "log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d"], cwd=ROOT,
@@ -1806,12 +1806,12 @@ def main() -> None:
     pack_parser = commands.add_parser("pack")
     pack_parser.add_argument("out", type=Path)
     pack_parser.add_argument("dist", type=Path)
-    # `build` compiles sunrise-stage from the commit's own source before staging it (target/prebuilt/tools); the
+    # `build` compiles sunset-stage from the commit's own source before staging it (target/prebuilt/tools); the
     # surface export reuses that binary instead of compiling it again in another target folder.
-    pack_parser.add_argument("--stage-tool", type=Path, help="the sunrise-stage binary to export the surface with")
+    pack_parser.add_argument("--stage-tool", type=Path, help="the sunset-stage binary to export the surface with")
     pack_parser.add_argument("--with-tool", action="store_true",
                              help="also pack the target's tool on a server leg (a server-only SDK no client leg completes)")
-    # Starling's Android build: HEAD staged with its replacement slots and build data (`stage`), for the APK to be
+    # Sunset's Android build: HEAD staged with its replacement slots and build data (`stage`), for the APK to be
     # built from, so mixin mods install their copies on the phone.
     stage_parser = commands.add_parser("stage")
     stage_parser.add_argument("target", type=Path, help="an exclusively owned folder; the staged source is TARGET/stage")

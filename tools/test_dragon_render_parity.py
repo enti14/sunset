@@ -26,9 +26,9 @@ def main():
     harness.java_run(build, classes, dependencies, 'VanillaDragonRenderOracle', [build / 'client.json'], 'client')
     (build / 'rust.json').unlink(missing_ok=True)
     harness.run_tests(
-        ['cargo', 'test', '--locked', '-p', 'sunrise-client-gameplay', '--lib',
+        ['cargo', 'test', '--locked', '-p', 'sunset-client-gameplay', '--lib',
          'dragon_render::tests::dragon_render_parity_fixture', '--', '--exact', '--ignored'],
-        build, 'rust', env=dict(os.environ, SUNRISE_DRAGON_RENDER_OUTPUT=str(build / 'rust.json')))
+        build, 'rust', env=dict(os.environ, SUNSET_DRAGON_RENDER_OUTPUT=str(build / 'rust.json')))
     expected = json.loads((build / 'client.json').read_text())
     actual = json.loads((build / 'rust.json').read_text())
     assert len(actual) == len(expected) == 8
@@ -44,10 +44,10 @@ def main():
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], cases=8, vertices=vertices,
                                scope='Death-ray triangle positions, counts and RGBA gradients; no framebuffer comparison.',
                                sources_sha256=base.source_hashes([
-                                   oracle, __file__, lab.ROOT / 'crates/sunrise-client-gameplay/src/dragon_render.rs',
-                                   lab.ROOT / 'crates/sunrise-client-render/src/gfx.rs',
-                                   lab.ROOT / 'crates/sunrise-client-render/src/gfx/oit_features.rs',
-                                   lab.ROOT / 'crates/sunrise-client-render/src/entity.wgsl'])))
+                                   oracle, __file__, lab.ROOT / 'crates/sunset-client-gameplay/src/dragon_render.rs',
+                                   lab.ROOT / 'crates/sunset-client-render/src/gfx.rs',
+                                   lab.ROOT / 'crates/sunset-client-render/src/gfx/oit_features.rs',
+                                   lab.ROOT / 'crates/sunset-client-render/src/entity.wgsl'])))
     print(f'dragon render: {vertices} vertices match vanilla across 8 death times')
 
 

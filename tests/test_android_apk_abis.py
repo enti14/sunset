@@ -6,7 +6,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("starling_apk_abis", ROOT / "packaging/android/build_apk.py")
+spec = importlib.util.spec_from_file_location("sunset_apk_abis", ROOT / "packaging/android/build_apk.py")
 apk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(apk)
 
@@ -19,15 +19,15 @@ class ApkAbis(unittest.TestCase):
                 base, output = root / "base.apk", root / "output.apk"
                 with zipfile.ZipFile(base, "w") as archive:
                     archive.writestr("AndroidManifest.xml", b"manifest")
-                library, dex = root / "libsunrise_android.so", root / "classes.dex"
+                library, dex = root / "libsunset_android.so", root / "classes.dex"
                 library.write_bytes(b"native library")
                 dex.write_bytes(b"dex bytecode")
                 apk.add_code(base, {library.name: library}, dex, output, abi)
                 with zipfile.ZipFile(output) as archive:
                     self.assertEqual(set(archive.namelist()), {
-                        "AndroidManifest.xml", "classes.dex", f"lib/{abi}/libsunrise_android.so",
+                        "AndroidManifest.xml", "classes.dex", f"lib/{abi}/libsunset_android.so",
                     })
-                    self.assertEqual(archive.read(f"lib/{abi}/libsunrise_android.so"), b"native library")
+                    self.assertEqual(archive.read(f"lib/{abi}/libsunset_android.so"), b"native library")
                     self.assertEqual(archive.read("AndroidManifest.xml"), b"manifest")
 
 

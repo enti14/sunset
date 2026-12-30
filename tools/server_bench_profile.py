@@ -17,8 +17,8 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = '.exe' if os.name == 'nt' else ''
-BIN = Path(os.environ.get('SUNRISE_BENCH_BIN', ROOT / 'target/release'))
-PERF = BIN / f'sunrise-perf{EXE}'
+BIN = Path(os.environ.get('SUNSET_BENCH_BIN', ROOT / 'target/release'))
+PERF = BIN / f'sunset-perf{EXE}'
 
 REPORT_MAX_SECONDS = 600
 RUN_RECORD = 'server-bench-run'
@@ -30,23 +30,23 @@ STOP_REASONS = {
     4: 'shutdown',
 }
 STRIPPED_PROFILE_ENV = (
-    'SUNRISE_TRACE',
-    'SUNRISE_PROFILE',
-    'SUNRISE_STARTUP_TRACE',
-    'SUNRISE_SHADER_PACK_TIMING',
-    'SUNRISE_GPU_PASS_DETAIL',
+    'SUNSET_TRACE',
+    'SUNSET_PROFILE',
+    'SUNSET_STARTUP_TRACE',
+    'SUNSET_SHADER_PACK_TIMING',
+    'SUNSET_GPU_PASS_DETAIL',
 )
 
-PROFILE_STARTED = re.compile(r'(?:^|\]: )Sunrise: capturing to (.+?\.hzperf)\s*$')
-SAVED = re.compile(r'(?:^|\]: )Sunrise: Saved (.+?\.hzperf) \(the file stays')
+PROFILE_STARTED = re.compile(r'(?:^|\]: )Sunset: capturing to (.+?\.hzperf)\s*$')
+SAVED = re.compile(r'(?:^|\]: )Sunset: Saved (.+?\.hzperf) \(the file stays')
 PROFILE_START_FAILED = re.compile(
     r'A performance report is already being recorded'
-    r'|sunrise-report \[SECONDS \| stop \| status\]'
-    r'|(?:^|\]: )Sunrise: could not start the performance capture: .+'
-    r'|(?:System chat: )?sunrise-report\b.*<--\[HERE\]'
+    r'|sunset-report \[SECONDS \| stop \| status\]'
+    r'|(?:^|\]: )Sunset: could not start the performance capture: .+'
+    r'|(?:System chat: )?sunset-report\b.*<--\[HERE\]'
     r'|console line refused: .+'
 )
-PROFILE_SAVE_FAILED = re.compile(r'(?:^|\]: )Sunrise: could not write the performance capture: .+')
+PROFILE_SAVE_FAILED = re.compile(r'(?:^|\]: )Sunset: could not write the performance capture: .+')
 SUPERVISOR_CRASHED = re.compile(r'\[Supervisor/(?:WARN|ERROR)\]: The game stopped unexpectedly')
 
 
@@ -207,7 +207,7 @@ def _call_with_timeout(fn, *args, timeout):
 
 def report_line(seconds, extra=''):
     """The console line that records the measure window; the game ends a report at REPORT_MAX_SECONDS."""
-    return ' '.join(['sunrise-report', str(min(int(seconds), REPORT_MAX_SECONDS)), *extra.split()])
+    return ' '.join(['sunset-report', str(min(int(seconds), REPORT_MAX_SECONDS)), *extra.split()])
 
 
 def saved_capture(lines, expected_path=None):
@@ -300,7 +300,7 @@ def build_failed_profile_coverage(requested_seconds, measured_seconds):
 
 
 def attach_run(capture, record, directory, run=subprocess.run):
-    """Adds the run's record to the capture as an attachment, with sunrise-perf."""
+    """Adds the run's record to the capture as an attachment, with sunset-perf."""
     body = Path(directory) / 'run-record.json'
     body.write_text(json.dumps(record))
     run([PERF, 'attach', capture, '--name', RUN_RECORD, '--body', body], check=True, capture_output=True, text=True)
@@ -308,8 +308,8 @@ def attach_run(capture, record, directory, run=subprocess.run):
 
 def start_profile(server, kind, args, *, timeout=None, poll_interval=0.05,
                   monotonic=time.monotonic, sleep=time.sleep) -> ProfileSession | None:
-    """Request a Sunrise capture and wait for its ack after the pre-command log cursor."""
-    if args.profile is None or kind != 'sunrise':
+    """Request a Sunset capture and wait for its ack after the pre-command log cursor."""
+    if args.profile is None or kind != 'sunset':
         return None
     requested = min(int(args.seconds), REPORT_MAX_SECONDS)
     capped = args.seconds > REPORT_MAX_SECONDS

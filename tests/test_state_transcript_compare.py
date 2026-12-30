@@ -20,7 +20,7 @@ RANDOM = '000000012345,-'
 UUID = '00000000-0000-0000-0000-000000000001'
 ZERO = '0000000000000000'
 POS = ','.join([ZERO] * 3)
-HEADER = ('H\tformat=sunrise-state-transcript\tversion=1\tengine=sunrise'
+HEADER = ('H\tformat=sunset-state-transcript\tversion=1\tengine=sunset'
           f'\tscript_sha256={"a" * 64}\tfixture_sha256={"b" * 64}\tbuild=test\tgame_version=26.3'
           '\tview_distance=4\tsimulation_distance=4')
 
@@ -307,7 +307,7 @@ class StateTranscriptCompareTests(unittest.TestCase):
     def test_malformed_records_rejected(self):
         data = transcript(point(0), point(1, turns=(PIG, COW)))
         for original, replacement, line in [
-            ('\tengine=sunrise', '\tengine=unknown', 1),
+            ('\tengine=sunset', '\tengine=unknown', 1),
             ('\tord=0', '\tord=1', 2),
             ('\tmembers=2', '\tmembers=3', 3),
             ('\tground=1', '\tground=maybe', 4),
@@ -380,7 +380,7 @@ class StateTranscriptHarnessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'commands.jsonl'
             output.write_text(json.dumps({'cmd': command, 'results': results}) + '\n', encoding='utf-8')
-            harness.check_commands(output, [op], 'sunrise')
+            harness.check_commands(output, [op], 'sunset')
 
     def test_rejects_a_different_simulation_distance(self):
         with self.assertRaisesRegex(ValueError, '#server_distances'):
@@ -395,10 +395,10 @@ class StateTranscriptHarnessTests(unittest.TestCase):
                 data = transcript(point(0, members=members)).replace('\top=1', '\top=2')
                 output.write_text(data, encoding='utf-8', newline='\n')
                 if members == (player,):
-                    harness.check_transcript(output, 'sunrise', ops, 'a' * 64, 'b' * 64)
+                    harness.check_transcript(output, 'sunset', ops, 'a' * 64, 'b' * 64)
                 else:
                     with self.assertRaisesRegex(compare.InvalidTranscript, 'expected only the player'):
-                        harness.check_transcript(output, 'sunrise', ops, 'a' * 64, 'b' * 64)
+                        harness.check_transcript(output, 'sunset', ops, 'a' * 64, 'b' * 64)
 
     def test_rejects_wrong_day_time_before_scene_summons(self):
         ops = [{'op': 'state_transcript', 'on': True}, {'op': 'cmd', 'cmd': scenes.BASELINE_PROBE}]
@@ -408,7 +408,7 @@ class StateTranscriptHarnessTests(unittest.TestCase):
             data = transcript(point(0, members=(player,), day_time=13001)).replace('\top=1', '\top=2')
             output.write_text(data, encoding='utf-8', newline='\n')
             with self.assertRaisesRegex(compare.InvalidTranscript, 'expected baseline day_time=13000'):
-                harness.check_transcript(output, 'sunrise', ops, 'a' * 64, 'b' * 64)
+                harness.check_transcript(output, 'sunset', ops, 'a' * 64, 'b' * 64)
 
     def test_vanilla_baseline_player_witness_comes_from_the_scene(self):
         ops = [{'op': 'state_transcript', 'on': True}, {'op': 'cmd', 'cmd': scenes.BASELINE_PROBE}]
@@ -419,7 +419,7 @@ class StateTranscriptHarnessTests(unittest.TestCase):
             for field in witness:
                 with self.subTest(field=field):
                     data = transcript(point(0, members=(player,), changes={'1': witness}))
-                    data = data.replace('engine=sunrise', 'engine=vanilla').replace('\top=1', '\top=2')
+                    data = data.replace('engine=sunset', 'engine=vanilla').replace('\top=1', '\top=2')
                     output.write_text(data, encoding='utf-8', newline='\n')
                     harness.check_transcript(output, 'vanilla', ops, 'a' * 64, 'b' * 64, witness)
                     original = witness[field]

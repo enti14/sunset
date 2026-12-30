@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare passenger authority through actual vanilla and Sunrise client paths.
+"""Compare passenger authority through actual vanilla and Sunset client paths.
 
 The Java oracle runs AbstractBoat.tick, LocalPlayer.rideTick and sendChanges with
 real first/second passenger identities. Only empty-world lifecycle, collision
-movement and packet transport are stand-ins. Sunrise runs its remote passenger
+movement and packet transport are stand-ins. Sunset runs its remote passenger
 handler, object ticker, ride tick, outgoing vehicle packets and item-use gate in
 an isolated headless process with a memory connection. No desktop input is used.
 
@@ -30,15 +30,15 @@ from tools import lab, test_rust_parity as base, test_model_baking_parity as bak
 from tools.integration_env import run_game
 
 SOURCES = [
-    'crates/sunrise-gameplay-common/src/game.rs',
-    'crates/sunrise-client-gameplay/src/game/entities/boat_rider_fixture.rs',
-    'crates/sunrise-client-gameplay/src/game/network/remote_vehicles.rs',
-    'crates/sunrise-gameplay/src/game/entities/boats/mod.rs',
-    'crates/sunrise-client-gameplay/src/game/network/remote_objects.rs',
-    'crates/sunrise-client-gameplay/src/game/items/hand.rs',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaBoatRiderOracle.java',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaVehicleContainerOracle.java',
+    'crates/sunset-gameplay-common/src/game.rs',
+    'crates/sunset-client-gameplay/src/game/entities/boat_rider_fixture.rs',
+    'crates/sunset-client-gameplay/src/game/network/remote_vehicles.rs',
+    'crates/sunset-gameplay/src/game/entities/boats/mod.rs',
+    'crates/sunset-client-gameplay/src/game/network/remote_objects.rs',
+    'crates/sunset-client-gameplay/src/game/items/hand.rs',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaBoatRiderOracle.java',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaVehicleContainerOracle.java',
     'tools/test_boat_rider_parity.py',
 ]
 
@@ -107,8 +107,8 @@ def main():
     lab.write_json(work / 'inputs.json', inputs)
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / 'mods/sunrise/src/test/java'
-    package = sources / 'dev/sunriselab/parity'
+    sources = lab.ROOT / 'mods/sunset/src/test/java'
+    package = sources / 'dev/sunsetlab/parity'
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
     def run(command, name):
@@ -122,20 +122,20 @@ def main():
          *(package / f'{name}.java' for name in
            ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaBoatRiderOracle'))], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.sunriselab.parity.VanillaBoatRiderOracle', work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
+         'dev.sunsetlab.parity.VanillaBoatRiderOracle', work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
     if args.java_only:
         print(f'actual Java passenger methods: {len(inputs)} cases')
         return
     binary = args.binary
     if binary is None:
-        run(['cargo', 'build', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME], 'compile-rust')
-        binary = lab.cargo_target() / 'debug' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+        run(['cargo', 'build', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME], 'compile-rust')
+        binary = lab.cargo_target() / 'debug' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     with tempfile.TemporaryDirectory(prefix='hz-boat-rider-') as scratch:
         with (work / 'rust.log').open('w', encoding='utf-8') as log:
             run_game([str(binary.resolve()), '--headless', '--resources', str(args.resources.resolve()),
                       '--game-dir', scratch], cwd=scratch,
-                     env=lab.game_env(SUNRISE_BOAT_RIDER_FIXTURE=str(work),
-                                      SUNRISE_API_DISCOVERY='http://127.0.0.1:9'),
+                     env=lab.game_env(SUNSET_BOAT_RIDER_FIXTURE=str(work),
+                                      SUNSET_API_DISCOVERY='http://127.0.0.1:9'),
                      stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
     native = json.loads((work / 'vanilla.json').read_text(encoding='utf-8'))
     rust = json.loads((work / 'rust.json').read_text(encoding='utf-8'))

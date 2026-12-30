@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Starling: the staged game's crates fully public, for mixin mods built for Horizon (tools/android_native_sdk.py).
+"""Sunset: the staged game's crates fully public, for mixin mods built for Horizon (tools/android_native_sdk.py).
 
     python3 tools/android_widen.py ROOT     # ROOT: the staged copy (tools/prebuilt_game.py `stage`), never a work tree
 
 A mixin's patch crate copies game functions with the imports of their module, and Horizon's mods also name game
-items directly. Sunrise split Horizon's game crate into several (sunrise-gameplay, sunrise-client-gameplay...), whose
+items directly. Sunset split Horizon's game crate into several (sunset-gameplay, sunset-client-gameplay...), whose
 modules are private, and the staging pass widens only the game crate and the lower items `internals.txt` declares.
 Rather than a list that grows with every mod, this makes every module and every restricted item of the game's crates
 public in the staged copy: `mod x` becomes `pub mod x`, `pub(crate)`, `pub(super)`, `pub(self)` and `pub(in path)`
@@ -19,8 +19,8 @@ import sys
 from pathlib import Path
 
 # The crates the game is made of, below the mod API: what a copied function or a Horizon mod's helper names.
-CRATES = ("sunrise-client", "sunrise-client-gameplay", "sunrise-gameplay", "sunrise-client-lib", "sunrise-client-render",
-          "sunrise-client-input", "sunrise-world", "sunrise-core", "sunrise-protocol", "sunrise-items")
+CRATES = ("sunset-client", "sunset-client-gameplay", "sunset-gameplay", "sunset-client-lib", "sunset-client-render",
+          "sunset-client-input", "sunset-world", "sunset-core", "sunset-protocol", "sunset-items")
 RESTRICTED = re.compile(r"\bpub\s*\(\s*(?:crate|super|self|in\s+[\w:]+)\s*\)")
 MACRO = re.compile(r"\bmacro_rules!\s*(\w+)")
 RESTRICTED_USE = re.compile(r"\bpub\s*\([^)]*\)\s*use\s+[^;]+;")

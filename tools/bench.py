@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Server load bench: the same sunrise-bots load on Sunrise, vanilla 26.3 or Pumpkin.
+"""Server load bench: the same sunset-bots load on Sunset, vanilla 26.3 or Pumpkin.
 
-    python3 tools/bench.py --server sunrise --exe target/release/sunrise-server --bots 50
+    python3 tools/bench.py --server sunset --exe target/release/sunset-server --bots 50
     python3 tools/bench.py --server vanilla --jar ~/mc/server.jar --bots 50 --pre-generated ~/worlds/seed12345
     python3 tools/bench.py --server pumpkin --exe ./pumpkin --bots 50
 
 Use --scenario spread with --pre-generated to replay the saved-world spread preset.
 Each run starts a loopback server in fresh scratch, waits for the bots, warms up,
 and reports game ticks, rolling tick queries, process use and observed bot work.
-The Sunrise spread preset also measures each tick method via the debug protocol.
+The Sunset spread preset also measures each tick method via the debug protocol.
 Use --profile SECONDS to request a separate performance capture.
 """
 
@@ -162,7 +162,7 @@ def spread(server, bots, args):
         server.ask(f'tp {name} {pos[0]} {pos[1]} {pos[2]}', teleported(name, pos), timeout=30)
     wait_ready(bots, args.bots, columns, args.start_timeout)
     grounded = []
-    tag = f'sunrise_bench_{uuid.uuid4().hex}'
+    tag = f'sunset_bench_{uuid.uuid4().hex}'
     marker = f'@e[type=minecraft:marker,tag={tag},limit=1]'
     for name, pos in zip(names, columns):
         x, y, z = pos
@@ -265,11 +265,11 @@ def loaded_counts(server):
 
 
 def run_once(kind, args, out, profile_seconds=None):
-    scratch = Path(tempfile.mkdtemp(prefix=f'sunrise-bench-{kind}-', dir=args.scratch_dir)).resolve()
-    env = lab.game_env(SUNRISE_HOME=scratch / 'sunrise-home', SUNRISE_LAUNCHER_HOME=scratch / 'launcher-home',
+    scratch = Path(tempfile.mkdtemp(prefix=f'sunset-bench-{kind}-', dir=args.scratch_dir)).resolve()
+    env = lab.game_env(SUNSET_HOME=scratch / 'sunset-home', SUNSET_LAUNCHER_HOME=scratch / 'launcher-home',
                        XDG_DATA_HOME=scratch / 'xdg-data', XDG_CONFIG_HOME=scratch / 'xdg-config')
     result = {'server': kind, 'bots': args.bots, 'behaviour': args.behaviour,
-              'profile': {'recording': False, 'reason': 'disabled' if kind == 'sunrise' else UNSUPPORTED}}
+              'profile': {'recording': False, 'reason': 'disabled' if kind == 'sunset' else UNSUPPORTED}}
     server = bots = profile_proc = None
     completed = False
     try:
@@ -279,14 +279,14 @@ def run_once(kind, args, out, profile_seconds=None):
         result['server_binary'] = file_identity(args.jar if kind == 'vanilla' else args.exe)
         result['bot_binary'] = file_identity(args.bots_bin)
         result['server_commit'] = args.server_commit
-        if kind == 'sunrise':
+        if kind == 'sunset':
             description = subprocess.run([command[0], '--dir', scratch, 'engine-command', '--json'],
                                          check=True, capture_output=True, cwd=scratch, env=env, text=True)
             engine = json.loads(description.stdout)
             result['engine_binary'] = file_identity(scratch / engine['program'])
             if engine['resources_pending']:
-                raise RuntimeError('Sunrise resources need preparation. Pass their prepared directory with --resources.')
-            result['resources_manifest'] = file_identity(Path(engine['resources']) / 'sunrise-resources.json')
+                raise RuntimeError('Sunset resources need preparation. Pass their prepared directory with --resources.')
+            result['resources_manifest'] = file_identity(Path(engine['resources']) / 'sunset-resources.json')
             result['engine_env'] = engine['env']
         started = time.monotonic()
         server = Server(command, scratch, out / f'{kind}-{args.bots}.log', env=env)
@@ -443,8 +443,8 @@ def check(args):
         profile_seconds, profile_note = resolve_profile(args.seconds, args.profile, args.no_profile)
     except ValueError as e:
         sys.exit(str(e))
-    if profile_seconds is not None and 'sunrise' not in args.server:
-        sys.exit('--profile needs a Sunrise run')
+    if profile_seconds is not None and 'sunset' not in args.server:
+        sys.exit('--profile needs a Sunset run')
     if not 1 <= args.bots <= int(PROPERTIES['max-players']):
         sys.exit(f'--bots must be between 1 and {PROPERTIES["max-players"]}')
     if (args.seconds < 1 or args.warmup < 0 or getattr(args, 'start_timeout', 0) < 1
@@ -460,15 +460,15 @@ def check(args):
     if 'vanilla' in args.server and not args.jar:
         sys.exit('vanilla needs --jar, your own server.jar')
     if any(k != 'vanilla' for k in args.server) and not args.exe:
-        sys.exit('sunrise and pumpkin need --exe, the server binary')
+        sys.exit('sunset and pumpkin need --exe, the server binary')
     if not Path(args.bots_bin).is_file():
-        sys.exit(f'{args.bots_bin} is missing: cargo build --release -p sunrise-bots')
+        sys.exit(f'{args.bots_bin} is missing: cargo build --release -p sunset-bots')
     if args.pre_generated and not Path(args.pre_generated).is_dir():
         sys.exit(f'--pre-generated {args.pre_generated} is not a folder')
     if args.save_world and (len(args.server) != 1 or os.path.lexists(args.save_world)):
         sys.exit('--save-world needs one run and a fresh destination')
-    if getattr(args, 'raw_ticks', False) and args.server != ['sunrise']:
-        sys.exit('raw ticks require one Sunrise run')
+    if getattr(args, 'raw_ticks', False) and args.server != ['sunset']:
+        sys.exit('raw ticks require one Sunset run')
     if getattr(args, 'scenario', None) and (not args.pre_generated or not args.spread):
         sys.exit('--scenario spread needs --pre-generated and a nonzero --spread')
     forbidden = {'--server', '--bots', '--name', '--report', '--controlled', '--capture', '--no-read',
@@ -480,14 +480,14 @@ def check(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--server', type=lambda s: s.split(','), default=['sunrise'],
-                        help='sunrise, vanilla or pumpkin (comma-separated, one run each)')
-    parser.add_argument('--exe', help='the sunrise-server or Pumpkin binary')
-    parser.add_argument('--engine', help='explicit Sunrise game binary for the supervisor')
-    parser.add_argument('--resources', help='prepared Sunrise game files')
+    parser.add_argument('--server', type=lambda s: s.split(','), default=['sunset'],
+                        help='sunset, vanilla or pumpkin (comma-separated, one run each)')
+    parser.add_argument('--exe', help='the sunset-server or Pumpkin binary')
+    parser.add_argument('--engine', help='explicit Sunset game binary for the supervisor')
+    parser.add_argument('--resources', help='prepared Sunset game files')
     parser.add_argument('--server-commit', help='source commit of the measured game binary')
     parser.add_argument('--jar', help="vanilla's server.jar (your own copy)")
-    parser.add_argument('--bots-bin', default=str(ROOT / 'target/release' / f'sunrise-bots{EXE}'))
+    parser.add_argument('--bots-bin', default=str(ROOT / 'target/release' / f'sunset-bots{EXE}'))
     parser.add_argument('--scenario', choices=PRESETS)
     parser.add_argument('--bots', type=int)
     parser.add_argument('--behaviour')
@@ -498,7 +498,7 @@ def main(argv=None):
     parser.add_argument('--seconds', type=int)
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument('--profile', type=int, metavar='SECONDS',
-                         help='record a Sunrise performance capture (off by default)')
+                         help='record a Sunset performance capture (off by default)')
     profile.add_argument('--no-profile', action='store_true', help='leave capture off')
     parser.add_argument('--seed', type=int, default=12345)
     parser.add_argument('--view-distance', type=int, default=10)
@@ -510,8 +510,8 @@ def main(argv=None):
     parser.add_argument('--start-timeout', type=int, default=600)
     parser.add_argument('--out', type=Path, default=ROOT / '.local/bench', help='folder for report.json and logs')
     parser.add_argument('--scratch-dir', type=Path, help='parent of temporary server directories')
-    parser.add_argument('--compare-exe', help='Sunrise supervisor binary for arm B')
-    parser.add_argument('--compare-engine', help='explicit Sunrise game binary for arm B')
+    parser.add_argument('--compare-exe', help='Sunset supervisor binary for arm B')
+    parser.add_argument('--compare-engine', help='explicit Sunset game binary for arm B')
     parser.add_argument('--compare-commit', help='source commit of the arm B binary')
     parser.add_argument('--build-command', help='identical build command used for both arms')
     parser.add_argument('--pairs', type=int, default=5, help='number of pairs in each stage')
@@ -531,7 +531,7 @@ def main(argv=None):
     settings = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
     settings['profile'] = profile_seconds
     report = {
-        'kind': 'sunrise-bench',
+        'kind': 'sunset-bench',
         'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
         'machine': {'system': platform.system(), 'machine': platform.machine(), 'cpus': os.cpu_count(),
                     'python': platform.python_version()},
@@ -547,7 +547,7 @@ def main(argv=None):
     runs = []
     for kind in args.server:
         print(f'{kind}, {args.bots} {args.behaviour} bots...', flush=True)
-        runs.append(run_once(kind, args, args.out, profile_seconds if kind == 'sunrise' else None))
+        runs.append(run_once(kind, args, args.out, profile_seconds if kind == 'sunset' else None))
     report['runs'] = runs
     lab.write_json(path, report)
     print('\n' + table(runs) + f'\nWrote {path}')

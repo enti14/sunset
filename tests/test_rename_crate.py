@@ -28,60 +28,60 @@ def copy_optimized_cli(root):
 class RenameCrateTests(unittest.TestCase):
     def test_manifest_and_crate_paths_change_without_touching_player_paths(self):
         source = '''[package]
-name = "sunrise-mods"
+name = "sunset-mods"
 [dependencies]
-sunrise-mods = { path = "../sunrise-mods" }
-[dev-dependencies.sunrise-mods]
-path = "../crates/sunrise-mods"
-# Put files in sunrise-mods/ and enable them in sunrise-mods.txt.
+sunset-mods = { path = "../sunset-mods" }
+[dev-dependencies.sunset-mods]
+path = "../crates/sunset-mods"
+# Put files in sunset-mods/ and enable them in sunset-mods.txt.
 '''
         expected = '''[package]
-name = "sunrise-mod-package"
+name = "sunset-mod-package"
 [dependencies]
-sunrise-mod-package = { path = "../sunrise-mod-package" }
-[dev-dependencies.sunrise-mod-package]
-path = "../crates/sunrise-mod-package"
-# Put files in sunrise-mods/ and enable them in sunrise-mods.txt.
+sunset-mod-package = { path = "../sunset-mod-package" }
+[dev-dependencies.sunset-mod-package]
+path = "../crates/sunset-mod-package"
+# Put files in sunset-mods/ and enable them in sunset-mods.txt.
 '''
-        self.assertEqual(rename.rewrite("crates/sunrise-mods/Cargo.toml", source), expected)
-        self.assertEqual(rename.destination("crates/sunrise-mods/tests/file.smod"),
-                         "crates/sunrise-mod-package/tests/file.smod")
-        self.assertEqual(rename.destination("crates/sunrise-mods-other/src/lib.rs"),
-                         "crates/sunrise-mods-other/src/lib.rs")
+        self.assertEqual(rename.rewrite("crates/sunset-mods/Cargo.toml", source), expected)
+        self.assertEqual(rename.destination("crates/sunset-mods/tests/file.smod"),
+                         "crates/sunset-mod-package/tests/file.smod")
+        self.assertEqual(rename.destination("crates/sunset-mods-other/src/lib.rs"),
+                         "crates/sunset-mods-other/src/lib.rs")
 
     def test_rust_library_identifiers_and_link_arguments_change(self):
-        source = '''use sunrise_mods::{Content, Side};
-mod sunrise_mods { fn fixture() {} }
-let link = "sunrise_mods={}";
-let module = sunrise_mods::Package;
-fn sunrise_mods_test_name() {}
-let folder = "sunrise-mods";
+        source = '''use sunset_mods::{Content, Side};
+mod sunset_mods { fn fixture() {} }
+let link = "sunset_mods={}";
+let module = sunset_mods::Package;
+fn sunset_mods_test_name() {}
+let folder = "sunset-mods";
 let registry = "https://github.com/horizon-rust/horizon-mods";
 '''
-        expected = '''use sunrise_mod_package::{Content, Side};
-mod sunrise_mod_package { fn fixture() {} }
-let link = "sunrise_mod_package={}";
-let module = sunrise_mod_package::Package;
-fn sunrise_mods_test_name() {}
-let folder = "sunrise-mods";
+        expected = '''use sunset_mod_package::{Content, Side};
+mod sunset_mod_package { fn fixture() {} }
+let link = "sunset_mod_package={}";
+let module = sunset_mod_package::Package;
+fn sunset_mods_test_name() {}
+let folder = "sunset-mods";
 let registry = "https://github.com/horizon-rust/horizon-mods";
 '''
-        self.assertEqual(rename.rewrite("crates/sunrise-client/src/native_mod_host.rs", source), expected)
+        self.assertEqual(rename.rewrite("crates/sunset-client/src/native_mod_host.rs", source), expected)
 
     def test_verify_rejects_an_unchanged_file_that_still_needs_the_mapping(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         crate = root / rename.OLD_PATH
         crate.mkdir(parents=True)
-        (crate / "Cargo.toml").write_bytes(b'[package]\nname = "sunrise-mods"\n')
+        (crate / "Cargo.toml").write_bytes(b'[package]\nname = "sunset-mods"\n')
         consumer = root / "consumer/Cargo.toml"
         consumer.parent.mkdir()
-        consumer.write_bytes(b'[dependencies]\nsunrise-mods = { path = "../crates/sunrise-mods" }\n')
+        consumer.write_bytes(b'[dependencies]\nsunset-mods = { path = "../crates/sunset-mods" }\n')
         git = git_in(root)
         git("init", "-q")
         git("add", "--", rename.OLD_PATH, "consumer/Cargo.toml")
         git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "Baseline")
         git("mv", rename.OLD_PATH, rename.NEW_PATH)
-        (root / rename.NEW_PATH / "Cargo.toml").write_bytes(b'[package]\nname = "sunrise-mod-package"\n')
+        (root / rename.NEW_PATH / "Cargo.toml").write_bytes(b'[package]\nname = "sunset-mod-package"\n')
 
         run = copy_optimized_cli(root)
         refused = run("--verify", "HEAD")
@@ -89,7 +89,7 @@ let registry = "https://github.com/horizon-rust/horizon-mods";
         self.assertIn("unexpected content change: consumer/Cargo.toml", refused.stderr)
         self.assertNotIn("Verified ", refused.stdout)
 
-        consumer.write_bytes(b'[dependencies]\nsunrise-mod-package = { path = "../crates/sunrise-mod-package" }\n')
+        consumer.write_bytes(b'[dependencies]\nsunset-mod-package = { path = "../crates/sunset-mod-package" }\n')
         verified = run("--verify", "HEAD")
         self.assertEqual(verified.returncode, 0, verified.stderr)
         self.assertIn("Verified 2 rename-normalized files\n", verified.stdout)
@@ -98,7 +98,7 @@ let registry = "https://github.com/horizon-rust/horizon-mods";
         root = Path(self.enterContext(TemporaryDirectory()))
         crate = root / rename.OLD_PATH
         crate.mkdir(parents=True)
-        (crate / "Cargo.toml").write_bytes(b'[package]\nname = "sunrise-mods"\n')
+        (crate / "Cargo.toml").write_bytes(b'[package]\nname = "sunset-mods"\n')
         notes = root / "notes-caf\u00e9.txt"
         baseline = "unrelated notes\n".encode()
         notes.write_bytes(baseline)
@@ -108,7 +108,7 @@ let registry = "https://github.com/horizon-rust/horizon-mods";
         git("add", "--", rename.OLD_PATH, "notes-caf\u00e9.txt")
         git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "Baseline")
         git("mv", rename.OLD_PATH, rename.NEW_PATH)
-        (root / rename.NEW_PATH / "Cargo.toml").write_bytes(b'[package]\nname = "sunrise-mod-package"\n')
+        (root / rename.NEW_PATH / "Cargo.toml").write_bytes(b'[package]\nname = "sunset-mod-package"\n')
 
         run = copy_optimized_cli(root)
         notes.write_bytes(b"unrelated edit\n")
@@ -127,7 +127,7 @@ let registry = "https://github.com/horizon-rust/horizon-mods";
         for crate in (rename.OLD_PATH, rename.NEW_PATH):
             (root / crate).mkdir(parents=True)
         manifest = root / "Cargo.toml"
-        original = b'[package]\nname = "sunrise-mods"\n'
+        original = b'[package]\nname = "sunset-mods"\n'
         manifest.write_bytes(original)
         git = git_in(root)
         git("init", "-q")
@@ -145,10 +145,10 @@ let registry = "https://github.com/horizon-rust/horizon-mods";
         self.assertFalse(report.exists())
 
     def test_book_filters_and_translations_obey_the_boundary(self):
-        source = '{{#include ../../crates/sunrise-mods/src/lib.rs}}\n(crates/sunrise-mods)\ncrates/sunrise-mods/**\n'
-        expected = '{{#include ../../crates/sunrise-mod-package/src/lib.rs}}\n(crates/sunrise-mod-package)\ncrates/sunrise-mod-package/**\n'
+        source = '{{#include ../../crates/sunset-mods/src/lib.rs}}\n(crates/sunset-mods)\ncrates/sunset-mods/**\n'
+        expected = '{{#include ../../crates/sunset-mod-package/src/lib.rs}}\n(crates/sunset-mod-package)\ncrates/sunset-mod-package/**\n'
         self.assertEqual(rename.rewrite("docs/modding/src/reference.md", source), expected)
-        translation = '{"native.mods": "In sunrise-mods; internal type sunrise_mods::Package"}'
-        self.assertEqual(rename.rewrite("crates/sunrise-client/assets/sunrise/lang/en_us.json", translation), translation)
-        self.assertEqual(rename.rewrite("roadmap/roadmap.toml", 'dev = "sunrise-mods/native/"'),
-                         'dev = "sunrise-mods/native/"')
+        translation = '{"native.mods": "In sunset-mods; internal type sunset_mods::Package"}'
+        self.assertEqual(rename.rewrite("crates/sunset-client/assets/sunset/lang/en_us.json", translation), translation)
+        self.assertEqual(rename.rewrite("roadmap/roadmap.toml", 'dev = "sunset-mods/native/"'),
+                         'dev = "sunset-mods/native/"')

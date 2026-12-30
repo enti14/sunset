@@ -16,7 +16,7 @@ from tools.command_exec_corpus import cmd, setup
 
 
 TEST = 'cut_layout::game::server_side::commands::data::fire_tests::fire_changes_on_eyes_fangs_spawners_clouds_and_bullets'
-ORACLE = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 
 # (entity_type, extra_nbt) for each of the five #2683 entity types.
 ENTITIES = (
@@ -205,7 +205,7 @@ def main():
     parser.add_argument('--record', '--record-only', dest='record', action='store_true',
                         help='run vanilla 26.3 oracle only and write the witness TSV into .local')
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--work-dir', type=Path)
     args = parser.parse_args()
     root = lab.ROOT
@@ -237,8 +237,8 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_entity_fire_ticks_parity.py',
-        'oracle': 'dev.sunriselab.parity.VanillaCommandExecOracle',
-        'witness_env': 'SUNRISE_ENTITY_FIRE_TICKS_WITNESS',
+        'oracle': 'dev.sunsetlab.parity.VanillaCommandExecOracle',
+        'witness_env': 'SUNSET_ENTITY_FIRE_TICKS_WITNESS',
         'command': run,
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
@@ -256,12 +256,12 @@ def main():
     if args.record or args.reference_only:
         print(f'Recorded {len(rendered.splitlines()) - 3} vanilla {version} witness rows to {witness_path}')
         return 0
-    with tempfile.TemporaryDirectory(prefix='sunrise-entity-fire-ticks-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-entity-fire-ticks-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_ENTITY_FIRE_TICKS_WITNESS'] = str(witness_path.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_ENTITY_FIRE_TICKS_WITNESS'] = str(witness_path.resolve())
         binary = lab.parity_fixtures()
         log_path = work / 'rust-fixture.log'
         with log_path.open('w', encoding='utf-8') as log:

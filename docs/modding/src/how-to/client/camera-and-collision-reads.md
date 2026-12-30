@@ -119,7 +119,7 @@ Three separate client hooks match vanilla's and NeoForge's distinct camera stage
   the camera, player or audio listener. It runs even while a screen has input focus if the world bob
   stage still runs. If the transform or any affected frame matrix cannot be inverted finitely, the
   operation returns `false` without changing the transform. Read `ClientHost::gui_options().screen_effect_scale` (`Options.screenEffectScale`)
-  when your effect should respect the player's Distortion Effects slider. Sunrise applies no artificial
+  when your effect should respect the player's Distortion Effects slider. Sunset applies no artificial
   angle or offset caps.
 
 `ClientHost::set_camera_type(type)` is a queued client-only effect and takes `&self`, so
@@ -192,7 +192,7 @@ the map in `render_gui_post`.
 
 ## Viewed levels
 
-A server can open other levels for a client to view besides the one the player is in (`sunrise:levels`,
+A server can open other levels for a client to view besides the one the player is in (`sunset:levels`,
 as Immersive Portals' `ClientWorldLoader` keeps a `ClientLevel` per dimension). On a client,
 `host.level("minecraft:the_nether")` also returns a handle for each such level while the server keeps it
 open. Its block reads read the viewed level's own world, never the player's: `block_state`, `block`,

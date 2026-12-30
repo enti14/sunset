@@ -5,11 +5,11 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GEN = ROOT / "crates/sunrise-mod-api-gen/src"
-MACROS = ROOT / "crates/sunrise-mod-api-macros/src/lib.rs"
-VOCAB = ROOT / "crates/sunrise-mod-vocab/src"
+GEN = ROOT / "crates/sunset-mod-api-gen/src"
+MACROS = ROOT / "crates/sunset-mod-api-macros/src/lib.rs"
+VOCAB = ROOT / "crates/sunset-mod-vocab/src"
 OLD_NOTES = b"\n/// Original upstream notes; the existing fork event above owns this moment.\n"
-MARKER = b"    #[sunrise_mod_api_macros::computed_in_mod]\n"
+MARKER = b"    #[sunset_mod_api_macros::computed_in_mod]\n"
 
 
 def remove_block(source: bytes, start: bytes, end: bytes) -> bytes:

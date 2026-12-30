@@ -40,7 +40,7 @@ class PreparationStepTests(unittest.TestCase):
                                    ("Could not resolve host", "network-dns"),
                                    ("Connection timed out", "network-timeout"),
                                    ("No such file or directory", "missing-file"),
-                                   ("is not a 26.3 version file Sunrise knows (sha1 0)", "pinned-version-differs"),
+                                   ("is not a 26.3 version file Sunset knows (sha1 0)", "pinned-version-differs"),
                                    ("does not describe the pinned 26.3 release", "pinned-version-differs"),
                                    ("is not the pinned file: expected sha1 0, got 1", "pinned-file-differs"),
                                    ("Install it, or set JAVA_HOME to it, and try again.", "missing-java"),
@@ -62,7 +62,7 @@ class PreparationStepTests(unittest.TestCase):
     def test_a_refused_pin_wins_over_markers_earlier_in_the_log(self):
         with tempfile.TemporaryDirectory() as folder:
             code = ("import sys; print('No such file or directory'); "
-                    "print('x.json is not a 26.3 version file Sunrise knows (sha1 0)'); sys.exit(1)")
+                    "print('x.json is not a 26.3 version file Sunset knows (sha1 0)'); sys.exit(1)")
             result = self.invoke(Path(folder), code)
             self.assertEqual(result.stdout, self.diagnostic("resource-export", 1, "pinned-version-differs",
                                                             "pinned-version-differs"))
@@ -92,8 +92,8 @@ class PreparationStepTests(unittest.TestCase):
                                   (".local/minecraft/secret", "unavailable-or-invalid"),
                                   ("", "unavailable-or-invalid")]:
                 result = self.invoke(root, "import sys; print('Permission denied'); sys.exit(2)",
-                                     SUNRISE_DIAGNOSTIC_EXPECTED_KEY=key,
-                                     SUNRISE_DIAGNOSTIC_CACHE_STATE="missing-entry-list")
+                                     SUNSET_DIAGNOSTIC_EXPECTED_KEY=key,
+                                     SUNSET_DIAGNOSTIC_CACHE_STATE="missing-entry-list")
                 self.assertEqual(result.returncode, 2)
                 self.assertTrue(result.stdout.endswith("\nPermission denied\n"))
                 data = json.loads((root / "private.diagnostic.json").read_text())
@@ -140,11 +140,11 @@ class PreparationStepTests(unittest.TestCase):
             cargo.write_text('#!/bin/sh\nexit 0\n')
             cargo.chmod(0o755)
             (root / "target/release").mkdir(parents=True)
-            prepare = root / "target/release/sunrise-prepare"
+            prepare = root / "target/release/sunset-prepare"
             prepare.write_text('#!/bin/sh\nmkdir .local/scratch\necho "SECRET No space left on device"\nexit 23\n')
             prepare.chmod(0o755)
-            env = dict(os.environ, SUNRISE_DYNA_CACHE="true", SUNRISE_PREPARED_CACHE=str(root / "cache"),
-                       SUNRISE_SHARED_SOURCE=str(root / "source"), SUNRISE_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, SUNSET_DYNA_CACHE="true", SUNSET_PREPARED_CACHE=str(root / "cache"),
+                       SUNSET_SHARED_SOURCE=str(root / "source"), SUNSET_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
                        PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
@@ -161,7 +161,7 @@ class PreparationStepTests(unittest.TestCase):
             again = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
                                    capture_output=True, text=True)
             self.assertEqual(again.returncode, 23, again.stderr)
-            self.assertIn('cache_state=missing-sunrise-client', again.stdout)
+            self.assertIn('cache_state=missing-sunset-client', again.stdout)
             self.assertNotIn('SECRET', again.stdout + again.stderr)
             self.assertTrue((root / 'source/minecraft/26.3/prepared.json').exists())
 
@@ -174,18 +174,18 @@ class PreparationStepTests(unittest.TestCase):
         (root / "research-lock.json").write_text('{"version": "26.3"}\n')
         (root / "source/minecraft/26.3").mkdir(parents=True)
         (root / "source/minecraft/26.3/prepared.json").write_text('{}')
-        (root / "source/sunrise-client/26.3").mkdir(parents=True)
+        (root / "source/sunset-client/26.3").mkdir(parents=True)
         (root / "bin").mkdir()
         cargo = root / "bin/cargo"
         cargo.write_text('#!/bin/sh\nexit 0\n')
         cargo.chmod(0o755)
         (root / "target/release").mkdir(parents=True)
-        prepare = root / "target/release/sunrise-prepare"
-        prepare.write_text('#!/bin/sh\nmkdir -p .local/sunrise-client/26.3\necho one > .local/sunrise-client/26.3/a\n'
+        prepare = root / "target/release/sunset-prepare"
+        prepare.write_text('#!/bin/sh\nmkdir -p .local/sunset-client/26.3\necho one > .local/sunset-client/26.3/a\n'
                            'echo "prepared" >> "$PREPARED_RUNS"\n')
         prepare.chmod(0o755)
-        return dict(os.environ, SUNRISE_DYNA_CACHE="true", SUNRISE_PREPARED_CACHE=str(root / "cache"),
-                    SUNRISE_SHARED_SOURCE=str(root / "source"), SUNRISE_PREPARE_KEY="0123456789abcdef",
+        return dict(os.environ, SUNSET_DYNA_CACHE="true", SUNSET_PREPARED_CACHE=str(root / "cache"),
+                    SUNSET_SHARED_SOURCE=str(root / "source"), SUNSET_PREPARE_KEY="0123456789abcdef",
                     RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
                     PREPARED_RUNS=str(root / "runs"), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
 
@@ -232,8 +232,8 @@ class PreparationStepTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             # The second run reuses the kept tree: its private copy holds the preparation.
             self.assertIn("fresh", result.stdout)
-            self.assertEqual((root / ".local/sunrise-client/26.3/a").read_text(), "one\n")
-            self.assertEqual((root / ".local/sunrise-client").resolve(), (root / "cache/job/sunrise-client").resolve())
+            self.assertEqual((root / ".local/sunset-client/26.3/a").read_text(), "one\n")
+            self.assertEqual((root / ".local/sunset-client").resolve(), (root / "cache/job/sunset-client").resolve())
             calls = (root / "cp-calls").read_text().splitlines()
             self.assertEqual(len(calls), 2, calls)
             self.assertTrue(all(call.startswith("-cRpP ") for call in calls), calls)
@@ -254,19 +254,19 @@ class PreparationStepTests(unittest.TestCase):
             run()
             self.assertEqual((root / "runs").read_text().count("prepared"), 1)
             # The job reads its own copy, never the kept tree.
-            self.assertEqual((root / ".local/sunrise-client").resolve(), (root / "cache/job/sunrise-client").resolve())
-            (root / ".local/sunrise-client/26.3/written-by-a-test").write_text("x")
-            self.assertFalse((kept / "sunrise-client/26.3/written-by-a-test").exists())
+            self.assertEqual((root / ".local/sunset-client").resolve(), (root / "cache/job/sunset-client").resolve())
+            (root / ".local/sunset-client/26.3/written-by-a-test").write_text("x")
+            self.assertFalse((kept / "sunset-client/26.3/written-by-a-test").exists())
             self.assertIn("fresh", run())
             self.assertEqual((root / "runs").read_text().count("prepared"), 1)
-            self.assertFalse((root / ".local/sunrise-client/26.3/written-by-a-test").exists())
+            self.assertFalse((root / ".local/sunset-client/26.3/written-by-a-test").exists())
             # A kept tree changed behind the script's back (or kept from before manifests) is prepared again.
-            (kept / "sunrise-client/26.3/extra").write_text("x")
+            (kept / "sunset-client/26.3/extra").write_text("x")
             again = run()
             self.assertIn("does not match its manifest", again)
             self.assertIn("files added 1, removed 0, changed 0", again)
             self.assertEqual((root / "runs").read_text().count("prepared"), 2)
-            self.assertFalse((kept / "sunrise-client/26.3/extra").exists())
+            self.assertFalse((kept / "sunset-client/26.3/extra").exists())
             (kept / ".manifest").unlink()
             (kept / ".manifest-files").unlink()
             self.assertIn("expected none", run())

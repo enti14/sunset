@@ -3,7 +3,7 @@
 `game::native_recipes::tests::craft_cost`: 10,000 calls of `level.craft` for each grid, release build:
 
 ```sh
-SUNRISE_TEST_RESOURCES=.local/sunrise-client/26.3 cargo test --release -p sunrise-client --lib --bins --tests \
+SUNSET_TEST_RESOURCES=.local/sunset-client/26.3 cargo test --release -p sunset-client --lib --bins --tests \
   craft_cost -- --ignored --nocapture
 ```
 

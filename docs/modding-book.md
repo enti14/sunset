@@ -1,9 +1,9 @@
 # Writing the modding book
 
-The modding book (`docs/modding`, published at <https://playsunrise.net/docs/modding>: `src/<path>.md` is served at `/docs/modding/<path>`, and `introduction.md` at `/docs/modding` itself) is the manual for mod
+The modding book (`docs/modding`, published at <https://sunset.nureinfach.net/docs/modding>: `src/<path>.md` is served at `/docs/modding/<path>`, and `introduction.md` at `/docs/modding` itself) is the manual for mod
 authors: it describes what the game does on main, nothing else. Designs, proposals, plans, trackers and coverage
 ledgers live in issues and PRs, and
-notes for people working on Sunrise itself in [`docs/mod-api/`](mod-api/). The book build refuses a page whose
+notes for people working on Sunset itself in [`docs/mod-api/`](mod-api/). The book build refuses a page whose
 title reads as a design, a plan or a work list.
 
 ## Where each doc lives
@@ -15,13 +15,13 @@ The book follows [Diátaxis](https://diataxis.fr): a page is one of four kinds, 
 | Tutorial | Take a newcomer to a working result | Getting started (`start/`) |
 | Explanation | Say how the pieces fit, with no steps | Concepts (`concepts/`) |
 | How-to | One task, steps only | How-to (`how-to/`), grouped by what the mod changes |
-| Reference | Facts, complete and dry | Reference (`reference/`), and the rustdoc of `sunrise-mod-api` |
+| Reference | Facts, complete and dry | Reference (`reference/`), and the rustdoc of `sunset-mod-api` |
 
-- **A hook, event or `Host` method:** its `///` lines in the declaration under `crates/sunrise-mod-vocab/src/hooks/`.
-  The generator writes it as `///` on the generated item; `cargo doc -p sunrise-mod-api` shows it. A hook without
+- **A hook, event or `Host` method:** its `///` lines in the declaration under `crates/sunset-mod-vocab/src/hooks/`.
+  The generator writes it as `///` on the generated item; `cargo doc -p sunset-mod-api` shows it. A hook without
   a `doc` fails the build.
 - **A hook whose game target has many parameters:** a `native_*` target takes at most 7 parameters (receiver included;
-  `MAX_TARGET_PARAMETERS` in `crates/sunrise-mod-api-gen/src/dispatch.rs`). A hook with more declares its parameters
+  `MAX_TARGET_PARAMETERS` in `crates/sunset-mod-api-gen/src/dispatch.rs`). A hook with more declares its parameters
   on the hook (`fn update_shape(dimension: LevelDimension, ...);`, as written in `hooks/*.rs`) and the target takes them
   as one generated `<Name>Call` (`native_update_shape(&self, ticks, call: UpdateShapeCall<'_>)`),
   handed to `dispatch_<name>(host, call)`. The generator refuses a flat target over the limit, and a target never carries
@@ -50,7 +50,7 @@ The book follows [Diátaxis](https://diataxis.fr): a page is one of four kinds, 
   own filled box so a figure reads on the light and the dark themes alike.
 - **Removing or renaming a page:** add its old address (path without `.md` or a numeric prefix) and the page that replaces it to `docs/modding/redirects.json`, or CI fails.
 
-Build the book with `mdbook build docs/modding` and the reference with `cargo doc -p sunrise-mod-api --no-deps`.
+Build the book with `mdbook build docs/modding` and the reference with `cargo doc -p sunset-mod-api --no-deps`.
 
 ## How the book reads
 
@@ -60,10 +60,10 @@ The book is the manual a mod author reads: it says what the game does, and how t
 - **No status words** (provisional, not built yet, planned, for now, today, currently, as of, still, no longer,
   first slice, follow-up). A feature that does not exist is not mentioned. A request the game refuses is
   documented as behaviour: what is refused, when, and the message or error the author sees.
-- **No history:** no "used to", "replaces the old…", migration notes or comparisons with an earlier Sunrise.
+- **No history:** no "used to", "replaces the old…", migration notes or comparisons with an earlier Sunset.
   Naming the NeoForge or vanilla counterpart of a concept is welcome.
 - **No issue or PR numbers, dates, commit hashes, rulings, review notes, test names or benchmark logs,** and no
-  instructions for people changing Sunrise itself: those go in `docs/mod-api/`.
+  instructions for people changing Sunset itself: those go in `docs/mod-api/`.
 - **Short.** Lead with what the reader can do and one example; then rules and limits as a list or table.
 - **Names exactly as in code,** in backticks. When the code and a page disagree, the code wins: fix the page.
 - **Code samples** are `{{#include}}`d from `docs/modding/examples`, which compiles. CI refuses a plain
@@ -81,5 +81,5 @@ A reviewer runs your change in game at your head only when a test can't cover on
 - when or in what order something happens compared with vanilla, such as a hook's firing point.
 
 If your PR changes or removes something mods already use, the reviewer also runs
-[sunrise-machine-sample](https://github.com/sunrise-org/sunrise-machine-sample) against it. A new item's `///` doc is its
+[sunset-machine-sample](https://github.com/sunrise-org/sunrise-machine-sample) against it. A new item's `///` doc is its
 reference.

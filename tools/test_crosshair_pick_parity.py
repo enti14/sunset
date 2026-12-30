@@ -3,8 +3,8 @@
 
 Compiles and runs VanillaCrosshairPickOracle against the pinned 26.3 client jar on JDK 25,
 writing witness.json and meta.json into .local/witness/<version>/crosshair_pick/, then runs
-each sunrise-client crosshair parity test in its own fresh process against it via
-SUNRISE_CROSSHAIR_PICK_WITNESS."""
+each sunset-client crosshair parity test in its own fresh process against it via
+SUNSET_CROSSHAIR_PICK_WITNESS."""
 import argparse
 import os
 from pathlib import Path
@@ -43,7 +43,7 @@ def record(lock, jars, libraries, build, witness_dir=None):
         client_jar_sha256=lab.digest(jars['client'], 'sha256'),
         java_version=java_ver,
         command='python3 tools/test_crosshair_pick_parity.py',
-        oracle='mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCrosshairPickOracle.java',
+        oracle='mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCrosshairPickOracle.java',
         inputs_sha256={
             'oracle': lab.digest(oracle_path, 'sha256'),
         },
@@ -62,7 +62,7 @@ def prepare_witness(work, env_file=None):
     witness = record(lock, jars, libraries, build, witness_dir=work)
     if env_file is not None:
         with Path(env_file).open('a', encoding='utf-8') as out:
-            out.write(f'SUNRISE_CROSSHAIR_PICK_WITNESS={witness}\n')
+            out.write(f'SUNSET_CROSSHAIR_PICK_WITNESS={witness}\n')
     return witness
 
 
@@ -80,7 +80,7 @@ def run_logged(command, build, name, cwd=lab.ROOT, env=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record-only', action='store_true')
     parser.add_argument('--prepare-witness', type=Path, default=None)
     parser.add_argument('--env-file', type=Path, default=None)
@@ -99,15 +99,15 @@ def main():
         return
     binary = lab.parity_fixtures()
     for index, test in enumerate(TESTS):
-        with tempfile.TemporaryDirectory(prefix=f'sunrise-crosshair-pick-{index}-') as tmp:
+        with tempfile.TemporaryDirectory(prefix=f'sunset-crosshair-pick-{index}-') as tmp:
             scratch = Path(tmp)
             homes = {
                 k: scratch / k
-                for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')
+                for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')
             }
             env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-            env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-            env['SUNRISE_CROSSHAIR_PICK_WITNESS'] = str(witness.resolve())
+            env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+            env['SUNSET_CROSSHAIR_PICK_WITNESS'] = str(witness.resolve())
             log = run_logged([binary, '--ignored', '--exact', test], build, f'game-{index}', cwd=scratch, env=env)
             expected = '1 passed; 0 failed'
             assert expected in log.read_text(encoding='utf-8'), f'expected "{expected}" in {log}'

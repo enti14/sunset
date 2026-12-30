@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Discord Zengin Durumu",
+  "sunset.extras.discord_presence.tooltip": "Discord açıkken Discord profilinizde Sunset oynuyor ifadesini gösterir: menüler, tek oyunculu veya çok oyunculu, boyut ve oynanan süre. Asla bir dünyanın adını veya bir sunucunun adresini göstermez."
+}

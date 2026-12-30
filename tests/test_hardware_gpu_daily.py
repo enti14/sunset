@@ -32,11 +32,11 @@ class HardwareGpuDailyTests(unittest.TestCase):
         hardware = ADAPTER.format(index=1, name="GPU", kind="discrete-gpu")
         # Use the actual hardware policy for the package shards, plus a row owned by daily-rows.
         rows = [row for row in ignored_tests.daily_rows() if row.reason == "hardware-gpu"]
-        rows.append(ignored_tests.Row("sunrise-core", "gpu::hardware", "lib", "daily",
+        rows.append(ignored_tests.Row("sunset-core", "gpu::hardware", "lib", "daily",
                                       "daily-gpu.txt", "hardware-gpu"))
-        ordinary = ignored_tests.Row("sunrise-client-render", "gfx::ordinary", "lib", "daily", "daily-gpu.txt", "gpu")
+        ordinary = ignored_tests.Row("sunset-client-render", "gfx::ordinary", "lib", "daily", "daily-gpu.txt", "gpu")
         expected = [{"package": row.package, "test": row.test, "reason": "hardware-gpu"} for row in rows]
-        packages = sorted({row.package for row in rows if row.package != "sunrise-core"})
+        packages = sorted({row.package for row in rows if row.package != "sunset-core"})
         shards = [*ignored_shards.expand(packages), "daily-rows"]
         for detected, summaries in ((False, [SOFTWARE]), (False, [UNAVAILABLE]), (True, [SOFTWARE, hardware])):
             with (self.subTest(summaries=summaries), tempfile.TemporaryDirectory() as scratch,
@@ -61,7 +61,7 @@ class HardwareGpuDailyTests(unittest.TestCase):
                 if detected:
                     # Which leg runs each row is pinned with literal rows in
                     # test_each_leg_selects_and_skips_its_own_hardware_rows; here every row is required somewhere.
-                    self.assertIn(("sunrise-core", "gpu::hardware"), selected)
+                    self.assertIn(("sunset-core", "gpu::hardware"), selected)
                     self.assertFalse(excluded)
                     self.assertEqual(verdict["skipped"], [])
                     self.assertCountEqual(
@@ -78,17 +78,17 @@ class HardwareGpuDailyTests(unittest.TestCase):
 
     def test_each_leg_selects_and_skips_its_own_hardware_rows(self):
         """A library row runs in its package's shard, and so does an integration-test row of a package in
-        INTEGRATION_TESTS (sunrise-client); any other package's integration-test row, and a package without a shard
-        of its own (sunrise-core), runs in daily-rows. Without a hardware adapter each is reported skipped by the leg
+        INTEGRATION_TESTS (sunset-client); any other package's integration-test row, and a package without a shard
+        of its own (sunset-core), runs in daily-rows. Without a hardware adapter each is reported skipped by the leg
         that would have run it, and only there."""
         def row(package, test, target):
             return ignored_tests.Row(package, test, target, "daily", "daily-gpu.txt", "hardware-gpu")
-        render_lib = row("sunrise-client-render", "gfx::hardware_lib", "lib")
-        render_fixture = row("sunrise-client-render", "hardware_fixture", "test:pack_terrain_normals")
-        client_fixture = row("sunrise-client", "hardware_client_fixture", "test:pack_frames")
-        core_lib = row("sunrise-core", "gpu::hardware", "lib")
+        render_lib = row("sunset-client-render", "gfx::hardware_lib", "lib")
+        render_fixture = row("sunset-client-render", "hardware_fixture", "test:pack_terrain_normals")
+        client_fixture = row("sunset-client", "hardware_client_fixture", "test:pack_frames")
+        core_lib = row("sunset-core", "gpu::hardware", "lib")
         rows = [render_lib, render_fixture, client_fixture, core_lib]
-        package_shards = ignored_shards.expand(["sunrise-client", "sunrise-client-render"])
+        package_shards = ignored_shards.expand(["sunset-client", "sunset-client-render"])
         hardware = ADAPTER.format(index=1, name="GPU", kind="discrete-gpu")
 
         def main(shards, summaries):
@@ -117,17 +117,17 @@ class HardwareGpuDailyTests(unittest.TestCase):
                                                                           [SOFTWARE, hardware])
         self.assertEqual(code, 1)
         self.assertEqual(grouped, {
-            ("sunrise-client-render", ("test:pack_terrain_normals",), ("hardware_fixture",)),
-            ("sunrise-core", ("lib",), ("gpu::hardware",)),
+            ("sunset-client-render", ("test:pack_terrain_normals",), ("hardware_fixture",)),
+            ("sunset-core", ("lib",), ("gpu::hardware",)),
         })
-        self.assertEqual(sharded, {"sunrise-client", "sunrise-client-render"})
+        self.assertEqual(sharded, {"sunset-client", "sunset-client-render"})
         self.assertEqual(excluded, set())
         self.assertEqual((skipped, logged), ([], []))
         self.assertCountEqual([(item["package"], item["test"], item["kind"]) for item in verdict["problems"]], [
-            ("sunrise-client-render", "gfx::hardware_lib", "no-longer-runs"),
-            ("sunrise-client-render", "hardware_fixture", "no-longer-runs"),
-            ("sunrise-client", "hardware_client_fixture", "no-longer-runs"),
-            ("sunrise-core", "gpu::hardware", "no-longer-runs"),
+            ("sunset-client-render", "gfx::hardware_lib", "no-longer-runs"),
+            ("sunset-client-render", "hardware_fixture", "no-longer-runs"),
+            ("sunset-client", "hardware_client_fixture", "no-longer-runs"),
+            ("sunset-core", "gpu::hardware", "no-longer-runs"),
         ])
 
         # Software only, the package shards alone: they skip and report their own rows, never daily-rows' ones.
@@ -135,7 +135,7 @@ class HardwareGpuDailyTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(verdict["problems"], [])
         self.assertEqual(grouped, set())
-        expected = [("sunrise-client", "hardware_client_fixture"), ("sunrise-client-render", "gfx::hardware_lib")]
+        expected = [("sunset-client", "hardware_client_fixture"), ("sunset-client-render", "gfx::hardware_lib")]
         self.assertCountEqual(skipped, expected)
         self.assertCountEqual(logged, [f"{package} {test}" for package, test in expected])
 
@@ -144,12 +144,12 @@ class HardwareGpuDailyTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(verdict["problems"], [])
         self.assertEqual((grouped, sharded), (set(), set()))
-        expected = [("sunrise-client-render", "hardware_fixture"), ("sunrise-core", "gpu::hardware")]
+        expected = [("sunset-client-render", "hardware_fixture"), ("sunset-core", "gpu::hardware")]
         self.assertCountEqual(skipped, expected)
         self.assertCountEqual(logged, [f"{package} {test}" for package, test in expected])
 
     def test_daily_summary_shows_hardware_skips_without_closing_their_issues(self):
-        package, test = "sunrise-client-render", "gfx::hardware"
+        package, test = "sunset-client-render", "gfx::hardware"
         job = f"shards / ignored-tests-shards ({package})"
         title = f"Daily: {package} {test}"
         report = {"shards": [package], "passed": [], "problems": [], "incomplete": [],

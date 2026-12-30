@@ -1,8 +1,8 @@
 # Release flow
 
 How a change gets from a pull request to players: the checks a pull request passes, how it merges, and the
-automatic releases that follow. Releases are automatic and frequent so the latest Sunrise is always playable.
-Since 2026-10-28 Sunrise ships the **Nightly** instead of `vX.Y.Z` releases (Ludovic's decision; the Team proposed
+automatic releases that follow. Releases are automatic and frequent so the latest Sunset is always playable.
+Since 2026-10-28 Sunset ships the **Nightly** instead of `vX.Y.Z` releases (Ludovic's decision; the Team proposed
 it): the batch train builds a Nightly, it is published once its smoke test passed and no `release-blocker` is open,
 and launchers and Nightly servers update to it ([The Nightly and stable releases](#the-nightly-and-stable-releases)). Stable releases (`<target>-<semver>`, e.g. `26.3-0.1.0`) are
 published from the approved head of `release/<target>`, which is cut from a green daily's commit and takes later fixes by
@@ -31,7 +31,7 @@ combined result even if the run is cancelled. Its public-tree check reads every 
 ## Merging
 
 Pull requests merge with a merge commit (`Merge pull request #123 from ...`), most of them through a rollup: a
-`sunrise-review-rollup-<n>` branch that carries reviewed pull requests at their heads, with integration fixes as carry
+`sunset-review-rollup-<n>` branch that carries reviewed pull requests at their heads, with integration fixes as carry
 commits on top, and is checked by `dyna-checks` like any rollup. A pull request's own commits stay as they are, and it
 shows as merged when its rollup merges. No workflow has a `merge_group` trigger: there is no merge queue. Never
 `gh pr merge --auto`. Branch protection on main
@@ -39,7 +39,7 @@ requires `verify` for everyone, and a council member's review (team `council`) f
 and ships releases). Branches don't have to be up to date with main: main's own `dyna-checks` run catches the rare
 semantic conflict.
 
-**Who merges.** The Sunrise Team (GitHub team `sunrise-team`: kacpherek, levzzz5154, rdbtCVS, Online5277, dezer-x) and
+**Who merges.** The Sunset Team (GitHub team `sunset-team`: kacpherek, levzzz5154, rdbtCVS, Online5277, dezer-x) and
 Ludovic. The orchestrator's agents prove only the risky pull requests (below), so a contributor's ordinary pull
 request doesn't wait for them.
 
@@ -58,7 +58,7 @@ paths, `lan_e2e`, a screenshot for anything visible) before it merges. Risky mea
 
 - it changes what is saved or loaded (`save.rs`, `entity_nbt.rs`, `block_entity_nbt.rs`, `region.rs`, `datafix/`):
   a bug there damages players' worlds;
-- the network or the server thread: `sunrise-protocol`, `net.rs`, `remote*.rs`, `lan/`, `lan*.rs`,
+- the network or the server thread: `sunset-protocol`, `net.rs`, `remote*.rs`, `lan/`, `lan*.rs`,
   `integrated.rs`, `levels.rs`, `dedicated*`;
 - world generation (`worldgen/`): seeds must keep generating the same terrain;
 - the launcher's installs and updates, or the mod runtime;
@@ -87,14 +87,14 @@ may download their pinned dependencies. Set `CARGO_BUILD_JOBS` for your machine.
   GITHUB_ENV="$scratch/key-env" tools/ci/assemble_sdk_folder.sh \
     "$scratch/legs" "$scratch/sdk-base" "$(git rev-parse HEAD)"
   . "$scratch/key-env"
-  export SUNRISE_SDK_TRUSTED_KEY
-  tools/ci/launcher_checkout.sh "$scratch/sunrise-launcher"
+  export SUNSET_SDK_TRUSTED_KEY
+  tools/ci/launcher_checkout.sh "$scratch/sunset-launcher"
   CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true cargo build --release --locked \
-    --manifest-path "$scratch/sunrise-launcher/Cargo.toml" \
-    --target-dir "$scratch/sunrise-launcher/target"
+    --manifest-path "$scratch/sunset-launcher/Cargo.toml" \
+    --target-dir "$scratch/sunset-launcher/target"
   FNR_ROUTE=prebuilt FNR_SIDE=server FNR_MODS='alpha beta' tools/ci/fn_replace_check.sh \
-    "$scratch/sunrise-launcher/target/release/sunrise-launcher" \
-    "$scratch/sdk-base" "$scratch/check" "$PWD/.local/sunrise-client/<target>"
+    "$scratch/sunset-launcher/target/release/sunset-launcher" \
+    "$scratch/sdk-base" "$scratch/check" "$PWD/.local/sunset-client/<target>"
 )
 ```
 
@@ -134,12 +134,12 @@ trigger since 2026-11-13.
 | Started by | Root: `release.yml -f kind=dev -f dry_run=false` on `main` or `dev/<target>` | The [daily run](#daily-run), or a dispatch | Root: `nightly-build.yml -f kind=stable` on `release/<target>` |
 | Built from | A commit on `main` or `dev/<target>` with Dev version support, matching `VERSION_ID`, and the gate (`lint`, `verify`, `verify-static`) green on that same branch | The head of `nightly/<target>`, which the daily fast-forwards to each fully green commit (no fallback to `main` or `daily-green`: the branch must exist on `origin` before publishing) | The approved head of `release/<target>`, with a fully green daily run on that commit |
 | SDK | `release.yml` publishes `sdk-<sha>` first | The daily publishes `sdk-<sha>` first | A daily on the approved commit publishes `sdk-<sha>` first |
-| Tag / title | `dev-<target>-YYYY-MM-DD-<short>` (legacy `dev-YYYY-MM-DD-<short>` on `26.3` until `VERSIONED_26_3_TAGS`) / `Dev <target> YYYY-MM-DD · <short>` (legacy `Dev <date> · <short>` on `26.3`) | Rolling `nightly-<target>` and dated `nightly-<target>-YYYY-MM-DD` (legacy `nightly` on `26.3` until `VERSIONED_26_3_TAGS`) / `Nightly <target> YYYY-MM-DD · <short>` (legacy `Nightly <date> · <short>` on `26.3`) | `<target>-<semver>` / `Sunrise <target>-<semver>` |
+| Tag / title | `dev-<target>-YYYY-MM-DD-<short>` (legacy `dev-YYYY-MM-DD-<short>` on `26.3` until `VERSIONED_26_3_TAGS`) / `Dev <target> YYYY-MM-DD · <short>` (legacy `Dev <date> · <short>` on `26.3`) | Rolling `nightly-<target>` and dated `nightly-<target>-YYYY-MM-DD` (legacy `nightly` on `26.3` until `VERSIONED_26_3_TAGS`) / `Nightly <target> YYYY-MM-DD · <short>` (legacy `Nightly <date> · <short>` on `26.3`) | `<target>-<semver>` / `Sunset <target>-<semver>` |
 | Signed for (`.sig` / `.v2.sig`) | `dev-<target>` (legacy `dev` on `26.3`) / the release tag (`dev-<target>-YYYY-MM-DD-<short>`, legacy `dev-YYYY-MM-DD-<short>` on `26.3`) | `nightly-<target>` (legacy `nightly` on `26.3`) / `nightly-<date>-<short>` (legacy `26.3`) or versioned build tag | The release tag for both |
 | GitHub release kind | Pre-release, not latest | Pre-release, not latest | Full release, `--latest=false` |
 | Retention | Seven days; the newest is always kept (`nightly.py prune-dev`) | Current `nightly` stays; dated copies are kept for seven days, with at most one per date | Kept permanently |
-| Launcher | From 1.1.3, install by exact tag (`sunrise-launcher install <tag>`); until then, download and verify by hand | Nightly profiles follow `nightly` | Stable profiles read full releases with stable tags |
-| `sunrise-server` | Refuses Dev builds | Uses `nightly` by default | Can install by explicit stable tag |
+| Launcher | From 1.1.3, install by exact tag (`sunset-launcher install <tag>`); until then, download and verify by hand | Nightly profiles follow `nightly` | Stable profiles read full releases with stable tags |
+| `sunset-server` | Refuses Dev builds | Uses `nightly` by default | Can install by explicit stable tag |
 
 ### Dev
 
@@ -148,7 +148,7 @@ request. Root dispatches `release.yml` with `kind=dev` on `main` or `dev/<target
 `-f commit=<sha>` of a commit on that branch. In order:
 
 1. `decide` (`tools/release_train.py decide --channel dev`) refuses a commit that is not on the dispatch branch
-   (`main` or `dev/<target>`), whose `VERSION_ID` in `crates/sunrise-core/src/version.rs` does not match `<target>`
+   (`main` or `dev/<target>`), whose `VERSION_ID` in `crates/sunset-core/src/version.rs` does not match `<target>`
    on a `dev/<target>` branch (`branch_mc == VERSION_ID`), or whose newest `dyna-checks` push run on that same
    branch did not pass every gate job (a pending job is not passed). It also refuses
    commits whose source predates the Dev version label. It does not wait for daily tests, `daily-green`,
@@ -167,7 +167,7 @@ request. Root dispatches `release.yml` with `kind=dev` on `main` or `dev/<target
      SDK (the daily run and `prebuilt-game.yml` call it too, publishing at once; one of them finding a Dev build's
      draft of its commit makes that draft public as it is).
    - `build` builds the game alone (no picked pull requests, no build branch, no nightly-state), as
-     `SUNRISE_VERSION` `dev-<date>` so the game calls itself "Dev <date> · <short>". The game's legs read nothing of
+     `SUNSET_VERSION` `dev-<date>` so the game calls itself "Dev <date> · <short>". The game's legs read nothing of
      the SDK.
 4. `sdk-index` takes `sdk-<sha>`'s `sdk.json`, its draft's; only then does `sign` sign the game for the `dev`
    channel and for `dev-<date>-<short>` (`SHA256SUMS.sig`, `SHA256SUMS.v2.sig`, the Nightly's key), with that
@@ -181,8 +181,8 @@ request. Root dispatches `release.yml` with `kind=dev` on `main` or `dev/<target
    ```sh
    gh release download dev-<date>-<short> -R sunrise-org/sunrise -D drafts/dev-<date>-<short>
    gh release download sdk-<sha> -R sunrise-org/sunrise -D drafts/sdk-<sha>
-   SUNRISE_LAUNCHER_DRAFTS=drafts sunrise-launcher install dev-<date>-<short>   # Sunrise Launcher 1.3.3 and later
-   SUNRISE_SDK_BASE=drafts cargo sunrise-mod …                                  # the mod tools, against the draft SDK
+   SUNSET_LAUNCHER_DRAFTS=drafts sunset-launcher install dev-<date>-<short>   # Sunset Launcher 1.3.3 and later
+   SUNSET_SDK_BASE=drafts cargo sunset-mod …                                  # the mod tools, against the draft SDK
    ```
 6. `gh workflow run promote-dev.yml -R sunrise-org/sunrise --ref main -f tag=<dev-tag>` (or `--ref dev/<target>` for a
    target branch, where `<dev-tag>` is `dev-<target>-YYYY-MM-DD-<short>` or legacy `dev-YYYY-MM-DD-<short>` on `26.3`)
@@ -208,11 +208,11 @@ It never touches the `nightly` / `nightly-<target>` tag or channel, its rotation
 `nightly/<target>`, `release/<target>`) starts a `nightly build` dry run, which builds, indexes and
 signs the SDK with a throwaway key (`sdk-publish.yml` with `publish: false`, run only when `sdk-<sha>` does not exist
 yet), builds the game, signs it with a throwaway key and that SDK's index, and publishes nothing; its summary names
-what a real run would publish. Starting with Sunrise Launcher 1.1.3, install Dev builds by exact tag (`sunrise-launcher install <tag>`);
+what a real run would publish. Starting with Sunset Launcher 1.1.3, install Dev builds by exact tag (`sunset-launcher install <tag>`);
 until then, download the assets from GitHub and verify the files for the exact tag:
 
 ```sh
-sunrise-release-sign verify --tag dev-<date>-<short> --signature SHA256SUMS.v2.sig <folder>
+sunset-release-sign verify --tag dev-<date>-<short> --signature SHA256SUMS.v2.sig <folder>
 ```
 
 ### Daily run
@@ -230,9 +230,9 @@ their tested commit. Dry runs can still resolve a commit outside the dispatch wo
 
 Its legs are the workflows that left main pushes: the ignored-tests data shards (`ignored-tests.yml`),
 `fn-replace-check.yml`, the game's Windows runtime-lease tests (`windows-runtime-leases.yml`), every
-`cargo-sunrise-mod` binstall archive built from the commit and published nowhere (`cargo-sunrise-mod-build.yml`; a pull
-request's check builds only the Linux x86_64 archive, and only a `cargo-sunrise-mod-v*` tag's push publishes, from
-`cargo-sunrise-mod.yml`), the machine sample built against the commit's mod API (`machine-sample.yml`), the modding book's start pages
+`cargo-sunset-mod` binstall archive built from the commit and published nowhere (`cargo-sunset-mod-build.yml`; a pull
+request's check builds only the Linux x86_64 archive, and only a `cargo-sunset-mod-v*` tag's push publishes, from
+`cargo-sunset-mod.yml`), the machine sample built against the commit's mod API (`machine-sample.yml`), the modding book's start pages
 (`book-quickstart.yml`, below), the Java exporters' determinism check every release build runs first (`exporters.yml`)
 and the
 prebuilt SDK of the commit
@@ -254,12 +254,12 @@ summary (`tools/ci/daily_summary.py`) reads each leg's result and its sanitised 
 
 The book's quickstart leg runs `tools/book_quickstart.py`: every `sh` block of `docs/modding/src/start/`, in a fresh home on a
 runner with no launcher on its PATH, since the mod tools never need one. The install page's download runs against the real published
-release, as a reader's does. The mod pages then run with `cargo-sunrise-mod` built from the commit as a debug-assertions build and
+release, as a reader's does. The mod pages then run with `cargo-sunset-mod` built from the commit as a debug-assertions build and
 against this run's own SDK, not the previous Nightly's, so a red quickstart cannot block the Nightly that would clear it. The SDK
 folder is laid out by `tools/ci/assemble_sdk_folder.sh`, which `fn-replace-check.yml` uses too (its `sdk-<sha>` folder, signed with a
-throwaway key that only a debug-assertions build trusts through `SUNRISE_SDK_TRUSTED_KEY`; `prebuilt_game.py tool`,
+throwaway key that only a debug-assertions build trusts through `SUNSET_SDK_TRUSTED_KEY`; `prebuilt_game.py tool`,
 which builds the tool every SDK and mod-tool release ships, refuses a build that reads that variable), plus `nightly/sdk.json` so a `new`
-with no `--sunrise` resolves to it through `SUNRISE_SDK_BASE`. It is an ordinary leg, outside `sdk_green`. A hand dispatch of
+with no `--sunset` resolves to it through `SUNSET_SDK_BASE`. It is an ordinary leg, outside `sdk_green`. A hand dispatch of
 `book-quickstart.yml` checks the published release instead.
 
 The [parity fuzz report](parity-workflow.md#fuzzing-scenarios) runs separately after parity on writing runs of main's head. Corpus regressions and exploratory divergences can file issues, but the summary, SDK and Nightly never wait for fuzz.
@@ -272,7 +272,7 @@ Only a run on `main` with `dry_run` false moves the line's green tag or starts a
 refs print what they would do ([Release branches](#release-branches)). Before
 publishing any public game or SDK release for `<target>`, the protected target branch (`dev/<target>`,
 `nightly/<target>`, `release/<target>`) must exist on `origin` (fail-closed cutover gate; no fallback to `main` or
-`daily-green`). On Sunrise a Nightly ships a commit of `nightly/<target>` with its dyna-checks gate green and its SDK,
+`daily-green`). On Sunset a Nightly ships a commit of `nightly/<target>` with its dyna-checks gate green and its SDK,
 `sdk-<sha>`, published first on the same commit: a game build without its SDK is never published (owner, 2026-11-17).
 A [Dev build](#dev) (`release.yml -f kind=dev`) needs only `dyna-checks`' gate on its commit of `main` or
 `dev/<target>` (with `branch_mc == VERSION_ID` on `dev/<target>`).
@@ -299,8 +299,8 @@ flowchart LR
 commits) since the commit the published Nightly was built on:
 
 - A pull request counts when it changed what players run: `crates/` (not `examples/`, `tests/`, `benches/`),
-  `xtask/`, `packaging/`, `Cargo.toml`, `Cargo.lock`, `research-lock.json`, or an exporter `sunrise-prepare`
-  compiles (the `mods/sunrise/src/test/java/dev/sunriselab/parity/*.java` files its sources name). Markdown never
+  `xtask/`, `packaging/`, `Cargo.toml`, `Cargo.lock`, `research-lock.json`, or an exporter `sunset-prepare`
+  compiles (the `mods/sunset/src/test/java/dev/sunsetlab/parity/*.java` files its sources name). Markdown never
   counts.
 - It goes in batches, so players get a few Nightlies a day rather than one per merge: once 5 pull requests count
   and the newest of them merged at least 5 minutes ago (a wave of merges becomes one Nightly), or once the oldest has
@@ -312,12 +312,12 @@ commits) since the commit the published Nightly was built on:
 - One Nightly build at a time: while one runs or waits, the train starts none. At most 12 builds a UTC day (the
   reviewers' `/nightly` builds count): past that the train waits for the next day, except for `release-now` and
   `force=true`.
-- The daily calls the release train only from its green summary. A by-hand Sunrise dispatch still has to select
+- The daily calls the release train only from its green summary. A by-hand Sunset dispatch still has to select
   a commit admitted by the [Nightly channel](#nightly-channel).
 
 ### The Nightly and stable releases
 
-Ludovic decided on 2026-10-28 that Sunrise ships the Nightly instead of `vX.Y.Z` game releases; stable releases
+Ludovic decided on 2026-10-28 that Sunset ships the Nightly instead of `vX.Y.Z` game releases; stable releases
 (`<target>-<semver>`, e.g. `26.3-0.1.0`, [Release branches](#release-branches)) have joined it since. No `vX.Y.Z` game release is made any
 more: the last one stays GitHub's *latest*, so launchers and servers from before the switch (which don't read
 Nightlies) keep a working build until they update themselves. `.github/release-line.txt` still numbers the launcher's releases
@@ -330,7 +330,7 @@ Nightlies) keep a working build until they update themselves. `.github/release-l
   builds" setting is gone. The last week's Nightlies (`nightly-<date>`) and the old releases stay on the Versions
   page.
 - **Servers**: `install.sh` and `install.ps1` install the current Nightly unless given a release's tag, and
-  `sunrise-server update` then keeps a Nightly server on the Nightly. A server installed on a stable release
+  `sunset-server update` then keeps a Nightly server on the Nightly. A server installed on a stable release
   (`install.sh --version 26.3-0.1.0`, or `install.ps1 -Version 26.3-0.1.0` on Windows) is updated within that
   release's line instead ([server.md](server.md), section 7).
 - **Kira** posts each Nightly in #releases; the bug template asks for the version the game shows.
@@ -353,28 +353,28 @@ the notes.
 
 ### Builds
 
-Sunrise builds for three platforms, the SDK's: Linux x86_64 (glibc), Windows x64 and Apple-chip macOS. Musl Linux,
+Sunset builds for three platforms, the SDK's: Linux x86_64 (glibc), Windows x64 and Apple-chip macOS. Musl Linux,
 Intel macOS and Windows ARM64 are not built, released or offered for download; each returns only with its own SDK
 ([#4556](https://github.com/sunrise-org/sunrise/issues/4556)).
 
 | Archive | Runs on | Checks |
 | --- | --- | --- |
-| `sunrise-linux-x86_64.tar.gz` | Blacksmith `ubuntu-2204` (GitHub's `ubuntu-22.04` with `BLACKSMITH=off`; an older glibc, so it runs on any recent distribution) | the standard loader and libraries only (`tools/check_imports.py`) |
-| `sunrise-server-linux-x86_64.tar.gz` | the same Linux job, after the client archive: `sunrise-server`, `sunrise-prepare` and the game built with `--no-default-features` as `sunrise-engine` (docs/server.md) | as above, and neither `libasound.so.2` nor `libudev.so.1` (`tools/check_imports.py --server`) |
-| `sunrise-windows-x64.zip` | Blacksmith `windows-2025` (GitHub's `windows-latest` with `BLACKSMITH=off`), C runtime linked in | system DLLs only (`tools/check_imports.py`); PE machine is x64 |
-| `sunrise-macos-arm64.zip` | Blacksmith's M4 `macos-15` (GitHub's `macos-15` with `BLACKSMITH=off`) | system libraries only (`otool -L`) and every program's startup checks |
+| `sunset-linux-x86_64.tar.gz` | Blacksmith `ubuntu-2204` (GitHub's `ubuntu-22.04` with `BLACKSMITH=off`; an older glibc, so it runs on any recent distribution) | the standard loader and libraries only (`tools/check_imports.py`) |
+| `sunset-server-linux-x86_64.tar.gz` | the same Linux job, after the client archive: `sunset-server`, `sunset-prepare` and the game built with `--no-default-features` as `sunset-engine` (docs/server.md) | as above, and neither `libasound.so.2` nor `libudev.so.1` (`tools/check_imports.py --server`) |
+| `sunset-windows-x64.zip` | Blacksmith `windows-2025` (GitHub's `windows-latest` with `BLACKSMITH=off`), C runtime linked in | system DLLs only (`tools/check_imports.py`); PE machine is x64 |
+| `sunset-macos-arm64.zip` | Blacksmith's M4 `macos-15` (GitHub's `macos-15` with `BLACKSMITH=off`) | system libraries only (`otool -L`) and every program's startup checks |
 
-Each builds `sunrise-client`, `sunrise-ctl`, `sunrise-prepare`, `sunrise-server` and `sunrise-port-pack` in release mode, checks they
+Each builds `sunset-client`, `sunset-ctl`, `sunset-prepare`, `sunset-server` and `sunset-port-pack` in release mode, checks they
 exist, verifies Windows PE architectures, checks the `--help` and `--version` entry points, packages the folder with
 `cargo run -p xtask -- package` and archives it. The
 legs are fresh machines. The game's run of a new world (1500 offscreen frames, `smoke-test.json`, which the Nightly
 publishes) is `linux-smoke`'s, on Dyna's runner with the prepared files, from the hosted Linux archive.
 
-On Windows, the binaries built by `sunrise-game` and `sunrise-official`, and the SDK's `sunrise_native_game`,
+On Windows, the binaries built by `sunset-game` and `sunset-official`, and the SDK's `sunset_native_game`,
 reserve 8 MiB for the main thread (`/STACK:8388608` with MSVC, `-Wl,--stack,8388608` with GNU). This gives
 startup's by-value `Game` construction more room than the Windows default. The packaging workflow checks the PE
 architecture, not the stack size, because snapshots can package older revisions with a different reservation. Other shipped executables and platforms use their default
-main stack. The SDK sets the flag when it links the executable; `sunrise-prebuilt.json` does not carry `link_args`.
+main stack. The SDK sets the flag when it links the executable; `sunset-prebuilt.json` does not carry `link_args`.
 Gameplay workers request their own 8 MiB stack; the integrated server honors a larger `RUST_MIN_STACK`. The Linux
 smoke run starts it without that override.
 
@@ -412,7 +412,7 @@ so a signed list can't be reused under another tag.
   can read it by changing what a build compiles; the key is in no file, no log and no password vault, and nobody
   needs to read it.
 - The publish job then checks the signature the way launchers do, against the public keys in main's
-  `crates/sunrise-release-sign/release-keys.txt`, with the runner's OpenSSL (`nightly.py verify-sums --publishing`
+  `crates/sunset-release-sign/release-keys.txt`, with the runner's OpenSSL (`nightly.py verify-sums --publishing`
   in `nightly-build.yml`, `sdk-publish.yml` and `mod-tool.yml`). That is the workflow checkout's Python and nothing
   compiled: no binary of the release runs, and on a release branch the script is the branch's own, which its
   ruleset protects (see below). It reads `SHA256SUMS` and its signature as the native verifier
@@ -421,13 +421,13 @@ so a signed list can't be reused under another tag.
   Ed25519 public key would make launchers trust none, so it refuses. While that file lists no key, releases go out with SHA256SUMS
   alone and a warning (today's releases keep working). Once it lists one, a missing secret or a key it doesn't
   list fails the release before anything is published, instead of publishing something launchers would refuse.
-- Making the key: `tools/ci/new_release_key.sh` pipes a new key from `sunrise-release-sign keygen` straight into
+- Making the key: `tools/ci/new_release_key.sh` pipes a new key from `sunset-release-sign keygen` straight into
   `gh secret set RELEASE_SIGNING_KEY --env release` and prints only the public key, which then goes into
   release-keys.txt by pull request.
 
-**Releases from before signing.** The launcher and `sunrise-server update` install only signed releases, with
+**Releases from before signing.** The launcher and `sunset-server update` install only signed releases, with
 one exception, so a player or a server can still go back to an older version: every release published before
-signing began has its archives' SHA-256 pinned in `crates/sunrise-release-sign/legacy-releases.txt`, built into
+signing began has its archives' SHA-256 pinned in `crates/sunset-release-sign/legacy-releases.txt`, built into
 both. Those releases install only with exactly those files, whatever GitHub serves for them later. The file was
 written once by `tools/ci/legacy_releases.py` from the SHA-256s GitHub computed at upload; it lists no signed
 release and never changes again (`--check` says whether it is complete).
@@ -451,7 +451,7 @@ them with a clear message, and players download the launcher again from the webs
 ### The install scripts' verifier
 
 The server install scripts (`packaging/server/install.sh` and `install.ps1`) check a release with
-`sunrise-verify`, the same `verify` the launcher runs, built as one binary per platform with the keys from
+`sunset-verify`, the same `verify` the launcher runs, built as one binary per platform with the keys from
 `release-keys.txt` built in (on Linux a static musl binary, on Windows one with the C runtime linked in statically;
 the macOS build links the system's libraries). It is published as its own release, `verifier@X.Y.Z` (a prerelease, never "latest"),
 by `.github/workflows/verifier.yml`, with SHA256SUMS and a build-provenance attestation. The binaries are not
@@ -492,22 +492,22 @@ open `release-blocker`. The reviewers' `/nightly` and the 20:17 UTC build still 
 To stop the next Nightlies while a problem is fixed, label an issue about it `release-blocker`. The way out is
 forward: revert the pull request (or `/nightly remove` a pick), label the revert `release-now`, and a fixed Nightly
 can go out once the daily and gate pass. Meanwhile a player can pick an earlier build on the launcher's
-Versions page (the last week's `nightly-<date>`, or a `vX.Y.Z`), and `sunrise-server update --version <tag>` does
+Versions page (the last week's `nightly-<date>`, or a `vX.Y.Z`), and `sunset-server update --version <tag>` does
 the same for a server.
 
 ## Rolling mod tool
 
-`mod-tool.yml` keeps one release, the pre-release `mod-tool` (never "latest"), holding the newest `cargo-sunrise-mod`
+`mod-tool.yml` keeps one release, the pre-release `mod-tool` (never "latest"), holding the newest `cargo-sunset-mod`
 built from main: `tool-<target>.tar.xz` for each host (the archives an SDK holds, made by `tools/prebuilt_game.py tool`),
 `tool.json` (the commit, its date, the `native-*` contract number), `SHA256SUMS` and `SHA256SUMS.sig`. The sums are signed
 with the release key for the tag `mod-tool` (message `horizon release mod-tool\n` and the sums), so `tool.json`'s commit is
-signed too; `sunrise-release-sign verify --tag mod-tool` checks it, and `signed_digest` refuses the tag as a game release.
+signed too; `sunset-release-sign verify --tag mod-tool` checks it, and `signed_digest` refuses the tag as a game release.
 Why it exists: the tool shipped only inside each `sdk-<commit>`, so a tool fix reached modders with the next Nightly.
 
 - When: after dyna-checks finishes a main push (so the gate's result exists when it is read) and by dispatch, never on
   a pull request. `decide` builds only when a file of the tool changed
   since the commit `mod-tool` holds (`tools/ci/mod_tool.py crates` lists the folders: the workspace crates
-  `cargo-sunrise-mod` depends on, from `cargo metadata`, plus the lock, the compiler pin and the files that build and sign
+  `cargo-sunset-mod` depends on, from `cargo metadata`, plus the lock, the compiler pin and the files that build and sign
   it) and dyna-checks' gate is green on the commit, as for a Dev build. It refuses a commit not on main and one that does
   not contain what `mod-tool` holds, so an older commit never replaces a newer tool.
 - Who signs: the `sign` job alone, in the `release` environment, on main with publishing on; it checks out only
@@ -522,13 +522,13 @@ Why it exists: the tool shipped only inside each `sdk-<commit>`, so a tool fix r
   tool to take when.
 - Not done: immutable per-commit tags (`mod-tool-<commit>`, each signed for its own tag) beside the moving one. Until
   then an old `mod-tool` set that was once signed still verifies if it were served again; `tool.json`'s commit and date
-  and `cargo sunrise-mod --version` show which tool a user has.
+  and `cargo sunset-mod --version` show which tool a user has.
 
 ## Release branches
 
 Three long-lived per-version branches carry each exact Minecraft version `<target>` they target (e.g. `26.3`,
 `26.4`, `26.4.1`; no branch per release). `<target>` is derived from `VERSION_ID` in
-`crates/sunrise-core/src/version.rs` (canonical 2- or 3-part Minecraft version) and asserted fail-closed against
+`crates/sunset-core/src/version.rs` (canonical 2- or 3-part Minecraft version) and asserted fail-closed against
 `<channel>/<target>` branch names (`branch_mc == VERSION_ID`).
 
 **Fail-closed cutover gate.** Before publishing any public game or SDK release for `<target>`, the corresponding
@@ -544,17 +544,17 @@ ships.
 | --- | --- | --- |
 | `main` | merges, as before | Dev builds, `sdk-<sha>`, and daily runs for the current line (no fallback Nightly when `nightly/<target>` is absent) |
 | `dev/<target>` | branch commits / PRs for `<target>` with `branch_mc == VERSION_ID` | Dev builds (`dev-<target>-YYYY-MM-DD-<short>`, legacy `dev-YYYY-MM-DD-<short>` on `26.3`) and `sdk-<sha>` |
-| `nightly/<target>` | fast-forwarded by the [daily run](#daily-run) to each fully green commit matching `<target>` (job `nightly-branch`, the `sunrise-sunny` App's token); only ever forward | the Nightly: its head, under `nightly-<target>` (legacy `nightly` on `26.3` until `VERSIONED_26_3_TAGS`) |
+| `nightly/<target>` | fast-forwarded by the [daily run](#daily-run) to each fully green commit matching `<target>` (job `nightly-branch`, the `sunset-sunny` App's token); only ever forward | the Nightly: its head, under `nightly-<target>` (legacy `nightly` on `26.3` until `VERSIONED_26_3_TAGS`) |
 | `release/<target>` | cut by an owner from a green daily's commit; later commits by pull request (a fix, or a Nightly merged in) | `<target>-<semver>`, by hand, and the `sdk-<sha>` of its own daily runs |
 
 **The release branch is the trust boundary.** GitHub runs `nightly-build.yml` from the ref it is dispatched on, so a
 stable release's workflow, its checks (`tools/ci/nightly.py`, `tools/release_train.py`) and its signing script
 (`tools/ci/sign_release.sh`) are `release/<target>`'s own. No step can make them independent of that branch: a commit
 that could change them could change the workflow too. Its stable checks stay independent of the *candidate's built
-code* (the published parent's own `sunrise-stage` judges the mod API, and signatures are checked with OpenSSL against
+code* (the published parent's own `sunset-stage` judges the mod API, and signatures are checked with OpenSSL against
 main's `release-keys.txt`), but the scripts themselves are only as trustworthy as the branch. So each
 `release/<target>` (e.g. `release/26.3`), and every `dev/<target>` and `nightly/<target>`, must have a ruleset
-before any stable release after 0.1.0 (and before enabling `<target>` publishing), set by Sunrise's owners:
+before any stable release after 0.1.0 (and before enabling `<target>` publishing), set by Sunset's owners:
 
 - a pull request for every change;
 - one approving review from someone other than the last pusher, with stale approvals dismissed on a new push;
@@ -621,14 +621,14 @@ The release reader runs from the workflow's own ref. Updating it on `main` does 
 
 The stable workflow compares each release with its parent, the newest published (not draft, not pre-release) stable
 release before it (`nightly.stable_parent`); the parent's tag must name the commit its own signed
-`sunrise-release.json` names, and a `<target>-*` tag (e.g. `26.3-*`) above it with no published release stops every stable release.
+`sunset-release.json` names, and a `<target>-*` tag (e.g. `26.3-*`) above it with no published release stops every stable release.
 The version must follow the parent: the first release is `0.1.0`, a patch keeps the major and minor, a minor is
-`X.N.0` and a major `N.0.0`. Within the same Minecraft version and Sunrise major version (e.g. `26.3-0.x` is one line),
-the parent's own `sunrise-stage` judges the mod API, never the candidate's: built from the parent's tree alone (its
+`X.N.0` and a major `N.0.0`. Within the same Minecraft version and Sunset major version (e.g. `26.3-0.x` is one line),
+the parent's own `sunset-stage` judges the mod API, never the candidate's: built from the parent's tree alone (its
 own folder and target, no inherited compiler wrapper or job token), it exports both trees, its export of the parent
 must equal the parent's signed `surface.json`, and it diffs the two exports. A tree it cannot read is refused. The
 candidate's signed `surface.json`, which modders build against, is written by the candidate's own exporter, so the
-parent's tool reads it as the SDK's readers do (`sunrise-stage surface-read`, which also refuses a stored hash its
+parent's tool reads it as the SDK's readers do (`sunset-stage surface-read`, which also refuses a stored hash its
 contract doesn't give, or a document hash that is not the one its records give) and diffs it against its own export
 of the candidate's tree: that diff, too, must be
 identical for a patch and at most additive for a minor. A minor's exporter may add records, fields and collections
@@ -650,9 +650,9 @@ alone can ship in a patch.
 mod's manifest and declarations that loaded in one release of a line load the same in every later patch and minor.
 What shows a change:
 
-- `crates/sunrise-mod-package/tests/content-corpus/` holds manifests and declarations, one mod per entry, as a
+- `crates/sunset-mod-package/tests/content-corpus/` holds manifests and declarations, one mod per entry, as a
   folder or a packed `.smod`, including ones that must be refused.
-  `crates/sunrise-mod-package/tests/content-golden/<entry>.txt` holds what the readers make of each: the loaded
+  `crates/sunset-mod-package/tests/content-golden/<entry>.txt` holds what the readers make of each: the loaded
   manifest, the icon's bytes and the content, or the refusal text.
 - The `content_golden` test (in `verify`) re-reads the corpus and fails when a dump differs from its committed golden.
   `content_golden_is_deterministic` reads each entry twice and requires the same bytes.
@@ -661,8 +661,8 @@ What shows a change:
   Serde construct the probe can't see into, each with the entries that cover it, and audits the files that define
   the declaration types other crates own.
 
-Both tests also run in the daily run (`tools/ci/ignored-tests/daily-sunrise-mod-package-content.txt`), so the green
-daily a stable release needs on its exact commit includes them. `sunrise-mod-package` turns on `serde_json`'s
+Both tests also run in the daily run (`tools/ci/ignored-tests/daily-sunset-mod-package-content.txt`), so the green
+daily a stable release needs on its exact commit includes them. `sunset-mod-package` turns on `serde_json`'s
 `float_roundtrip` itself, so the tests read numbers as every build of the game and the tools does.
 
 The rule on `release/<target>`, enforced by review: every pull request needs an ok from umceko's side at its exact head.
@@ -670,7 +670,7 @@ Within a line, entries and golden files are only added: an inherited entry keeps
 never changes. A parity fix that would change what an existing declaration loads as, or whether it loads, waits
 for the next line. The release workflow does not compare content declarations and refuses nothing on their account.
 
-Known limits: the corpus covers what `sunrise-mod-package` reads (the manifest and the typed declarations: blocks,
+Known limits: the corpus covers what `sunset-mod-package` reads (the manifest and the typed declarations: blocks,
 items, effects, creative tabs, fluids, fluid interactions, entity types, menus). What the game reads from a content
 mod's other `data/` and `assets/` files (biome and structure modifiers, load conditions, global loot modifiers, data
 maps, ingredient types, worldgen extensions, particles, connected textures) has no entries yet. The golden text is
@@ -681,8 +681,8 @@ Within a line, the candidate must descend from its previous stable tag and may n
 `main`'s first-parent history that are absent from that tag. Backport fixes by cherry-pick; merging a backport PR
 or merging the release branch back into main is fine. Bringing in new mainline history starts a new major.
 The workflow runs from the dispatch ref, so backport the check to the release branch before cutting a patch or
-minor there. The judge is the parent release's own `sunrise-stage`, built from its tag, so a line's first release
-must already ship `sunrise-stage surface-read`: a backport after that tag can't change the parent's binary, and
+minor there. The judge is the parent release's own `sunset-stage`, built from its tag, so a line's first release
+must already ship `sunset-stage surface-read`: a backport after that tag can't change the parent's binary, and
 every later patch or minor of the line is refused without it.
 
 The check runs in `pick`, before anything is built or signed (a dry run only warns), and again before tag
@@ -725,9 +725,9 @@ the pick, before it pushes a build branch; a dry run goes on without `sdk.json`.
 `build-data.tar.xz` and the `runtime`, `api` and `engine` slices of the four packages (Linux client, Linux server,
 Windows GNU and macOS ARM64); its `sdk.json` must match those sums and name that build and this package format. The
 Nightly carries that `sdk.json` in its own signed sums. Every Nightly and Dev build also carries
-`sunrise-release.json` in them, the facts a launcher reads before it runs anything in the build
+`sunset-release.json` in them, the facts a launcher reads before it runs anything in the build
 ([api/release-file.md](api/release-file.md)). The SDK signature's message names `sdk-<sha>`, so it never
-passes for a game release, nor a game release's for an SDK (`sunrise-release-sign`: `signed_digest`, `sdk_digest`).
+passes for a game release, nor a game release's for an SDK (`sunset-release-sign`: `signed_digest`, `sdk_digest`).
 One publish step ([sdk-publish.yml](../.github/workflows/sdk-publish.yml)), called by the daily run (`sdk-publish`
 in [daily.yml](../.github/workflows/daily.yml)), by a [Dev build](#dev) and by the [SDK workflow](../.github/workflows/prebuilt-game.yml)'s
 hand dispatch, publishes those exact-SHA releases without pruning; it signs through the `release` environment on
@@ -748,7 +748,7 @@ availability, not a promise to retain compiled SDKs forever.
 Once SDKs publish as `sdk-<sha>` releases, each asset's `kind` is listed in the release's signed `sdk.json`.
 Pruning deletes only assets whose `kind` is `runtime`, `api` or `engine`, never the release, its small files or
 its signature. An evicted build keeps `sdk.json`, `surface.json`, `build-data.tar.xz`, `api-source.tar.xz`,
-`SHA256SUMS` and `SHA256SUMS.sig`, so `cargo sunrise-mod sdk diff` and the fit test keep working for it; only
+`SHA256SUMS` and `SHA256SUMS.sig`, so `cargo sunset-mod sdk diff` and the fit test keep working for it; only
 building against it needs the compiled assets back.
 
 ### Keep set and bound
@@ -863,20 +863,20 @@ No SDK compilation is needed to evaluate this design.
 The launcher lives in [sunrise-org/sunrise-launcher](https://github.com/sunrise-org/sunrise-launcher) and is built, tested and released there. This repository
 no longer builds it: `.github/workflows/launcher-bridge.yml` takes a launcher release from that repository, signs its
 checksums here with the game's release key (`tools/ci/sign_release.sh`; `tools/ci/verify_launcher_release.sh` checks
-the result against `crates/sunrise-release-sign/release-keys.txt`) and publishes it there and here as `launcher@X.Y.Z`, so
+the result against `crates/sunset-release-sign/release-keys.txt`) and publishes it there and here as `launcher@X.Y.Z`, so
 launchers installed from here update to it. Making a launcher release GitHub's latest here would break servers: every
-`sunrise-server` already installed, `install.sh` and `install.ps1` ask for `releases/latest` and expect the game's
+`sunset-server` already installed, `install.sh` and `install.ps1` ask for `releases/latest` and expect the game's
 archives there, so the game release stays the latest.
 
 The game's release notes still send people to the launcher (#1647): they open with a "Want to play? Download the
-Sunrise launcher" block (`PLAYERS` in `tools/release_train.py`: raw HTML, which GitHub shows and launchers' notes skip;
+Sunset launcher" block (`PLAYERS` in `tools/release_train.py`: raw HTML, which GitHub shows and launchers' notes skip;
 the site's Releases page leaves it out too), which `PLAYERS_FOOTER` repeats above the disclaimer at the end, and the
 game archives carry labels ("Game files the launcher installs: Linux (…)") that GitHub shows in place of the file
 names. Everything that downloads matches the asset's name, which is unchanged.
 
 ## Nightly channel
 
-On Sunrise, a Nightly builds only the head of `nightly/<target>`, with daily run evidence, matching `VERSION_ID`
+On Sunset, a Nightly builds only the head of `nightly/<target>`, with daily run evidence, matching `VERSION_ID`
 (`branch_mc == VERSION_ID`), and a green `dyna-checks` push gate on that exact commit. The protected `nightly/<target>`
 branch must exist on `origin` before publishing (fail-closed cutover gate; there is no fallback to `main` or
 `daily-green`). For `<target> != 26.3`, Nightly uses `nightly-<target>` and `nightly-<target>-YYYY-MM-DD` tags
@@ -891,7 +891,7 @@ still holds, and an exception never changes the rule (owner, 2026-11-17). Publis
 published SDK is not published. Linux, Windows x64 and Apple-chip macOS are all required: a build missing any of
 them is neither signed nor published.
 
-The upstream Nightly selection machinery below describes Sunrise's picked-PR channel, not Sunrise's selection.
+The upstream Nightly selection machinery below describes Sunset's picked-PR channel, not Sunset's selection.
 
 `.github/workflows/nightly-build.yml` builds and publishes the Nightly, the only build players get since
 2026-10-28: when the batch train decides ([Game releases](#game-releases), with the commit as `base`), once a night
@@ -905,7 +905,7 @@ CODEOWNERS-guarded files alone, the sets and builds stay capped, `paused` stops 
 sticks, and the build runs without secrets. Each pull request is built at the head it was picked at; a push after
 the pick waits until someone picks it again (`/nightly add`).
 
-Every Nightly ships its exact source. Its notes name the commit; `sunrise-source.tar.gz` on the release is that
+Every Nightly ships its exact source. Its notes name the commit; `sunset-source.tar.gz` on the release is that
 commit's `git archive`, signed with the builds in `SHA256SUMS`; and `nightly.py keep-source` tags the commit
 `nightly-source/<date>-<short>`. That tag is never pruned, unlike the `nightly-<date>` release and the
 `nightly/build-*` branch (7 days each), because native mods pin a Nightly's commit and the launcher downloads that
@@ -993,7 +993,7 @@ comment on any issue or pull request (`.github/workflows/nightly-command.yml`, `
   issues and the thanks. `exporters` prepares the shared Java exporter classes once and checks they are
   deterministic (`exporters.yml`).
   After that, `build` runs the launcher platform builds and Linux smoke test. They use the version `nightly-<date>` and
-  `SUNRISE_NIGHTLY="<date> <short sha>"` built in, macOS signed ad hoc. `sign` signs SHA256SUMS for the channel
+  `SUNSET_NIGHTLY="<date> <short sha>"` built in, macOS signed ad hoc. `sign` signs SHA256SUMS for the channel
   (the message says `horizon release nightly`, so a nightly's signature never passes for a release's). `publish`
   checks the signature, the smoke test and that no `release-blocker` is open (as a release; a dry run only warns, so
   `/nightly dry-run <pr>` still tries a blocker's fix), renames the
@@ -1009,8 +1009,8 @@ comment on any issue or pull request (`.github/workflows/nightly-command.yml`, `
   never the archives, and build nothing from the checkout. Nothing a nightly's build leaves reaches a
   release either: `game-build.yml`'s `trusted` input is true only for `release.yml`. An untrusted build's legs
   run on fresh Blacksmith (or GitHub) machines, and its Rust cache has its own key and is never saved. A trusted build doesn't use the machine's
-  shared sccache, which pull requests' jobs write (`SUNRISE_NO_SCCACHE`, `tools/ci/runner-env.sh`).
-- **Players.** Every launcher, and `sunrise-server update` on a Nightly server, install the `nightly` pre-release
+  shared sccache, which pull requests' jobs write (`SUNSET_NO_SCCACHE`, `tools/ci/runner-env.sh`).
+- **Players.** Every launcher, and `sunset-server update` on a Nightly server, install the `nightly` pre-release
   ([The Nightly and stable releases](#the-nightly-and-stable-releases)); a stable server updates within its line. It
   is never GitHub's latest: the last `vX.Y.Z` stays that, for launchers,
   servers and `install.sh` from before the switch.
@@ -1027,7 +1027,7 @@ Releases ship often, so nothing they leave behind may grow without bound.
 
 - **Artifacts:** daily parity verdicts keep 7 days; their raw logs stay on the runner. A release's assets live on the release itself.
 - **Mac runners:** `tools/ci/runner-gc.sh` runs every 30 minutes from launchd (`StartInterval` 1800) on the Mac mini, as a copy taken from main
-  (`~/.actions-runners/runner-gc.sh`, plist `dev.sunrise.runner-gc`), never from a pull request's checkout. It skips a
+  (`~/.actions-runners/runner-gc.sh`, plist `dev.sunset.runner-gc`), never from a pull request's checkout. It skips a
   runner in a job, removes a checkout's cargo build folders past 12 GB (`MAX_TARGET_GB`) and harness work folders
   under `.local/` untouched for 3 days (`STALE_DAYS`), and keeps the 2 newest shared preparations (`KEEP_PREPARED`)
   while no runner works. It also stops harness JVMs (vanilla servers, oracles) left orphaned for 3 hours

@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "کنترل‌های ماوس توییک",
+  "sunset_inventory.category.sorting": "دکمه های مرتب سازی",
+  "sunset_inventory.setting.mouse_tweaks": "کنترل‌های ماوس توییک",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "با کشیدن سمت راست یک مورد در هر شکاف قرار می‌گیرد، با کشیدن چپ آیتم نگه‌داشته شده را جمع‌آوری می‌کند، Shift + کشیدن چپ هر شکاف را حرکت می‌دهد.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "چرخ اسکرول آیتم ها را جابجا می کند",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Down یک مورد از شکاف را به طرف دیگر می فرستد، بالا یکی را برمی گرداند.",
+  "sunset_inventory.setting.sort": "دکمه های مرتب سازی",
+  "sunset_inventory.setting.sort.tooltip": "موجودی، سینه‌ها، بشکه‌ها، صندوق‌های انتهایی و جعبه‌های شالکر را به ترتیب برگه خلاقانه مرتب می‌کند و پشته‌ها را ادغام می‌کند.",
+  "sunset_inventory.setting.sort_key": "کلید مرتب سازی",
+  "sunset_inventory.setting.sort_key.tooltip": "قسمت زیر مکان نما را مرتب می کند. کلیک کنید، سپس یک کلید را فشار دهید؛ فرار آن را باز می کند."
+}

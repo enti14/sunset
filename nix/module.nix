@@ -1,8 +1,8 @@
-# services.sunrise-server: a Sunrise server on NixOS (docs/nix.md).
+# services.sunset-server: a Sunset server on NixOS (docs/nix.md).
 #
-# Sunrise ships none of Mojang's files, and neither does this module: the game files come from
-# sunrise-prepare run on your own copy of Minecraft 26.3 and the 26.3 server jar you downloaded yourself.
-# Either point `resources` at a folder you prepared elsewhere, or let `prepare` run sunrise-prepare here
+# Sunset ships none of Mojang's files, and neither does this module: the game files come from
+# sunset-prepare run on your own copy of Minecraft 26.3 and the 26.3 server jar you downloaded yourself.
+# Either point `resources` at a folder you prepared elsewhere, or let `prepare` run sunset-prepare here
 # on files you put on this machine. Nothing here downloads Minecraft; the prepare step even runs without
 # network access.
 { self }:
@@ -13,7 +13,7 @@
   ...
 }:
 let
-  cfg = config.services.sunrise-server;
+  cfg = config.services.sunset-server;
   system = pkgs.stdenv.hostPlatform.system;
   inherit (lib)
     mkOption
@@ -27,7 +27,7 @@ let
   # Absolute paths kept as strings: a Nix path would copy the game files into the world-readable store.
   absolute = types.strMatching "/.*";
 
-  defaultDataDir = "/var/lib/sunrise-server";
+  defaultDataDir = "/var/lib/sunset-server";
   preparedDir = "${cfg.dataDir}/game-files";
   resources = if cfg.resources != null then cfg.resources else preparedDir;
 
@@ -66,7 +66,7 @@ let
 
   # As the service's user, before every start: the first start writes server.toml (`init`), every start
   # sets what this module manages in it (`config set`: checked first, comments kept).
-  configure = pkgs.writeShellScript "sunrise-server-configure" ''
+  configure = pkgs.writeShellScript "sunset-server-configure" ''
     set -eu
     if [ ! -f ${escapeShellArg cfg.dataDir}/server.toml ]; then
       ${server} --dir ${escapeShellArg cfg.dataDir} init ${escapeShellArgs initArgs}
@@ -88,12 +88,12 @@ let
     cfg.prepare.minecraftDir
   ]
   ++ cfg.prepare.extraArgs;
-  prepare = pkgs.writeShellScript "sunrise-server-prepare" ''
+  prepare = pkgs.writeShellScript "sunset-server-prepare" ''
     set -eu
     key=${escapeShellArg prepareKey}
-    if [ -f ${escapeShellArg preparedDir}/sunrise-resources.json ] \
+    if [ -f ${escapeShellArg preparedDir}/sunset-resources.json ] \
       && [ "$(cat ${escapeShellArg prepareStamp} 2>/dev/null)" = "$key" ]; then
-      echo "Game files already prepared by this sunrise-prepare from this jar"
+      echo "Game files already prepared by this sunset-prepare from this jar"
       exit 0
     fi
     rm -f ${escapeShellArg prepareStamp}
@@ -133,14 +133,14 @@ let
   };
 in
 {
-  options.services.sunrise-server = {
-    enable = mkEnableOption "a Sunrise server (Minecraft: Java Edition 26.3, rewritten in Rust)";
+  options.services.sunset-server = {
+    enable = mkEnableOption "a Sunset server (Minecraft: Java Edition 26.3, rewritten in Rust)";
 
     package = mkOption {
       type = types.package;
-      default = self.packages.${system}.sunrise-server;
-      defaultText = lib.literalExpression "sunrise.packages.\${system}.sunrise-server";
-      description = "The sunrise-server package; its engine (sunrise-engine) sits beside it.";
+      default = self.packages.${system}.sunset-server;
+      defaultText = lib.literalExpression "sunset.packages.\${system}.sunset-server";
+      description = "The sunset-server package; its engine (sunset-engine) sits beside it.";
     };
 
     eula = mkOption {
@@ -160,13 +160,13 @@ in
 
     user = mkOption {
       type = types.str;
-      default = "sunrise-server";
+      default = "sunset-server";
       description = "The user the server runs as; created when left at the default.";
     };
 
     group = mkOption {
       type = types.str;
-      default = "sunrise-server";
+      default = "sunset-server";
       description = "The group the server runs as; created when left at the default.";
     };
 
@@ -185,9 +185,9 @@ in
     resources = mkOption {
       type = types.nullOr absolute;
       default = null;
-      example = "/srv/sunrise/26.3";
+      example = "/srv/sunset/26.3";
       description = ''
-        A folder of game files you prepared yourself (`sunrise-prepare --prepare`, or the launcher; the
+        A folder of game files you prepared yourself (`sunset-prepare --prepare`, or the launcher; the
         `26.3` folder it writes). Read only. Null: the files `prepare` writes to `dataDir/game-files`.
         Give it as a string: a Nix path would copy Mojang's files into the world-readable store.
       '';
@@ -195,32 +195,32 @@ in
 
     prepare = {
       enable = mkEnableOption ''
-        running sunrise-prepare on this machine, before the server starts, from your own Minecraft 26.3
-        files. It runs once per sunrise-prepare package and jar, without network access'';
+        running sunset-prepare on this machine, before the server starts, from your own Minecraft 26.3
+        files. It runs once per sunset-prepare package and jar, without network access'';
 
       package = mkOption {
         type = types.package;
-        default = self.packages.${system}.sunrise-prepare;
-        defaultText = lib.literalExpression "sunrise.packages.\${system}.sunrise-prepare";
-        description = "The sunrise-prepare package, with the JDK its exporters compile with.";
+        default = self.packages.${system}.sunset-prepare;
+        defaultText = lib.literalExpression "sunset.packages.\${system}.sunset-prepare";
+        description = "The sunset-prepare package, with the JDK its exporters compile with.";
       };
 
       serverJar = mkOption {
         type = absolute;
-        example = "/srv/sunrise/server.jar";
+        example = "/srv/sunset/server.jar";
         description = ''
           The 26.3 `server.jar` you downloaded yourself (`downloads.server.url` in your launcher's
-          `versions/26.3/26.3.json`). Its hash is checked against the one Sunrise pins.
+          `versions/26.3/26.3.json`). Its hash is checked against the one Sunset pins.
         '';
       };
 
       minecraftDir = mkOption {
         type = types.nullOr absolute;
         default = null;
-        example = "/srv/sunrise/minecraft";
+        example = "/srv/sunset/minecraft";
         description = ''
           A copy of the official launcher's game folder with 26.3 played once (`versions/26.3`,
-          `libraries`, `assets`): the client side sunrise-prepare also reads. Must be readable by `user`.
+          `libraries`, `assets`): the client side sunset-prepare also reads. Must be readable by `user`.
         '';
       };
 
@@ -229,9 +229,9 @@ in
         default = [ ];
         example = [
           "--client-jar"
-          "/srv/sunrise/client.jar"
+          "/srv/sunset/client.jar"
         ];
-        description = "More sunrise-prepare arguments (`sunrise-prepare --help`).";
+        description = "More sunset-prepare arguments (`sunset-prepare --help`).";
       };
     };
 
@@ -286,7 +286,7 @@ in
         "properties.spawn-protection" = 0;
       };
       description = ''
-        server.toml settings set before every start with `sunrise-server config set` (section.key, as in
+        server.toml settings set before every start with `sunset-server config set` (section.key, as in
         docs/hosting.md), which checks them first and keeps the rest of the file, comments included.
         Settings not named here stay yours to edit. `server.port` and `engine.resources` come from
         `port` and `resources`.
@@ -297,7 +297,7 @@ in
       type = types.attrsOf types.str;
       default = { };
       example = {
-        SUNRISE_SPIKES = "100";
+        SUNSET_SPIKES = "100";
       };
       description = "More environment variables for the server.";
     };
@@ -307,59 +307,59 @@ in
     assertions = [
       {
         assertion = cfg.eula;
-        message = "services.sunrise-server.eula: agree to the Minecraft EULA (https://aka.ms/MinecraftEULA) to run a server.";
+        message = "services.sunset-server.eula: agree to the Minecraft EULA (https://aka.ms/MinecraftEULA) to run a server.";
       }
       {
         assertion = cfg.resources != null || cfg.prepare.enable;
-        message = "services.sunrise-server: set `resources` to game files you prepared, or enable `prepare`.";
+        message = "services.sunset-server: set `resources` to game files you prepared, or enable `prepare`.";
       }
       {
         assertion = !(cfg.resources != null && cfg.prepare.enable);
-        message = "services.sunrise-server: `resources` and `prepare` both give the game files: use one.";
+        message = "services.sunset-server: `resources` and `prepare` both give the game files: use one.";
       }
     ];
 
-    users.users = mkIf (cfg.user == "sunrise-server") {
-      sunrise-server = {
+    users.users = mkIf (cfg.user == "sunset-server") {
+      sunset-server = {
         isSystemUser = true;
         inherit (cfg) group;
         home = cfg.dataDir;
-        description = "Sunrise server";
+        description = "Sunset server";
       };
     };
-    users.groups = mkIf (cfg.group == "sunrise-server") { sunrise-server = { }; };
+    users.groups = mkIf (cfg.group == "sunset-server") { sunset-server = { }; };
 
     networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [ cfg.port ];
 
-    # `sunrise-server --dir DIR status|cmd|logs|backup ...` for the administrator (as `user`).
+    # `sunset-server --dir DIR status|cmd|logs|backup ...` for the administrator (as `user`).
     environment.systemPackages = [ cfg.package ];
 
     systemd = {
-      tmpfiles.settings.sunrise-server = mkIf (cfg.dataDir != defaultDataDir) {
+      tmpfiles.settings.sunset-server = mkIf (cfg.dataDir != defaultDataDir) {
         ${cfg.dataDir}.d = {
           inherit (cfg) user group;
           mode = "0700";
         };
       };
 
-      services.sunrise-server-prepare = mkIf cfg.prepare.enable {
-        description = "Prepare Sunrise's game files from your own Minecraft 26.3";
-        before = [ "sunrise-server.service" ];
-        requiredBy = [ "sunrise-server.service" ];
+      services.sunset-server-prepare = mkIf cfg.prepare.enable {
+        description = "Prepare Sunset's game files from your own Minecraft 26.3";
+        before = [ "sunset-server.service" ];
+        requiredBy = [ "sunset-server.service" ];
         unitConfig.RequiresMountsFor = [
           cfg.dataDir
         ]
         ++ lib.optional (cfg.prepare.minecraftDir != null) cfg.prepare.minecraftDir;
         environment = {
           HOME = cfg.dataDir;
-          SUNRISE_PREPARE_ROOT = "${cfg.dataDir}/.prepare";
+          SUNSET_PREPARE_ROOT = "${cfg.dataDir}/.prepare";
         };
         serviceConfig = hardening // {
           Type = "oneshot";
           RemainAfterExit = true;
           User = cfg.user;
           Group = cfg.group;
-          StateDirectory = mkIf (cfg.dataDir == defaultDataDir) "sunrise-server";
+          StateDirectory = mkIf (cfg.dataDir == defaultDataDir) "sunset-server";
           StateDirectoryMode = "0700";
           WorkingDirectory = cfg.dataDir;
           ExecStart = prepare;
@@ -373,8 +373,8 @@ in
         };
       };
 
-      services.sunrise-server = {
-        description = "Sunrise server (Minecraft: Java Edition 26.3)";
+      services.sunset-server = {
+        description = "Sunset server (Minecraft: Java Edition 26.3)";
         wantedBy = [ "multi-user.target" ];
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
@@ -385,20 +385,20 @@ in
         environment = {
           HOME = cfg.dataDir;
           # Nix decides the release: no "a newer release is out" in the log, and no audio device.
-          SUNRISE_NO_UPDATE_CHECK = "1";
-          SUNRISE_NO_AUDIO = "1";
+          SUNSET_NO_UPDATE_CHECK = "1";
+          SUNSET_NO_AUDIO = "1";
         }
         // cfg.environment;
         serviceConfig = hardening // {
           Type = "simple";
           User = cfg.user;
           Group = cfg.group;
-          StateDirectory = mkIf (cfg.dataDir == defaultDataDir) "sunrise-server";
+          StateDirectory = mkIf (cfg.dataDir == defaultDataDir) "sunset-server";
           StateDirectoryMode = "0700";
           WorkingDirectory = cfg.dataDir;
           ExecStartPre = configure;
           ExecStart = "${server} --dir ${escapeShellArg cfg.dataDir} run";
-          # SIGTERM makes sunrise-server save the world and stop the game; give it the time.
+          # SIGTERM makes sunset-server save the world and stop the game; give it the time.
           KillSignal = "SIGTERM";
           KillMode = "mixed";
           TimeoutStopSec = "180s";

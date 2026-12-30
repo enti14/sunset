@@ -2,7 +2,7 @@
 """A player through a Nether portal on a dedicated server, standing still in the exit portal, against vanilla's,
 seen by a vanilla client.
 
-A vanilla dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and Sunset's (`sunset-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, with Alice an operator in survival. LocatorBarClient (a player made of vanilla's protocol
 code) builds a Nether portal in the Overworld and its partner in a cleared, force-loaded room of the Nether, then
 `tp`s Alice into the Overworld one and leaves her there. After the portal's wait (`playersNetherPortalDefaultDelay`)
@@ -62,7 +62,7 @@ KEPT = ('teleport', 'respawn', 'error')
 
 def shown(lines):
     """Alice's level changes and teleports from the `tp` into the portal on, and the replies to her reads. The
-    advancement chat of the trip is left out: Sunrise sends it before the arrival's teleport (#4152)."""
+    advancement chat of the trip is left out: Sunset sends it before the arrival's teleport (#4152)."""
     steps = {f'step={step}' for step, _ in SCRIPT if step != 'setup'}
     return [line for line in lines if len(parts := line.split(' ', 3)) >= 3 and parts[1] in steps
             and (parts[2] in KEPT or parts[2] == 'chat' and parts[1] == 'step=read')]

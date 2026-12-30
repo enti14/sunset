@@ -4,13 +4,13 @@
 # for every key set in RELEASE_SIGNING_KEY and RELEASE_SIGNING_KEY_NEXT (base64 PKCS#8, the `release`
 # environment's secrets). The job that runs this holds the private keys, so it runs nothing from the repository
 # but this file, which calls only the runner's sha256sum and OpenSSL; the publish job then checks the result
-# with sunrise-release-sign, as launchers do.
+# with sunset-release-sign, as launchers do.
 # EPHEMERAL=yes (dry runs) signs with a throwaway key instead and writes its public key to ephemeral.pub.
 # ALSO_FOR=<version> (Nightlies and Dev builds) signs the same SHA256SUMS a second time, for
 # "horizon release <ALSO_FOR>\n", into SHA256SUMS.v2.sig, with the same key(s): the build's own version
 # (nightly-<date>-<commit> on the nightly channel, dev-<date>-<commit> on the Dev channel), which current
 # launchers require, while SHA256SUMS.sig stays signed for the channel for launchers from before (docs/security.md).
-#   tools/ci/sign_release.sh v2026.10.19 dist/sunrise-linux-x86_64.tar.gz dist/sunrise-windows-x64.zip ...
+#   tools/ci/sign_release.sh v2026.10.19 dist/sunset-linux-x86_64.tar.gz dist/sunset-windows-x64.zip ...
 #   ALSO_FOR=nightly-2026-10-28-0c02067 tools/ci/sign_release.sh nightly dist/...
 #   ALSO_FOR=nightly-26.4-2026-12-20-0c02067 tools/ci/sign_release.sh nightly-26.4 dist/...
 #   ALSO_FOR=26.3-0.1.0 tools/ci/sign_release.sh 26.3-0.1.0 dist/...   # a stable release: both files for its tag
@@ -41,14 +41,14 @@ sdk_tag='^sdk-[0-9a-f]{40}$'
 non_game_tag="^(mod-tool|(launcher|verifier)@${semver}|v[0-9]+(\.[0-9]+)*(-[0-9A-Za-z.-]+)?)$"
 if [[ ! ( "$tag" =~ $stable || "$tag" =~ $channel_tag || "$tag" =~ $build_tag \
       || "$tag" =~ $sdk_tag || "$tag" =~ $non_game_tag ) ]]; then
-  echo "$tag: not a valid Sunrise release tag" >&2; exit 1
+  echo "$tag: not a valid Sunset release tag" >&2; exit 1
 fi
 tag_re=${tag//./\\.}
 if [[ -n "$also" && ! ( "$tag" =~ $channel_tag && "$also" =~ ^${tag_re}-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{7,40}$ ) \
       && ! ( "$tag" =~ $stable && "$also" == "$tag" ) ]]; then
   echo "ALSO_FOR=$also: not a $tag-<date>-<commit> build of the nightly or dev channel, nor a stable tag's own" >&2; exit 1
 fi
-# LAUNCHER_FOR=vX.Y.Z (launcher-bridge.yml, tag launcher@X.Y.Z) also signs SHA256SUMS for "sunrise-launcher release vX.Y.Z\n" into SHA256SUMS.launcher.sig.
+# LAUNCHER_FOR=vX.Y.Z (launcher-bridge.yml, tag launcher@X.Y.Z) also signs SHA256SUMS for "sunset-launcher release vX.Y.Z\n" into SHA256SUMS.launcher.sig.
 launcher_for=${LAUNCHER_FOR:-}
 if [[ -n "$launcher_for" && ( -n "$also" || ! "$launcher_for" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ || "$tag" != "launcher@${launcher_for#v}" ) ]]; then
   echo "LAUNCHER_FOR=$launcher_for: not the vX.Y.Z of a launcher@X.Y.Z tag ($tag), or set with ALSO_FOR" >&2; exit 1
@@ -59,7 +59,7 @@ if [[ -n "$also" ]]; then
   { printf 'horizon release %s\n' "$also"; cat "$dir/SHA256SUMS"; } > "$work/message.v2"
 fi
 if [[ -n "$launcher_for" ]]; then
-  { printf 'sunrise-launcher release %s\n' "$launcher_for"; cat "$dir/SHA256SUMS"; } > "$work/message.launcher"
+  { printf 'sunset-launcher release %s\n' "$launcher_for"; cat "$dir/SHA256SUMS"; } > "$work/message.launcher"
 fi
 rm -f "$dir/SHA256SUMS.sig" "$dir/SHA256SUMS.v2.sig" "$dir/SHA256SUMS.launcher.sig" "$dir/ephemeral.pub"
 

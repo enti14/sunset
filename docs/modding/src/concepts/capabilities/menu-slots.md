@@ -33,7 +33,7 @@ Attach a `MenuPart` to the registered menu type and filter its input slot with t
 
 ```rust,ignore
 struct PotInput;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::MenuPart for PotInput {
     fn menu_slot_rules(
         &self,
@@ -125,7 +125,7 @@ nothing put in it.
 
 ```rust,ignore
 struct PotPreview;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::MenuPart for PotPreview {
     fn menu_slot_rules(
         &self,
@@ -168,7 +168,7 @@ the gather alone, such as a locked slot the player may still click.
 
 ```rust,ignore
 struct LockedSlots;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::MenuPart for LockedSlots {
     fn menu_pick_all(&self, _: &dyn mod_api::Host, event: &mut mod_api::MenuPickAllEvent<'_>) {
         if event.container == mod_api::MenuContainer::Main && event.slot < 3 {
@@ -195,7 +195,7 @@ through `ItemPlace::MenuSlot` inside `subject.transaction(...)`.
 
 ```rust,ignore
 struct PotOutput;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::MenuPart for PotOutput {
     fn menu_slot_take(&self, event: &mut mod_api::MenuSlotTakeEvent<'_>) {
         // Slot 6 is the result: each item taken uses up one input from slot 0.
@@ -261,9 +261,9 @@ Nothing is asked when no part listens for the menu type.
 ## Reacting to slot changes
 
 `MenuPart::menu_slot_changed` lets a mod menu type's outputs follow its inputs, as vanilla processing menus do in
-`AbstractContainerMenu.slotsChanged`. Its contract is Sunrise's own design. Vanilla calls `slotsChanged` from the
+`AbstractContainerMenu.slotsChanged`. Its contract is Sunset's own design. Vanilla calls `slotsChanged` from the
 menu's own transient container on each `setItem`, one slot at a time, and a block entity's container never notifies
-an open menu. Sunrise reports batches instead, and reports block writes too:
+an open menu. Sunset reports batches instead, and reports block writes too:
 
 - **One call per batch.** A batch is the non-result slots of the menu's own container that differ between two points,
   in `event.changed` in ascending menu slot order (`MenuSlotChange { container, slot, before, after }`). Result,
@@ -290,7 +290,7 @@ write:
 use mod_api::{MenuContainer, MenuSlotWrite};
 
 struct Combiner;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::MenuPart for Combiner {
     fn menu_slot_changed(
         &self,
@@ -359,7 +359,7 @@ core block deep inside it can override that answer:
 
 ```rust,ignore
 struct ShellReach;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::MenuPart for ShellReach {
     fn menu_still_valid(
         &self,

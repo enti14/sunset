@@ -1,0 +1,68 @@
+{
+  "routes": {
+    "package": {
+      "program": [
+        "sunset-ctl",
+        "sunset-prepare",
+        "sunset-server",
+        "sunset-port-pack"
+      ],
+      "checkout": [
+        "exporters/manifest.json"
+      ]
+    },
+    "package-server": {
+      "program": [
+        "sunset-prepare",
+        "sunset-server"
+      ],
+      "checkout": [
+        "exporters/manifest.json"
+      ]
+    },
+    "api": {
+      "sdk": [
+        "runtime",
+        "api"
+      ]
+    },
+    "engine": {
+      "sdk": [
+        "runtime",
+        "api",
+        "engine"
+      ]
+    },
+    "tool": {
+      "sdk": [
+        "tool"
+      ]
+    }
+  },
+  "how": {
+    "sunset-ctl": "cargo build PROFILE -p sunset-client-lib --bin sunset-ctl",
+    "sunset-prepare": "cargo build PROFILE -p sunset-prepare",
+    "sunset-server": "cargo build PROFILE -p sunset-server",
+    "sunset-port-pack": "cargo build PROFILE -p sunset-port-pack",
+    "exporters/manifest.json": "sunset-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/",
+    "runtime": "the SDK release of the game's exact commit",
+    "api": "the SDK release of the game's exact commit",
+    "engine": "the SDK release of the game's exact commit",
+    "tool": "the SDK release of the game's exact commit"
+  },
+  "members": {
+    "runtime": [
+      "sunset-prebuilt.json",
+      "bin/@program:sunset-client",
+      "deps/@dylib:sunset_mod_host",
+      "deps/@dylib:mod_api",
+      "deps/@dylib:mod_vocab"
+    ],
+    "api": [
+      "native_mod_entry.rs.template",
+      "internals.json",
+      "loops.json",
+      "deps/@rmeta:mod_api"
+    ]
+  }
+}

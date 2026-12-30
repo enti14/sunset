@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Muisaanpassingen",
+  "sunset_inventory.category.sorting": "Sorteerknoppen",
+  "sunset_inventory.setting.mouse_tweaks": "Muisaanpassingen",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Met rechts slepen wordt er één per slot geplaatst, met links slepen wordt het vastgehouden item verzameld, Shift + links slepen verplaatst elk slot.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Scrollwiel verplaatst items",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Omlaag stuurt een item van de gleuf naar de andere kant, omhoog brengt er één terug.",
+  "sunset_inventory.setting.sort": "Sorteerknoppen",
+  "sunset_inventory.setting.sort.tooltip": "Sorteert de inventaris, kisten, vaten, enderkisten en shulkerdozen in creatieve tabvolgorde, waarbij stapels worden samengevoegd.",
+  "sunset_inventory.setting.sort_key": "Sorteer sleutel",
+  "sunset_inventory.setting.sort_key.tooltip": "Sorteert het gedeelte onder de cursor. Klik en druk vervolgens op een toets; Ontsnappen maakt het los."
+}

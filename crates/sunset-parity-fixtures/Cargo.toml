@@ -1,0 +1,35 @@
+[package]
+name = "sunset-parity-fixtures"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The parity harnesses' sunset-client fixtures, without the lib test (CI only)"
+publish = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+
+[[bin]]
+name = "sunset-parity-fixtures"
+path = "src/main.rs"
+required-features = ["fixtures"]
+test = false
+bench = false
+doc = false
+
+[lints]
+workspace = true
+
+[dependencies]
+mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api", features = ["engine-test-platform"], optional = true }
+sunset-client = { path = "../sunset-client", optional = true, default-features = false }
+sunset-client-gameplay = { path = "../sunset-client-gameplay", optional = true, default-features = false }
+sunset-gameplay = { path = "../sunset-gameplay", optional = true, default-features = false }
+sunset-gameplay-common = { path = "../sunset-gameplay-common", optional = true, default-features = false }
+
+[features]
+client = ["fixtures", "dep:sunset-client-gameplay", "dep:sunset-client", "sunset-client-gameplay/parity-fixtures", "sunset-client/parity-fixtures", "sunset-client/audio"]
+fixtures = ["dep:mod_platform", "dep:sunset-gameplay-common", "dep:sunset-gameplay", "sunset-gameplay-common/parity-fixtures", "sunset-gameplay/parity-fixtures"]

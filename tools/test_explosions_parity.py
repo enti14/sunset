@@ -124,7 +124,7 @@ def creeper_cloud():
                 '{id:"minecraft:poison",duration:200,amplifier:1b}]}'), *s.go(4)]
     cloud = f'@e[type=area_effect_cloud,{s.box()},limit=1]'
     ops += [cmd(f'/execute if entity @e[type=area_effect_cloud,{s.box()}]')]
-    # Not `potion_contents`: `/data get` on a live cloud leaves it out in Sunrise (a /data gap, not the blast's).
+    # Not `potion_contents`: `/data get` on a live cloud leaves it out in Sunset (a /data gap, not the blast's).
     ops += [cmd(f'/data get entity {cloud} {key}') for key in
             ('Radius', 'Duration', 'WaitTime', 'RadiusOnUse', 'RadiusPerTick', 'DurationOnUse')]
     return [('explosion creeper cloud', ops + s.leave())]
@@ -190,7 +190,7 @@ def groups():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, help='a built sunrise-client (default: build it)')
+    parser.add_argument('--binary', type=Path, help='a built sunset-client (default: build it)')
     parser.add_argument('--prepare', action='store_true', help='import the pinned vanilla jars first (tools/lab.py)')
     parser.add_argument('--reference-only', action='store_true', help='run the vanilla side only')
     parser.add_argument('--work-dir', type=Path)

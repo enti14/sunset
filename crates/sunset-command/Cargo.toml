@@ -1,0 +1,22 @@
+[package]
+name = "sunset-command"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Commands (Brigadier): the vanilla command tree, argument types, selectors, parsing, suggestions and the network form of the tree"
+
+[dependencies]
+sunset-game-data = { path = "../sunset-game-data" }
+sunset-core = { path = "../sunset-core" }
+mod_vocab = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab" }
+sunset-items = { path = "../sunset-items" }
+sunset-protocol = { path = "../sunset-protocol" }
+sunset-world = { path = "../sunset-world" }
+
+[features]
+# Sunset's own commands (/pregen; docs/forking.md): without it, set_sunset_commands turns none on.
+sunset-extras = []
+
+[lints]
+workspace = true

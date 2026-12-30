@@ -87,9 +87,9 @@ def concurrency_for(path, event, sha, number=None, ref="refs/heads/main", inputs
     return group, cancel
 
 
-# Starling's repository drops Sunrise's dyna-ci and daily workflows (it builds its own APK); the other tests still
+# Sunset's repository drops Sunset's dyna-ci and daily workflows (it builds its own APK); the other tests still
 # import this module's parser and helpers.
-@unittest.skipUnless(WORKFLOWS[0].exists(), "Sunrise's dyna-ci workflow is not in this repository")
+@unittest.skipUnless(WORKFLOWS[0].exists(), "Sunset's dyna-ci workflow is not in this repository")
 class ConcurrencyTests(unittest.TestCase):
     def test_a_newer_main_push_replaces_the_older_and_a_main_dispatch_finishes(self):
         for path in WORKFLOWS + [ROOT / ".github/workflows/modding-book.yml"]:

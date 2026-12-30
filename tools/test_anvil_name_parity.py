@@ -50,14 +50,14 @@ def main():
     classpath = os.pathsep.join(map(str, [jars['server'], *libraries]))
     inputs = build / 'names.txt'
     inputs.write_text(''.join(encode(n) + '\n' for n in names()))
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaAnvilNameOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaAnvilNameOracle.java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', classpath, '-d', str(classes), str(oracle)], check=True)
     subprocess.run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + classpath,
-                    'dev.sunriselab.parity.VanillaAnvilNameOracle', str(inputs), str(build / 'vanilla.txt')],
+                    'dev.sunsetlab.parity.VanillaAnvilNameOracle', str(inputs), str(build / 'vanilla.txt')],
                    check=True)
     with (build / 'rust.txt').open('w') as out:
-        subprocess.run(['cargo', 'run', '--quiet', '-p', 'sunrise-client-lib', '--example', 'client_probe', '--',
+        subprocess.run(['cargo', 'run', '--quiet', '-p', 'sunset-client-lib', '--example', 'client_probe', '--',
                         'anvil_name_fixture', str(inputs)], cwd=lab.ROOT, stdout=out, check=True)
     matched = base.compare(build / 'vanilla.txt', build / 'rust.txt')
     print(f'Anvil name parity passed: {matched} names and units give vanilla\'s filter and blank results')

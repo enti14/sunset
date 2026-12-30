@@ -4,8 +4,8 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-API = Path("crates/sunrise-mod-api/src/parts")
-BOOK = Path("crates/sunrise-client/src/recipe_book")
+API = Path("crates/sunset-mod-api/src/parts")
+BOOK = Path("crates/sunset-client/src/recipe_book")
 
 
 def rewrite(path: Path, *replacements: tuple[str, str]) -> str:

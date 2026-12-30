@@ -7,7 +7,7 @@ so two game clients get exactly the same input (tools/client_packet_parity.py).
   input_recording.py replay run.jsonl --display :42      # into that display's focused window
   input_recording.py show run.jsonl
 
-A recording is JSON lines. The first is the header ({"format": "sunrise-input-recording", "version": 1}); every
+A recording is JSON lines. The first is the header ({"format": "sunset-input-recording", "version": 1}); every
 other line is one event with `t`, seconds since the first marker:
   {"t": 0.0, "type": "marker", "route": "walk"}       # the replayer sends the chat command /wire-mark NN here
   {"t": 0.5, "type": "key", "code": "KEY_W", "down": true}
@@ -37,7 +37,7 @@ import sys
 import time
 from pathlib import Path
 
-FORMAT = {"format": "sunrise-input-recording", "version": 1}
+FORMAT = {"format": "sunset-input-recording", "version": 1}
 MARKER_COMMAND = "wire-mark"
 # evdev names that don't map to an X keysym by their lower-case suffix.
 KEYSYMS = {

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Hot-path performance trends (docs/hot-path-trends.md): measure, record, and draw the page.
 
-    python3 tools/hot_paths.py measure --game target/release/sunrise-hot-paths-game --resources RES --out run.json
+    python3 tools/hot_paths.py measure --game target/release/sunset-hot-paths-game --resources RES --out run.json
     python3 tools/hot_paths.py record run.json HISTORY     # validate, keep only known fields, add to HISTORY/runs
     python3 tools/hot_paths.py page HISTORY                # write HISTORY/index.html and HISTORY/README.md
 
-`measure` runs the game's built-in benchmark (`SUNRISE_HOT_PATHS`, crates/sunrise-gameplay/src/game/runtime/
-hot_paths/; the executable is crates/sunrise-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
+`measure` runs the game's built-in benchmark (`SUNSET_HOT_PATHS`, crates/sunset-gameplay/src/game/runtime/
+hot_paths/; the executable is crates/sunset-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
 each divided by the workload's operations:
 
 - instructions: Callgrind's count of the instructions the region executed (`Ir`), on every thread. It does not
@@ -57,12 +57,12 @@ def scratch_env(root, **extra):
     """The game's environment for one run: lab.game_env with its homes under `root`, and no telemetry."""
     from tools import lab  # here, so the record and page commands need nothing beside this file
     homes = {}
-    for key in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         folder = Path(root) / key.lower()
         folder.mkdir(parents=True, exist_ok=True)
         homes[key] = folder
     # The worker pools' size follows the machine's cores unless it is fixed.
-    return lab.game_env(SUNRISE_TELEMETRY_URL='off', SUNRISE_WORKER_THREADS='2', **homes, **extra)
+    return lab.game_env(SUNSET_TELEMETRY_URL='off', SUNSET_WORKER_THREADS='2', **homes, **extra)
 
 
 # Each compiled-in native mod has its own package beside the executable, as in a normal native build.
@@ -75,13 +75,13 @@ MC_VERSION = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))
 
 
 def game_version() -> str:
-    text = (ROOT / 'crates/sunrise-core/src/version.rs').read_text(encoding='utf-8')
+    text = (ROOT / 'crates/sunset-core/src/version.rs').read_text(encoding='utf-8')
     match = re.search(r'^pub const VERSION_ID: &str = "([^"]+)";$', text, re.M)
     if not match:
-        raise ValueError('crates/sunrise-core/src/version.rs has no VERSION_ID')
+        raise ValueError('crates/sunset-core/src/version.rs has no VERSION_ID')
     version = match.group(1)
     if not MC_VERSION.fullmatch(version):
-        raise ValueError(f'crates/sunrise-core/src/version.rs VERSION_ID is invalid: {version!r}')
+        raise ValueError(f'crates/sunset-core/src/version.rs VERSION_ID is invalid: {version!r}')
     return version
 
 
@@ -93,7 +93,7 @@ side = 'both'
 capabilities = ['registries']
 [native]
 game = '{{game}}'
-sunrise = '{'a' * 40}'
+sunset = '{'a' * 40}'
 mixins = '{'b' * 40}'
 """
 
@@ -102,20 +102,20 @@ def install(game, folder, fanout_count):
     """Copy the benchmark executable and write its matching native mod packages."""
     version = game_version()
     for mod_id in [LISTENER, *(f'hot_paths_fanout_{i}' for i in range(fanout_count))]:
-        package = folder / 'sunrise-native-mods' / mod_id
+        package = folder / 'sunset-native-mods' / mod_id
         (package / 'src').mkdir(parents=True)
-        (package / 'sunrise-mod.toml').write_text(LISTENER_MANIFEST.format(mod_id=mod_id, game=version))
+        (package / 'sunset-mod.toml').write_text(LISTENER_MANIFEST.format(mod_id=mod_id, game=version))
         (package / 'Cargo.toml').write_text(f"[package]\nname = '{mod_id}'\nversion = '1.0.0'\n")
         (package / 'src/lib.rs').write_text('// Built into the executable.\n')
-    return shutil.copy2(game, folder / 'sunrise-client')
+    return shutil.copy2(game, folder / 'sunset-client')
 
 
 def run_game(game, resources, work, mods, only, prefix=()):
     """One process of the benchmark; returns its lines by workload name."""
     work.mkdir(parents=True)
     out = work / 'workloads.jsonl'
-    env = scratch_env(work, SUNRISE_HOT_PATHS=str(out), SUNRISE_HOT_PATHS_MODS=mods,
-                      SUNRISE_HOT_PATHS_ONLY=only)
+    env = scratch_env(work, SUNSET_HOT_PATHS=str(out), SUNSET_HOT_PATHS_MODS=mods,
+                      SUNSET_HOT_PATHS_ONLY=only)
     game_dir = work / 'game'
     game_dir.mkdir()
     command = [*prefix, str(game), '--resources', str(resources), '--game-dir', str(game_dir)]
@@ -207,7 +207,7 @@ def measure(args):
     samples = {}  # (workload, metric) -> per-operation values
     checksums, operations, notes = {}, {}, []
     modes = {'none': set(), 'native': set()}
-    only = args.only if args.only is not None else os.environ.get('SUNRISE_HOT_PATHS_ONLY', '')
+    only = args.only if args.only is not None else os.environ.get('SUNSET_HOT_PATHS_ONLY', '')
     prefixes = tuple(only.split(','))
     max_fanout = 0
     for count in FANOUT_COUNTS:
@@ -475,7 +475,7 @@ def page(args):
         for run in reversed(runs[-15:]))
     notes = ''.join(f'<li>{html.escape(note)}</li>' for note in newest['notes'])
     text = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Sunrise hot paths</title>
+<html lang="en"><head><meta charset="utf-8"><title>Sunset hot paths</title>
 <style>
 body {{ font: 14px/1.45 system-ui, sans-serif; margin: 2em auto; max-width: 1100px; padding: 0 1em; color: #1c1c1c; }}
 table {{ border-collapse: collapse; width: 100%; margin-bottom: 2em; }}
@@ -484,7 +484,7 @@ td.n {{ text-align: right; font-variant-numeric: tabular-nums; }}
 .step {{ background: #b3261e; color: #fff; padding: 0 5px; border-radius: 3px; font-size: 12px; }}
 .noisy {{ background: #e8e2c8; padding: 0 5px; border-radius: 3px; font-size: 12px; }}
 </style></head><body>
-<h1>Sunrise hot paths</h1>
+<h1>Sunset hot paths</h1>
 <p>Newest run: {html.escape(newest['date'])}, commit <code>{newest['commit'][:12]}</code>, host {html.escape(newest['host'])}.
 {len(runs)} runs recorded. Every value is per operation of a fixed, seeded workload, the median of the run's samples.</p>
 <p>Instructions and allocator calls do not depend on the machine's speed. Wall time does, and is noisy.
@@ -501,7 +501,7 @@ runs were measured on another CPU model or with another rustc or Valgrind. Nothi
 """
     (history / 'index.html').write_text(text)
     stepped_rows = [row['name'] for row in table if row['step']]
-    readme = ['# Sunrise hot-path history', '',
+    readme = ['# Sunset hot-path history', '',
               'Written by the `hot-paths` workflow on main; do not edit by hand. Open `index.html` for the trend page;',
               '`runs/` holds one JSON record per run.', '',
               f"Newest run: {newest['date']}, commit `{newest['commit'][:12]}`, host `{newest['host']}`.", '',

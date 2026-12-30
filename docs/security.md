@@ -1,6 +1,6 @@
 # Security
 
-How Sunrise keeps its code and its downloads safe while most of the work is done by AI agents and releases go out
+How Sunset keeps its code and its downloads safe while most of the work is done by AI agents and releases go out
 by themselves, including when Ludovic isn't at his computer. In plain words: what someone could have done before,
 what stops them now, and what still needs Ludovic.
 
@@ -36,9 +36,9 @@ and some are waiting for Ludovic:
 | `verify` always runs | **Live**. |
 | Fork pull requests need approval | **Live**: every outside contributor's workflows wait for a maintainer's approval. |
 | Private vulnerability reporting | **Live** (see the end of this page). |
-| Signed checksums on releases | **Live** for new releases: the `release` environment holds the key, and its public half is in `crates/sunrise-release-sign/release-keys.txt`. Releases from before then are unsigned. |
-| Signed prebuilt native-mod builds | **Being built**: sunrise-mods' `native-builds` environment (deployable from `main` only) holds `NATIVE_BUILD_SIGNING_KEY`, a key of its own, never the release key, because the registry compiles other people's code there. Its public half is in `native-build-keys.txt`. Each signature covers the build's request key (target, base commit, each mod's file SHA-256), its target and the archive's SHA-256 (`sunrise_release_sign::native_build`), so it can't pass for another set's file or for a release. `tools/ci/sign_native_build.sh` signs with OpenSSL. |
-| Launchers and servers checking signatures | **Live**: the launcher (for the game and for itself) and `sunrise-server update` check the release signature and refuse anything unsigned or signed with another key ("Signed updates", below). The first install with `packaging/server/install.sh` or `install.ps1` checks it too, with a verifier the script pins by hash ("The first install", below). |
+| Signed checksums on releases | **Live** for new releases: the `release` environment holds the key, and its public half is in `crates/sunset-release-sign/release-keys.txt`. Releases from before then are unsigned. |
+| Signed prebuilt native-mod builds | **Being built**: sunset-mods' `native-builds` environment (deployable from `main` only) holds `NATIVE_BUILD_SIGNING_KEY`, a key of its own, never the release key, because the registry compiles other people's code there. Its public half is in `native-build-keys.txt`. Each signature covers the build's request key (target, base commit, each mod's file SHA-256), its target and the archive's SHA-256 (`sunset_release_sign::native_build`), so it can't pass for another set's file or for a release. `tools/ci/sign_native_build.sh` signs with OpenSSL. |
+| Launchers and servers checking signatures | **Live**: the launcher (for the game and for itself) and `sunset-server update` check the release signature and refuse anything unsigned or signed with another key ("Signed updates", below). The first install with `packaging/server/install.sh` or `install.ps1` checks it too, with a verifier the script pins by hash ("The first install", below). |
 | Smoke test and release-blocker before publishing | **Live**: since 2026-10-23 every release is the latest at once (one channel, Ludovic's decision), so it is published only after its smoke test passed and while no `release-blocker` is open. The 6-hour beta of the old Alpha, then stable flow is gone. |
 | Reports marked suspicious | **Partly**: the scan of Discord for agents does it. Kira's issues do it once its pull request merges. |
 | Code owners' review of the pipeline | **Not yet**: `.github/CODEOWNERS` and its protection wait for the App, below. Until then pipeline changes merge like any other once `verify` passes. |
@@ -58,8 +58,8 @@ and some are waiting for Ludovic:
   install by themselves, so the release run publishes it only after its smoke test passed (the game started and
   drew a world on the Mac mini) and only while no issue labelled `release-blocker` is open; otherwise nothing is
   published.
-- **Signed updates.** Each release carries a list of its files' checksums, signed with Sunrise's release key. The
-  launcher (for the game and for itself) and `sunrise-server update` check that signature against the public key
+- **Signed updates.** Each release carries a list of its files' checksums, signed with Sunset's release key. The
+  launcher (for the game and for itself) and `sunset-server update` check that signature against the public key
   built into them, then check the download against the list. Anything unsigned, signed with another key, signed
   for another version, or changed in any way is refused with a message saying why. Releases from before signing
   stay installable, for going back to an older version, but only with the exact files they had when signing
@@ -69,9 +69,9 @@ and some are waiting for Ludovic:
   the code that gets built. Nobody, Ludovic included, ever needs to see it.
 - **A test SDK key, developer builds only.** An SDK is checked against the release keys like a release is. The daily
   run's `fn-replace-check` checks its own, unpublished SDK, signed with a throwaway key made for that run; it gives
-  the launcher the public key in `SUNRISE_SDK_TRUSTED_KEY` (one base64 Ed25519 key, `ephemeral.pub` from
-  `EPHEMERAL=yes tools/ci/sign_release.sh`). `sunrise_release_sign::sdk_keys_for` adds it for SDK checks only (the
-  launcher's SDK index and `cargo sunrise-mod`'s fetch) and only in a build with `debug_assertions`: a release build
+  the launcher the public key in `SUNSET_SDK_TRUSTED_KEY` (one base64 Ed25519 key, `ephemeral.pub` from
+  `EPHEMERAL=yes tools/ci/sign_release.sh`). `sunset_release_sign::sdk_keys_for` adds it for SDK checks only (the
+  launcher's SDK index and `cargo sunset-mod`'s fetch) and only in a build with `debug_assertions`: a release build
   does not compile the lookup, so no environment adds trust to a shipped launcher, and game and launcher releases
   are never checked with it. A test in both profiles proves the release profile ignores the variable. No release
   key enters the daily job.
@@ -79,22 +79,22 @@ and some are waiting for Ludovic:
   A Nightly carries two signatures over the same `SHA256SUMS`. `SHA256SUMS.sig` is signed
   for the channel (`horizon release nightly`), for launchers and servers from before this change, which read only
   that one. `SHA256SUMS.v2.sig` is signed for the Nightly's own version (`horizon release nightly-<date>-<commit>`),
-  which its release title names (`Nightly <date> · <commit>`). Current launchers, `sunrise-server update` and
+  which its release title names (`Nightly <date> · <commit>`). Current launchers, `sunset-server update` and
   `install.sh` parse that title strictly, refuse a Nightly whose title doesn't parse, and install it only with a v2
   signature for exactly that version. That way an older Nightly can't be served as tonight's: its signature names its own date. Installing
   an older Nightly on purpose still works as a rollback, with a warning, and never happens as an automatic update.
   **The changeover:** Nightlies published before this change have no `SHA256SUMS.v2.sig`, so they can't be installed
   or picked with `--version` any more; they leave GitHub with the 7-day rotation. Until a v2 Nightly exists, a
   launcher has nothing to update to, so the first Nightly is built right after this merges. A server can still go back
-  to a build it already has with `sunrise-server rollback`, which checks nothing it hasn't already checked.
+  to a build it already has with `sunset-server rollback`, which checks nothing it hasn't already checked.
   **When the old signature can go:** once support for launchers and servers predating v2 is retired. The fork
   collects no telemetry, so it cannot determine this from usage data. Then drop `SHA256SUMS.sig` from nightly-build.yml's
-  publish step and the `--tag nightly` check before it, and remove `NIGHTLY` from sunrise-release-sign. Releases (not
+  publish step and the `--tag nightly` check before it, and remove `NIGHTLY` from sunset-release-sign. Releases (not
   Nightlies) keep their single `SHA256SUMS.sig`, which is already signed for their tag.
-  **Keys by repository:** `sunrise_release_sign::trusted_keys_for` trusts
-  `crates/sunrise-release-sign/release-keys.txt` for `sunrise-org/sunrise` only; every other
+  **Keys by repository:** `sunset_release_sign::trusted_keys_for` trusts
+  `crates/sunset-release-sign/release-keys.txt` for `sunrise-org/sunrise` only; every other
   repository (`horizon-rust/horizon` and `arismoko/horizon` included) has no trusted keys and fails
-  closed. Upstream's legacy checksum pins never authorize a Sunrise archive. The real private key
+  closed. Upstream's legacy checksum pins never authorize a Sunset archive. The real private key
   exists only as a secret of the `release` environment, `RELEASE_SIGNING_KEY` or, after a rotation retired the
   other, `RELEASE_SIGNING_KEY_NEXT` (either name can hold the active key for the game's releases); dry runs receive no release secrets
   and sign with an ephemeral test key instead. To rotate, first ship the next public key in
@@ -109,7 +109,7 @@ and some are waiting for Ludovic:
 - **Upstream release machinery needs the council.** The workflows, the release and signing tools, the update-checking code
   and the installers are listed in `.github/CODEOWNERS`. Once main's protection requires code owners' reviews, a
   change to any of them waits for a review from the `horizon-rust/council` team (council poll P35). Everything else still merges as soon as its checks pass.
-- **Agents get their own, smaller identity** (prepared, switched on by Ludovic). The `sunrise-agent` GitHub App
+- **Agents get their own, smaller identity** (prepared, switched on by Ludovic). The `sunset-agent` GitHub App
   can read and write code, pull requests and issues, and read the checks. It cannot change settings, workflows,
   secrets or members, and its tokens last an hour. Once agents use it, their pull requests are the app's, and
   Ludovic approves the rare pipeline change with one tap.
@@ -140,7 +140,7 @@ and some are waiting for Ludovic:
   not a deliberate attack. The protection is review: only agents and maintainers push to this repository, and a
   maintainer reads a fork's change before it merges.
 - **The first install** with `packaging/server/install.sh` or `install.ps1` from a GitHub release (the default)
-  trusts the script itself. The script downloads `sunrise-verify` from the `verifier@X.Y.Z` release it pins and
+  trusts the script itself. The script downloads `sunset-verify` from the `verifier@X.Y.Z` release it pins and
   refuses it unless its SHA-256 is the one pinned in the script. The verifier then checks `SHA256SUMS.sig` (a Nightly's `SHA256SUMS.v2.sig`, for its
   own version) against the release keys built into it, then the archive against `SHA256SUMS`. Any failure stops
   the install with its cause; nothing falls back to GitHub's SHA-256. So the anchor is the pin on main, fetched

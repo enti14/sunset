@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Move mod render pipelines' shader code out of the WGSL shader-pack crate into its own crate,
-sunrise-mod-pipeline: the composer (mod_pipeline.rs), the crash guard (guard.rs), and the parts of
+sunset-mod-pipeline: the composer (mod_pipeline.rs), the crash guard (guard.rs), and the parts of
 the pack checker both use (Problem, validate, located, translate, Composed, the colour helpers).
 The pack crate then uses these from the new crate. Run once from the checkout root."""
 import subprocess
 from pathlib import Path
 
-PACK = Path("crates/sunrise-shader-api")
-NEW = Path("crates/sunrise-mod-pipeline")
+PACK = Path("crates/sunset-shader-api")
+NEW = Path("crates/sunset-mod-pipeline")
 
 
 def replace(path, old, new, occurrences=1):
@@ -63,7 +63,7 @@ def main():
     replace(lib, "/// The folder under each namespace's `shaders`", colors + "/// The folder under each namespace's `shaders`")
 
     (NEW / "Cargo.toml").write_text('''[package]
-name = "sunrise-mod-pipeline"
+name = "sunset-mod-pipeline"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -77,31 +77,31 @@ naga = { version = "30.0.1", features = ["wgsl-in", "spv-out", "msl-out", "hlsl-
 [lints]
 workspace = true
 ''')
-    replace("Cargo.toml", '    "crates/sunrise-shader-api",\n',
-            '    "crates/sunrise-shader-api",\n    "crates/sunrise-mod-pipeline",\n')
+    replace("Cargo.toml", '    "crates/sunset-shader-api",\n',
+            '    "crates/sunset-shader-api",\n    "crates/sunset-mod-pipeline",\n')
 
     replace(PACK / "Cargo.toml", 'serde = { version = "1", features = ["derive"] }\n',
             'serde = { version = "1", features = ["derive"] }\n'
-            'sunrise-mod-pipeline = { path = "../sunrise-mod-pipeline" }\n')
+            'sunset-mod-pipeline = { path = "../sunset-mod-pipeline" }\n')
     replace(PACK / "src/lib.rs", "pub mod guard;\n", "")
     replace(PACK / "src/lib.rs", "pub mod mod_pipeline;\n", "")
-    replace("crates/sunrise-client-render/Cargo.toml", 'sunrise-shader-api = { path = "../sunrise-shader-api" }\n',
-            'sunrise-mod-pipeline = { path = "../sunrise-mod-pipeline" }\n'
-            'sunrise-shader-api = { path = "../sunrise-shader-api" }\n')
-    replace("crates/cargo-sunrise-mod/Cargo.toml", 'sunrise-shader-api = { path = "../sunrise-shader-api" }\n',
-            'sunrise-mod-pipeline = { path = "../sunrise-mod-pipeline" }\n')
-    replace("crates/sunrise-client-render/src/mod_pipelines.rs",
-            "use sunrise_shader_api::mod_pipeline::{FOLDER, compose_with};",
-            "use sunrise_mod_pipeline::{FOLDER, compose_with};")
-    replace("crates/sunrise-client-render/src/mod_pipelines.rs",
-            "`sunrise_shader_api::mod_pipeline`", "`sunrise_mod_pipeline`")
-    replace("crates/sunrise-client-render/src/gfx/mod_pipelines.rs",
-            "use sunrise_shader_api::mod_pipeline::{FRAGMENT_ENTRY, VERTEX_ENTRY};",
-            "use sunrise_mod_pipeline::{FRAGMENT_ENTRY, VERTEX_ENTRY};")
-    replace("crates/cargo-sunrise-mod/src/check.rs", "use sunrise_shader_api::mod_pipeline;\n", "")
-    replace("crates/cargo-sunrise-mod/src/check.rs", "mod_pipeline::", "sunrise_mod_pipeline::", 2)
-    replace("crates/cargo-sunrise-mod/src/check.rs", "(`sunrise_shader_api::mod_pipeline`)",
-            "(`sunrise_mod_pipeline`)")
+    replace("crates/sunset-client-render/Cargo.toml", 'sunset-shader-api = { path = "../sunset-shader-api" }\n',
+            'sunset-mod-pipeline = { path = "../sunset-mod-pipeline" }\n'
+            'sunset-shader-api = { path = "../sunset-shader-api" }\n')
+    replace("crates/cargo-sunset-mod/Cargo.toml", 'sunset-shader-api = { path = "../sunset-shader-api" }\n',
+            'sunset-mod-pipeline = { path = "../sunset-mod-pipeline" }\n')
+    replace("crates/sunset-client-render/src/mod_pipelines.rs",
+            "use sunset_shader_api::mod_pipeline::{FOLDER, compose_with};",
+            "use sunset_mod_pipeline::{FOLDER, compose_with};")
+    replace("crates/sunset-client-render/src/mod_pipelines.rs",
+            "`sunset_shader_api::mod_pipeline`", "`sunset_mod_pipeline`")
+    replace("crates/sunset-client-render/src/gfx/mod_pipelines.rs",
+            "use sunset_shader_api::mod_pipeline::{FRAGMENT_ENTRY, VERTEX_ENTRY};",
+            "use sunset_mod_pipeline::{FRAGMENT_ENTRY, VERTEX_ENTRY};")
+    replace("crates/cargo-sunset-mod/src/check.rs", "use sunset_shader_api::mod_pipeline;\n", "")
+    replace("crates/cargo-sunset-mod/src/check.rs", "mod_pipeline::", "sunset_mod_pipeline::", 2)
+    replace("crates/cargo-sunset-mod/src/check.rs", "(`sunset_shader_api::mod_pipeline`)",
+            "(`sunset_mod_pipeline`)")
 
 
 if __name__ == "__main__":

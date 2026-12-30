@@ -16,7 +16,7 @@ jobs:
     # Mirrored upstream PRs and rollups carry MIT commits their authors never submitted here.
     if: >-
       !((startsWith(github.event.pull_request.head.ref, 'upstream/pr-')
-         || startsWith(github.event.pull_request.head.ref, 'sunrise-review-rollup-'))
+         || startsWith(github.event.pull_request.head.ref, 'sunset-review-rollup-'))
         && github.event.pull_request.head.repo.full_name == github.repository)
     # It runs no code of the pull request and nothing gates on it, so it stays on GitHub's runners: Dyna's are counted
     # (16 on the host, whatever their size), and on 2026-11-17 11:08-14:50 the pull requests' DCO and book jobs held

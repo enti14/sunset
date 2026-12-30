@@ -162,7 +162,7 @@ def main():
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
     version = lock['minecraft']['version']
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaMobAttributeNbtOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaMobAttributeNbtOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     deps = os.pathsep.join(map(str, libraries))
@@ -174,10 +174,10 @@ def main():
             subprocess.run(list(map(str, cmd)), cwd=lab.ROOT, check=True, timeout=3600, stdout=log, stderr=subprocess.STDOUT)
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
     oracle_cmd = ['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-                  'dev.sunriselab.parity.VanillaMobAttributeNbtOracle', cases, build / 'vanilla.txt']
+                  'dev.sunsetlab.parity.VanillaMobAttributeNbtOracle', cases, build / 'vanilla.txt']
     run(oracle_cmd, 'java')
     vanilla = build.joinpath('vanilla.txt').read_text(encoding='utf-8').splitlines()
-    # Recorded witnesses stay in .local; the Rust tests read them from SUNRISE_MOB_ATTRIBUTE_NBT_WITNESS and SUNRISE_MOB_LOADED_HEALTH_WITNESS.
+    # Recorded witnesses stay in .local; the Rust tests read them from SUNSET_MOB_ATTRIBUTE_NBT_WITNESS and SUNSET_MOB_LOADED_HEALTH_WITNESS.
     witness_dir = lab.LOCAL / 'witness' / version / 'mob_attribute_nbt'
     witness_dir.mkdir(parents=True, exist_ok=True)
     attribute_witness = witness_dir / 'mob_attribute_nbt.tsv'
@@ -210,7 +210,7 @@ def main():
     if args.record:
         print(f'Recorded {len(ATTRIBUTE_CASES)} attribute and {len(LOADED_HEALTH_CASES)} loaded-health cases to {witness_dir}')
         return
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-client-lib', '--example', 'client_probe'], 'compile-rust')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-client-lib', '--example', 'client_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'fast/examples/client_probe'
     run([binary, 'mob_attribute_nbt_fixture', lab.RESOURCES, cases, build / 'rust.txt'], 'rust')
     rust = build.joinpath('rust.txt').read_text(encoding='utf-8').splitlines()
@@ -233,11 +233,11 @@ def main():
     ]
     test_env = {
         **os.environ,
-        'SUNRISE_MOB_LOADED_HEALTH_WITNESS': str(loaded_health_witness),
-        'SUNRISE_MOB_ATTRIBUTE_NBT_WITNESS': str(attribute_witness),
-        'SUNRISE_TEST_RESOURCES': os.environ.get('SUNRISE_TEST_RESOURCES', str(lab.RESOURCES)),
+        'SUNSET_MOB_LOADED_HEALTH_WITNESS': str(loaded_health_witness),
+        'SUNSET_MOB_ATTRIBUTE_NBT_WITNESS': str(attribute_witness),
+        'SUNSET_TEST_RESOURCES': os.environ.get('SUNSET_TEST_RESOURCES', str(lab.RESOURCES)),
     }
-    oracle_harness.run_tests(['cargo', 'test', '-p', 'sunrise-sim', '--lib', '--', '--ignored', '--exact', *witness_tests],
+    oracle_harness.run_tests(['cargo', 'test', '-p', 'sunset-sim', '--lib', '--', '--ignored', '--exact', *witness_tests],
                               build, 'witness-tests', timeout=3600, env=test_env)
     print(f'Mob attribute NBT parity passed ({len(CASES)} cases, {len(witness_tests)} witness tests against {witness_dir})')
 

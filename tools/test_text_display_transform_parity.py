@@ -19,9 +19,9 @@ def main():
     cp = os.pathsep.join(map(str, [jars['client'], jars['server'], *libraries]))
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaTextDisplayTransformOracle.java'
-    sources = [oracle, lab.ROOT/'crates/sunrise-client/src/display_render.rs',
-        lab.ROOT/'crates/sunrise-client-gameplay/src/game/entities/text_displays.rs']
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaTextDisplayTransformOracle.java'
+    sources = [oracle, lab.ROOT/'crates/sunset-client/src/display_render.rs',
+        lab.ROOT/'crates/sunset-client-gameplay/src/game/entities/text_displays.rs']
     tested = base.source_hashes(sources)
     source = lab.LOCAL / 'text-display-parity/java.jsonl'
     # Every billboard mode, coupled and independent entity/camera rotations.
@@ -34,8 +34,8 @@ def main():
                     cases.append(dict(state, angles=[yaw, pitch, *camera]))
     inputs = build / 'cases.jsonl'
     inputs.write_text(''.join(json.dumps(case) + '\n' for case in cases))
-    harness.run_logged(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',lab.ROOT/'mods/sunrise/src/test/java','-cp',cp,'-d',classes,oracle],build,'compile-java')
-    harness.run_logged(['java','-Xmx1G','-cp',str(classes)+os.pathsep+cp,'dev.sunriselab.parity.VanillaTextDisplayTransformOracle',inputs,build/'java.jsonl'],build,'java')
+    harness.run_logged(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',lab.ROOT/'mods/sunset/src/test/java','-cp',cp,'-d',classes,oracle],build,'compile-java')
+    harness.run_logged(['java','-Xmx1G','-cp',str(classes)+os.pathsep+cp,'dev.sunsetlab.parity.VanillaTextDisplayTransformOracle',inputs,build/'java.jsonl'],build,'java')
     command = harness.build_probe(build,'text_display_fixture')
     harness.run_logged([*command,inputs,build/'rust.jsonl'],build,'rust')
     java = [lab.exact_json(line) for line in (build/'java.jsonl').read_text().splitlines()]
@@ -48,7 +48,7 @@ def main():
         if len(a) != len(b) or differing:
             bad.append((i, cases[i]['angles'], differing))
     for i, angles, differing in bad[:5]:
-        print(f'MISMATCH case {i} angles {angles}: (entry, vanilla, Sunrise, ulp) {differing}')
+        print(f'MISMATCH case {i} angles {angles}: (entry, vanilla, Sunset, ulp) {differing}')
     if bad:
         raise SystemExit(f'{len(bad)}/{len(cases)} text-display matrices differ from the native client renderer')
     base.ensure_sources_unchanged(sources, tested)

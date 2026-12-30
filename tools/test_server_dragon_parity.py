@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The dragon fight on a dedicated server, against vanilla's, seen by a vanilla client.
 
-A vanilla dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and Sunset's (`sunset-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, with the same server.properties. A vanilla-codec client (VanillaProtocolClient in
 its entity mode) joins, and once its chunks are in, the console sends it to the End, over the exit portal. Nobody
 else is in the End: the fight must start from that player alone (`EnderDragonFight.tick` finds it among the
@@ -86,33 +86,33 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaProtocolClient.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaProtocolClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/sunrise/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/sunset/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    # SERVER_DRAGON_SIDES=vanilla (or sunrise) runs one side and reads the other's last transcript.
-    sides = [s for s in os.environ.get('SERVER_DRAGON_SIDES', 'vanilla,sunrise').split(',') if s]
-    if 'sunrise' in sides:
-        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME], cwd=lab.ROOT,
+    # SERVER_DRAGON_SIDES=vanilla (or sunset) runs one side and reads the other's last transcript.
+    sides = [s for s in os.environ.get('SERVER_DRAGON_SIDES', 'vanilla,sunset').split(',') if s]
+    if 'sunset' in sides:
+        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME], cwd=lab.ROOT,
                        check=True, capture_output=True)
     import json
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    sunrise_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    sunset_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     client = ['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', str(classes) + os.pathsep + dependencies,
-              'dev.sunriselab.parity.VanillaProtocolClient']
+              'dev.sunsetlab.parity.VanillaProtocolClient']
 
     world = build / 'generate' / 'world'
-    if not world.exists() or set(sides) == {'vanilla', 'sunrise'}:
+    if not world.exists() or set(sides) == {'vanilla', 'sunset'}:
         world = generate_world(vanilla_server, build)
     results = {}
-    for label, command in [('vanilla', vanilla_server), ('sunrise', sunrise_server)]:
+    for label, command in [('vanilla', vanilla_server), ('sunset', sunset_server)]:
         if label in sides:
             results[label] = run_side(label, command, client, build, world)
         else:
@@ -127,17 +127,17 @@ def main():
             problems.append(f'{label}: no dragon was tracked to the player in the End')
             continue
         summaries[label] = dragon_summary(dragons[0])
-    if not problems and summaries['vanilla'] != summaries['sunrise']:
-        problems.append(f'the dragons differ:\n  vanilla {summaries["vanilla"]}\n  sunrise {summaries["sunrise"]}')
+    if not problems and summaries['vanilla'] != summaries['sunset']:
+        problems.append(f'the dragons differ:\n  vanilla {summaries["vanilla"]}\n  sunset {summaries["sunset"]}')
     if problems:
-        raise AssertionError(f'see {build}/vanilla.txt and sunrise.txt:\n' + '\n'.join(problems))
+        raise AssertionError(f'see {build}/vanilla.txt and sunset.txt:\n' + '\n'.join(problems))
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        dragon=summaries['sunrise'], output_sha256=lab.digest(build / 'sunrise.txt', 'sha256'),
+        dragon=summaries['sunset'], output_sha256=lab.digest(build / 'sunset.txt', 'sha256'),
         scope='A lone player sent to the End of a dedicated server: the fight starts from it, the dragon spawns '
               'and is tracked to its vanilla-codec client (spawn data, synched data entries, attributes).'))
-    print(f'server dragon: the fight started, dragon tracked as vanilla does ({summaries["sunrise"]})')
+    print(f'server dragon: the fight started, dragon tracked as vanilla does ({summaries["sunset"]})')
 
 
 if __name__ == '__main__':

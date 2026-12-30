@@ -8,11 +8,11 @@ publish = false
 description = "Repository tasks: cargo run -p xtask -- package BINARY OUTDIR | tokens | mixins-tool"
 
 [dependencies]
-sunrise-mod-api-gen = { path = "../crates/sunrise-mod-api-gen" }
+sunset-mod-api-gen = { path = "../crates/sunset-mod-api-gen" }
 # `mixins-tool`: the pin, the carried patch and its applier, shared with the launcher.
-sunrise-addresses = { path = "../crates/sunrise-addresses" }
-sunrise-mod-package = { path = "../crates/sunrise-mod-package", default-features = false, features = ["sdk"] }
-sunrise-theme = { path = "../crates/sunrise-theme" }
+sunset-addresses = { path = "../crates/sunset-addresses" }
+sunset-mod-package = { path = "../crates/sunset-mod-package", default-features = false, features = ["sdk"] }
+sunset-theme = { path = "../crates/sunset-theme" }
 
 [lints]
 workspace = true

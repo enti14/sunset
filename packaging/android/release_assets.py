@@ -8,12 +8,12 @@ from build_apk import ROOT, TARGETS, zip_folder
 
 def prepare(folder, version, visuals, online=False):
     version = version.removeprefix("v")
-    # The online-only release's APKs (build_apk.py --online) are starling-online-...: what its installs update from.
-    prefix = "starling-online" if online else "starling"
+    # The online-only release's APKs (build_apk.py --online) are sunset-online-...: what its installs update from.
+    prefix = "sunset-online" if online else "sunset"
     missing = [abi for abi in TARGETS if not (folder / f"{prefix}-{version}-{abi}.apk").is_file()]
     if missing:
         raise ValueError("Missing release APKs: " + ", ".join(missing))
-    zip_folder(visuals, folder / "StarlingVisuals.zip")
+    zip_folder(visuals, folder / "SunsetVisuals.zip")
 
 
 if __name__ == "__main__":
@@ -23,6 +23,6 @@ if __name__ == "__main__":
     parser.add_argument("--online", action="store_true", help="the online-only release's APKs")
     args = parser.parse_args()
     try:
-        prepare(args.output, args.version, ROOT / "packaging/shaderpacks/starling-visuals", args.online)
+        prepare(args.output, args.version, ROOT / "packaging/shaderpacks/sunset-visuals", args.online)
     except ValueError as error:
         parser.exit(1, str(error) + "\n")

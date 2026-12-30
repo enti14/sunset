@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-for path in (ROOT / "crates/sunrise-client/src/game").rglob("*.rs"):
+for path in (ROOT / "crates/sunset-client/src/game").rglob("*.rs"):
     before = path.read_text()
     after = re.sub(r"\bitem_transformation\b", "display", before)
     if after != before:

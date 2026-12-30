@@ -38,7 +38,7 @@ mod semaphore_list;
 mod swapchain;
 
 pub use adapter::PhysicalDeviceFeatures;
-// Starling's custom GPU driver (Android): the setter lives in `instance`.
+// Sunset's custom GPU driver (Android): the setter lives in `instance`.
 pub use instance::set_custom_get_instance_proc_addr;
 
 use alloc::{boxed::Box, ffi::CString, sync::Arc, vec::Vec};
@@ -410,7 +410,7 @@ struct PrivateCapabilities {
     /// [`VK_KHR_shader_float16_int8`]: https://registry.khronos.org/vulkan/specs/latest/man/html/VK_KHR_shader_float16_int8.html
     /// [see spec]: https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceShaderFloat16Int8Features.html#extension-features-shaderInt8
     shader_int8: bool,
-    /// Starling: a pipeline can shade coarser (`SUNRISE_PACK_VRS`, `#vrs2x2` in its label).
+    /// Sunset: a pipeline can shade coarser (`SUNSET_PACK_VRS`, `#vrs2x2` in its label).
     pipeline_fragment_shading_rate: bool,
 
     /// This is done to panic before undefined behavior, and is imperfect.
@@ -467,7 +467,7 @@ bitflags::bitflags!(
         /// As such, we need to make sure all calls to vkCmdFillBuffer are aligned to 16 bytes
         /// if they cover a range of 4096 bytes or more.
         const FORCE_FILL_BUFFER_WITH_SIZE_GREATER_4096_ALIGNED_OFFSET_16 = 0x4;
-        /// Sunrise: one pipeline is compiled at a time (`device::compiling`). The compiler of the
+        /// Sunset: one pipeline is compiled at a time (`device::compiling`). The compiler of the
         /// Adreno 610, 710 and 725 crashes now and then (`LoadQGLCProgram` in `libllvm-glnext.so`)
         /// where several threads compile a shader pack's programs at once.
         const SERIAL_PIPELINE_COMPILES = 0x8;
@@ -564,7 +564,7 @@ struct DeviceShared {
 
     empty_descriptor_set_layout: vk::DescriptorSetLayout,
 
-    /// Sunrise: the cache a pipeline made without one of its own goes through, kept on disk
+    /// Sunset: the cache a pipeline made without one of its own goes through, kept on disk
     /// between runs ([`disk_cache`]); null when the application named no file for it.
     fallback_pipeline_cache: vk::PipelineCache,
 

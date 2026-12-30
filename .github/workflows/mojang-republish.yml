@@ -6,7 +6,7 @@ name: mojang republish
 #   gh workflow run "mojang republish" -f dry_run=true
 on:
   schedule:
-    - cron: '23 * * * *'  # hourly: a changed JSON is refused by sunrise-prepare until the lock pins it
+    - cron: '23 * * * *'  # hourly: a changed JSON is refused by sunset-prepare until the lock pins it
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,9 +22,9 @@ concurrency:
 
 jobs:
   check:
-    # Sunrise's own repository files these issues; a fork would only repeat them.
+    # Sunset's own repository files these issues; a fork would only repeat them.
     if: github.repository == 'horizon-rust/horizon'
-    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "sunrise-light"]') || 'ubuntu-latest' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "sunset-light"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

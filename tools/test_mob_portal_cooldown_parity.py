@@ -3,7 +3,7 @@
 
 Records the vanilla 26.3 witness and meta.json into .local/witness/<version>/mob_portal_cooldown/
 through VanillaCommandExecOracle, then runs the Rust witness test via lab.parity_fixtures() with
-SUNRISE_MOB_PORTAL_COOLDOWN_WITNESS.
+SUNSET_MOB_PORTAL_COOLDOWN_WITNESS.
 """
 import argparse
 import json
@@ -20,10 +20,10 @@ from tools.command_exec_corpus import cmd, setup
 
 INITIAL_COOLDOWN = 20
 MERGED_COOLDOWN = 50
-WITNESS_ENV = 'SUNRISE_MOB_PORTAL_COOLDOWN_WITNESS'
+WITNESS_ENV = 'SUNSET_MOB_PORTAL_COOLDOWN_WITNESS'
 WITNESS_NAME = 'mob_portal_cooldown.json'
 TEST = 'cut_layout::game::server_side::commands::data::portal_cooldown_tests::a_mob_saves_its_live_portal_cooldown'
-ORACLE_PATH = 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE_PATH = 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 
 
 def steps():
@@ -96,7 +96,7 @@ def extract_witness(vanilla_jsonl):
         expected[label] = results[0][1]
     return {
         'minecraft': lab.VERSION,
-        'oracle': 'dev.sunriselab.parity.VanillaCommandExecOracle',
+        'oracle': 'dev.sunsetlab.parity.VanillaCommandExecOracle',
         'harness': 'tools/test_mob_portal_cooldown_parity.py',
         'record_cmd': 'python3 tools/test_mob_portal_cooldown_parity.py --record',
         'inputs': {
@@ -150,7 +150,7 @@ def main():
     parser.add_argument('--record', action='store_true')
     parser.add_argument('--work-dir', type=Path)
     parser.add_argument('--witness-dir', type=Path)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     root = lab.ROOT
     work = (args.work_dir or lab.LOCAL / 'mob-portal-cooldown-parity').resolve()
@@ -177,11 +177,11 @@ def main():
     if args.record or args.reference_only:
         print(f'Recorded {lab.VERSION} witness: {witness_file}')
         return 0
-    with tempfile.TemporaryDirectory(prefix='sunrise-mob-portal-cooldown-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-mob-portal-cooldown-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
         env[WITNESS_ENV] = str(witness_file.resolve())
         binary = lab.parity_fixtures()
         log_path = work / 'rust-witness-test.log'

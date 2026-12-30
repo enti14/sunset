@@ -17,7 +17,7 @@ yaml = vendored_yaml.load()
 NOW = dt.datetime(2026, 10, 15, 12, 0, tzinfo=dt.timezone.utc)
 
 
-def pr(number, title="Fix a thing", labels=(), paths=("crates/sunrise-client/src/game.rs",), issues=(), author="ludovic111",
+def pr(number, title="Fix a thing", labels=(), paths=("crates/sunset-client/src/game.rs",), issues=(), author="ludovic111",
        merged=dt.timedelta(hours=9)):
     return {"number": number, "title": title, "labels": list(labels), "paths": list(paths), "issues": list(issues),
             "author": author, "url": f"https://github.com/horizon-rust/horizon/pull/{number}", "merged_at": NOW - merged}
@@ -43,7 +43,7 @@ class ReleaseTrainTests(unittest.TestCase):
                         (27, "imported"), (28, "collision"), (28, "own")]), \
                     mock.patch.object(train, "gh_json", return_value=[metadata_page([]),
                         metadata_page([merged_node(28, "own")])]) as api, \
-                    mock.patch.object(train, "changed_paths", return_value=["crates/sunrise-client/src/game.rs"]):
+                    mock.patch.object(train, "changed_paths", return_value=["crates/sunset-client/src/game.rs"]):
                 last, prs = train.gather("game", "head", releases=[])
                 self.assertIsNone(last)
                 self.assertEqual([p["number"] for p in prs], [28])
@@ -103,7 +103,7 @@ class ReleaseTrainTests(unittest.TestCase):
         with mock.patch.object(train, "merged_pull_requests", return_value=[
                 (n["number"], n["mergeCommit"]["oid"]) for n in nodes]), \
                 mock.patch.object(train, "gh_json", side_effect=response) as api, \
-                mock.patch.object(train, "changed_paths", return_value=["crates/sunrise-client/src/game.rs"]):
+                mock.patch.object(train, "changed_paths", return_value=["crates/sunset-client/src/game.rs"]):
             prs = train.merged_between("game", "base", "head")
         self.assertEqual(len(prs), 300)
         self.assertEqual(prs[0]["title"], "Fix a thing")
@@ -116,17 +116,17 @@ class ReleaseTrainTests(unittest.TestCase):
         self.assertEqual(api.call_args.args[:3], ("api", "graphql", "--paginate"))
 
     def test_player_facing_paths(self):
-        exporters = {"mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaMobDataExporter.java"}
-        self.assertTrue(train.player_facing("crates/sunrise-client/src/game.rs", "game"))
+        exporters = {"mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaMobDataExporter.java"}
+        self.assertTrue(train.player_facing("crates/sunset-client/src/game.rs", "game"))
         self.assertTrue(train.player_facing("Cargo.lock", "game"))
         self.assertTrue(train.player_facing("xtask/src/main.rs", "game"))
         self.assertTrue(train.player_facing(next(iter(exporters)), "game", exporters))
-        self.assertFalse(train.player_facing("mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaFoodOracle.java", "game", exporters))
-        self.assertFalse(train.player_facing("crates/sunrise-world/examples/probe.rs", "game"))
-        self.assertFalse(train.player_facing("crates/sunrise-client/README.md", "game"))
+        self.assertFalse(train.player_facing("mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaFoodOracle.java", "game", exporters))
+        self.assertFalse(train.player_facing("crates/sunset-world/examples/probe.rs", "game"))
+        self.assertFalse(train.player_facing("crates/sunset-client/README.md", "game"))
         self.assertFalse(train.player_facing("tools/test_food_parity.py", "game"))
 
-    def test_the_exporters_are_those_sunrise_prepare_names(self):
+    def test_the_exporters_are_those_sunset_prepare_names(self):
         found = train.exporters()
         self.assertIn(train.EXPORTERS + "VanillaMobDataExporter.java", found)
         self.assertTrue(all(path.endswith(".java") for path in found))
@@ -189,14 +189,14 @@ class ReleaseTrainTests(unittest.TestCase):
 
     def test_the_first_release_of_0_2_says_what_changed(self):
         title, body = train.notes("game", "v0.2.0", [pr(1)], [], previous="v2026.10.21")
-        self.assertTrue(title.startswith("Sunrise 0.2.0: "), title)
+        self.assertTrue(title.startswith("Sunset 0.2.0: "), title)
         body = body.removeprefix(train.PLAYERS + "\n\n")
-        self.assertTrue(body.startswith("Sunrise is numbered from now on: this is Sunrise 0.2.0, the release after 2026.10.21."))
-        self.assertIn("`sunrise-server update --version v0.2.0`", body)
+        self.assertTrue(body.startswith("Sunset is numbered from now on: this is Sunset 0.2.0, the release after 2026.10.21."))
+        self.assertIn("`sunset-server update --version v0.2.0`", body)
         title, body = train.notes("game", "v0.2.0", [], [], previous="v2026.10.21")
         self.assertIn("Rebuilt from the latest main.", body)
         body = train.notes("game", "v0.3.0", [pr(1)], [], previous="v0.2.14")[1]
-        self.assertTrue(body.startswith(train.PLAYERS + "\n\nThe first release of Sunrise 0.3."))
+        self.assertTrue(body.startswith(train.PLAYERS + "\n\nThe first release of Sunset 0.3."))
         for version, previous in [("v0.2.1", "v0.2.0"), ("v0.3.0-rc.1", "v0.2.9"), ("v2026.10.23", "v2026.10.21")]:
             body = train.notes("game", version, [pr(1)], [], previous=previous)[1]
             self.assertTrue(body.startswith(train.PLAYERS + "\n\n### Fixed"), (version, body))
@@ -273,7 +273,7 @@ class ReleaseTrainTests(unittest.TestCase):
             self.assertIsNone(train.green_main_head(), "PR checks cannot supply a release base")
 
     def test_the_daily_nightly_skips_only_the_batch_rules(self):
-        fresh = [{"number": 7, "labels": [], "paths": ["crates/sunrise-world/src/lib.rs"],
+        fresh = [{"number": 7, "labels": [], "paths": ["crates/sunset-world/src/lib.rs"],
                   "merged_at": NOW - dt.timedelta(minutes=1)}]
         self.assertFalse(train.decision("game", fresh, NOW)[0], "the batch train waits for more")
         release, reason = train.decision("game", fresh, NOW, daily=True)
@@ -292,7 +292,7 @@ class ReleaseTrainTests(unittest.TestCase):
             git("init", "-q", "-b", "main")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.invalid")
-            release = Path(folder, "crates/sunrise-core/src/release.rs")
+            release = Path(folder, "crates/sunset-core/src/release.rs")
             release.parent.mkdir(parents=True)
             version_rs = Path(folder, train.VERSION_RS)
             version_rs.write_text('pub const VERSION_ID: &str = "26.3";\n')
@@ -347,7 +347,7 @@ class ReleaseTrainTests(unittest.TestCase):
             git("init", "-q", "-b", "main")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.invalid")
-            release = Path(folder, "crates/sunrise-core/src/release.rs")
+            release = Path(folder, "crates/sunset-core/src/release.rs")
             release.parent.mkdir(parents=True)
             release.write_text('const PREFIX: &str = "dev-";')
             Path(folder, train.VERSION_RS).write_text('pub const VERSION_ID: &str = "26.3";\n')
@@ -496,14 +496,14 @@ class ReleaseTrainTests(unittest.TestCase):
 
     # Thanks go to everyone but the repository's owner (GITHUB_REPOSITORY in CI, a fork's own
     # there); these pull requests are upstream's, ludovic111's.
-    @mock.patch.object(train, "REPO", "ludovic111/sunrise")
+    @mock.patch.object(train, "REPO", "ludovic111/sunset")
     def test_notes(self):
         prs = [pr(5, "Nether portals: vanilla timing and linking (fixes #94)", issues=[94]),
                pr(6, "Controllers: gilrs input layer and gameplay", labels=["feature"], author="cosmic"),
                pr(7, "Release folder in Rust", labels=["skip-release"]),
                pr(8, "Website footer", paths=[])]
         title, body = train.notes("game", "v2026.10.15.1", prs, ["- Sound cuts out after an hour."])
-        self.assertEqual(title, "Sunrise 2026.10.15.1: Controllers, nether portals")
+        self.assertEqual(title, "Sunset 2026.10.15.1: Controllers, nether portals")
         self.assertIn("### New\n- Controllers: gilrs input layer and gameplay (#6)", body)
         self.assertIn("### Fixed\n- Nether portals: vanilla timing and linking (#5, fixes #94)", body)
         self.assertIn("### Known issues\n- Sound cuts out after an hour.", body)
@@ -512,14 +512,14 @@ class ReleaseTrainTests(unittest.TestCase):
         self.assertIn("### Contributors\nThanks to @cosmic.", body)
         self.assertTrue(body.endswith("---\n" + train.DISCLAIMER + "\n"), body)
         self.assertLess(body.index("### New"), body.index("### Fixed"))
-        title, _ = train.notes("game", "v2026.10.15.2", [pr(9, "Sunrise's mark", labels=["feature"]),
+        title, _ = train.notes("game", "v2026.10.15.2", [pr(9, "Sunset's mark", labels=["feature"]),
                                                          pr(10, "Game menus", labels=["feature"])], [])
-        self.assertEqual(title, "Sunrise 2026.10.15.2: Game menus, Sunrise's mark", "proper nouns keep their capital")
+        self.assertEqual(title, "Sunset 2026.10.15.2: Game menus, Sunset's mark", "proper nouns keep their capital")
 
     def test_a_long_release_is_named_after_its_first_titles(self):
         prs = [pr(n, f"Change number {n} with a fairly long title") for n in range(1, 10)]
         title, _ = train.notes("game", "v2026.10.15", prs, [])
-        self.assertTrue(title.startswith("Sunrise 2026.10.15: Change number 9"), title)
+        self.assertTrue(title.startswith("Sunset 2026.10.15: Change number 9"), title)
         self.assertTrue(title.endswith("more fixes"), title)
         self.assertLess(len(title), 100)
 
@@ -527,7 +527,7 @@ class ReleaseTrainTests(unittest.TestCase):
         prs = [pr(1, "Controllers: rumble", labels=["feature"]), pr(2, "Controllers: menus", labels=["feature"]),
                pr(3, "Maces: smash attacks"), pr(4, "Fix stuck keys when opening Options")]
         title, _ = train.notes("game", "v2026.10.15", prs, [])
-        self.assertEqual(title, "Sunrise 2026.10.15: Controllers, stuck keys when opening Options, maces")
+        self.assertEqual(title, "Sunset 2026.10.15: Controllers, stuck keys when opening Options, maces")
         self.assertEqual(train.summary([], [pr(n, f"Change number {n} with a fairly long title") for n in range(4)]),
                          "Change number 3 with a fairly long title and 3 more fixes")
 
@@ -537,7 +537,7 @@ class ReleaseTrainTests(unittest.TestCase):
         self.assertTrue(body.startswith(train.PLAYERS + "\n\n"))
         self.assertTrue(body.endswith("\n\n" + train.PLAYERS_FOOTER + "\n\n---\n" + train.DISCLAIMER + "\n"), body)
         self.assertNotIn("\n", train.PLAYERS, "one line: one HTML block, which ends at the blank line after it")
-        self.assertEqual(body.count("playsunrise.net"), 2, "said at the top and the bottom")
+        self.assertEqual(body.count("sunset.nureinfach.net"), 2, "said at the top and the bottom")
         _, body = train.notes("game", "v0.2.51", [], [])
         self.assertTrue(body.startswith(train.PLAYERS + "\n\nRebuilt from the latest main."))
 
@@ -627,7 +627,7 @@ class NightlyTrainTests(unittest.TestCase):
             git("init", "-q", "-b", "main")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.invalid")
-            release = Path(folder, "crates/sunrise-core/src/release.rs")
+            release = Path(folder, "crates/sunset-core/src/release.rs")
             release.parent.mkdir(parents=True)
             release.write_text('const PREFIX: &str = "dev-";')
             Path(folder, train.VERSION_RS).write_text('pub const VERSION_ID: &str = "26.3";\n')
@@ -709,7 +709,7 @@ class NightlyTrainTests(unittest.TestCase):
             git("init", "-q", "-b", "main")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.invalid")
-            release = Path(folder, "crates/sunrise-core/src/release.rs")
+            release = Path(folder, "crates/sunset-core/src/release.rs")
             release.parent.mkdir(parents=True)
             release.write_text('const PREFIX: &str = "dev-";')
             version_rs = Path(folder, train.VERSION_RS)

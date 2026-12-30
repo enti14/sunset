@@ -10,8 +10,8 @@ use std::time::{Duration, Instant};
 pub(crate) mod face_buttons;
 pub(crate) mod hid_layout;
 pub(crate) mod sdl_row;
-// Starling: a phone's controllers, which the game gives (gilrs has no Android backend).
-pub(crate) mod starling;
+// Sunset: a phone's controllers, which the game gives (gilrs has no Android backend).
+pub(crate) mod sunset;
 pub(crate) mod trigger_effects;
 pub(crate) mod triggers;
 
@@ -37,14 +37,14 @@ pub(crate) struct Devices {
     pub(crate) dualsense: bool,
     /// Its own output over HID (rumble here; gilrs only reads it), started once this window
     /// has the pad in hand; dropped, it releases the pad.
-    pub(crate) output: Option<sunrise_dualsense::Link>,
+    pub(crate) output: Option<sunset_dualsense::Link>,
     /// Its HD haptics, on USB: looked for once each time the output opens.
-    pub(crate) haptics: Option<sunrise_dualsense::haptics::Haptics>,
+    pub(crate) haptics: Option<sunset_dualsense::haptics::Haptics>,
     pub(crate) haptics_tried: bool,
     /// What it was last told to show.
-    pub(crate) shown: Option<sunrise_dualsense::device::State>,
-    /// Starling: a phone's controllers (hardware/starling.rs).
-    pub(crate) phone: starling::Phone,
+    pub(crate) shown: Option<sunset_dualsense::device::State>,
+    /// Sunset: a phone's controllers (hardware/sunset.rs).
+    pub(crate) phone: sunset::Phone,
 }
 
 /// Output of one hardware poll frame.
@@ -82,9 +82,9 @@ pub(crate) fn controller_status(
 impl Devices {
     /// The hardware part of `pad status`.
     pub(crate) fn status(&self) -> Value {
-        // Starling: a phone's controllers come from the game.
+        // Sunset: a phone's controllers come from the game.
         if cfg!(target_os = "android") {
-            return starling::status(self);
+            return sunset::status(self);
         }
         let pads: Vec<Value> = match &self.gilrs {
             Some(g) => g
@@ -117,7 +117,7 @@ impl Devices {
             }
             Err(gilrs::Error::NotImplemented(_)) => None,
             Err(e) => {
-                log::warn!("Sunrise: controllers are unavailable: {e}");
+                log::warn!("Sunset: controllers are unavailable: {e}");
                 None
             }
         };
@@ -125,9 +125,9 @@ impl Devices {
 
     /// Drain gilrs' events and read the active pad (opening gilrs the first time).
     pub(crate) fn read(&mut self) -> HardwarePoll {
-        // Starling: a phone's controllers come from the game.
+        // Sunset: a phone's controllers come from the game.
         if cfg!(target_os = "android") {
-            return starling::read(self);
+            return sunset::read(self);
         }
         self.start();
         let Some(gilrs) = self.gilrs.as_mut() else {
@@ -219,7 +219,7 @@ impl Devices {
     }
 
     /// DualSense HID output while active, open, and window eligible.
-    pub(crate) fn output_if_active(&self, has_window: bool) -> Option<&sunrise_dualsense::Link> {
+    pub(crate) fn output_if_active(&self, has_window: bool) -> Option<&sunset_dualsense::Link> {
         let output = self.output.as_ref()?;
         (self.dualsense && has_window && output.open().is_some()).then_some(output)
     }
@@ -234,7 +234,7 @@ impl Devices {
         breaking_hardness: Option<f32>,
     ) {
         if self.dualsense && in_use && has_window && self.output.is_none() {
-            self.output = Some(sunrise_dualsense::Link::start());
+            self.output = Some(sunset_dualsense::Link::start());
         }
         self.update_haptics();
         self.update_show(host, settings, has_window, breaking_hardness);
@@ -244,16 +244,16 @@ impl Devices {
 
     fn update_haptics(&mut self) {
         let usb =
-            self.output.as_ref().and_then(|o| o.open()) == Some(sunrise_dualsense::Transport::Usb);
+            self.output.as_ref().and_then(|o| o.open()) == Some(sunset_dualsense::Transport::Usb);
         if !usb {
             self.haptics = None;
             self.haptics_tried = false;
         } else if !self.haptics_tried {
             self.haptics_tried = true;
-            if std::env::var_os("SUNRISE_DUALSENSE_HAPTICS").is_some_and(|v| v == "1")
-                && std::env::var_os("SUNRISE_NO_AUDIO").is_none()
+            if std::env::var_os("SUNSET_DUALSENSE_HAPTICS").is_some_and(|v| v == "1")
+                && std::env::var_os("SUNSET_NO_AUDIO").is_none()
             {
-                self.haptics = sunrise_dualsense::haptics::Haptics::open();
+                self.haptics = sunset_dualsense::haptics::Haptics::open();
             }
         }
     }
@@ -284,10 +284,10 @@ impl Devices {
             None => self.shown.and_then(|s| s.lightbar),
         };
         let lights = settings.lightbar != gamepad::Lightbar::Off;
-        let state = sunrise_dualsense::device::State {
+        let state = sunset_dualsense::device::State {
             triggers: trigger_effects::effects(settings, using, attacking),
             lightbar: lightbar.filter(|_| lights),
-            player_leds: lights.then_some(sunrise_dualsense::PLAYER_1),
+            player_leds: lights.then_some(sunset_dualsense::PLAYER_1),
         };
         if self.shown != Some(state)
             && let Some(output) = &self.output
@@ -309,9 +309,9 @@ impl Devices {
 
     /// Play a vibration on the active pad (DualSense haptics/report or gilrs force feedback).
     pub(crate) fn vibrate(&mut self, rumble: Rumble, pulse: Pulse, has_window: bool) {
-        // Starling: a phone's controllers rumble through Android.
+        // Sunset: a phone's controllers rumble through Android.
         if cfg!(target_os = "android") {
-            starling::vibrate(self, pulse);
+            sunset::vibrate(self, pulse);
             return;
         }
         let level = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
@@ -480,7 +480,7 @@ pub(crate) fn gilrs_button(button: Button) -> gilrs::Button {
 
 pub(crate) fn is_dualsense(pad: &gilrs::Gamepad) -> bool {
     matches!((pad.vendor_id(), pad.product_id()),
-        (Some(vendor), Some(product)) if sunrise_dualsense::is_dualsense(vendor, product))
+        (Some(vendor), Some(product)) if sunset_dualsense::is_dualsense(vendor, product))
 }
 
 /// SDL rows gilrs' bundled DB is missing (or only ships for Windows).
@@ -528,7 +528,7 @@ pub(crate) fn play_pulse(
             Instant::now() + Duration::from_millis(u64::from(pulse.millis) + 50),
         )),
         Err(e) => {
-            log::debug!("Sunrise: controller vibration: {e}");
+            log::debug!("Sunset: controller vibration: {e}");
             None
         }
     }

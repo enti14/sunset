@@ -164,9 +164,9 @@ def main():
     if args.compare:
         compare(*args.compare)
         return
-    ctl = Path(args.build).resolve() / "sunrise-ctl"
+    ctl = Path(args.build).resolve() / "sunset-ctl"
     if not ctl.exists():
-        sys.exit(f"{ctl} missing: cargo build --release -p sunrise-game -p sunrise-client-lib --bins")
+        sys.exit(f"{ctl} missing: cargo build --release -p sunset-game -p sunset-client-lib --bins")
     cwd = ROOT / ".local/graphics-bench"
     shutil.rmtree(cwd / "saves" / WORLD, ignore_errors=True)
     cwd.mkdir(parents=True, exist_ok=True)

@@ -71,7 +71,7 @@ def main():
              'not exercised; KeyboardInput then reads isDown as the sprint and local input harnesses compare.')
     harness.differential(
         'rust-toggle-keys-parity', 'VanillaToggleKeysOracle', 'toggle_keys_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/sunrise-client-input/src/keymapping.rs'])
+        sources=[lab.ROOT / 'crates/sunset-client-input/src/keymapping.rs'])
 
 
 if __name__ == '__main__':

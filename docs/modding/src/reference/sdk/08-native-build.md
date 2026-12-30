@@ -1,17 +1,17 @@
 # `native-build`
 
-`cargo sunrise-mod native-build` compiles native mods against one build's SDK. It is the JSON form of what
-`cargo sunrise-mod build` does for one mod, for a caller that builds for someone else: a build server, or a player's
-launcher. Both commands use the same compiler (`crates/sunrise-native-build`). Every SDK release carries the tool
-for each host it is built for, as `tool-<target>.tar.xz` holding `cargo-sunrise-mod` (`.exe` on Windows), so a caller
+`cargo sunset-mod native-build` compiles native mods against one build's SDK. It is the JSON form of what
+`cargo sunset-mod build` does for one mod, for a caller that builds for someone else: a build server, or a player's
+launcher. Both commands use the same compiler (`crates/sunset-native-build`). Every SDK release carries the tool
+for each host it is built for, as `tool-<target>.tar.xz` holding `cargo-sunset-mod` (`.exe` on Windows), so a caller
 that already checked the SDK's signed `sdk.json` gets a tool made from that build's own source.
 Use that SDK's tool for the JSON commands: its horizon-mixins revision and patch match the SDK by construction.
-For standalone `cargo sunrise-mod build` and `run`, the mod tool selects the verified SDK tool when a
+For standalone `cargo sunset-mod build` and `run`, the mod tool selects the verified SDK tool when a
 lower-crate mixin is pinned to a build that does not record lower-crate compiler cfgs.
 
-Native mod authors keep the same code and `sunrise-mod.toml`. On Windows the SDK sets the main-thread stack
+Native mod authors keep the same code and `sunset-mod.toml`. On Windows the SDK sets the main-thread stack
 reservation when it links the fixed game executable, not when it links native mod libraries. If your tooling
-inspects the SDK's `sunrise-prebuilt.json` identity, stop reading `link_args`: that field has no replacement.
+inspects the SDK's `sunset-prebuilt.json` identity, stop reading `link_args`: that field has no replacement.
 
 The SDK tool uses the same library search path for mod, shared registry dependency and patch libraries.
 On macOS, `@loader_path` resolves dependencies relative to the library that needs them, not the game executable.
@@ -34,7 +34,7 @@ process tree. On Unix, start the tool in its own process group to be able to sto
 commands stay in that group.
 
 ```sh
-cargo sunrise-mod native-build < plan.json
+cargo sunset-mod native-build < plan.json
 ```
 
 | Exit code | Meaning |
@@ -55,7 +55,7 @@ doesn't know is refused (exit 2).
 | `work` | The build's own folder: `build.log`, the horizon-mixins tool, the game source a mixin patch copies from, and kept compiles under `prebuilt-build/`. The launcher passes its `native/` folder, so the kept compiles are the ones its in-process build made. |
 | `toolchain` | `dir` (holding `bin/cargo` and `bin/rustc`), `target` (its host triple), `cargo_home`, `cargo_config` (`--config` values every cargo command gets; the launcher's Windows ARM64 flags) and `c_bin` (the folder of its C and link programs, when it brings them). The Rust release must be the SDK's (`sdk.json`'s `toolchain.rust`). |
 | `package` | `runtime`, `api` and `engine`: the folders the SDK's three slices for this host and side are unpacked into. The API route reads only `runtime` and `api`. |
-| `mods` | A native mod's folder, or a folder of mod folders, read in path order. Directories without `sunrise-mod.toml` are not packages. The [package reader](../manifest.md) validates any manifest it finds; only native packages are compiled. A caller leaves a native mod out by not putting it there. |
+| `mods` | A native mod's folder, or a folder of mod folders, read in path order. Directories without `sunset-mod.toml` are not packages. The [package reader](../manifest.md) validates any manifest it finds; only native packages are compiled. A caller leaves a native mod out by not putting it there. |
 | `target` | `client` (the game) or `server` (the headless engine). |
 | `registry` | Optional. `true` or `false` answers in advance whether registry crates may be added and the mods' build scripts run (the build scripts, the mods' own among them, and procedural macros run while compiling). Absent, the tool asks with a `consent` event. |
 | `mixins_from_source` | Optional, `false` by default. Builds horizon-mixins from its pinned source instead of downloading its release. |
@@ -68,7 +68,7 @@ Each line is an object whose `event` names it.
 |---|---|---|
 | `mod` | `id`, `done`, `total` | A mod's own library starts compiling, `done` of `total`. Only the API and direct rustc routes emit this event. |
 | `consent` | `added_crates`, `build_scripts`, `proc_macros` | Registry crates or build scripts, the mods' own included, need a yes and the plan gave no `registry`. The caller answers with one line on standard input: `true` agrees, anything else refuses. |
-| `built` | `route`, `binary`, `libraries`, `packages`, `records`, `mods`, `internals`, `mixins`, `used` | The executable and the libraries to install beside it, in load order; `packages` is the list of `{ source, relative }` package files (`sunrise-mod.toml`, `assets/`, `data/`, `runtime/`, `icon.png`) to stage alongside the compiled libraries without flattening subdirectories; `records` is each library's identity, the build record's `libraries`: one row per library, the patch library included, whose `identity` is `<build id> <mod id> <version> <rustc release> <source> <dependencies> unwind`: `source` is the digest of the mod's files (`none` for the patch library), followed, when the build compiles crates.io dependencies, by `+` and the digest of the crates.io packages the library is compiled with as the build resolved them (name, version, source and the features of each compilation unit, target and host apart), since one build unifies them across all its mods; `dependencies` names each native mod the library links as `<id>=<SHA-256 of its identity>`, sorted and joined by `,` (`none` when it links none), and `unwind` is the panic strategy the library's entry reports (the loader refuses `abort`). The loader refuses, before loading any library, one whose file does not carry the identity its row names, or whose dependencies field doesn't match the identities installed beside it; `route` is `prebuilt-api` or `prebuilt`, as the record names it; `mods` is the compiled mods in dependency order. `internals` has each compiled mod's `[[internals]]` by mod id, every absent `hash` taken from the SDK's catalog, as the build record keeps them; `mixins` is the horizon-mixins revision the build ran; `used` lists the kept folders and files under `work` it used, for a caller's cache to count as used. |
+| `built` | `route`, `binary`, `libraries`, `packages`, `records`, `mods`, `internals`, `mixins`, `used` | The executable and the libraries to install beside it, in load order; `packages` is the list of `{ source, relative }` package files (`sunset-mod.toml`, `assets/`, `data/`, `runtime/`, `icon.png`) to stage alongside the compiled libraries without flattening subdirectories; `records` is each library's identity, the build record's `libraries`: one row per library, the patch library included, whose `identity` is `<build id> <mod id> <version> <rustc release> <source> <dependencies> unwind`: `source` is the digest of the mod's files (`none` for the patch library), followed, when the build compiles crates.io dependencies, by `+` and the digest of the crates.io packages the library is compiled with as the build resolved them (name, version, source and the features of each compilation unit, target and host apart), since one build unifies them across all its mods; `dependencies` names each native mod the library links as `<id>=<SHA-256 of its identity>`, sorted and joined by `,` (`none` when it links none), and `unwind` is the panic strategy the library's entry reports (the loader refuses `abort`). The loader refuses, before loading any library, one whose file does not carry the identity its row names, or whose dependencies field doesn't match the identities installed beside it; `route` is `prebuilt-api` or `prebuilt`, as the record names it; `mods` is the compiled mods in dependency order. `internals` has each compiled mod's `[[internals]]` by mod id, every absent `hash` taken from the SDK's catalog, as the build record keeps them; `mixins` is the horizon-mixins revision the build ran; `used` lists the kept folders and files under `work` it used, for a caller's cache to count as used. |
 | `failed` | `error`, `blame`, `used` | Why it did not build, as the build log ends with it. `blame` is `null`, or the mod the error is that mod's own and how: `{"mod": id, "kind": "compile" \| "features"}`, the one a caller leaves out next time. `used` as for `built`. |
 
 `mod` is optional per-mod progress, not per-crate Cargo progress. For registry builds, read `build.log` for
@@ -94,7 +94,7 @@ The tool never edits an instance, never selects a version and never installs any
 
 ## `native-check`
 
-`cargo sunrise-mod native-check` says how a set of native mods stands against one build before anything compiles:
+`cargo sunset-mod native-check` says how a set of native mods stands against one build before anything compiles:
 each mod's refusal, or its fit (SDK design §10), and the route a build of the usable ones takes. It reads one plan
 line on standard input and writes one reply line on standard output. Exit codes are those of `native-build`, except
 that 1 comes with an error reply, `{"contract": 2, "error": {"kind": "unread", "message": …}}`: a file the plan names
@@ -103,7 +103,7 @@ command: it prints its usage on standard error and nothing on standard output, s
 knows the tool is too old.
 
 ```sh
-cargo sunrise-mod native-check < plan.json
+cargo sunset-mod native-check < plan.json
 ```
 
 | Plan field | What it is |
@@ -141,7 +141,7 @@ source and caches), `toolchain` (as for `native-build`) and `mods` (the mod's fo
 
 | Command | Its own plan field | Reply | Error `kind` |
 |---|---|---|---|
-| `native-discover` | `catalog`, optional: a folder that doesn't exist yet | without `catalog`, `{"internals": […]}`: the game internals the mod names, each as the pinned game's catalog lists it (`cargo sunrise-mod internals sync` writes them into `sunrise-mod.toml`). With it, `{"catalog": folder}`: the pinned game's `internals.json` with only this mod's `[[native.module]]` rows applied, copied there | `source` (the pinned game's source isn't cached and couldn't be downloaded), `discover` |
+| `native-discover` | `catalog`, optional: a folder that doesn't exist yet | without `catalog`, `{"internals": […]}`: the game internals the mod names, each as the pinned game's catalog lists it (`cargo sunset-mod internals sync` writes them into `sunset-mod.toml`). With it, `{"catalog": folder}`: the pinned game's `internals.json` with only this mod's `[[native.module]]` rows applied, copied there | `source` (the pinned game's source isn't cached and couldn't be downloaded), `discover` |
 | `native-lock` | `update`, optional: resolve again when the mod has a lock | `{"lock": path}`: the mod's registry dependencies pinned in its `Cargo.lock`, starting from the versions the pinned game locks | `lock` |
 
 `native-lock` reads the pinned game's `Cargo.lock`, kept as `game-lock/<commit>.lock` in `work` and downloaded from
@@ -157,7 +157,7 @@ it runs the tool itself as Cargo's rustc wrapper for that.
 
 ## `native-layout`
 
-`cargo sunrise-mod native-layout` lays out a local prebuilt game, the folder `tools/prebuilt_game.py build` makes from a
+`cargo sunset-mod native-layout` lays out a local prebuilt game, the folder `tools/prebuilt_game.py build` makes from a
 checkout, as an SDK release's slices, for a build no SDK is published for. The plan is `{"contract": 2, "prebuilt",
 "build", "host", "target", "out"}`. It checks that `prebuilt` is that build id's game for that host triple and side
 (`client` or `server`), built with this SDK's Rust. Then it lays its files out by links under `out`, which it replaces;

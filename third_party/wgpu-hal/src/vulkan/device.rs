@@ -20,7 +20,7 @@ use crate::TlasInstance;
 static COMPILING: Mutex<()> = Mutex::new(());
 
 impl super::DeviceShared {
-    /// Sunrise: taken around a pipeline's creation, so that a driver whose compiler crashes when
+    /// Sunset: taken around a pipeline's creation, so that a driver whose compiler crashes when
     /// several threads use it compiles one at a time. Nothing on the others.
     fn compiling(&self) -> Option<parking_lot::MutexGuard<'static, ()>> {
         self.workarounds
@@ -993,7 +993,7 @@ impl super::Device {
     }
 }
 
-/// Starling: the shading rate a pipeline's label asks for, as in `gbuffers_terrain#vrs2x2`.
+/// Sunset: the shading rate a pipeline's label asks for, as in `gbuffers_terrain#vrs2x2`.
 fn pipeline_shading_rate(label: &str) -> Option<vk::Extent2D> {
     let (_, rate) = label.split_once("#vrs")?;
     let (width, height) = rate.split_once('x')?;
@@ -1919,7 +1919,7 @@ impl crate::Device for super::Device {
                     None,
                 )
                 .map_err(|e| crate::ShaderError::Compilation(format!("{e}")))?;
-                // Starling: a shader pack's program can ask for half precision.
+                // Sunset: a shader pack's program can ask for half precision.
                 if desc.label.is_some_and(|l| l.ends_with("#half")) {
                     spv = super::relaxed::relax(&spv);
                 }
@@ -2173,7 +2173,7 @@ impl crate::Device for super::Device {
 
         let raw_pass = self.shared.make_render_pass(compatible_rp_key)?;
 
-        // Starling: a label ending in `#vrs2x2` asks for one shading per two by two pixels.
+        // Sunset: a label ending in `#vrs2x2` asks for one shading per two by two pixels.
         let mut vk_shading_rate = desc
             .label
             .and_then(pipeline_shading_rate)

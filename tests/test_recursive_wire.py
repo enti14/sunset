@@ -38,7 +38,7 @@ class RecursiveWire(unittest.TestCase):
             topic = json.loads(path.read_text(encoding="utf-8"))
             self.assertFalse(policies.keys() & topic.keys(), f"duplicate policy: {path.name}")
             policies.update(topic)
-        self.assertEqual(set(policies), set(recursive_types(extra_paths=[ROOT / "crates/sunrise-core/src/nbt.rs"])))
+        self.assertEqual(set(policies), set(recursive_types(extra_paths=[ROOT / "crates/sunset-core/src/nbt.rs"])))
 
     def test_discovers_direct_and_indirect_cycles_not_variant_names(self):
         with tempfile.TemporaryDirectory() as directory:

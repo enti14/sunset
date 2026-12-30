@@ -5,7 +5,7 @@
 
 Modules are plain `mod` items (`game.rs` names each file of a `game/<area>/` folder with a `#[path]`), so a file
 nobody declares is not compiled, and its tests do not run. This walks workspace targets' declarations
-(sunrise-game-discovery `--declared-files`), including cfg-gated modules, and names each `.rs` file under a
+(sunset-game-discovery `--declared-files`), including cfg-gated modules, and names each `.rs` file under a
 member's `src/` that no target reaches. CI's verify-static runs it.
 """
 
@@ -20,14 +20,14 @@ sys.path.insert(0, str(ROOT))
 from tools.ci import ignored_inventory  # noqa: E402
 
 # Their build scripts write the module lists, which a source walk can't follow.
-GENERATED_MODULE_LISTS = ("crates/sunrise-mod-api", "crates/sunrise-mod-vocab", "crates/sunrise-mod-api-gen/dispatch-tests",
+GENERATED_MODULE_LISTS = ("crates/sunset-mod-api", "crates/sunset-mod-vocab", "crates/sunset-mod-api-gen/dispatch-tests",
                           "docs/modding/examples")
 
 
 def reached(root: Path, targets) -> set[str]:
-    binary = os.environ.get("SUNRISE_GAME_DISCOVERY")
-    command = [binary] if binary else ["cargo", "run", "--quiet", "--locked", "-p", "sunrise-game-discovery",
-                                      "--bin", "sunrise-game-discovery", "--"]
+    binary = os.environ.get("SUNSET_GAME_DISCOVERY")
+    command = [binary] if binary else ["cargo", "run", "--quiet", "--locked", "-p", "sunset-game-discovery",
+                                      "--bin", "sunset-game-discovery", "--"]
     inputs = "".join("\t".join(row) + "\n" for row in targets)
     result = subprocess.run([*command, str(root), "--declared-files"], input=inputs, capture_output=True,
                             text=True, cwd=ROOT)

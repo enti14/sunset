@@ -205,7 +205,7 @@ load or an unchanged result.
 ### Fields the engine keeps
 
 Beside the mod's own fields, a mod block entity's saved data has top-level fields the engine keeps.
-For `components`, `sunrise:attachments`, `lock`, and `CustomName`, a chunk save and a read can
+For `components`, `sunset:attachments`, `lock`, and `CustomName`, a chunk save and a read can
 differ as each line below says:
 
 - `id`, `x`, `y`, `z`: removed from the payload when the entity loads and from
@@ -214,7 +214,7 @@ differ as each line below says:
 - `keepPacked`: reserved chunk bookkeeping key — avoid using it for mod data. Chunk saves write
   `keepPacked: 0b` as Java does (a record saved packed stays `1b`), a load strips it from the
   payload, and `/data get` and `BlockEntityRef::data` omit it.
-- `sunrise:published_shapes`: the shapes `set_shapes` publishes. Removed from the payload when the
+- `sunset:published_shapes`: the shapes `set_shapes` publishes. Removed from the payload when the
   entity loads (invalid shapes are discarded from the resident shape state, though a matching raw
   source can still carry an invalid tag into disk or command output through the source overlay) and
   from `block_entity_save_additional`'s output. `replace_data` keeps the resident shape, and the
@@ -229,15 +229,15 @@ differ as each line below says:
   compound), as Java 26.3 does; a load keeps a nonempty patch in the payload and drops an empty one,
   so `block_entity_load_additional`'s `event.tag` and `block_entity_save_additional`'s `event.tag`
   do not synthesize `components: {}`.
-- `sunrise:attachments`: the block entity's [attachments](../attachments.md), stored separately from
+- `sunset:attachments`: the block entity's [attachments](../attachments.md), stored separately from
   the payload. Chunk load decodes a compound from this field into the attachment map, and chunk save
   overlays serialized persistent attachments when the entity has an attachment map (preserving a
   malformed non-compound source value, and removing the field when that map has no persistent
-  entries). If the entity has no attachment map, any raw `sunrise:attachments` written into the
+  entries). If the entity has no attachment map, any raw `sunset:attachments` written into the
   payload through `replace_data` or `merge_data` is saved as-is and decoded as live attachments on
   the next load. `block_entity_save_additional`'s `event.tag` omits the field, discards listener
   writes under it, and restores the original raw value afterward. Any raw loaded or supplied
-  `sunrise:attachments` value stays in the payload, so `block_entity_load_additional`'s `event.tag`,
+  `sunset:attachments` value stays in the payload, so `block_entity_load_additional`'s `event.tag`,
   `BlockEntityRef::data`, and `/data get` can show absent or stale raw NBT rather than live
   attachments. Read attachments through their keys, not through saved data.
 - `lock`: the container's lock (vanilla's `LockCode`), which chunk load, commands, `replace_data`,
@@ -266,7 +266,7 @@ differ as each line below says:
   (`BlockEntityRef::data`, `/data get`) emit the normalized `LootTable` and any nonzero numeric
   `LootTableSeed` as a long; raw `block_entity_load_additional` and `block_entity_save_additional`
   `event.tag` payloads do not receive this pending overlay.
-- `sunrise:stack_limit`: the container capability's stack limit, stored in the saved source
+- `sunset:stack_limit`: the container capability's stack limit, stored in the saved source
   metadata, projected into the runtime index on load, and reinserted after chunk canonicalization.
   Avoid using this key for custom mod data, as chunk saves overwrite it from source metadata.
   `BlockEntityRef::data` exposes only any raw payload copy, while `/data get` can surface it from a

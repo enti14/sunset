@@ -24,13 +24,13 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    source = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaMobDiscardOracle.java'
+    source = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaMobDiscardOracle.java'
     sources = [source, Path(__file__).resolve(),
-               lab.ROOT / 'crates/sunrise-client/src/cut_layout/game/mobs/mob_discard_tests.rs',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/administration/commands/mod.rs',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/entities/entity.rs',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/modding/native_mobs.rs',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/world/persist.rs']
+               lab.ROOT / 'crates/sunset-client/src/cut_layout/game/mobs/mob_discard_tests.rs',
+               lab.ROOT / 'crates/sunset-gameplay/src/game/administration/commands/mod.rs',
+               lab.ROOT / 'crates/sunset-gameplay/src/game/entities/entity.rs',
+               lab.ROOT / 'crates/sunset-gameplay/src/game/modding/native_mobs.rs',
+               lab.ROOT / 'crates/sunset-gameplay/src/game/world/persist.rs']
     def hashes():
         return {str(p.relative_to(lab.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     tested = hashes()
@@ -45,7 +45,7 @@ def main():
     javac = str(args.java_home / 'bin/javac') if args.java_home else 'javac'
     rust = build / 'rust.json'
     rust.unlink(missing_ok=True)
-    env = lab.game_env(SUNRISE_TEST_RESOURCES=args.resources.resolve(), SUNRISE_DISCARD_REPORT=rust)
+    env = lab.game_env(SUNSET_TEST_RESOURCES=args.resources.resolve(), SUNSET_DISCARD_REPORT=rust)
     def run(name, command):
         with (build / (name + '.log')).open('w') as log:
             subprocess.run(list(map(str, command)), cwd=lab.ROOT, env=env,
@@ -59,7 +59,7 @@ def main():
         output = build / (side + '.json')
         output.unlink(missing_ok=True)
         cp = os.pathsep.join(map(str, [build, jar, *libraries]))
-        run(side, [java, '-cp', cp, 'dev.sunriselab.parity.VanillaMobDiscardOracle', output])
+        run(side, [java, '-cp', cp, 'dev.sunsetlab.parity.VanillaMobDiscardOracle', output])
         expected = json.loads(output.read_text())
         assert expected == actual, (side, expected, actual)
     assert hashes() == tested, 'tested source changed during the comparison'

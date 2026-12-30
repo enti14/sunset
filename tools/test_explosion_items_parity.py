@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dropped items retain blast damage and spill destroyed contents, against vanilla.
 
-Runs ItemEntity.hurtServer on an isolated vanilla level and Sunrise's production
+Runs ItemEntity.hurtServer on an isolated vanilla level and Sunset's production
 explosion entity walk on an empty headless world. No server or renderer starts.
 Blast damage uses radius one and full exposure; positions, motion, world block
 callbacks and mob-griefing attribution are outside this fixture's scope.
@@ -47,12 +47,12 @@ def main():
     parser.add_argument('--test-binary', type=Path, help='already built gameplay test executable')
     args = parser.parse_args()
     source_paths = [lab.ROOT / path for path in (
-        'crates/sunrise-sim/src/entities.rs',
-        'crates/sunrise-gameplay/src/game/entities/explosion.rs',
-        'crates/sunrise-gameplay-common/src/game.rs',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaVehicleContainerOracle.java',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaExplosionItemsOracle.java',
+        'crates/sunset-sim/src/entities.rs',
+        'crates/sunset-gameplay/src/game/entities/explosion.rs',
+        'crates/sunset-gameplay-common/src/game.rs',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaVehicleContainerOracle.java',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaExplosionItemsOracle.java',
         'tools/test_explosion_items_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     try:
@@ -65,8 +65,8 @@ def main():
         lab.write_json(work / 'inputs.json', inputs)
         classes = work / 'classes'
         classes.mkdir(exist_ok=True)
-        sources = lab.ROOT / 'mods/sunrise/src/test/java'
-        package = sources / 'dev/sunriselab/parity'
+        sources = lab.ROOT / 'mods/sunset/src/test/java'
+        package = sources / 'dev/sunsetlab/parity'
         dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
         def run(command, name):
@@ -78,7 +78,7 @@ def main():
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-nowarn',
              '-sourcepath', sources, '-cp', dependencies, '-d', classes,
              *(package / f'{name}.java' for name in ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaExplosionItemsOracle'))], 'compile-java')
-        run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.VanillaExplosionItemsOracle',
+        run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.VanillaExplosionItemsOracle',
              work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
         binary = args.test_binary
         if binary is None:
@@ -86,8 +86,8 @@ def main():
             # read or write the checkout's options, caches or worlds.
             binary = lab.parity_fixtures()
         with (work / 'rust.log').open('w') as log, tempfile.TemporaryDirectory(prefix='explosion-items-') as game_dir:
-            env = lab.game_env(SUNRISE_EXPLOSION_ITEMS_FIXTURE=work,
-                               SUNRISE_TEST_RESOURCES=args.resources.resolve())
+            env = lab.game_env(SUNSET_EXPLOSION_ITEMS_FIXTURE=work,
+                               SUNSET_TEST_RESOURCES=args.resources.resolve())
             command = [str(binary.resolve()), FIXTURE, '--exact', '--ignored', '--nocapture']
             subprocess.run(command, cwd=game_dir, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=900)
         assert 'test result: ok. 1 passed; 0 failed;' in (work / 'rust.log').read_text(encoding='utf-8'), 'gameplay fixture did not run exactly once'

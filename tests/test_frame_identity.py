@@ -112,9 +112,9 @@ class SessionCheckTests(unittest.TestCase):
     def loaded(self, *sessions):
         """Each session's log with its pack's load line and the LabPBR maps' line, as the game prints them."""
         for name in sessions:
-            pack = identity.SESSIONS[name][1]['SUNRISE_SHADER_PACK']
+            pack = identity.SESSIONS[name][1]['SUNSET_SHADER_PACK']
             (self.dir / f'{name}.log').write_text(
-                f'INFO Sunrise: LabPBR maps at 16 px, 900 layers\nINFO shader pack {pack}: 2 programs (a b) in 12 ms\n')
+                f'INFO Sunset: LabPBR maps at 16 px, 900 layers\nINFO shader pack {pack}: 2 programs (a b) in 12 ms\n')
 
     def test_a_missing_scene_cannot_pass_when_other_screenshots_exist(self):
         scenes = identity.SESSIONS['vanilla'][2]
@@ -172,7 +172,7 @@ class SessionCheckTests(unittest.TestCase):
         self.assertEqual(identity.session_checks(self.dir, ['terrain_pack']), [
             'terrain_pack: the log has no load line of shader pack frame_identity_terrain',
             'terrain_pack: no LabPBR maps were loaded'])
-        log.write_text('INFO Sunrise: LabPBR maps at 16 px, 900 layers\n'
+        log.write_text('INFO Sunset: LabPBR maps at 16 px, 900 layers\n'
                        'INFO shader pack frame_identity_terrain: 1 programs (gbuffers_terrain) in 40 ms\n')
         self.assertEqual(identity.session_checks(self.dir, ['terrain_pack']), [])
 
@@ -215,8 +215,8 @@ class SessionCheckTests(unittest.TestCase):
             (self.dir / label).mkdir()
             for scene in identity.SESSIONS['visbuffer'][2]:
                 encode(self.dir / label / f'visbuffer.{scene}.png', 4, 4, 8, self.rows, 0)
-        (self.dir / 'base' / 'visbuffer.log').write_text('Sunrise: solid terrain through a visibility buffer')
-        (self.dir / 'change' / 'visbuffer.log').write_text('Sunrise: drawing forward')
+        (self.dir / 'base' / 'visbuffer.log').write_text('Sunset: solid terrain through a visibility buffer')
+        (self.dir / 'change' / 'visbuffer.log').write_text('Sunset: drawing forward')
         self.assertEqual(identity.build_checks(self.dir, ['visbuffer']),
                          ["change: visbuffer: the visibility buffer didn't run"])
 
@@ -234,11 +234,11 @@ class SessionCheckTests(unittest.TestCase):
         for scene in identity.SESSIONS['visbuffer'][2]:
             self.shot(f'visbuffer.{scene}.png')
         log = self.dir / 'latest.log'
-        lines = [f'line {i}' for i in range(16)] + ['Sunrise: solid terrain through a visibility buffer']
+        lines = [f'line {i}' for i in range(16)] + ['Sunset: solid terrain through a visibility buffer']
         log.write_text('\n'.join(lines + [f'line {i}' for i in range(600)]) + '\n')
 
         def ctl(*words, **options):
-            # 🤖 Agent: sunrise-ctl logs prints the log's last --lines lines.
+            # 🤖 Agent: sunset-ctl logs prints the log's last --lines lines.
             return '\n'.join(log.read_text().splitlines()[-int(words[words.index('--lines') + 1]):])
         identity.save_log(SimpleNamespace(ctl=ctl), self.dir / 'visbuffer.log')
         self.assertEqual(identity.session_checks(self.dir, ['visbuffer']), [])
@@ -388,7 +388,7 @@ class ExtensionGateTests(unittest.TestCase):
         black = round(1023 * identity.pq(0.1))
         self.assertEqual(self.drawn('hdr_extension', {20: (black,) * 3, 17: (545,) * 3, 19: (600,) * 3}),
                          [f'hdr_extension.day_water: display part {i}' for i in (1, 3, 4)])
-        # 🤖 Agent: past the pack's hold, Sunrise holds 6.0 at the peak: brighter fails.
+        # 🤖 Agent: past the pack's hold, Sunset holds 6.0 at the peak: brighter fails.
         self.assertEqual(self.drawn('hdr_extension', {22: (790,) * 3}), ['hdr_extension.day_water: display part 6'])
         # 🤖 Agent: in SDR the black level is 0 and 6.0 clips at white.
         self.assertEqual(self.drawn('hdr_extension_sdr', {20: (40,) * 3, 22: (200,) * 3}),
@@ -405,7 +405,7 @@ class ExtensionGateTests(unittest.TestCase):
     def test_a_load_served_another_answer_is_reported(self):
         self.drawn('hdr_extension')
         (self.dir / 'hdr_extension.log').write_text(
-            'WARN shader pack hdr_extension: shaders.properties asks for Sunrise\'s HDR as Some(Pack) with the '
+            'WARN shader pack hdr_extension: shaders.properties asks for Sunset\'s HDR as Some(Pack) with the '
             'renderer\'s macros, but it is served None: the served answer counts\n')
         self.assertEqual(identity.extension_gates(self.dir, ['hdr_extension']),
                          ['hdr_extension: the pack was not served the HDR it asked for'])
@@ -429,7 +429,7 @@ class ExtensionGateTests(unittest.TestCase):
         finally:
             identity.Game, identity.RUN = original, run
         self.assertEqual(launched, [folder])
-        self.assertEqual((folder / 'shaderpacks' / 'hdr_extension.txt').read_text(), 'SUNRISE_CURVE=true\n')
+        self.assertEqual((folder / 'shaderpacks' / 'hdr_extension.txt').read_text(), 'SUNSET_CURVE=true\n')
         self.assertTrue((folder / 'shaderpacks' / 'hdr_extension' / 'shaders' / 'final.fsh').is_file())
 
 
@@ -455,7 +455,7 @@ class BaseTests(unittest.TestCase):
     def test_only_files_no_binary_is_built_from_let_the_base_reuse_the_change(self):
         changed = ['tools/test_frame_identity_parity.py', 'tests/test_frame_identity.py', '.github/workflows/ci.yml',
                    'docs/parity-workflow.md', 'README.md', 'docs/modpacks/atm10-mods.csv', 'crates/x/README.md',
-                   'crates/sunrise-client-render/src/gfx.rs', 'tools/layering/mod_vocab_state.json']
+                   'crates/sunset-client-render/src/gfx.rs', 'tools/layering/mod_vocab_state.json']
         original = identity.git
         identity.git = lambda *args, cwd=None: '\n'.join(changed)
         try:

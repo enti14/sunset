@@ -1,8 +1,8 @@
 """Which jobs may run on our own runners (docs/ci-runners.md).
 
-- sunrise-light (playsunrise's and other small runners, which refuse a fork's pull request): main's own scripts only.
-- sunrise-checks (isolated runners that take any pull request, forks included): no secret and no token that writes.
-- Neither takes a job that holds a secret or whose token can push, publish or start workflows: playsunrise is a
+- sunset-light (playsunset's and other small runners, which refuse a fork's pull request): main's own scripts only.
+- sunset-checks (isolated runners that take any pull request, forks included): no secret and no token that writes.
+- Neither takes a job that holds a secret or whose token can push, publish or start workflows: playsunset is a
   partner's server, and a checks runner keeps what a fork's job left behind.
 """
 import json
@@ -22,8 +22,8 @@ yaml = vendored_yaml.load()
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
-LIGHT = ("sunrise-light", "playsunrise-light", "playsunrise-ci")
-CHECKS = ("sunrise-checks",)
+LIGHT = ("sunset-light", "playsunset-light", "playsunset-ci")
+CHECKS = ("sunset-checks",)
 FORK_GUARD = parsed_expression("github.event.pull_request.head.repo.full_name == github.repository")
 FORK_FLAG = parsed_expression("github.event.pull_request.head.repo.fork")
 # dyna-ci.yml decides trust once, in its changes job (a fork's pull request, dispatched with `pr` or not).
@@ -154,20 +154,20 @@ jobs:
         self.assertEqual(found, [True, True, True, False])
 
     def test_a_runs_on_expression_is_read_for_every_label_it_picks(self):
-        light = "${{ vars.SELF_HOSTED_CI != 'off' && 'sunrise-light' || 'ubuntu-latest' }}"
-        self.assertEqual(labels_of(light), {"sunrise-light", "ubuntu-latest"})
-        both = "${{ a == 'x' && fromJSON('[\"self-hosted\", \"sunrise-checks\"]') || 'ubuntu-24.04' }}"
-        self.assertEqual(labels_of(both), {"self-hosted", "sunrise-checks", "ubuntu-24.04"})
+        light = "${{ vars.SELF_HOSTED_CI != 'off' && 'sunset-light' || 'ubuntu-latest' }}"
+        self.assertEqual(labels_of(light), {"sunset-light", "ubuntu-latest"})
+        both = "${{ a == 'x' && fromJSON('[\"self-hosted\", \"sunset-checks\"]') || 'ubuntu-24.04' }}"
+        self.assertEqual(labels_of(both), {"self-hosted", "sunset-checks", "ubuntu-24.04"})
 
     def test_runner_labels_come_from_results_not_conditions_or_function_arguments(self):
-        expression = """${{ contains(github.event.pull_request.labels.*.name, 'sunrise-checks') &&
-            fromJSON(matrix.labels || '["self-hosted", "sunrise-light"]') || 'GitHub''s ! && || runner' }}"""
+        expression = """${{ contains(github.event.pull_request.labels.*.name, 'sunset-checks') &&
+            fromJSON(matrix.labels || '["self-hosted", "sunset-light"]') || 'GitHub''s ! && || runner' }}"""
         self.assertEqual(labels_of({"group": "example", "labels": ["linux", expression]}),
-                         {"linux", "self-hosted", "sunrise-light", "GitHub's ! && || runner"})
-        self.assertEqual(labels_of("${{ contains(labels.*.name, 'sunrise-light') && 'ubuntu-latest' }}"),
+                         {"linux", "self-hosted", "sunset-light", "GitHub's ! && || runner"})
+        self.assertEqual(labels_of("${{ contains(labels.*.name, 'sunset-light') && 'ubuntu-latest' }}"),
                          {"ubuntu-latest"})
-        self.assertEqual(labels_of("${{ true || 'sunrise-light' }}"), set())
-        self.assertEqual(labels_of("${{ null && 'sunrise-light' || -0xF && 'ubuntu-24.04' }}"), {"ubuntu-24.04"})
+        self.assertEqual(labels_of("${{ true || 'sunset-light' }}"), set())
+        self.assertEqual(labels_of("${{ null && 'sunset-light' || -0xF && 'ubuntu-24.04' }}"), {"ubuntu-24.04"})
 
     def test_comparisons_include_nested_operands_but_not_text_in_literals(self):
         condition = parsed_expression("""${{ !contains(fromJSON(inputs.labels).include[0].*.name, 'a <= b') &&
@@ -192,14 +192,14 @@ jobs:
             count += 1
             # dyna-ci.yml (ours) routes through the changes job's self_hosted
             # output and dyna-medium, or SELF_HOSTED_CI=all with the fork guard
-            # before the playsunrise-ci labels; the carried upstream files use
+            # before the playsunset-ci labels; the carried upstream files use
             # SELF_HOSTED_CI != 'off'. Both fall back to GitHub's runners.
             if "dyna-ci.yml" in where:
                 self.assertIn("needs.changes.outputs.self_hosted == 'true'", value, where)
                 self.assertIn("vars.SELF_HOSTED_CI == 'all'", value, where)
                 self.assertIn(TRUSTED, value, where)
             else:
-                # Starling's ci.yml routes to the self-hosted labels with SELF_HOSTED_CI == 'all' (fork guard
+                # Sunset's ci.yml routes to the self-hosted labels with SELF_HOSTED_CI == 'all' (fork guard
                 # included); the carried upstream files use SELF_HOSTED_CI != 'off'. Both fall back to GitHub's.
                 self.assertTrue("vars.SELF_HOSTED_CI != 'off'" in value or "vars.SELF_HOSTED_CI == 'all'" in value,
                                 where)
@@ -229,26 +229,26 @@ jobs:
 
     def test_a_route_around_the_switch_is_refused(self):
         guarded = [
-            ("${{ vars.SELF_HOSTED_CI != 'off' && 'sunrise-light' || 'ubuntu-latest' }}", {"light"}),
+            ("${{ vars.SELF_HOSTED_CI != 'off' && 'sunset-light' || 'ubuntu-latest' }}", {"light"}),
             ("${{ vars.SELF_HOSTED_CI != 'off' && vars.SELF_HOSTED_CI != 'light' && "
-             "fromJSON('[\"self-hosted\", \"sunrise-checks\"]') || 'ubuntu-latest' }}", {"checks"}),
+             "fromJSON('[\"self-hosted\", \"sunset-checks\"]') || 'ubuntu-latest' }}", {"checks"}),
             ("${{ needs.x.outputs.trusted == 'true' && vars.SELF_HOSTED_CI == 'all' && "
-             "fromJSON('[\"self-hosted\", \"playsunrise-ci\"]') || 'ubuntu-24.04' }}", {"light"}),
+             "fromJSON('[\"self-hosted\", \"playsunset-ci\"]') || 'ubuntu-24.04' }}", {"light"}),
         ]
         for value, pools in guarded:
             with self.subTest(route=value):
                 self.assert_switch_routes_back("fixture", value, pools)
         around = [
             # The switch is compared, but another branch reaches the pool whatever it says.
-            ("${{ vars.SELF_HOSTED_CI != 'off' && 'sunrise-light' || inputs.fast && 'sunrise-light' || "
+            ("${{ vars.SELF_HOSTED_CI != 'off' && 'sunset-light' || inputs.fast && 'sunset-light' || "
              "'ubuntu-latest' }}", {"light"}, "SELF_HOSTED_CI=off"),
-            ("${{ (vars.SELF_HOSTED_CI != 'off' || inputs.force) && 'sunrise-light' || 'ubuntu-latest' }}",
+            ("${{ (vars.SELF_HOSTED_CI != 'off' || inputs.force) && 'sunset-light' || 'ubuntu-latest' }}",
              {"light"}, "SELF_HOSTED_CI=off"),
             # A computed operand is not a literal: format(...) can be 'off' too.
-            ("${{ vars.SELF_HOSTED_CI == format('{0}', inputs.mode) && 'sunrise-light' || 'ubuntu-latest' }}",
+            ("${{ vars.SELF_HOSTED_CI == format('{0}', inputs.mode) && 'sunset-light' || 'ubuntu-latest' }}",
              {"light"}, "SELF_HOSTED_CI=off"),
             ("${{ vars.SELF_HOSTED_CI != 'off' && (vars.SELF_HOSTED_CI != 'light' || inputs.force) && "
-             "fromJSON('[\"self-hosted\", \"sunrise-checks\"]') || 'ubuntu-latest' }}", {"checks"},
+             "fromJSON('[\"self-hosted\", \"sunset-checks\"]') || 'ubuntu-latest' }}", {"checks"},
              "SELF_HOSTED_CI=light"),
         ]
         for value, pools, message in around:
@@ -258,11 +258,11 @@ jobs:
     def test_a_label_picked_from_a_constant_list_is_on_our_runners(self):
         fixture = "on: pull_request\njobs:\n  verify:\n    runs-on: >-\n      ${{{{ {route} }}}}\n"
         routes = [
-            "fromJSON('[\"ubuntu-latest\", \"sunrise-light\"]')[1]",
-            "fromJSON('{\"Pool\": [\"self-hosted\", \"sunrise-light\"]}').pool",
-            "fromJSON('[\"ubuntu-latest\", \"sunrise-light\"]')[inputs.slot]",
-            "fromJSON('[\"ubuntu-latest\", \"sunrise-light\"]')['1']",
-            "fromJSON('[\"ubuntu-latest\", \"sunrise-light\"]')[1.5]",
+            "fromJSON('[\"ubuntu-latest\", \"sunset-light\"]')[1]",
+            "fromJSON('{\"Pool\": [\"self-hosted\", \"sunset-light\"]}').pool",
+            "fromJSON('[\"ubuntu-latest\", \"sunset-light\"]')[inputs.slot]",
+            "fromJSON('[\"ubuntu-latest\", \"sunset-light\"]')['1']",
+            "fromJSON('[\"ubuntu-latest\", \"sunset-light\"]')[1.5]",
         ]
         with tempfile.TemporaryDirectory() as directory, patch(f"{__name__}.WORKFLOWS", Path(directory)):
             path = Path(directory) / "fixture.yml"
@@ -272,7 +272,7 @@ jobs:
                     self.assertEqual([pools for *_, pools in routed()], [{"light"}])
                     with self.assertRaisesRegex(AssertionError, "a fork's pull request"):
                         self.test_light_runners_take_main_code_only()
-            path.write_text(fixture.format(route="fromJSON('[\"ubuntu-latest\", \"sunrise-light\"]')[0]"))
+            path.write_text(fixture.format(route="fromJSON('[\"ubuntu-latest\", \"sunset-light\"]')[0]"))
             self.assertEqual(list(routed()), [])
 
     def test_light_runners_take_main_code_only(self):
@@ -308,7 +308,7 @@ jobs:
             "on: pull_request\njobs:\n  verify:\n"
             "    runs-on: ${{ contains(github.event.pull_request.labels.*.name, 'sync') && "
             "(github.event.pull_request.head.repo.full_name == github.repository {guard}) && "
-            "'sunrise-light' || 'ubuntu-latest' }}\n"
+            "'sunset-light' || 'ubuntu-latest' }}\n"
         )
         with tempfile.TemporaryDirectory() as directory, patch(f"{__name__}.WORKFLOWS", Path(directory)):
             path = Path(directory) / "fixture.yml"
@@ -320,7 +320,7 @@ jobs:
 
     def test_a_light_comment_job_checks_out_main_not_the_pull_request(self):
         fixture = (
-            "on: issue_comment\njobs:\n  comment:\n    runs-on: sunrise-light\n"
+            "on: issue_comment\njobs:\n  comment:\n    runs-on: sunset-light\n"
             "    steps:\n      - uses: actions/checkout@v7\n        with:\n          ref: "
         )
         with tempfile.TemporaryDirectory() as directory, patch(f"{__name__}.WORKFLOWS", Path(directory)):
@@ -356,16 +356,16 @@ jobs:
                     self.assertNotIn("environment", job, f"{path.name} {name}")
 
     def test_deployment_environment_guard_distinguishes_script_variables(self):
-        safe = ("jobs:\n  verify:\n    runs-on: sunrise-checks\n    steps:\n"
+        safe = ("jobs:\n  verify:\n    runs-on: sunset-checks\n    steps:\n"
                 "      - run: |\n          with open('output') as environment:\n              pass\n")
         forbidden = [
             safe.replace("    steps:", f"    {key} deployment\n    steps:")
             for key in ("environment:", "\"environment\":", "'environment' :")
         ] + [
-            "jobs:\n    verify:\n        runs-on: sunrise-checks\n        environment: deployment\n",
-            "jobs:\n  verify: {runs-on: sunrise-checks, environment: deployment}\n",
+            "jobs:\n    verify:\n        runs-on: sunset-checks\n        environment: deployment\n",
+            "jobs:\n  verify: {runs-on: sunset-checks, environment: deployment}\n",
             "env: &defaults {environment: deployment}\njobs:\n  verify:\n"
-            "    <<: *defaults\n    runs-on: sunrise-checks\n",
+            "    <<: *defaults\n    runs-on: sunset-checks\n",
         ]
         with tempfile.TemporaryDirectory() as directory, patch(f"{__name__}.WORKFLOWS", Path(directory)):
             workflow = Path(directory) / "fixture.yml"
@@ -389,12 +389,12 @@ jobs:
                     "PATH": os.environ["PATH"], "GITHUB_EVENT_NAME": event, "GITHUB_EVENT_PATH": str(path),
                     "GITHUB_REPOSITORY": "sunrise-org/sunrise"})
 
-            fork = job("pull_request", "someone/sunrise")
+            fork = job("pull_request", "someone/sunset")
             self.assertEqual(fork.returncode, 1, fork.stderr)
-            self.assertIn("someone/sunrise", fork.stdout)
+            self.assertIn("someone/sunset", fork.stdout)
             self.assertEqual(job("pull_request", "sunrise-org/sunrise").returncode, 0)
             # Events that carry no fork's code are not refused.
-            self.assertEqual(job("push", "someone/sunrise").returncode, 0)
+            self.assertEqual(job("push", "someone/sunset").returncode, 0)
 
     @needs_runner_shell
     @unittest.skipUnless(shutil.which("jq"), "the hook reads the event with jq")

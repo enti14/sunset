@@ -1,6 +1,6 @@
 # Testing a mod
 
-Enable the `testing` feature on your `sunrise-mod-api` test dependency. `testing::with_mods` takes an owned
+Enable the `testing` feature on your `sunset-mod-api` test dependency. `testing::with_mods` takes an owned
 `Mods` list and runs a closure with dispatch, ticket controllers and arm poses installed on the current thread.
 When your test exercises registered Parts such as typed payloads, use `testing::with_registered_mods` instead:
 it runs `Hooks::register` once, installs the resulting Parts table for the closure, and restores the previous

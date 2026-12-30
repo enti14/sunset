@@ -6,8 +6,8 @@ effect queries, places water, bubble columns (at the eye, at the feet, or both) 
 block at the eye and feet, forces a lethal in-wall hurt where the case asks for it, then runs the
 real `LivingEntity.baseTick` until `tickEffects`, saves, reloads that save and ticks again.
 Records the vanilla witness and `meta.json` under `.local/witness/<version>/noai_breather_air/`
-(gitignored), then runs the `sunrise-sim` Rust witness tests against it through
-`SUNRISE_NOAI_BREATHER_AIR_WITNESS` and compares every output row byte-for-byte.
+(gitignored), then runs the `sunset-sim` Rust witness tests against it through
+`SUNSET_NOAI_BREATHER_AIR_WITNESS` and compares every output row byte-for-byte.
 """
 import argparse
 import os
@@ -35,7 +35,7 @@ def java_version():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record', '--record-only', dest='record', action='store_true',
                         help='record the vanilla oracle witness and meta.json under .local/witness/<version>/noai_breather_air/')
     args = parser.parse_args()
@@ -50,23 +50,23 @@ def main():
     report.unlink(missing_ok=True)
     # Keep build / 'server.txt' intact so tools/parity_shim.py can reuse unchanged oracle runs.
     (build / 'rust.txt').unlink(missing_ok=True)
-    java_root = lab.ROOT / 'mods/sunrise/src/test/java'
-    oracle = java_root / 'dev/sunriselab/parity/VanillaNoAiBreatherAirOracle.java'
-    parity_data = java_root / 'dev/sunriselab/parity/ParityData.java'
-    block_update_oracle = java_root / 'dev/sunriselab/parity/VanillaBlockUpdateOracle.java'
+    java_root = lab.ROOT / 'mods/sunset/src/test/java'
+    oracle = java_root / 'dev/sunsetlab/parity/VanillaNoAiBreatherAirOracle.java'
+    parity_data = java_root / 'dev/sunsetlab/parity/ParityData.java'
+    block_update_oracle = java_root / 'dev/sunsetlab/parity/VanillaBlockUpdateOracle.java'
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/breathing.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/entity_nbt.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/entity_nbt/common.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/entity_nbt/mob_load.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/entity_nbt/mob_read.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/entity_nbt/mob_write.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs/ai.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs/living.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs/world.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs.rs',
+               lab.ROOT / 'crates/sunset-sim/src/breathing.rs',
+               lab.ROOT / 'crates/sunset-sim/src/entity_nbt.rs',
+               lab.ROOT / 'crates/sunset-sim/src/entity_nbt/common.rs',
+               lab.ROOT / 'crates/sunset-sim/src/entity_nbt/mob_load.rs',
+               lab.ROOT / 'crates/sunset-sim/src/entity_nbt/mob_read.rs',
+               lab.ROOT / 'crates/sunset-sim/src/entity_nbt/mob_write.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs/ai.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs/living.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs/world.rs',
                parity_data, block_update_oracle]
     hashes = None if args.record else base.source_hashes(sources)
     classes = build / 'classes'
@@ -77,7 +77,7 @@ def main():
                        build, 'compile-java')
     oracle_cmd = ['java', '-Xmx512M', '-Djava.awt.headless=true', '-cp',
                   str(classes) + os.pathsep + dependencies,
-                  'dev.sunriselab.parity.VanillaNoAiBreatherAirOracle', build / 'server.txt']
+                  'dev.sunsetlab.parity.VanillaNoAiBreatherAirOracle', build / 'server.txt']
     harness.run_logged(oracle_cmd, build, 'server')
     rows = (build / 'server.txt').read_text(encoding='utf-8').splitlines()
     if len(rows) != CASES:
@@ -101,15 +101,15 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_ver,
         'harness': 'tools/test_noai_breather_air_parity.py',
-        'witness_env': 'SUNRISE_NOAI_BREATHER_AIR_WITNESS',
+        'witness_env': 'SUNSET_NOAI_BREATHER_AIR_WITNESS',
         'command': [str(part) for part in oracle_cmd],
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
             'server.jar': server_jar_sha,
             'tools/test_noai_breather_air_parity.py': lab.digest(Path(__file__), 'sha256'),
-            'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaNoAiBreatherAirOracle.java': lab.digest(oracle, 'sha256'),
-            'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java': lab.digest(parity_data, 'sha256'),
-            'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaBlockUpdateOracle.java': lab.digest(block_update_oracle, 'sha256'),
+            'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaNoAiBreatherAirOracle.java': lab.digest(oracle, 'sha256'),
+            'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java': lab.digest(parity_data, 'sha256'),
+            'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaBlockUpdateOracle.java': lab.digest(block_update_oracle, 'sha256'),
         },
         'output': {
             'file': witness.name,
@@ -120,14 +120,14 @@ def main():
     if args.record:
         print(f'Recorded {len(rows)} rows to {witness}', flush=True)
         return
-    with tempfile.TemporaryDirectory(prefix='sunrise-noai-breather-air-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-noai-breather-air-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(SUNRISE_TEST_RESOURCES=str(resources),
-                   SUNRISE_NOAI_BREATHER_AIR_WITNESS=str(witness.resolve()),
-                   SUNRISE_NOAI_BREATHER_AIR_OUTPUT=str(build / 'rust.txt'))
+        env.update(SUNSET_TEST_RESOURCES=str(resources),
+                   SUNSET_NOAI_BREATHER_AIR_WITNESS=str(witness.resolve()),
+                   SUNSET_NOAI_BREATHER_AIR_OUTPUT=str(build / 'rust.txt'))
         env.setdefault('CARGO_BUILD_JOBS', '1')
         env.setdefault('RUST_TEST_THREADS', '2')
-        harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib',
+        harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib',
                             '--', '--ignored', '--exact', *TESTS], build, 'rust', env=env,
                            outputs=[build / 'rust.txt'])
     matched = harness.compare(build / 'server.txt', build / 'rust.txt', CASES)

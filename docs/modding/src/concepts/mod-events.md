@@ -25,7 +25,7 @@ if host.post(&mut event).is_cancelled() {
 A mod that names `chemlib` under `[dependencies]` listens with a method of its `Hooks` type:
 
 ```rust,ignore
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Boiler {
     #[subscribe(priority = 10)]
     fn on_reaction(&self, host: &mut dyn ServerHost, event: &mut chemlib::ReactionEvent) -> Flow {

@@ -69,11 +69,11 @@ are kept as `f32`; read back, they are the rounded values both sides collide wit
 minimum is above its maximum is read with the corners swapped, and a box with no volume (zero
 thickness on an axis) collides with nothing.
 
-A collider is saved with the entity. The server sends it only to Sunrise clients that track the entity:
+A collider is saved with the entity. The server sends it only to Sunset clients that track the entity:
 the whole collider when they start to (in messages of at most 64 KiB), then only what changed, by box
 index, and the pose alone for `set_collider_pose`. Clients interpolate between two poses by moving
 the pivot linearly and turning by the shortest arc about it. **A vanilla client does not see a collider**:
-it sees the entity and walks through it. A mod that needs players to stand on one requires the Sunrise
+it sees the entity and walks through it. A mod that needs players to stand on one requires the Sunset
 client at join.
 
 ### Carrying
@@ -86,7 +86,7 @@ cause `MoveCause::Carried`. An `entity_move` listener sees it and may cancel or 
 move. It stops at walls and steps up like any move, and yaw is never turned. A body's support is the box
 under its feet with the highest top (a tie goes to the lower entity id). A collider standing on another
 collider is carried first, and the bodies on it take its whole displacement. A body that rides something is not carried itself; it
-follows its vehicle. The server carries the entities it simulates, and each Sunrise client its own player.
+follows its vehicle. The server carries the entities it simulates, and each Sunset client its own player.
 
 After carrying, a collider that moved or turned shoves bodies in the simultaneous swept path of its
 boxes (conservative advancement over linear pivot motion and shortest-arc rotation together). This
@@ -122,8 +122,8 @@ and a player already touching one box of a collider may not walk into another bo
 The position the server keeps for an accepted report is the same place on the collider under its
 transform now, not the position in the older frame the client reported in. A player on a collider's box
 is held up by it, so standing on a collider is never counted as floating. A
-Sunrise client also says how old its copy of the collider was before each report
-(`sunrise:carry_age`); the server only starts its search there, and the report is still checked
+Sunset client also says how old its copy of the collider was before each report
+(`sunset:carry_age`); the server only starts its search there, and the report is still checked
 against the same window.
 
 A report that fits no age in the window is not carried: if the player was on the collider, the ordinary

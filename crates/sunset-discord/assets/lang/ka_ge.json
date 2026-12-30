@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Discord-ის მდიდარი სტატუსი",
+  "sunset.extras.discord_presence.tooltip": "აჩვენებს Playing Sunset-ს თქვენს Discord პროფილზე, სანამ Discord მუშაობს: მენიუები, ერთი მოთამაშე ან მრავალმოთამაშიანი, განზომილება და თამაშის დრო. არასოდეს მსოფლიოს სახელი ან სერვერის მისამართი."
+}

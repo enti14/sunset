@@ -135,7 +135,7 @@ snapshot of the latest offers the server sent to the open merchant menu, in disp
 components, and stock and pricing data. Use `offer.cost_a_count(host)` for the adjusted first
 payment and `offer.out_of_stock()` to check availability.
 
-On a Sunrise server, an edit accepted by `trade_with_villager` reaches this snapshot when the
+On a Sunset server, an edit accepted by `trade_with_villager` reaches this snapshot when the
 whole result click commits. A listener that only observes a trade does not move the ordinary
 server offer refresh earlier. A take is stale if a listener wrote through the `Host` to a player's
 inventory, cursor or menu storage (the take read its own player's; a write to any player's counts).
@@ -250,7 +250,7 @@ components and colors when adding a hint or editing another line.
 The stack's tooltip image and style, and the rule hiding slot tooltips while
 carrying an item (except items such as bundles), are unchanged. This is the
 screen-side replacement point, not a second item-tooltip hook. NeoForge's
-tooltip events do not carry a slot index; the index here is a Sunrise convenience
+tooltip events do not carry a slot index; the index here is a Sunset convenience
 over the screen override.
 
 ## Moving or hiding a mod screen's slots
@@ -644,7 +644,7 @@ contract on the **receiving screen**:
   box can decline a key; the container then handles its raw bindings, including rebound inventory
   close. A handled close or sort does not fire Post; an unhandled slot swap, pick or drop has
   already happened by Post. A mapping reached after Post cannot dispatch a second sort. Cancel Pre
-  to prevent a slot action. Window releases, `sunrise-ctl key … up`, and the release phase of
+  to prevent a slot action. Window releases, `sunset-ctl key … up`, and the release phase of
   `key … tap` all deliver release Pre and, if unhandled, Post.
   - Cancelling physical release **Pre** skips the screen and Post, but still clears the device
     key and runs mapped keyboard release cleanup.
@@ -657,7 +657,7 @@ contract on the **receiving screen**:
   `screen_mouse_dragged_post`, `screen_mouse_scrolled_post`, `screen_char_typed_post`, and
   `screen_preedit_post` fire on the receiving screen only when neither mounted widgets nor the
   screen handled the input, and cannot cancel (`screen_char_typed_post` returns `()`). Printable
-  window text without a physical key and unhandled `sunrise-ctl type` text use the same character
+  window text without a physical key and unhandled `sunset-ctl type` text use the same character
   hooks. Controller keyboard edits go to the focused child without emitting physical input hooks. A built-in
   `TextField` can consume preedit; a custom `ScreenWidget` cannot, even when its `captures_input()`
   returns `true`. A custom editor can observe the unhandled composition in `screen_preedit_post`

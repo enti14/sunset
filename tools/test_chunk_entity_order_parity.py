@@ -47,17 +47,17 @@ def vanilla():
         lock['minecraft']['java_major'])
     return subprocess.check_output([
         'java', '-cp', str(classes) + os.pathsep + dependencies,
-        'dev.sunriselab.parity.VanillaChunkEntityOrderOracle'], text=True)
+        'dev.sunsetlab.parity.VanillaChunkEntityOrderOracle'], text=True)
 
 
 def engine():
-    resources = os.environ.get('SUNRISE_TEST_RESOURCES') or str(
+    resources = os.environ.get('SUNSET_TEST_RESOURCES') or str(
         lab.RESOURCES)
     return subprocess.check_output([
         lab.parity_fixtures(), TEST,
         '--ignored', '--exact', f'cut_layout::game::server_side::persist::lookup_order_tests::{TEST}',
         '--nocapture'],
-        cwd=lab.ROOT, text=True, env={**os.environ, 'SUNRISE_TEST_RESOURCES': resources})
+        cwd=lab.ROOT, text=True, env={**os.environ, 'SUNSET_TEST_RESOURCES': resources})
 
 
 def main():

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""verify-static's guard of the parity runner's memory (#4896): no parity harness builds the sunrise-client lib test.
+"""verify-static's guard of the parity runner's memory (#4896): no parity harness builds the sunset-client lib test.
 
-Its one rustc outgrew the 16 GiB parity runner, so a harness runs a sunrise-client fixture from
-`lab.parity_fixtures()` (crates/sunrise-parity-fixtures) instead. Fails naming file:line of every
+Its one rustc outgrew the 16 GiB parity runner, so a harness runs a sunset-client fixture from
+`lab.parity_fixtures()` (crates/sunset-parity-fixtures) instead. Fails naming file:line of every
 `tools/test_*_parity.py` that has:
-- a list or tuple of strings naming `sunrise-client` together with `cargo` and `test`, or with `--lib`, whatever its
+- a list or tuple of strings naming `sunset-client` together with `cargo` and `test`, or with `--lib`, whatever its
   other flags and their order (a command line for Cargo);
-- a call of a helper whose name contains `test_binary` with `sunrise-client` as an argument, positional or keyword;
-- a list or tuple of data (no `cargo` in it) naming `sunrise-client`, in a harness that passes a helper whose name
+- a call of a helper whose name contains `test_binary` with `sunset-client` as an argument, positional or keyword;
+- a list or tuple of data (no `cargo` in it) naming `sunset-client`, in a harness that passes a helper whose name
   contains `test_binary` any argument it doesn't spell out (`for package in (...): lib_test_binary(build, package)`).
 
 It also fails a harness that runs Rust tests (`cargo test`, or `lab.parity_fixtures()`, not a `--list`) through
@@ -30,7 +30,7 @@ TARGET_FLAGS = {"--example", "--examples", "--bin", "--bins"}
 
 
 def offenders_in(source):
-    """(line, what) for every place in the harness `source` that builds the sunrise-client lib test."""
+    """(line, what) for every place in the harness `source` that builds the sunset-client lib test."""
     found = []
     tree = ast.parse(source)
     def arguments(call):
@@ -43,14 +43,14 @@ def offenders_in(source):
     for node in ast.walk(tree):
         if isinstance(node, (ast.List, ast.Tuple)):
             words = {item.value for item in node.elts if isinstance(item, ast.Constant)}
-            if "sunrise-client" in words and ({"cargo", "test"} <= words or "--lib" in words):
-                found.append((node.lineno, "a Cargo command builds the sunrise-client lib test"))
-            elif "sunrise-client" in words and "cargo" not in words and indirect:
-                found.append((node.lineno, "a test-binary helper is given sunrise-client from this list"))
+            if "sunset-client" in words and ({"cargo", "test"} <= words or "--lib" in words):
+                found.append((node.lineno, "a Cargo command builds the sunset-client lib test"))
+            elif "sunset-client" in words and "cargo" not in words and indirect:
+                found.append((node.lineno, "a test-binary helper is given sunset-client from this list"))
         elif helper(node):
             name = getattr(node.func, "id", getattr(node.func, "attr", ""))
-            if any(isinstance(arg, ast.Constant) and arg.value == "sunrise-client" for arg in arguments(node)):
-                found.append((node.lineno, f"{name}() builds the sunrise-client lib test"))
+            if any(isinstance(arg, ast.Constant) and arg.value == "sunset-client" for arg in arguments(node)):
+                found.append((node.lineno, f"{name}() builds the sunset-client lib test"))
     return sorted(found)
 
 

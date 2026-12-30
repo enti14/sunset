@@ -4,10 +4,10 @@
 - `{{#sdk-assets}}`: the files of an `sdk-<build id>` release, from the list the publish job refuses to release
   without (`tools/ci/nightly.py`, `SDK_ASSETS`).
 - `{{#sdk-routes}}`: which compiled slices each launcher route fetches, from the SDK's input list
-  (`crates/sunrise-mod-package/src/sdk/inputs.json`).
+  (`crates/sunset-mod-package/src/sdk/inputs.json`).
 - `{{#sdk-hosts}}`: the computers an SDK is built for, from the packing legs (`nightly.py`, `SDK_LEGS`).
 - `{{#sdk-surface}}`: the record kinds of `surface.json`, each with its id form and how many this commit has, from
-  this checkout's own export (`sunrise-stage surface`).
+  this checkout's own export (`sunset-stage surface`).
 
 The words beside each kind, target, route and record prefix are here; a name that has none fails the build, and so
 do words for one that is gone, so the tables never drift from what is published. A marker no chapter holds fails the
@@ -20,28 +20,28 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUTS = ROOT / "crates/sunrise-mod-package/src/sdk/inputs.json"
+INPUTS = ROOT / "crates/sunset-mod-package/src/sdk/inputs.json"
 
-# What each asset kind holds (`sunrise_mod_package::sdk::Kind`), and the files beside them.
+# What each asset kind holds (`sunset_mod_package::sdk::Kind`), and the files beside them.
 KINDS = {
     "surface": "The stable surface: everything an API-only mod can name, each item with its fingerprint "
                "([`surface.json`](02-surface.md)).",
     "build-data": "`internals.json`, `loops.json` and `functions.json`: data pinned to this build, "
                   "with no compatibility promise.",
     "api-source": "The mod API's crates with their generated code written out: what a mod project's "
-                  "`.sunrise/sdk/api/` holds.",
+                  "`.sunset/sdk/api/` holds.",
     "runtime": "The game's libraries, the prebuilt program the API route links mods into, its stub mods library "
                "and the package's identity file.",
     "api": "Metadata of the mod API's crates and their procedural macros, build data and the mods library's "
            "template: what a mod on the mod API alone builds against.",
     "engine": "Every other file of the prebuilt game: what a mod with a `[native.*]` table, game internals or a "
               "registry dependency builds against as well.",
-    "tool": "`cargo-sunrise-mod` for that computer: `cargo sunrise-mod native-build` compiles native mods against "
+    "tool": "`cargo-sunset-mod` for that computer: `cargo sunset-mod native-build` compiles native mods against "
             "this build as the launcher does ([`native-build`](08-native-build.md)).",
     "index": "The index: the build, every other asset with its SHA-256, size, kind and codec "
              "([fields](01-release.md#sdkjson)).",
     "sums": "The SHA-256 of every file of the release.",
-    "signature": "Sunrise's signature over `SHA256SUMS` for the tag `sdk-<build id>`.",
+    "signature": "Sunset's signature over `SHA256SUMS` for the tag `sdk-<build id>`.",
 }
 BESIDE = {"sdk.json": "index", "SHA256SUMS": "sums", "SHA256SUMS.sig": "signature"}
 PER_TARGET = ("runtime", "api", "engine")
@@ -58,7 +58,7 @@ ROUTES = {
     "tool": "Before either: the native build tool, which tells the caller the route and then compiles.",
 }
 
-# `surface.json`'s record kinds by id prefix (`sunrise_mod_surface`, "Ids"); a member's id has a `.` after its owner.
+# `surface.json`'s record kinds by id prefix (`sunset_mod_surface`, "Ids"); a member's id has a `.` after its owner.
 RECORDS = {
     "hook": "Hook: a moment the game tells mods about",
     "hook member": "An argument or the output of a hook",
@@ -186,10 +186,10 @@ def surface(document):
 
 
 def export_surface(root):
-    """This checkout's `surface.json`, exported by its own `sunrise-stage`."""
+    """This checkout's `surface.json`, exported by its own `sunset-stage`."""
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "surface.json"
-        subprocess.run(["cargo", "run", "--quiet", "-p", "sunrise-stage", "--bin", "sunrise-stage", "--",
+        subprocess.run(["cargo", "run", "--quiet", "-p", "sunset-stage", "--bin", "sunset-stage", "--",
                         "surface", str(root), str(out)],
                        cwd=root, check=True, stdout=sys.stderr)
         return json.loads(out.read_text())

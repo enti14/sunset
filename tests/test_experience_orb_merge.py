@@ -20,7 +20,7 @@ mod game {
     }
 }
 use game::server_side::ServerTurn;
-mod sunrise_sim {
+mod sunset_sim {
     pub mod orb_limits { pub const MAX_COUNT: u32 = i32::MAX as u32; }
 }
 mod mod_api { pub mod __private {
@@ -270,12 +270,12 @@ fn tick_merge_is_vanilla_unless_a_mod_decides() {
 class ExperienceOrbMergeTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_spawn_and_tick_merge_hooks(self):
-        fixture = (FIXTURE.replace("BODY_LIVE", rust_fn("body_live", owner="sunrise-gameplay"))
-                   .replace("RESTORE_ORB", rust_fn("restore_orb", owner="sunrise-gameplay"))
-                   .replace("ORB_MERGES", rust_fn("orb_merges", owner="sunrise-gameplay"))
-                   .replace("AWARD_ORB", rust_fn("award_orb", owner="sunrise-gameplay"))
-                   .replace("MERGE_NEW_ORB", rust_fn("merge_new_orb", owner="sunrise-gameplay"))
-                   .replace("MERGE_ORB", rust_fn("merge_orb", owner="sunrise-gameplay")))
+        fixture = (FIXTURE.replace("BODY_LIVE", rust_fn("body_live", owner="sunset-gameplay"))
+                   .replace("RESTORE_ORB", rust_fn("restore_orb", owner="sunset-gameplay"))
+                   .replace("ORB_MERGES", rust_fn("orb_merges", owner="sunset-gameplay"))
+                   .replace("AWARD_ORB", rust_fn("award_orb", owner="sunset-gameplay"))
+                   .replace("MERGE_NEW_ORB", rust_fn("merge_new_orb", owner="sunset-gameplay"))
+                   .replace("MERGE_ORB", rust_fn("merge_orb", owner="sunset-gameplay")))
         with tempfile.TemporaryDirectory() as folder:
             src, exe = Path(folder) / "orb.rs", Path(folder) / "orb.exe"
             src.write_text(fixture, encoding="utf-8")

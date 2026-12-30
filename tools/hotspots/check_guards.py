@@ -5,7 +5,7 @@ Each guard compares this change with the merge base, the way tools/merge_base.py
 today stays and only growth fails:
 - docs/modding/src/SUMMARY.md may not gain a line for a page the book adds on its own
   (tools/modding_concept_pages.py: a page in concepts/ or how-to/, or in a folder beside its parent page);
-- crates/sunrise-mod-vocab/src/hooks/notes.rs may not grow.
+- crates/sunset-mod-vocab/src/hooks/notes.rs may not grow.
 
     python3 tools/hotspots/check_guards.py --base origin/main
 """
@@ -23,7 +23,7 @@ from tools import merge_base, modding_concept_pages as pages
 
 BOOK_SRC = "docs/modding/src"
 SUMMARY = f"{BOOK_SRC}/SUMMARY.md"
-NOTES = "crates/sunrise-mod-vocab/src/hooks/notes.rs"
+NOTES = "crates/sunset-mod-vocab/src/hooks/notes.rs"
 # A chapter line, with an optional trailing HTML comment (mdBook still renders the chapter).
 SUMMARY_LINE = re.compile(r"^(\s*)(?:[-*] )?\[([^\]]*)\]\(([^)]*)\)\s*(?:<!--.*-->\s*)?$")
 
@@ -119,7 +119,7 @@ def notes_problems(before, now):
         return []
     return [f"{NOTES}: {now} lines, {before} on the base; this file may not grow. Put prose about one hook in that "
             "hook's own `#[notes]`, and other prose in a `Notes` trait in a new file under "
-            "crates/sunrise-mod-vocab/src/hooks/."]
+            "crates/sunset-mod-vocab/src/hooks/."]
 
 
 def line_count(text):

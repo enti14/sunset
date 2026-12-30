@@ -51,7 +51,7 @@ server), in packet order, and pay only a single subscriber check when no mod lis
 - `client_packet` fires for every decoded play-phase server packet before the
   window handles it, including custom payloads and each chunk packet from the
   batching path. An ID outside the protocol's packet table is reported as
-  `sunrise:unknown`. Configuration and control packets do not fire it, standalone
+  `sunset:unknown`. Configuration and control packets do not fire it, standalone
   or bundled: keep-alives, chunk batch starts and finishes, bundle delimiters,
   resource pack pushes and pops, cookies, server links, transfers, disconnects, the
   configuration switch, `minecraft:brand`, and far terrain tiles. The receive hook
@@ -182,7 +182,7 @@ fn client_identity(
 
 `None` leaves the decision to the next listener. The first `Some` (by listener
 priority, then dependency order) replaces the whole identity, including any
-extras. If nobody answers, the Sunrise layer's identity is used; if it has none,
+extras. If nobody answers, the Sunset layer's identity is used; if it has none,
 the client sends `vanilla` with no extras. The brand is protocol data, not
 display text. It goes on `minecraft:brand` after login acknowledgement, followed
 by the extra payloads in list order, then client information. Supply an empty
@@ -378,8 +378,8 @@ fn register(r: &mut dyn Registrar) {
   phase: true means the send won't return `UnsupportedPeer`, so a mod can tell a server that has
   its optional channel from one that doesn't. It is false with no connection and for a channel
   declared for the other phase or direction.
-- **Peer connection type.** `ConnectionType` (`Sunrise` or `Other`, mirroring NeoForge's
-  `ConnectionType`) tells whether the peer completed Sunrise's `sunrise:payloads` negotiation —
+- **Peer connection type.** `ConnectionType` (`Sunset` or `Other`, mirroring NeoForge's
+  `ConnectionType`) tells whether the peer completed Sunset's `sunset:payloads` negotiation —
   never guessed from the self-declared `minecraft:brand` string (`PlayerRef::client_brand`). Read
   it from `PlayerRef::connection_type(host)` on the server, `ClientHost::server_connection_type()`
   on the client, or `IPayloadContext::connection_type()` inside any configuration or play payload
@@ -504,7 +504,7 @@ Build common packet bodies with these portable associated constructors. Each ret
 
 Player actions follow vanilla 26.3: 0 start destroy, 1 change destroy direction, 2 abort,
 3 stop destroy, 4 drop all, 5 drop one, 6 release use, 7 swap offhand, 8 stab.
-Entity IDs are network IDs, not Sunrise entity handles. Angles are degrees. Sequence
+Entity IDs are network IDs, not Sunset entity handles. Angles are degrees. Sequence
 numbers and the corresponding client state remain the caller's responsibility.
 
 The builders refuse non-finite positions, cursors and angles, unknown action/hand/direction

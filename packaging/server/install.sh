@@ -1,31 +1,31 @@
 #!/bin/sh
-# Installs sunrise-server (docs/server.md) on Linux or macOS: by default the current Sunrise Nightly for this computer
+# Installs sunset-server (docs/server.md) on Linux or macOS: by default the current Sunset Nightly for this computer
 # (GitHub's latest release while there is none), or the release --version names, downloaded from GitHub Releases and
-# checked against the release's signed SHA256SUMS (docs/release-flow.md, "Signed checksums") by sunrise-verify, a
+# checked against the release's signed SHA256SUMS (docs/release-flow.md, "Signed checksums") by sunset-verify, a
 # small program this script downloads and checks against the SHA-256 pinned below before it runs it. A download that
-# can't be verified is not installed. On Linux that is the server build (sunrise-server-linux-x86_64.tar.gz), which needs neither ALSA nor udev.
+# can't be verified is not installed. On Linux that is the server build (sunset-server-linux-x86_64.tar.gz), which needs neither ALSA nor udev.
 #
 #   curl -fsSL https://raw.githubusercontent.com/sunrise-org/sunrise/main/packaging/server/install.sh | sh
 #   curl -fsSL .../install.sh | sh -s -- --version 26.3-0.1.0
-#   curl -fsSL .../install.sh | sh -s -- --version 26.3-0.1.0 --dir /opt/sunrise --bin /usr/local/bin
-#   sh install.sh --archive sunrise-server-linux-x86_64.tar.gz --version mybuild
+#   curl -fsSL .../install.sh | sh -s -- --version 26.3-0.1.0 --dir /opt/sunset --bin /usr/local/bin
+#   sh install.sh --archive sunset-server-linux-x86_64.tar.gz --version mybuild
 #
-# A stable release's tag (26.3-0.1.0) puts the server on that stable line, which `sunrise-server update` then
+# A stable release's tag (26.3-0.1.0) puts the server on that stable line, which `sunset-server update` then
 # follows. --archive installs an archive you have, such as your own build.
 #
 # It needs curl, tar or unzip, and sha256sum or shasum; it never asks for sudo (pick folders you can write).
-# Releases go to <dir>/releases/<version>, <dir>/current points at the one in use, and <bin>/sunrise-server
+# Releases go to <dir>/releases/<version>, <dir>/current points at the one in use, and <bin>/sunset-server
 # runs it. The game files you prepare from your own Minecraft stay in <dir>/game-files across updates.
 # Nothing of Mojang's is downloaded.
 set -eu
 
 REPO=sunrise-org/sunrise
 VERSION=latest
-DIR="${XDG_DATA_HOME:-$HOME/.local/share}/sunrise"
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/sunset"
 BIN="$HOME/.local/bin"
 ARCHIVE=
 INSECURE=
-# sunrise-verify, the release checker the install pins: its SHA-256 per platform,
+# sunset-verify, the release checker the install pins: its SHA-256 per platform,
 # from release verifier@VERIFIER_VERSION. "unpinned" until the first verifier release exists.
 # >>> verifier pin (tools/ci/pin_verifier.py rewrites this block; do not edit it by hand)
 VERIFIER_VERSION=1.0.0
@@ -37,7 +37,7 @@ VERIFIER_SHA256_windows_x64=d26077550c2b8695db181d3f32ba1cb7f2f22cff455f78d6148a
 VERIFIER_SHA256_windows_arm64=ef5bbdf1440c303c0e8c6056159fc46166727257f1e6a1b98ef63def7932d1d9
 # <<< verifier pin
 
-die() { echo "sunrise install: $*" >&2; exit 1; }
+die() { echo "sunset install: $*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -66,9 +66,9 @@ else
   # A shell under Rosetta 2 says x86_64 on Apple Silicon: the native build runs faster there.
   [ "$(uname -s)" = Darwin ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ] && MACHINE=arm64
   case "$(uname -s)-$MACHINE" in
-    Linux-x86_64) PLATFORM=linux-x86_64; ASSETS="sunrise-server-linux-x86_64.tar.gz sunrise-linux-x86_64.tar.gz" ;;
-    Darwin-arm64) PLATFORM=macos-arm64; ASSETS=sunrise-macos-arm64.zip ;;
-    *) die "no Sunrise release for $(uname -s) $(uname -m) yet: build it from source and install it with --archive (docs/server.md)" ;;
+    Linux-x86_64) PLATFORM=linux-x86_64; ASSETS="sunset-server-linux-x86_64.tar.gz sunset-linux-x86_64.tar.gz" ;;
+    Darwin-arm64) PLATFORM=macos-arm64; ASSETS=sunset-macos-arm64.zip ;;
+    *) die "no Sunset release for $(uname -s) $(uname -m) yet: build it from source and install it with --archive (docs/server.md)" ;;
   esac
   command -v curl >/dev/null || die "curl is needed"
   if command -v sha256sum >/dev/null; then SHA="sha256sum"
@@ -97,9 +97,9 @@ else
   case "$TAG" in
     dev|dev-*) die "$TAG is a Dev build, made to test main: servers don't install it. Install the Nightly (the default) or a stable release (--version <tag>)." ;;
   esac
-  # A Nightly installs under its date and commit, as `sunrise-server update` names it:
+  # A Nightly installs under its date and commit, as `sunset-server update` names it:
   # "Nightly 2026-10-28 · 0c02067" is nightly-2026-10-28-0c02067. Its signature is checked for exactly that
-  # version, so the title must name it (as sunrise_release_sign::build_title_version reads it, strictly).
+  # version, so the title must name it (as sunset_release_sign::build_title_version reads it, strictly).
   is_mc() {
     case "$1" in ''|*'
 '*) return 1 ;; esac
@@ -144,14 +144,14 @@ else
       fi
       if [ -z "$TAG_MC" ]; then
         PARSED=$(printf '%s\n' "$JSON" | LC_ALL=C sed -n 's/^  "name": "Nightly \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\) · \([0-9a-f]\{7,40\}\)"[,}]*$/\1 \2/p' | head -n 1)
-        [ -n "$PARSED" ] || die "this Nightly's title doesn't name its date and commit as Sunrise signs them, so it can't be checked: not installed"
+        [ -n "$PARSED" ] || die "this Nightly's title doesn't name its date and commit as Sunset signs them, so it can't be checked: not installed"
         TITLE_DATE=${PARSED%% *}
         TITLE_COMMIT=${PARSED#* }
         NAME="nightly-$TITLE_DATE-$TITLE_COMMIT"
       else
         REQUIRE_RELEASE_JSON=yes
         PARSED=$(printf '%s\n' "$JSON" | LC_ALL=C sed -n 's/^  "name": "Nightly \([0-9][0-9.]*\) \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\) · \([0-9a-f]\{7,40\}\)"[,}]*$/\1 \2 \3/p' | head -n 1)
-        [ -n "$PARSED" ] || die "this Nightly's title doesn't name its date and commit as Sunrise signs them, so it can't be checked: not installed"
+        [ -n "$PARSED" ] || die "this Nightly's title doesn't name its date and commit as Sunset signs them, so it can't be checked: not installed"
         TITLE_MC=${PARSED%% *}
         PARSED_REST=${PARSED#* }
         TITLE_DATE=${PARSED_REST%% *}
@@ -172,7 +172,7 @@ else
             EXPECTED_MC=
             REQUIRE_RELEASE_JSON=
           else
-            die "$TAG is not a Sunrise game release tag: not installed"
+            die "$TAG is not a Sunset game release tag: not installed"
           fi
           ;;
         *-*)
@@ -184,11 +184,11 @@ else
               REQUIRE_RELEASE_JSON=yes
             fi
           else
-            die "$TAG is not a Sunrise game release tag: not installed"
+            die "$TAG is not a Sunset game release tag: not installed"
           fi
           ;;
         *)
-          die "$TAG is not a Sunrise game release tag: not installed"
+          die "$TAG is not a Sunset game release tag: not installed"
           ;;
       esac
       ;;
@@ -403,7 +403,7 @@ else
     echo "WARNING: --insecure-checksum-only: the release signature is NOT checked, only the SHA-256 GitHub publishes for the" >&2
     echo "WARNING: download. Anyone who can change the release can change that too. This is for test fixtures, not for servers." >&2
     [ -n "$DIGEST" ] || die "release $TAG publishes no SHA-256 for $ASSET"
-    echo "Downloading Sunrise $TAG ($ASSET)..."
+    echo "Downloading Sunset $TAG ($ASSET)..."
     curl -fL --progress-bar -o "$TMP/files/$ASSET" "$URL"
     GOT=$($SHA "$TMP/files/$ASSET" | cut -d' ' -f1)
     [ "$GOT" = "$DIGEST" ] || die "$ASSET doesn't match its SHA-256 (got $GOT, expected $DIGEST): not installed"
@@ -415,13 +415,13 @@ else
       macos-arm64) PIN=$VERIFIER_SHA256_macos_arm64 ;;
     esac
     VERIFIER_FROM=$VERIFIER_VERSION
-    [ "$VERIFIER_FROM" != unpinned ] && [ -n "$VERIFIER_FROM" ] || die "this script has no pinned sunrise-verify yet, so it can't check the release signature: not installed. Use the install.sh from Sunrise's main branch."
-    [ -n "$PIN" ] && [ "$PIN" != unpinned ] || die "there is no sunrise-verify for $PLATFORM (the signature check needs it): not installed"
-    VERIFIER="$TMP/sunrise-verify"
-    curl -fsSL -o "$VERIFIER" "https://github.com/$REPO/releases/download/verifier%40$VERIFIER_FROM/sunrise-verify-$PLATFORM" \
-      || die "could not download sunrise-verify $VERIFIER_FROM for $PLATFORM (needed to check the release signature): not installed"
+    [ "$VERIFIER_FROM" != unpinned ] && [ -n "$VERIFIER_FROM" ] || die "this script has no pinned sunset-verify yet, so it can't check the release signature: not installed. Use the install.sh from Sunset's main branch."
+    [ -n "$PIN" ] && [ "$PIN" != unpinned ] || die "there is no sunset-verify for $PLATFORM (the signature check needs it): not installed"
+    VERIFIER="$TMP/sunset-verify"
+    curl -fsSL -o "$VERIFIER" "https://github.com/$REPO/releases/download/verifier%40$VERIFIER_FROM/sunset-verify-$PLATFORM" \
+      || die "could not download sunset-verify $VERIFIER_FROM for $PLATFORM (needed to check the release signature): not installed"
     GOT=$($SHA "$VERIFIER" | cut -d' ' -f1)
-    [ "$GOT" = "$PIN" ] || die "sunrise-verify for $PLATFORM isn't the pinned build (got $GOT, expected $PIN): not installed. The download may have been tampered with; please report it on Discord or GitHub."
+    [ "$GOT" = "$PIN" ] || die "sunset-verify for $PLATFORM isn't the pinned build (got $GOT, expected $PIN): not installed. The download may have been tampered with; please report it on Discord or GitHub."
     chmod +x "$VERIFIER"
 
     SUMS_URL=$(asset_url SHA256SUMS)
@@ -436,42 +436,42 @@ else
     curl -fsSL -o "$TMP/files/SHA256SUMS" "$SUMS_URL" || die "could not download SHA256SUMS: not installed"
     curl -fsSL -o "$TMP/files/$SIGFILE" "$SIG_URL" || die "could not download $SIGFILE: not installed"
     HAS_RELEASE_JSON=
-    if LC_ALL=C grep -Eq '^[0-9a-fA-F]{64} [ *]?sunrise-release\.json$' "$TMP/files/SHA256SUMS"; then
+    if LC_ALL=C grep -Eq '^[0-9a-fA-F]{64} [ *]?sunset-release\.json$' "$TMP/files/SHA256SUMS"; then
       HAS_RELEASE_JSON=yes
-      RELEASE_JSON_URL=$(asset_url sunrise-release.json)
-      [ -n "$RELEASE_JSON_URL" ] || die "release $TAG lists sunrise-release.json in SHA256SUMS but has no such asset: not installed"
-      curl -fsSL -o "$TMP/files/sunrise-release.json" "$RELEASE_JSON_URL" || die "could not download sunrise-release.json: not installed"
+      RELEASE_JSON_URL=$(asset_url sunset-release.json)
+      [ -n "$RELEASE_JSON_URL" ] || die "release $TAG lists sunset-release.json in SHA256SUMS but has no such asset: not installed"
+      curl -fsSL -o "$TMP/files/sunset-release.json" "$RELEASE_JSON_URL" || die "could not download sunset-release.json: not installed"
     elif [ -n "$REQUIRE_RELEASE_JSON" ]; then
-      die "release $TAG has no sunrise-release.json entry in SHA256SUMS, so its Minecraft version can't be checked: not installed"
+      die "release $TAG has no sunset-release.json entry in SHA256SUMS, so its Minecraft version can't be checked: not installed"
     fi
-    echo "Downloading Sunrise $TAG ($ASSET)..."
+    echo "Downloading Sunset $TAG ($ASSET)..."
     curl -fL --progress-bar -o "$TMP/files/$ASSET" "$URL" || die "could not download $ASSET: not installed"
-    # The same check the launcher and `sunrise-server update` make, with the keys built into the verifier.
+    # The same check the launcher and `sunset-server update` make, with the keys built into the verifier.
     if [ -n "$HAS_RELEASE_JSON" ]; then
-      "$VERIFIER" verify --tag "$SIGTAG" --signature "$SIGFILE" --only "$ASSET" --only sunrise-release.json "$TMP/files" > "$TMP/verify.out" 2>&1 \
+      "$VERIFIER" verify --tag "$SIGTAG" --signature "$SIGFILE" --only "$ASSET" --only sunset-release.json "$TMP/files" > "$TMP/verify.out" 2>&1 \
         || die "the release check failed ($SIGFILE for $SIGTAG), so $TAG was not installed: $(cat "$TMP/verify.out"). The download may have been tampered with; please report it on Discord or GitHub."
-      RELEASE_MC=$(extract_json_string "$TMP/files/sunrise-release.json" version_id) \
-        || die "release $TAG has an invalid or missing version_id in sunrise-release.json: not installed"
+      RELEASE_MC=$(extract_json_string "$TMP/files/sunset-release.json" version_id) \
+        || die "release $TAG has an invalid or missing version_id in sunset-release.json: not installed"
       RELEASE_MC=${RELEASE_MC%x}
       if [ -n "$EXPECTED_MC" ] && [ "$RELEASE_MC" != "$EXPECTED_MC" ]; then
         die "release $TAG targets Minecraft ${RELEASE_MC:-unknown}, expected $EXPECTED_MC: not installed"
       fi
-      if RELEASE_BUILD=$(extract_json_string "$TMP/files/sunrise-release.json" build); then
+      if RELEASE_BUILD=$(extract_json_string "$TMP/files/sunset-release.json" build); then
         RELEASE_BUILD=${RELEASE_BUILD%x}
         if [ "$RELEASE_BUILD" != "$TAG" ]; then
-          die "release $TAG has sunrise-release.json for build ${RELEASE_BUILD:-unknown}: not installed"
+          die "release $TAG has sunset-release.json for build ${RELEASE_BUILD:-unknown}: not installed"
         fi
       else
         rc=$?
         if [ "$rc" -ne 2 ]; then
-          die "release $TAG has an invalid sunrise-release.json: not installed"
+          die "release $TAG has an invalid sunset-release.json: not installed"
         fi
       fi
     else
       "$VERIFIER" verify --tag "$SIGTAG" --signature "$SIGFILE" --only "$ASSET" "$TMP/files" > "$TMP/verify.out" 2>&1 \
         || die "the release check failed ($SIGFILE for $SIGTAG), so $TAG was not installed: $(cat "$TMP/verify.out"). The download may have been tampered with; please report it on Discord or GitHub."
     fi
-    echo "Release signature OK (Sunrise release key)."
+    echo "Release signature OK (Sunset release key)."
   fi
   mv "$TMP/files/$ASSET" "$TMP/$ASSET"
 fi
@@ -481,27 +481,27 @@ case "$ASSET" in
   *.tar.gz) tar -xzf "$TMP/$ASSET" -C "$TMP/x" ;;
   *.zip) command -v unzip >/dev/null || die "unzip is needed"; unzip -q "$TMP/$ASSET" -d "$TMP/x" ;;
 esac
-SOURCE=$(dirname "$(find "$TMP/x" -name sunrise-server -type f | head -n 1)")
-[ -x "$SOURCE/sunrise-server" ] || die "$ASSET holds no sunrise-server (a release from before it existed?)"
+SOURCE=$(dirname "$(find "$TMP/x" -name sunset-server -type f | head -n 1)")
+[ -x "$SOURCE/sunset-server" ] || die "$ASSET holds no sunset-server (a release from before it existed?)"
 
 RELEASE="$DIR/releases/$TAG"
-mkdir -p "$DIR/releases" "$DIR/game-files/sunrise-client" "$BIN"
+mkdir -p "$DIR/releases" "$DIR/game-files/sunset-client" "$BIN"
 rm -rf "$RELEASE"
 mv "$SOURCE" "$RELEASE"
 # Prepared game files live outside the release, so updates and rollbacks keep them.
 mkdir -p "$RELEASE/.local"
-ln -sfn "$DIR/game-files/sunrise-client" "$RELEASE/.local/sunrise-client"
+ln -sfn "$DIR/game-files/sunset-client" "$RELEASE/.local/sunset-client"
 ln -sfn "$RELEASE" "$DIR/current"
 # Small launchers rather than links: the programs find their release folder from where they run.
-for tool in sunrise-server sunrise-prepare; do
+for tool in sunset-server sunset-prepare; do
   printf '#!/bin/sh\nexec "%s/current/%s" "$@"\n' "$DIR" "$tool" > "$BIN/$tool"
   chmod +x "$BIN/$tool"
 done
 
-echo "Installed Sunrise $TAG in $RELEASE; sunrise-server and sunrise-prepare are in $BIN."
+echo "Installed Sunset $TAG in $RELEASE; sunset-server and sunset-prepare are in $BIN."
 # The full game (releases before the server build) links ALSA and udev; minimal Linux images often lack them.
-if [ "$(uname -s)" = Linux ] && [ ! -e "$RELEASE/sunrise-engine" ] && command -v ldd >/dev/null; then
-  MISSING=$(ldd "$RELEASE/sunrise-client" 2>/dev/null | awk '/not found/ { printf "%s ", $1 }')
+if [ "$(uname -s)" = Linux ] && [ ! -e "$RELEASE/sunset-engine" ] && command -v ldd >/dev/null; then
+  MISSING=$(ldd "$RELEASE/sunset-client" 2>/dev/null | awk '/not found/ { printf "%s ", $1 }')
   if [ -n "$MISSING" ]; then
     echo "The game needs libraries this system doesn't have: $MISSING"
     echo "Install them before starting a server:"
@@ -515,4 +515,4 @@ case ":$PATH:" in
   *":$BIN:"*) ;;
   *) echo "Add $BIN to your PATH, for example: echo 'export PATH=\"$BIN:\$PATH\"' >> ~/.profile" ;;
 esac
-echo "Then set up a server: mkdir my-server && cd my-server && sunrise-server init"
+echo "Then set up a server: mkdir my-server && cd my-server && sunset-server init"

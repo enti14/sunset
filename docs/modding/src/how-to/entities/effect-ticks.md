@@ -10,7 +10,7 @@ if let Err(error) = r.mob_effect_part(&effect, Comfort) {
 }
 ```
 
-Implement the Part with `#[mod_api::sunrise_part]`. Its methods are:
+Implement the Part with `#[mod_api::sunset_part]`. Its methods are:
 
 - `on_effect_added` (version 2, vanilla's `MobEffect.onEffectAdded`) runs only when
   `LivingEntity.addEffect` inserts an instance of this effect onto an entity that did

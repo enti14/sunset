@@ -1,0 +1,5 @@
+manifest:
+refused: sunset-mod.toml: invalid dependency id "Other-Mod" (line 5, column 1)
+
+icon:
+unavailable

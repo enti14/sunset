@@ -4,9 +4,9 @@ A mod keeps its options and files in distinct places according to who edits them
 
 | | Config files | Settings | Verified package runtime files |
 | --- | --- | --- | --- |
-| Lives in | The game's `config/` folder (on a server, `serverconfig/` per world) | `sunrise-mods/.sunrise-mod-data/<mod id>/`, one file per key | `runtime/` inside the `.smod` package, listed in `[runtime]` with SHA-512 |
+| Lives in | The game's `config/` folder (on a server, `serverconfig/` per world) | `sunset-mods/.sunset-mod-data/<mod id>/`, one file per key | `runtime/` inside the `.smod` package, listed in `[runtime]` with SHA-512 |
 | Edited by | The player, in a text editor | The player, on the mod's page in **Options > Mods** | The mod author at packaging time (immutable verified assets) |
-| You declare it with | `Registrar::register_config` | `Registrar::register_setting` (returns `SettingKey`) | `[runtime]` in `sunrise-mod.toml` |
+| You declare it with | `Registrar::register_config` | `Registrar::register_setting` (returns `SettingKey`) | `[runtime]` in `sunset-mod.toml` |
 | You read it in | The config's `ConfigListener` (`ConfigEvent::Loading`, `Reloading`, `Unloading`) or `std::fs` under `Host::config_dir()` | `host.setting(key)` and the typed `setting_*` reads | `RegistrationContext::runtime_files()` |
 | NeoForge counterpart | `ModContainer.registerConfig`, `ModConfigEvent`, `FMLPaths.CONFIGDIR` | `ModConfigSpec` entries on the config screen | — |
 
@@ -40,7 +40,7 @@ struct MyMod {
     rate: Arc<RwLock<u32>>,
 }
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         let rate = Arc::clone(&self.rate);
@@ -147,15 +147,15 @@ Keep map tiles, waypoints, seeds and exports out of settings and config files, u
 host's real directories:
 
 - **Instance-wide bulk data (both sides):** `Host::instance_dir()` returns the instance folder as `PathBuf`.
-  Store instance-wide files under `host.instance_dir().join("sunrise-mod-data").join("mymod")` (for example,
+  Store instance-wide files under `host.instance_dir().join("sunset-mod-data").join("mymod")` (for example,
   keying client-only subfolders by server or save and dimension). Create parent folders with
   `std::fs::create_dir_all` before writing.
 - **World-scoped bulk data (server only):** `ServerHost::world_dir()` returns `Option<PathBuf>` for the open
   save folder (`None` when no world is open). Store save-bound files under
-  `world_dir.join("sunrise-mod-data").join("mymod")`; their contents are copied, backed up and deleted with
+  `world_dir.join("sunset-mod-data").join("mymod")`; their contents are copied, backed up and deleted with
   the save.
 
-The game never scans `sunrise-mod-data/` as settings or config.
+The game never scans `sunset-mod-data/` as settings or config.
 
 ## Settings
 
@@ -215,7 +215,7 @@ factory; a second comes back as the error. Config opens nothing before the game 
 ## Verified package runtime files
 
 Do not mix player-editable configs or settings with immutable data shipped inside your `.smod` package.
-Files declared under `[runtime]` in `sunrise-mod.toml` are SHA-512 verified at package load and read
+Files declared under `[runtime]` in `sunset-mod.toml` are SHA-512 verified at package load and read
 through `RegistrationContext::runtime_files()` (see [package contents](native-mods/03-data-files.md#package-contents)).
 They are never written by the game, never scanned as settings or configs, and stay separate from
 `Host::config_dir()`, `Host::instance_dir()` and `ServerHost::world_dir()`.

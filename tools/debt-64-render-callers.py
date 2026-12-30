@@ -6,7 +6,7 @@ import subprocess
 
 pattern = r'(renderer\.render\(|game\.renderer\.as_mut\(\)\.unwrap\(\)\.render\()(&?frame|&loading_frame\(&(?:hud|batch)\))\)'
 for path in subprocess.check_output(
-    ['git', 'ls-files', 'crates/sunrise-client', 'crates/sunrise-client-render'], text=True
+    ['git', 'ls-files', 'crates/sunset-client', 'crates/sunset-client-render'], text=True
 ).splitlines():
     if not path.endswith('.rs'):
         continue
@@ -18,14 +18,14 @@ for path in subprocess.check_output(
     if before != after:
         path.write_text(after)
 
-path = Path('crates/sunrise-client-render/src/gfx.rs')
+path = Path('crates/sunset-client-render/src/gfx.rs')
 before = path.read_text()
-wrapper = '''    #[sunrise_mod_api_macros::replaceable]
+wrapper = '''    #[sunset_mod_api_macros::replaceable]
     pub fn render(&mut self, frame: &Frame) -> Result<bool> {
         self.render_with_hooks(frame, None)
     }
 '''
 if wrapper in before:
     before = before.replace(wrapper, '')
-    before = before.replace('    pub fn render_with_hooks(', '    #[sunrise_mod_api_macros::replaceable]\n    pub fn render(')
+    before = before.replace('    pub fn render_with_hooks(', '    #[sunset_mod_api_macros::replaceable]\n    pub fn render(')
     path.write_text(before)

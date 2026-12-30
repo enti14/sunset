@@ -121,7 +121,7 @@ class NetworkGuard(unittest.TestCase):
         self.assertIn("did not load", result["status"])
 
     def test_invalid_channel_exits_instead_of_losing_violation(self):
-        env = {**os.environ, "LD_PRELOAD": str(self.shim), "SUNRISE_NETWORK_GUARD_LOG": "/nonexistent/guard/log"}
+        env = {**os.environ, "LD_PRELOAD": str(self.shim), "SUNSET_NETWORK_GUARD_LOG": "/nonexistent/guard/log"}
         result = subprocess.run([sys.executable, "-c", "pass"], env=env)
         self.assertEqual(result.returncode, 125)
 
@@ -159,7 +159,7 @@ class HungUnderTheGuard(unittest.TestCase):
         import io
 
         def hung_run_one(binary, env, args, timed, listing_env=None):
-            Path(env["SUNRISE_NETWORK_GUARD_LOG"]).write_text("loaded 7\nconnect inet\n")
+            Path(env["SUNSET_NETWORK_GUARD_LOG"]).write_text("loaded 7\nconnect inet\n")
             return {"binary": binary, "pid": 7, "output": io.StringIO(), "hung": ["a::stuck"],
                     "status": "hung: a::stuck still running after 60 s; killed"}
 

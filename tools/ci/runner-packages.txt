@@ -1,6 +1,6 @@
-# The apt packages Sunrise's jobs need from the room's Dyna CI runner image. That image is built outside this
+# The apt packages Sunset's jobs need from the room's Dyna CI runner image. That image is built outside this
 # repository and also serves the room's other repositories, so it may install more than this. GitHub-hosted and boat
-# runners install exactly this list (dyna-ci.yml's lint and verify), so they have what the pool has for Sunrise.
+# runners install exactly this list (dyna-ci.yml's lint and verify), so they have what the pool has for Sunset.
 # When the image's Containerfile changes, run tools/ci/check_runner_packages.py on it: it fails when the image lacks
 # any package listed here. tests/test_ci_boat.py keeps dyna_ci_deps.sh within this list.
 xvfb

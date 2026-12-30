@@ -16,8 +16,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "crates/sunrise-client/src"
-GROUND = "sunrise_world::ground_support::GroundState"
+SOURCE = ROOT / "crates/sunset-client/src"
+GROUND = "sunset_world::ground_support::GroundState"
 
 
 def change(text: str, old: str, new: str) -> str:
@@ -140,7 +140,7 @@ def adapters() -> None:
         path = SOURCE / relative
         path.write_text(path.read_text().replace(
             "ground.supporting_block = Some([0, 0, 0]);",
-            "ground.supporting_block = Some(sunrise_core::position::BlockPos::new(0, 0, 0));",
+            "ground.supporting_block = Some(sunset_core::position::BlockPos::new(0, 0, 0));",
         ))
 
 

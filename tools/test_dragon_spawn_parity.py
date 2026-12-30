@@ -5,7 +5,7 @@
 `SummonCommand` and spawn eggs do. Vanilla (`VanillaFinalizeSpawnOracle`)
 creates an `EnderDragon` through `EntityType.create`, runs
 `Mob.finalizeSpawn` with a seeded level random and reads `LeftHanded` back,
-then prints the level random's next `nextLong`. Sunrise's own spawn path is
+then prints the level random's next `nextLong`. Sunset's own spawn path is
 driven by the `dragon_spawn_parity_fixture` test: for the same seeded level
 random it summons through `spawn_dragon_facing`, reads the spawned dragon's
 `left_handed` and then the level random's next `nextLong`. Both sides must
@@ -74,16 +74,16 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, libraries))
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity' / f'{ORACLE}.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity' / f'{ORACLE}.java'
     harness.run_logged(
         ['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
-         '-sourcepath', lab.ROOT / 'mods/sunrise/src/test/java',
+         '-sourcepath', lab.ROOT / 'mods/sunset/src/test/java',
          '-cp', str(jars['server']) + os.pathsep + dependencies, '-d', classes, oracle],
         build, 'compile-java')
     vanilla_out = build / 'vanilla.txt'
     harness.run_logged(
         ['java', '-Xmx2g', '-cp', os.pathsep.join([str(classes), str(jars['server']), dependencies]),
-         f'dev.sunriselab.parity.{ORACLE}', inputs, vanilla_out],
+         f'dev.sunsetlab.parity.{ORACLE}', inputs, vanilla_out],
         build, 'vanilla')
     vanilla = [parse_vanilla(line) for line in vanilla_out.read_text(encoding='utf-8').splitlines()
                if line.startswith('case/')]
@@ -92,12 +92,12 @@ def main():
 
     rust_out = build / 'rust.txt'
     harness.run_tests(
-        ['cargo', 'test', '--locked', '-p', 'sunrise-gameplay', '--lib', '--', '--ignored', '--exact', FIXTURE],
+        ['cargo', 'test', '--locked', '-p', 'sunset-gameplay', '--lib', '--', '--ignored', '--exact', FIXTURE],
         build, 'rust', outputs=[rust_out],
         env=dict(os.environ,
-                 SUNRISE_DRAGON_SPAWN_CASES=str(inputs),
-                 SUNRISE_DRAGON_SPAWN_OUTPUT=str(rust_out),
-                 SUNRISE_TEST_RESOURCES=os.environ.get('SUNRISE_TEST_RESOURCES', str(lab.RESOURCES))))
+                 SUNSET_DRAGON_SPAWN_CASES=str(inputs),
+                 SUNSET_DRAGON_SPAWN_OUTPUT=str(rust_out),
+                 SUNSET_TEST_RESOURCES=os.environ.get('SUNSET_TEST_RESOURCES', str(lab.RESOURCES))))
     rust = [parse_rust(line) for line in rust_out.read_text(encoding='utf-8').splitlines() if line.startswith('case/')]
     if rust != vanilla:
         differing = [(a, b) for a, b in zip(vanilla, rust) if a != b]

@@ -2,11 +2,11 @@
 """First-pass scaffolding of missing mod_api types, written as ordinary hand-editable source.
 
 For each engine type in the allow-list (api_scaffold.toml) it adds, never overwriting:
-  * the API type to crates/sunrise-mod-vocab/src/<domain>/<topic>.rs (a mirror, or an `XRef` handle);
+  * the API type to crates/sunset-mod-vocab/src/<domain>/<topic>.rs (a mirror, or an `XRef` handle);
   * its re-export to src/exports/<topic>.rs;
   * for a handle with methods, a `<Name>Backend` host area to src/host/<topic>.rs;
-  * both conversions to crates/sunrise-gameplay-common/src/game/modding/api_values/<topic>.rs.
-It refuses when the type or its `<Name>Backend` already exists in crates/sunrise-mod-vocab/src, and never
+  * both conversions to crates/sunset-gameplay-common/src/game/modding/api_values/<topic>.rs.
+It refuses when the type or its `<Name>Backend` already exists in crates/sunset-mod-vocab/src, and never
 targets lib.rs. Conversions in the gameplay crate are not checked. Handles also get a `Fields` impl.
 
   api_scaffold.py --dry-run [--inventory points-inventory-runtime.json] [--report out.md]
@@ -21,8 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-API = Path('crates/sunrise-mod-vocab/src')
-CONV = Path('crates/sunrise-gameplay-common/src/game/modding/api_values')
+API = Path('crates/sunset-mod-vocab/src')
+CONV = Path('crates/sunset-gameplay-common/src/game/modding/api_values')
 DOMAINS = ('world', 'block', 'item', 'entity', 'client', 'command', 'text', 'content', 'wire')
 SKIP = set('Option Vec Result R Box Self dyn mut str String Path static Game CommonGame ServerGame ClientGame SideGame '
            'Host super std path crate fn impl '
@@ -127,7 +127,7 @@ def backend_source(e, name):
         f"    fn {snake(base)}_{m['name']}(&self, handle: {name}) -> {m['ret']};\n" for m in e['methods'])
     return (f'/// The handles\' reads of the `{e["topic"]}` area, implemented by the game and reached through [`Backend`].\n'
             '// hidden: a handle\'s backend, reached through `Backend`; mods call the handle, never this trait\n'
-            f'#[doc(hidden)]\n#[sunrise_mod_api_macros::host_area]\npub trait {base}Backend {{\n{body}}}\n')
+            f'#[doc(hidden)]\n#[sunset_mod_api_macros::host_area]\npub trait {base}Backend {{\n{body}}}\n')
 
 
 def handle_read(e, name, m):

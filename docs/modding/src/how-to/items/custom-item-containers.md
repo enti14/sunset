@@ -5,7 +5,7 @@ data component with `BundleConfig`, `BundleItems::with_config`, and `ItemPart` h
 runs inside the engine's transactional item and menu paths, reusing the shared exact-fraction
 weight, nesting, bar, and rollback rules.
 
-## Vanilla rules vs. Sunrise-specific extensions
+## Vanilla rules vs. Sunset-specific extensions
 
 The weight model follows vanilla 26.3's `BundleContents` and `BundleItem` rules:
 
@@ -19,7 +19,7 @@ The weight model follows vanilla 26.3's `BundleContents` and `BundleItem` rules:
 - Front-first insertion and extraction order, fullness bar color/width (`0x7087FF` blue while
   partial, `0xFF5454` red at width `13` when full, hidden when empty), and tooltip grid layout.
 
-The following behaviours are **Sunrise-specific extensions** beyond vanilla 26.3 (where
+The following behaviours are **Sunset-specific extensions** beyond vanilla 26.3 (where
 `BundleContents` only has capacity `1`):
 
 - **Capacity multipliers (`capacity_multiplier > 1`)**: scale total weight capacity by a positive
@@ -78,7 +78,7 @@ Register your component id in `Hooks::component_types` before content loads, and
 an empty default list (`[]`) in its item definition so every fresh stack carries the component:
 
 ```rust,ignore
-#[sunrise_mod]
+#[sunset_mod]
 impl Hooks for MyMod {
     fn component_types(&self, _: &RegistrationContext, event: &mut ComponentTypesEvent<'_>) {
         event.register("mymod:pouch_contents".into());
@@ -123,7 +123,7 @@ Implement `ItemPart::item_stacked_on_other` for inventory/container clicks (runn
 `ItemPart::item_destroyed` to spill contents when the dropped item entity is destroyed:
 
 ```rust,ignore
-#[sunrise_part]
+#[sunset_part]
 impl ItemPart for PouchPart {
     fn item_stacked_on_other(
         &self,

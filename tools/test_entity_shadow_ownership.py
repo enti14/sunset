@@ -25,14 +25,14 @@ def method(source, name):
 
 
 def program(root):
-    gfx = (root / "crates/sunrise-client-render/src/gfx/culling_control.rs").read_text()
+    gfx = (root / "crates/sunset-client-render/src/gfx/culling_control.rs").read_text()
     # The shader pack pipeline lives in its own crate: `shadow_casters` runs the frame.
-    post = (root / "crates/sunrise-render-shaderpack/src/pack_post/execution.rs").read_text()
-    game_client = root / "crates/sunrise-client-gameplay/src/game/game_client.rs"
-    game = (game_client if game_client.is_file() else root / "crates/sunrise-gameplay-common/src/game.rs").read_text()
+    post = (root / "crates/sunset-render-shaderpack/src/pack_post/execution.rs").read_text()
+    game_client = root / "crates/sunset-client-gameplay/src/game/game_client.rs"
+    game = (game_client if game_client.is_file() else root / "crates/sunset-gameplay-common/src/game.rs").read_text()
     geometry = game.index("fn entity_geometry(")
     start = game.index("let pack_shadows =", geometry)
-    # Starling: the native pack's shadows ask the dimension first, a line above.
+    # Sunset: the native pack's shadows ask the dimension first, a line above.
     native = game.rfind("let overworld_skybox =", geometry, start)
     start = native if native != -1 else start
     end = game.index("if let Some(sprite) = shadow_sprite", start)
@@ -138,7 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="sunrise-shadow-ownership-") as folder:
+    with tempfile.TemporaryDirectory(prefix="sunset-shadow-ownership-") as folder:
         source = Path(folder) / "ownership.rs"
         source.write_text(program(args.source_root))
         binary = Path(folder) / "ownership"

@@ -110,7 +110,7 @@
         ]
       },
       {
-        "id": "point:sunrise_client::game::Game<'_>::level_can_survive",
+        "id": "point:sunset_client::game::Game<'_>::level_can_survive",
         "kind": "removed",
         "class": "breaking",
         "what": [
@@ -121,7 +121,7 @@
         ]
       },
       {
-        "id": "point:sunrise_client::game::block_entity_tick_items::Scope::new",
+        "id": "point:sunset_client::game::block_entity_tick_items::Scope::new",
         "kind": "changed",
         "class": "breaking",
         "what": [

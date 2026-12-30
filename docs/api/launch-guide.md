@@ -1,15 +1,15 @@
-# Running Sunrise from another launcher
+# Running Sunset from another launcher
 
-From picking a build to playing, for a launcher that isn't `sunrise-launcher` (Prism Launcher, MultiMC,
+From picking a build to playing, for a launcher that isn't `sunset-launcher` (Prism Launcher, MultiMC,
 ATLauncher, Modrinth App, HMCL or your own). The contract it relies on is the [Launch API](launch.md); the options
-are in [launch-reference.md](launch-reference.md). `sunrise-launcher` does all of this and is the reference
+are in [launch-reference.md](launch-reference.md). `sunset-launcher` does all of this and is the reference
 implementation.
 
 ## 0. Only for an owner
 
-Sunrise contains none of Minecraft's code, textures or sounds: it prepares them from the player's own copy. So
+Sunset contains none of Minecraft's code, textures or sounds: it prepares them from the player's own copy. So
 every step below is for a player signed in with a Microsoft account that **owns Minecraft: Java Edition**, the
-same gate `sunrise-launcher` applies before every start. Sunrise never downloads Mojang's files; when your
+same gate `sunset-launcher` applies before every start. Sunset never downloads Mojang's files; when your
 launcher downloads them (step 3), it does so only for that owner, as it would for vanilla.
 
 ## 1. Pick a build
@@ -18,18 +18,18 @@ Builds are GitHub releases of `sunrise-org/sunrise`, one archive per platform:
 
 | Platform | Archive |
 | --- | --- |
-| Windows x64 | `sunrise-windows-x64.zip` |
-| Linux x86_64 | `sunrise-linux-x86_64.tar.gz` |
-| macOS Apple silicon | `sunrise-macos-arm64.zip` |
+| Windows x64 | `sunset-windows-x64.zip` |
+| Linux x86_64 | `sunset-linux-x86_64.tar.gz` |
+| macOS Apple silicon | `sunset-macos-arm64.zip` |
 
 - The newest is the release tagged `nightly`. Each one is also published as `nightly-<date>`, kept for **seven
   days** and then deleted, so remember the tag you installed and expect it to disappear (a signed release index
   and builds kept longer are not there yet).
 - Check the archive before unpacking: `SHA256SUMS` lists every archive's SHA-256, and `SHA256SUMS.sig` signs it
   with Ed25519 over `horizon release <tag>\n` followed by `SHA256SUMS`, so a signed list can't be replayed under
-  another tag (a Nightly's message says `horizon release nightly`, whichever date it carries). The public keys are in `crates/sunrise-release-sign/release-keys.txt`
+  another tag (a Nightly's message says `horizon release nightly`, whichever date it carries). The public keys are in `crates/sunset-release-sign/release-keys.txt`
   ([data-formats.md](data-formats.md), [release-flow.md](../release-flow.md#signed-checksums)).
-- Unpack each build into a folder of its own and keep it whole: `sunrise-client`, `sunrise-prepare`,
+- Unpack each build into a folder of its own and keep it whole: `sunset-client`, `sunset-prepare`,
   `research-lock.json` and `exporters/` work together. On macOS the build is signed ad hoc, so the first start
   needs the usual right-click > Open, or your launcher clears the quarantine flag.
 
@@ -38,13 +38,13 @@ Builds are GitHub releases of `sunrise-org/sunrise`, one archive per platform:
 Two calls, both quick, both before anything else runs:
 
 ```sh
-sunrise-client --launch-api
-sunrise-prepare --launch-api
+sunset-client --launch-api
+sunset-prepare --launch-api
 ```
 
 Each prints one JSON object and exits 0. Check `launch_api`: within its line (0.1.x today) a newer build only adds.
-From `sunrise-prepare`'s reply take `minecraft` (the Minecraft version whose files it needs), `java_major` (the
-Java it runs) and the `options` it accepts; from `sunrise-client`'s, the `options` it accepts. Pass only listed
+From `sunset-prepare`'s reply take `minecraft` (the Minecraft version whose files it needs), `java_major` (the
+Java it runs) and the `options` it accepts; from `sunset-client`'s, the `options` it accepts. Pass only listed
 options: any other is refused with exit code 2. Readers ignore fields they don't know.
 
 ## 3. Have the owner's game files and a Java
@@ -55,7 +55,7 @@ Preparing reads, for the `minecraft` version above:
   The official launcher keeps them under one game folder (`--minecraft-dir`); a launcher that keeps them
   elsewhere names each one (`--version-json`, `--client-jar`, `--libraries-dir`, `--assets-dir`);
 - the **server jar**, the first time only. No launcher keeps it: download it from the version JSON's
-  `downloads.server` for the signed-in owner, as `sunrise-launcher` does;
+  `downloads.server` for the signed-in owner, as `sunset-launcher` does;
 - a **Java** of `java_major`. A Java your launcher manages goes in with `--java-home`.
 
 Every file is checked against the pins in `research-lock.json`, so a wrong or damaged one is refused, not used.
@@ -65,7 +65,7 @@ Every file is checked against the pins in `research-lock.json`, so a wrong or da
 Prepare into a folder of your choosing, with machine-readable progress:
 
 ```sh
-sunrise-prepare --prepare --server-jar SERVER_JAR --minecraft-dir GAME_DIR \
+sunset-prepare --prepare --server-jar SERVER_JAR --minecraft-dir GAME_DIR \
     --output PREPARED --complete --progress json
 ```
 
@@ -81,7 +81,7 @@ sunrise-prepare --prepare --server-jar SERVER_JAR --minecraft-dir GAME_DIR \
 ## 5. Before every start: check
 
 ```sh
-sunrise-prepare --check --output PREPARED
+sunset-prepare --check --output PREPARED
 ```
 
 Exit 0 means the resources are complete and current for this build. Exit 1 lists each gap on stdout with the
@@ -94,7 +94,7 @@ makes older resources fail the check.
 One folder per instance, and the owner's session on standard input:
 
 ```sh
-sunrise-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 1280 --height 720 --session-stdin
+sunset-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 1280 --height 720 --session-stdin
 ```
 
 - Write the [session JSON](launch.md#the-session-json) (`name`, `uuid`, `access_token`, `user_type: "msa"`,
@@ -103,7 +103,7 @@ sunrise-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 
 - `--game-dir` holds saves, `options.txt`, resource packs, mods and screenshots; `--home` holds `logs/latest.log`
   and `crash-reports/`. `--quickPlaySingleplayer WORLD` or `--quickPlayMultiplayer HOST[:PORT]` opens a world or a
   server at once.
-- A session the game can't read is reported on stderr (`Sunrise: not signed in: …`); the game still starts, and
+- A session the game can't read is reported on stderr (`Sunset: not signed in: …`); the game still starts, and
   online-mode servers refuse the player.
 
 ## 7. When it ends
@@ -111,8 +111,8 @@ sunrise-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 
 | Exit code | Meaning | What your launcher does |
 | --- | --- | --- |
 | 0 | The player quit | Nothing |
-| 1 | Stopped on an error | Show the last stderr line: `Sunrise: crash report saved to <path>` |
-| 2 | Refused command line | Show stderr: it names the option (`Sunrise: --width: …`); a bug in your launcher |
+| 1 | Stopped on an error | Show the last stderr line: `Sunset: crash report saved to <path>` |
+| 2 | Refused command line | Show stderr: it names the option (`Sunset: --width: …`); a bug in your launcher |
 | 101 | Panicked | As 1 |
 
 ## Updating

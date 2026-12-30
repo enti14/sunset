@@ -12,8 +12,8 @@ from tests.fresh_import import fresh_tools
 
 class MissingOracleDataTests(unittest.TestCase):
     def run_main(self, oracle, module, *args):
-        env = {'SUNRISE_STRUCTURE_ORACLE': str(oracle), 'SUNRISE_STRUCTURE_JARS': str(oracle / 'jars'),
-               'SUNRISE_STRUCTURE_PACK_JARS': str(oracle / 'pack-jars')}
+        env = {'SUNSET_STRUCTURE_ORACLE': str(oracle), 'SUNSET_STRUCTURE_JARS': str(oracle / 'jars'),
+               'SUNSET_STRUCTURE_PACK_JARS': str(oracle / 'pack-jars')}
         with mock.patch.dict(os.environ, env):
             layout, blocks = fresh_tools(self, 'test_structure_layout_parity', 'test_structure_blocks_parity')
         harness = {'layout': layout, 'blocks': blocks}[module]

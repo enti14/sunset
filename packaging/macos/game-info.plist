@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>dev.sunrise.client</string>
+	<string>dev.sunset.client</string>
 	<key>CFBundleName</key>
-	<string>Sunrise</string>
+	<string>Sunset</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Sunrise uses your microphone when an installed mod requests audio input (for example, voice chat).</string>
+	<string>Sunset uses your microphone when an installed mod requests audio input (for example, voice chat).</string>
 </dict>
 </plist>

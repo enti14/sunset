@@ -1,4 +1,4 @@
-# Sunrise extras
+# Sunset extras
 
 Optional conveniences built into the client: dynamic lights, your own name tag, hiding block-break particles, auto-reconnect,
 Mouse Tweaks-style inventory controls, inventory sorting, a smooth chat and a music page. **Every one is off by default**: a fresh
@@ -9,15 +9,15 @@ again restores vanilla's behaviour completely.
 
 | Part | Code |
 |---|---|
-| Settings, parsing and saving | `crates/sunrise-client-render/src/extras.rs` |
+| Settings, parsing and saving | `crates/sunset-client-render/src/extras.rs` |
 | FPS and click counters (for native mods) | `extras.rs` (pure logic, unit tested) |
-| Dynamic lights: item glow, nearest sources | `crates/sunrise-client-render/src/dynamic_light.rs` (unit tested), `game/interface/dynamic_lights.rs`, `terrain.wgsl` and `entity.wgsl` (`dynamic_block_light`) |
-| HUD drawing (mods' panels, corner stacking) | `crates/sunrise-client/src/extras_hud.rs` |
-| Auto-reconnect: its setting, its row, the policy and the backoff | crate `sunrise-reconnect`, which the official executable registers ([forking.md](forking.md#modding-and-rendering)); the engine shows its countdown and connects again when it asks (`Hooks::retry`, `game/network/remote/connection.rs`) |
-| Game glue (input hooks, per-frame update) | `crates/sunrise-client-gameplay/src/game/interface/extras.rs`; each extra's own glue in a child module, `crates/sunrise-client-gameplay/src/game/interface/extras/` |
-| Mouse Tweaks-style controls, sorting | built-in mod `extras/mods/inventory/` (`sunrise_inventory`, off by default, toggled from the launcher's Sunrise Extras menu) |
-| The music page's rows, and the pools it filters | `options_ui.rs` (`Page::Music`), `crates/sunrise-client/src/music.rs` (`track_groups`, `MusicManager::set_off`), `sound_events.rs` (`sound_except`) |
-| The settings page | `extras_ui.rs`, shown as **Options → Sunrise Settings... → Gameplay** (`sunrise_ui.rs`); dynamic lights and hiding block-break particles are on its Quality page instead (`graphics_ui.rs`), the shader pack key on its Shaders page, No AI on its AI Agent page (Tools) |
+| Dynamic lights: item glow, nearest sources | `crates/sunset-client-render/src/dynamic_light.rs` (unit tested), `game/interface/dynamic_lights.rs`, `terrain.wgsl` and `entity.wgsl` (`dynamic_block_light`) |
+| HUD drawing (mods' panels, corner stacking) | `crates/sunset-client/src/extras_hud.rs` |
+| Auto-reconnect: its setting, its row, the policy and the backoff | crate `sunset-reconnect`, which the official executable registers ([forking.md](forking.md#modding-and-rendering)); the engine shows its countdown and connects again when it asks (`Hooks::retry`, `game/network/remote/connection.rs`) |
+| Game glue (input hooks, per-frame update) | `crates/sunset-client-gameplay/src/game/interface/extras.rs`; each extra's own glue in a child module, `crates/sunset-client-gameplay/src/game/interface/extras/` |
+| Mouse Tweaks-style controls, sorting | built-in mod `extras/mods/inventory/` (`sunset_inventory`, off by default, toggled from the launcher's Sunset Extras menu) |
+| The music page's rows, and the pools it filters | `options_ui.rs` (`Page::Music`), `crates/sunset-client/src/music.rs` (`track_groups`, `MusicManager::set_off`), `sound_events.rs` (`sound_except`) |
+| The settings page | `extras_ui.rs`, shown as **Options → Sunset Settings... → Gameplay** (`sunset_ui.rs`); dynamic lights and hiding block-break particles are on its Quality page instead (`graphics_ui.rs`), the shader pack key on its Shaders page, No AI on its AI Agent page (Tools) |
 
 The settings are grouped by extra, under a header each, one to a row, and the strip
 under the list says what the row in focus or under the pointer does. An
@@ -29,17 +29,17 @@ extras stay out of the way of other input and options work.
 
 ## Options storage
 
-`sunrise-extras.txt` beside `options.txt`, in the same `key:value` format as
-`sunrise-graphics.txt`. `options.txt` is untouched, so a vanilla client can share
+`sunset-extras.txt` beside `options.txt`, in the same `key:value` format as
+`sunset-graphics.txt`. `options.txt` is untouched, so a vanilla client can share
 the folder. Unknown or broken lines fall back to the defaults.
-A game built without the `sunrise-extras` feature keeps every extra off whatever the file says:
+A game built without the `sunset-extras` feature keeps every extra off whatever the file says:
 - on the desktop it still reads and parses the file but applies only the No AI and Agent Control lines, which every build has
-  ([agent-control.md](agent-control.md)), skips `sunrise-graphics.txt`, and writes neither file;
+  ([agent-control.md](agent-control.md)), skips `sunset-graphics.txt`, and writes neither file;
 - a dedicated server reads both files in every build, for its own settings (No AI, Agent Control,
   the worker settings) and the settings stores registered with it ([forking.md](forking.md)).
 
-Extras' keys (the sort key) are Sunrise settings stored in that file and bound on
-Sunrise Settings' Gameplay page, not in vanilla's Key Binds screen: Sunrise has no Sunrise category
+Extras' keys (the sort key) are Sunset settings stored in that file and bound on
+Sunset Settings' Gameplay page, not in vanilla's Key Binds screen: Sunset has no Sunset category
 in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 
 ## The extras
@@ -71,16 +71,16 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 - Mods can play audio by supplying a native source to `ClientHost::open_audio_stream`
   ([the how-to](modding/src/how-to/client/audio-streams.md)).
   Off, the mixer still consumes each stream's audio at its own pace, but none of it is heard.
-- The one extra that is on by default; its line is written to `sunrise-extras.txt` only while it is off. It lives in
-  `crates/sunrise-official/src/mod_audio.rs` and sets the engine's mod-stream gain (`sunrise_platform::sound`).
+- The one extra that is on by default; its line is written to `sunset-extras.txt` only while it is off. It lives in
+  `crates/sunset-official/src/mod_audio.rs` and sets the engine's mod-stream gain (`sunset_platform::sound`).
 
 ### Moved to native mods
 
 The **FPS counter**, **Keystrokes** and **Zoom** are official native mods now (in
-horizon-rust/horizon-mods under `native/<name>/`, [mods.md](modding/src/players/installing-mods.md#sunrises-own-mods)), with the same look and
+horizon-rust/horizon-mods under `native/<name>/`, [mods.md](modding/src/players/installing-mods.md#sunsets-own-mods)), with the same look and
 options. Players install them from the launcher's Mods page, and the launcher builds them into the game
 ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)). The game keeps
-the hook points they use (`crates/sunrise-gameplay-common/src/game/native_hooks/`, `crates/sunrise-gameplay/src/game/native_hooks/`, and `crates/sunrise-client-gameplay/src/game/native_hooks/`). Zoom is one of them: install it from the launcher's registry and use its Config entry on the
+the hook points they use (`crates/sunset-gameplay-common/src/game/native_hooks/`, `crates/sunset-gameplay/src/game/native_hooks/`, and `crates/sunset-client-gameplay/src/game/native_hooks/`). Zoom is one of them: install it from the launcher's registry and use its Config entry on the
 in-game Mods screen.
 
 ### Own name tag (`ownNameTag`, default off)
@@ -115,7 +115,7 @@ in-game Mods screen.
 - Online-mode servers: the retry joins with the account the game signed in
   with, held in memory for the whole run (`auth::current()`); nothing is
   written to disk.
-- Only in the official executable (`sunrise-official`), which registers it: sunrise-client's own executable has
+- Only in the official executable (`sunset-official`), which registers it: sunset-client's own executable has
   no such row or setting, and never connects again by itself.
 
 ### Keep channels for UI sounds (`uiSoundReserve`, default off)
@@ -126,19 +126,19 @@ in-game Mods screen.
   hundreds of blocks at once) then can't stop the pause menu's clicks.
 - Vanilla 26.3 gives all 247 to whatever starts first
   (`Library.acquireChannel` returns null once the pool is full); with the
-  extra off Sunrise does exactly that. Below 231 sounds at once nothing
+  extra off Sunset does exactly that. Below 231 sounds at once nothing
   changes either way. Streaming sounds (music, records) are untouched
   (`sound_engine.rs`, `listener_reserve`). Client-only.
 
-### Mouse Tweaks and Sorting (`sunrise_inventory` built-in mod, default off)
+### Mouse Tweaks and Sorting (`sunset_inventory` built-in mod, default off)
 Moved out of the engine into the built-in client mod [`extras/mods/inventory/`](../extras/mods/inventory/)
-(`id = "sunrise_inventory"`, `default_enabled = false`), toggled from the launcher
+(`id = "sunset_inventory"`, `default_enabled = false`), toggled from the launcher
 or the Mods screen. Existing players who previously opted into `mouseTweaks` or
-`sort` in `sunrise-extras.txt` have the mod enabled automatically on first boot
+`sort` in `sunset-extras.txt` have the mod enabled automatically on first boot
 with only the feature(s) they had enabled turned on; fresh installs start off.
 
 Inside the mod's own settings (`mouse_tweaks`, `mouse_tweaks_wheel`, `sort`, and
-the `sunrise_inventory.key.sort` keybind):
+the `sunset_inventory.key.sort` keybind):
 - **Mouse Tweaks** (player inventory, chest-like containers, furnaces/blast
   furnaces/smokers, and crafting tables):
   - Right-drag holding a stack: one item goes into each slot entered, at once
@@ -155,7 +155,7 @@ the `sunrise_inventory.key.sort` keybind):
     main inventory), up pulls one matching item back.
   - Result slots are never destinations; wheel down over a result slot takes one
     craft or furnace output to the inventory when it fits.
-- **Sorting** (`sort` + `sunrise_inventory.key.sort`):
+- **Sorting** (`sort` + `sunset_inventory.key.sort`):
   - Adds small sort buttons over storage slots and beside the "Inventory" label,
     using the typed `MenuRef` slot-kind API (`SlotKind`), on the player inventory
     and the `generic_9x*` and shulker box menus only; hoppers, dispensers, mount
@@ -170,7 +170,7 @@ and screens behave identically to vanilla 26.3.
 
 ### Shader pack key (`shaderPackKey`, `K` by default; `lastShaderPack`, none picked)
 
-- The key on Sunrise Settings' Shaders page for the shader pack pick: press it and the running pack turns off, press it again and
+- The key on Sunset Settings' Shaders page for the shader pack pick: press it and the running pack turns off, press it again and
   the same pack runs again. Click the row, then press a key to rebind it (Escape unbinds); it is not a vanilla
   key binding, so it never collides with one.
 - Turning off writes the pick to `lastShaderPack`, so the pack stays off across restarts until the key is
@@ -181,7 +181,7 @@ and screens behave identically to vanilla 26.3.
 
 | Option | Key | What it does |
 |---|---|---|
-| Timestamps | `chatTimestamps` | The local time a message came in, before it, in grey (`sunrise.chat.timestamp`). |
+| Timestamps | `chatTimestamps` | The local time a message came in, before it, in grey (`sunset.chat.timestamp`). |
 | Compact chat | `chatCompact` | A message equal to the one before it (same text, kind and tag, neither signed) raises that one's count, "(x3)", instead of adding lines. |
 | Copy on click | `chatCopy` | In the open chat, a click on a message where the click has no action of its own copies the message's text (without time or count). |
 | Chat search | `chatSearch` | Ctrl+F in the open chat: the box takes a query and only the messages holding it (any case) show. Enter, Esc or Ctrl+F again stops. |
@@ -225,7 +225,7 @@ Splitscreen is temporarily unavailable; it returns as an official mod.
 - **On/Off** at the right of a row takes a track out of every pool it plays in, so
   a situation with all its tracks off plays nothing. Every track is on by default,
   so vanilla's random selection is unchanged; the off ones are `musicOff` in
-  `sunrise-extras.txt`.
+  `sunset-extras.txt`.
 - The pools are filtered where they are picked (`sound_except` in
   `sound_events.rs`), the manager is `music.rs`, and the page is in `options_ui.rs`.
 
@@ -233,7 +233,7 @@ Splitscreen is temporarily unavailable; it returns as an official mod.
 - NeoForge's client setting of the same name, with no Gameplay page entry. On, a
   resource pack or a mod that provides `minecraft:texts/splashes.txt` replaces
   the title screen's whole splash pool; off, every namespace's
-  `texts/splashes.txt` joins it (`crates/sunrise-client/src/splashes.rs`). Read
+  `texts/splashes.txt` joins it (`crates/sunset-client/src/splashes.rs`). Read
   on each resource reload.
 
 ## Shared rules

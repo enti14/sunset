@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""How much of Sunrise's own text each language carries, and where it still says English.
+"""How much of Sunset's own text each language carries, and where it still says English.
 
-`crates/sunrise-client/assets/sunrise/lang/en_us.json` is the reference: every key the
+`crates/sunset-client/assets/sunset/lang/en_us.json` is the reference: every key the
 game asks for. A language that misses a key falls back to English at runtime
-(`Language::load` in `crates/sunrise-game-data/src/lang.rs` layers `en_us` under it), so
+(`Language::load` in `crates/sunset-game-data/src/lang.rs` layers `en_us` under it), so
 a gap is not an error — it is an English sentence on a translated screen. That file's
 tests catch stale keys, repeated keys, empty values and changed placeholders, but
 deliberately not gaps, because a language is allowed to lag. This tool reports them.
@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT / "crates/sunrise-client/assets/sunrise/lang"
+GAME = ROOT / "crates/sunset-client/assets/sunset/lang"
 CRATES = ROOT / "crates"
 REVIEW = ROOT / "tools/lang_review"
 REFERENCE = "en_us.json"

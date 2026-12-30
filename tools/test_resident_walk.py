@@ -16,8 +16,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PREFIX = "game::server_side::resident_walk_tests::"
-TESTS_FILE = ROOT / "crates/sunrise-gameplay/src/game/entities/resident_walk_tests.rs"
-DAILY_FILE = ROOT / "tools/ci/ignored-tests/daily-sunrise-gameplay-resident-walk.txt"
+TESTS_FILE = ROOT / "crates/sunset-gameplay/src/game/entities/resident_walk_tests.rs"
+DAILY_FILE = ROOT / "tools/ci/ignored-tests/daily-sunset-gameplay-resident-walk.txt"
 
 WITNESSES = (
     (
@@ -92,7 +92,7 @@ def parse_daily_rows(path: Path) -> list[str]:
         if not line or line.startswith("#"):
             continue
         fields = line.split()
-        if len(fields) != 5 or fields[0] != "sunrise-gameplay" or fields[2:5] != ["lib", "daily", "resources"]:
+        if len(fields) != 5 or fields[0] != "sunset-gameplay" or fields[2:5] != ["lib", "daily", "resources"]:
             raise SystemExit(f"{path}: malformed daily row: {raw}")
         rows.append(fields[1])
     return rows
@@ -128,7 +128,7 @@ def verify_manifest() -> int:
 
 
 def resolve_resources(explicit: str | None) -> Path | None:
-    candidate = explicit or os.environ.get("SUNRISE_TEST_RESOURCES")
+    candidate = explicit or os.environ.get("SUNSET_TEST_RESOURCES")
     if not candidate:
         return None
     root = Path(candidate).expanduser().resolve()
@@ -146,14 +146,14 @@ def run_suite(cargo_cmd: list[str], resources: Path | None, only: str | None) ->
 
     env = os.environ.copy()
     if resources is not None:
-        env["SUNRISE_TEST_RESOURCES"] = str(resources)
+        env["SUNSET_TEST_RESOURCES"] = str(resources)
 
     filters = [f"{MODULE_PREFIX}{name}" for name in selected]
     command = [
         *cargo_cmd,
         "test",
         "-p",
-        "sunrise-gameplay",
+        "sunset-gameplay",
         "--lib",
         "--",
         *filters,
@@ -197,7 +197,7 @@ def main() -> int:
         action="store_true",
         help="Check source tests, daily rows, and runner manifest without invoking Cargo",
     )
-    parser.add_argument("--resources", help="Prepared vanilla resource root (overrides SUNRISE_TEST_RESOURCES)")
+    parser.add_argument("--resources", help="Prepared vanilla resource root (overrides SUNSET_TEST_RESOURCES)")
     hz = Path.home() / "hz-dev/hz"
     default_cargo = f"{shlex.quote(str(hz))} cargo" if hz.is_file() else "cargo"
     parser.add_argument("--cargo", default=default_cargo, help="Cargo command (e.g. '/home/umceko/hz-dev/hz cargo')")

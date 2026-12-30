@@ -1,6 +1,6 @@
 # The mod's crate
 
-The root `Cargo.toml` and `src/` form the mod's crate. It depends on `sunrise-mod-api` (lib
+The root `Cargo.toml` and `src/` form the mod's crate. It depends on `sunset-mod-api` (lib
 `mod_api`), never directly on the game. The build supplies the pinned SDK and declared
 [mod dependencies](../../concepts/dependencies.md).
 
@@ -9,11 +9,11 @@ game uses them. Each package must have an exact version and SHA-256 checksum in 
 dependency lock, stored as `Cargo.lock` beside its `Cargo.toml`. Keep this file in version control
 and include it in the mod package. Changing it changes the native build's cache identity.
 
-`cargo sunrise-mod build` writes it the first time a mod with registry dependencies is built. After
+`cargo sunset-mod build` writes it the first time a mod with registry dependencies is built. After
 you change `Cargo.toml`, resolve again on purpose:
 
 ```sh
-cargo sunrise-mod build --update-lock
+cargo sunset-mod build --update-lock
 ```
 
 A build server writes the lock with the `native-lock` command of the
@@ -49,13 +49,13 @@ require a particular version of a mod-only crate, use an exact requirement (`dto
 Each mod is its own library, and a library carries a copy of every registry package linked into it,
 so a mod depending on two mods that each use `serde` would reach two copies of `serde`, which Rust
 refuses to link. When two or more mods of a build link registry packages, the build links them into
-one more library instead, `sunrise_registry_shared`, which those mods depend on and which is
+one more library instead, `sunset_registry_shared`, which those mods depend on and which is
 installed beside them: a mod is not registered by it, and loads it like any library it depends on.
 It takes every package those mods link at run time, as Cargo resolved them for the target (proc
 macros and build-script dependencies stay out), and nothing else changes: each mod's requirements,
 features and lock still decide what Cargo resolves and the build checks. A build where one mod or
-none uses registry packages writes no such library. The package name `sunrise-registry-shared` and
-the crate name `sunrise_registry_shared` are reserved for it.
+none uses registry packages writes no such library. The package name `sunset-registry-shared` and
+the crate name `sunset_registry_shared` are reserved for it.
 
 `native-lock` starts from the game's `Cargo.lock`, which it downloads once from the pinned game
 commit. A shared crates.io package keeps the game's version on the same semver line; other packages
@@ -75,7 +75,7 @@ into the registry resolver. Registry dependencies remain native code: their buil
 proc macros execute during compilation, and the resulting mod runs with your rights. Trust their
 authors as well as the mod's author.
 
-`cargo sunrise-mod build` compiles these dependencies without asking: you chose them, and their build
+`cargo sunset-mod build` compiles these dependencies without asking: you chose them, and their build
 scripts and proc macros run with your rights. A player's launcher asks first: it shows how many registry
 crates the mod adds and names the reachable build scripts and proc macros, and declining stops before any
 mod dependency is compiled. Downloading a checksummed crate does not make its code trusted.

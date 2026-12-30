@@ -13,9 +13,9 @@ failure, `needs`, `manual`, ...; otherwise it would run nowhere unseen. In a sha
 `#[ignore]` is fine: the shard runs it with `--include-ignored`, and it must pass.
 
 A test that reaches `prepared_test_root::prepared_root` (resolved by name through the helpers, aliases and re-exports
-of its own target, see crates/sunrise-game-discovery/README.md) must be a daily test; with `--base COMMIT`, no
-function may newly reach the older readers of the prepared root (`SUNRISE_TEST_RESOURCES`, `SUNRISE_RESOURCES`,
-`SUNRISE_MESH_TEST_RESOURCES`, `SUNRISE_FISHING_RESOURCES`, `.local/sunrise-client`).
+of its own target, see crates/sunset-game-discovery/README.md) must be a daily test; with `--base COMMIT`, no
+function may newly reach the older readers of the prepared root (`SUNSET_TEST_RESOURCES`, `SUNSET_RESOURCES`,
+`SUNSET_MESH_TEST_RESOURCES`, `SUNSET_FISHING_RESOURCES`, `.local/sunset-client`).
 `--pull-request-merge` (CI's pull-request checkout) compares with the merge's first parent, as check_addresses.py does.
 The base is scanned only for the targets a change can affect, from a partial archive of its tree.
 
@@ -25,7 +25,7 @@ full logical test path.
 The legacy rows and physical-source checks agree both ways (read with tools/ci/rust_tests.py): every function marked
 `#[ignore = "daily"]` in a workspace package's sources has a daily row of that package whose test path ends in its
 name, and every daily row names a function of that name marked so in its package's sources. A source file compiled
-into two targets (sunrise-client-render's gfx/sunrise_fan.rs, also built by its `sunrise_shader` test) has one
+into two targets (sunset-client-render's gfx/sunset_fan.rs, also built by its `sunset_shader` test) has one
 attribute and a row per target; both rows find it. The limit: rows carry no file and the source has no module path
 (a `#[path]` or a game area's derived module can place a file anywhere), so the match is by package and function
 name. Two marked functions of one name in one package are satisfied by one row naming either; the daily run, which
@@ -49,17 +49,17 @@ ROOT = Path(__file__).resolve().parents[2]
 WINDOWS_WORKFLOW = ".github/workflows/windows-runtime-leases.yml"
 OWN_SDK_WORKFLOW = ".github/workflows/book-quickstart.yml"
 # Prepared test data: the one required way to get it, and what only a legacy reader spells. Resolved over the
-# tests' own sources by sunrise-game-discovery's `--references` (crates/sunrise-game-discovery/src/references.rs).
-BOUNDARY = "crates/sunrise-core/src/prepared_test_root.rs::prepared_root"
+# tests' own sources by sunset-game-discovery's `--references` (crates/sunset-game-discovery/src/references.rs).
+BOUNDARY = "crates/sunset-core/src/prepared_test_root.rs::prepared_root"
 LEGACY_LITERALS = (
-    "SUNRISE_TEST_RESOURCES",
-    "SUNRISE_RESOURCES",
-    "SUNRISE_MESH_TEST_RESOURCES",
-    "SUNRISE_FISHING_RESOURCES",
+    "SUNSET_TEST_RESOURCES",
+    "SUNSET_RESOURCES",
+    "SUNSET_MESH_TEST_RESOURCES",
+    "SUNSET_FISHING_RESOURCES",
 )
-LEGACY_FRAGMENTS = (".local/sunrise-client",)
+LEGACY_FRAGMENTS = (".local/sunset-client",)
 # Fragments of the vocabulary's exports that discovery includes into a target: a change there can reach any of them.
-EXPORTS = "crates/sunrise-mod-vocab/src/exports/"
+EXPORTS = "crates/sunset-mod-vocab/src/exports/"
 ADD_ROW = ("add its row: `python3 tools/ci/move_to_daily.py apply LIST` (its docstring has the list format), or write "
            "`PACKAGE TEST TARGET daily REASON` into tools/ci/ignored-tests/daily-PACKAGE-TOPIC.txt")
 
@@ -188,7 +188,7 @@ def windows_target_problems(rows, root=ROOT):
 
 def source_packages():
     """Each member's source folder, in every workspace -> the packages whose sources it holds
-    (the deepest folder wins, and crates/sunrise-client also builds sunrise-client-lib:
+    (the deepest folder wins, and crates/sunset-client also builds sunset-client-lib:
     tools/ci/ignored_shards.py SHARED_SOURCES)."""
     return {member: set(ignored_shards.SHARED_SOURCES.get(Path(member).name, (name,))) | {name}
             for name, (member, _) in ignored_shards.workspace_members().items()}
@@ -299,8 +299,8 @@ def legacy_identity(record):
 
 
 def legacy_problems(head, base, renames):
-    """Legacy access (`SUNRISE_TEST_RESOURCES`, `SUNRISE_RESOURCES`, `SUNRISE_MESH_TEST_RESOURCES`,
-    `SUNRISE_FISHING_RESOURCES`, a path into `.local/sunrise-client`) that the base did not have.
+    """Legacy access (`SUNSET_TEST_RESOURCES`, `SUNSET_RESOURCES`, `SUNSET_MESH_TEST_RESOURCES`,
+    `SUNSET_FISHING_RESOURCES`, a path into `.local/sunset-client`) that the base did not have.
 
     Existing readers stay until their lane migrates; a function that newly reaches one, or a reader that moves to
     another file, is refused: new tests get prepared data only from the boundary. `renames` maps a base path to

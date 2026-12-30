@@ -76,17 +76,17 @@ class CheckPEArchTests(unittest.TestCase):
             tools.mkdir(parents=True)
             shutil.copyfile(ROOT / "tools/check_pe_arch.py", tools / "check_pe_arch.py")
             # Older game refs reserve 136 MiB. The official binary becomes the shipped client.
-            for exe in ("sunrise-client", "sunrise-official", "sunrise-ctl", "sunrise-perf", "sunrise-prepare",
-                        "sunrise-server", "sunrise-port-pack"):
+            for exe in ("sunset-client", "sunset-official", "sunset-ctl", "sunset-perf", "sunset-prepare",
+                        "sunset-server", "sunset-port-pack"):
                 (root / f"{exe}.exe").write_bytes(pe(0x8664, 136 * 1024 * 1024))
             env = {**os.environ, "BIN": ".", "RUNNER_OS": "Windows", "TEST_PYTHON": sys.executable}
             script = ["bash", "-ec", 'python() { "$TEST_PYTHON" "$@"; }\n' + commands]
             result = subprocess.run(script, cwd=root, env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            (root / "sunrise-official.exe").write_bytes(pe(0xAA64, 136 * 1024 * 1024))
+            (root / "sunset-official.exe").write_bytes(pe(0xAA64, 136 * 1024 * 1024))
             result = subprocess.run(script, cwd=root, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("sunrise-client.exe: PE machine", result.stderr)
+            self.assertIn("sunset-client.exe: PE machine", result.stderr)
 
 
 if __name__ == "__main__":

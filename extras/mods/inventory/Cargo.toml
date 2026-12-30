@@ -1,13 +1,13 @@
 [package]
-name = "sunrise-inventory"
+name = "sunset-inventory"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Built-in typed-API inventory mod for Sunrise: Mouse Tweaks-style drags, scroll-wheel transfers, and inventory sorting."
+description = "Built-in typed-API inventory mod for Sunset: Mouse Tweaks-style drags, scroll-wheel transfers, and inventory sorting."
 
 [dependencies]
-mod-api = { package = "sunrise-mod-api", path = "../../../crates/sunrise-mod-api" }
+mod-api = { package = "sunset-mod-api", path = "../../../crates/sunset-mod-api" }
 
 [lints]
 workspace = true

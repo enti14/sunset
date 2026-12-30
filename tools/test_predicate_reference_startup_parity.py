@@ -88,7 +88,7 @@ def run(kind, case, parent, binary, timeout):
     command = ([java, '-Xms256M', '-Xmx2G', '-jar', str(lab.GAME / 'jars/server.jar'), '--nogui']
                if kind == 'java' else
                [str(binary), '--resources', str(lab.RESOURCES), '--dedicated', '--nogui'])
-    env = lab.game_env(SUNRISE_HOME=out / 'homes/sunrise', SUNRISE_LAUNCHER_HOME=out / 'homes/launcher',
+    env = lab.game_env(SUNSET_HOME=out / 'homes/sunset', SUNSET_LAUNCHER_HOME=out / 'homes/launcher',
                        XDG_DATA_HOME=out / 'homes/xdg-data', XDG_CONFIG_HOME=out / 'homes/xdg-config')
     start = time.monotonic()
     facts = dict(start_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), kind=kind, case=case,

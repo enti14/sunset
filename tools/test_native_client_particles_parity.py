@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Headless integration contract for Sunrise's native client particle helper.
+"""Headless integration contract for Sunset's native client particle helper.
 
-This is a Sunrise-only Host API surface, not a new vanilla particle provider.
+This is a Sunset-only Host API surface, not a new vanilla particle provider.
 The fixture calls the generated dyn Host bridge and uses the real particle
 engine, pending/live queue, provider tick and CPU quad extraction. It supplies
 its own sprite metadata/atlas rectangles; no GPU, window or external mod source
@@ -21,10 +21,10 @@ from tools import lab
 from tools.integration_env import run_game
 
 SOURCES = [
-    'crates/sunrise-gameplay-common/src/game.rs',
-    'crates/sunrise-client-gameplay/src/game/modding/native_client_particles.rs',
-    'crates/sunrise-client-gameplay/src/game/modding/native_client_particles_fixture.rs',
-    'crates/sunrise-client-render/src/particles.rs',
+    'crates/sunset-gameplay-common/src/game.rs',
+    'crates/sunset-client-gameplay/src/game/modding/native_client_particles.rs',
+    'crates/sunset-client-gameplay/src/game/modding/native_client_particles_fixture.rs',
+    'crates/sunset-client-render/src/particles.rs',
     'tools/test_native_client_particles_parity.py',
 ]
 
@@ -42,21 +42,21 @@ def main():
     binary = args.binary
     if binary is None:
         with (work / 'build.log').open('w', encoding='utf-8') as log:
-            subprocess.run(['cargo', 'build', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME],
+            subprocess.run(['cargo', 'build', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME],
                            cwd=lab.ROOT, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1800)
-        binary = lab.cargo_target() / 'debug' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+        binary = lab.cargo_target() / 'debug' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     with tempfile.TemporaryDirectory(prefix='hz-native-particles-') as scratch:
         # Declare fixture providers before the load-owned particle registry freezes.
         import zipfile
         fixture_mod = Path(scratch) / 'fixture.smod'
         with zipfile.ZipFile(fixture_mod, 'w') as package:
-            package.writestr('sunrise-mod.toml', 'id = "fixture"\nname = "Fixture"\nversion = "0.1.0"\napi = "0.2"\nside = "both"\ncapabilities = ["registries"]\n')
+            package.writestr('sunset-mod.toml', 'id = "fixture"\nname = "Fixture"\nversion = "0.1.0"\napi = "0.2"\nside = "both"\ncapabilities = ["registries"]\n')
             for provider in ('encoded', 'spark'):
                 package.writestr(f'assets/fixture/particles/{provider}.json', '{"textures": []}')
         with (work / 'client.log').open('w', encoding='utf-8') as log:
             run_game([str(binary.resolve()), '--headless', '--resources', str(args.resources.resolve()),
                       '--game-dir', scratch, '--dev-mod', str(fixture_mod)], cwd=scratch,
-                     env=lab.game_env(SUNRISE_NATIVE_CLIENT_PARTICLES_FIXTURE=str(work)),
+                     env=lab.game_env(SUNSET_NATIVE_CLIENT_PARTICLES_FIXTURE=str(work)),
                      stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
     result = json.loads(report.read_text(encoding='utf-8'))
     for name in ('client_spawn', 'encoded_slots_unchanged', 'menu_and_servers_refused',
@@ -64,7 +64,7 @@ def main():
         assert result[name] is True, name
     assert result['vanilla_vertices'] == result['named_vertices'] == 4
     assert hashes == {name: lab.digest(lab.ROOT / name, 'sha256') for name in SOURCES}, 'sources changed during test'
-    result.update(source_hashes=hashes, binary_sha256=lab.digest(binary, 'sha256'), sunrise_only=True)
+    result.update(source_hashes=hashes, binary_sha256=lab.digest(binary, 'sha256'), sunset_only=True)
     lab.write_json(report, result)
     print('native client particles: Host bridge, slot preservation, guards, real queues/ticks/CPU quads and normal limits pass')
 

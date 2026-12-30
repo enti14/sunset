@@ -17,7 +17,7 @@ folder is named after the page:
 The run fails at the first block that exits non-zero and names its page and line.
 
     python3 tools/book_quickstart.py                 # the pages as written: the tool the install page downloads
-    python3 tools/book_quickstart.py --tool <path>   # the same, then with this cargo-sunrise-mod for the mod pages
+    python3 tools/book_quickstart.py --tool <path>   # the same, then with this cargo-sunset-mod for the mod pages
 
 `--tool` stands for the install page's "run the block again" with a newer tool: the page's own blocks still run first.
 The pages download the tool, the SDK and a Rust toolchain, so this needs the network; it is a daily check
@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 START = ROOT / "docs/modding/src/start"
 INSTALL = "install-tool.md"
 MARK = re.compile(r"<!--\s*quickstart-test:\s*(?:skip,\s*(?P<skip>.+?)|in\s+(?P<folder>\S+))\s*-->")
-LAUNCHER = "sunrise-launcher"
+LAUNCHER = "sunset-launcher"
 
 
 def blocks(text):
@@ -93,7 +93,7 @@ def run_page(page, folder, env, log=sys.stdout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--tool", type=Path, help="a cargo-sunrise-mod that replaces the installed one for the mod pages")
+    parser.add_argument("--tool", type=Path, help="a cargo-sunset-mod that replaces the installed one for the mod pages")
     parser.add_argument("--pages", type=Path, default=START, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if shutil.which(LAUNCHER):
@@ -108,10 +108,10 @@ def main():
         Path(scratch, "tmp").mkdir()
         home.mkdir()
         # A fresh home, Cargo home and temporary folder. Only the reader's Rust is kept: rustup's toolchains
-        # (RUSTUP_HOME) and the `cargo` on PATH. An inherited Cargo home could hold an older `cargo-sunrise-mod`,
+        # (RUSTUP_HOME) and the `cargo` on PATH. An inherited Cargo home could hold an older `cargo-sunset-mod`,
         # which cargo prefers to PATH's.
         env = {name: value for name, value in os.environ.items()
-               if not name.startswith(("SUNRISE_LAUNCHER", "XDG_")) and name not in ("SUNRISE_MOD_CACHE", "BASH_ENV")}
+               if not name.startswith(("SUNSET_LAUNCHER", "XDG_")) and name not in ("SUNSET_MOD_CACHE", "BASH_ENV")}
         env["RUSTUP_HOME"] = os.environ.get("RUSTUP_HOME") or str(Path.home() / ".rustup")
         env["CARGO_HOME"] = str(Path(scratch, "cargo"))
         env["TMPDIR"] = str(Path(scratch, "tmp"))
@@ -125,7 +125,7 @@ def main():
             if problem:
                 raise SystemExit(problem)
             if page.name == INSTALL and args.tool:
-                shutil.copy2(args.tool, home / ".local/bin/cargo-sunrise-mod")
+                shutil.copy2(args.tool, home / ".local/bin/cargo-sunset-mod")
                 print(f"the mod pages run with {args.tool}", flush=True)
 
 

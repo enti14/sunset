@@ -186,7 +186,7 @@ side that holds a copy, before the copy is dropped.
 
 ```rust,ignore
 struct Node;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::BlockEntityPart for Node {
     fn on_chunk_unloaded(
         &self,
@@ -249,9 +249,9 @@ static HUMS: LazyLock<Mutex<HashMap<mod_api::BlockEntityRef, mod_api::SoundRef>>
     LazyLock::new(Default::default);
 
 struct Hum;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::BlockPart for Hum {}
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::BlockEntityPart for Hum {
     fn block_entity_client_tick(
         &self,
@@ -285,7 +285,7 @@ impl mod_api::BlockEntityPart for Hum {
 }
 
 struct MyMod;
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for MyMod {
     // A machine removed, replaced or whose chunk unloaded ticks no more, and its handle no
     // longer reads: its hum stops.
@@ -363,7 +363,7 @@ the transaction. Obtain the live handle after commit from `player.container_menu
 An open requested during menu removal also returns a staged handle and waits for the close
 and any earlier requests for that player. Initialize the installed menu in `player_container_open`.
 
-For a slotless status screen, declare `data/mymod/sunrise/menu/status.json` as
+For a slotless status screen, declare `data/mymod/sunset/menu/status.json` as
 `{ "slots": 0, "player_inventory": false, "data_slots": 2 }`. Register a screen factory
 for `mymod:status` with an empty slot layout. Add a draw callback to the screen for its presentation; attach a `MenuPart` for server menu behavior. Open it with two signed values, in index order:
 
@@ -426,7 +426,7 @@ keeps its current menu without sending a close. When a selected factory returns 
 produces an invalid layout, the client refuses that opening.
 
 Stock menu types already have a screen. To put your own screen over a hopper-like
-menu, declare a distinct type in `data/mymod/sunrise/menu/hopper_menu.json`
+menu, declare a distinct type in `data/mymod/sunset/menu/hopper_menu.json`
 with `{ "slots": 5, "player_inventory": true }`. Set `ModContainer.menu` on your
 block to `Some("mymod:hopper_menu".into())`, with the same five backing slots, and
 register your factory with `r.register_menu_screen("mymod:hopper_menu", factory)`.

@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "crates/sunrise-native-build/src"
+SRC = Path(__file__).resolve().parents[1] / "crates/sunset-native-build/src"
 # Every no-op closure in these files is the stderr callback of run or run_checked.
 CALLS = {
     "discover.rs": 1,

@@ -7,8 +7,8 @@
 missing, bad or unknown one leaves the others. Old data gets the rename from the data fixers:
 `TemplateSource.readStructure` upgrades a template from its DataVersion, 500 when it has none. Command NBT skips them.
 
-In one forceloaded chunk of a flat 26.3 world, with ticks frozen, vanilla's dedicated server and Sunrise's
-(`sunrise-client --dedicated --nogui`) each place three templates from the world's `generated` folder (current,
+In one forceloaded chunk of a flat 26.3 world, with ticks frozen, vanilla's dedicated server and Sunset's
+(`sunset-client --dedicated --nogui`) each place three templates from the world's `generated` folder (current,
 unstamped, and one of 1.19.4 with `minecraft:grass`), test each placed block against a few states
 (`execute if block`), summon block displays and falling blocks with each kind of state, merge states into falling
 blocks (`data merge entity`), and read the states back (`data get entity`). Every reply must match vanilla's exactly.
@@ -32,7 +32,7 @@ from tools import test_redstone_reload_parity as reload
 NAME = 'structure-block-state-keys-parity'
 X, Y, Z = reload.X, reload.Y, reload.Z
 DATA_VERSION = int(re.search(r'DATA_VERSION: i32 = (\d+);',
-                             (ROOT / 'crates/sunrise-core/src/version.rs').read_text()).group(1))
+                             (ROOT / 'crates/sunset-core/src/version.rs').read_text()).group(1))
 
 
 def string(text):
@@ -106,13 +106,13 @@ def run_side(label, command, build, world):
     directory = build / label
     net.server_dir(directory, world)
     for name, version, palette in TEMPLATES:
-        write_template(directory / 'world/generated/sunrise_keys/structure' / f'{name}.nbt', version, palette)
+        write_template(directory / 'world/generated/sunset_keys/structure' / f'{name}.nbt', version, palette)
     server, console = reload.start(command, directory, label)
     lines = []
     try:
         for i, (name, version, palette) in enumerate(TEMPLATES):
             z = Z + 2 * i
-            place = reload.overworld(f'place template sunrise_keys:{name} {X} {Y} {z}')
+            place = reload.overworld(f'place template sunset_keys:{name} {X} {Y} {z}')
             lines += [f'{name}: {l}' for l in console(place)]
             for x in range(len(palette)):
                 for candidate in CANDIDATES:
@@ -138,7 +138,7 @@ def run_side(label, command, build, world):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('--binary', type=Path, help='an existing sunrise-client')
+    parser.add_argument('--binary', type=Path, help='an existing sunset-client')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL / NAME
@@ -152,14 +152,14 @@ def main():
         import subprocess
         # One line, as CI's warm-up step (parity.yml) finds this build by it.
         cargo = ['cargo', 'build', '--locked', '--profile', 'fast', '-p']
-        subprocess.run([*cargo, 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
-        binary = lab.binary(lab.cargo_target() / 'fast', 'sunrise-client').resolve(strict=True)
-    sunrise = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+        subprocess.run([*cargo, 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME], cwd=lab.ROOT, check=True)
+        binary = lab.binary(lab.cargo_target() / 'fast', 'sunset-client').resolve(strict=True)
+    sunset = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     world = net.generate_world(vanilla, build)
     expected = run_side('vanilla', vanilla, build, world)
-    actual = run_side('sunrise', sunrise, build, world)
+    actual = run_side('sunset', sunset, build, world)
     (build / 'vanilla.txt').write_text('\n'.join(expected) + '\n')
-    (build / 'sunrise.txt').write_text('\n'.join(actual) + '\n')
+    (build / 'sunset.txt').write_text('\n'.join(actual) + '\n')
     plain = [c for c in CANDIDATES if '[' not in c]
     loaded_ok = all(
         any(l.startswith(f'{name}: ') and 'Loaded template' in l for l in expected)
@@ -184,7 +184,7 @@ def main():
     if expected != actual:
         import difflib
         raise AssertionError('the replies differ:\n' + '\n'.join(
-            difflib.unified_diff(expected, actual, 'vanilla', 'sunrise', n=0, lineterm='')))
+            difflib.unified_diff(expected, actual, 'vanilla', 'sunset', n=0, lineterm='')))
     print(f'structure block state keys: {len(expected)} replies the same')
     return 0
 

@@ -13,7 +13,7 @@ from tools.rust_tokens import code_tokens
 
 
 
-def recursive_types(root=ROOT / "crates/sunrise-mod-vocab/src", extra_paths=()):
+def recursive_types(root=ROOT / "crates/sunset-mod-vocab/src", extra_paths=()):
     declarations = {}
     public = set()
     external_json = set()
@@ -69,7 +69,7 @@ def recursive_types(root=ROOT / "crates/sunrise-mod-vocab/src", extra_paths=()):
                 if k + 1 < len(parts) and parts[k + 1] == ":" and (k + 2 == len(parts) or parts[k + 2] != ":"):
                     excluded.add(k)
                 # External qualified types with coincidentally identical names.
-                if k >= 3 and parts[k - 2:k] == [":", ":"] and parts[k - 3] in ("runtime", "std", "sunrise_mod_runtime"):
+                if k >= 3 and parts[k - 2:k] == [":", ":"] and parts[k - 3] in ("runtime", "std", "sunset_mod_runtime"):
                     excluded.add(k)
             body = {v for k, v in enumerate(parts) if k not in excluded}
             if "Self" in body:
@@ -91,4 +91,4 @@ def recursive_types(root=ROOT / "crates/sunrise-mod-vocab/src", extra_paths=()):
 
 
 if __name__ == "__main__":
-    print("\n".join(recursive_types(extra_paths=[ROOT / "crates/sunrise-core/src/nbt.rs"])))
+    print("\n".join(recursive_types(extra_paths=[ROOT / "crates/sunset-core/src/nbt.rs"])))

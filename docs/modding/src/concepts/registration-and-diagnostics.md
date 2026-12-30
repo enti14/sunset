@@ -1,7 +1,7 @@
 # Registration and diagnostics
 
 Declare keys, Parts, and crash-report callbacks in `Hooks::register`; submit blocks and items
-with `event.register(declaration)` in `Hooks::blocks` and `Hooks::items`. Sunrise collects these
+with `event.register(declaration)` in `Hooks::blocks` and `Hooks::items`. Sunset collects these
 declarations once at startup, before resources load. The registrar and events are borrowed for
 their respective hooks and cannot be kept to submit a declaration after the hook returns.
 
@@ -19,7 +19,7 @@ even if the caller ignores the error. The startup error and log identify the sub
 declaration kind, ID, and reason.
 
 If your `Hooks::register` bootstrap cannot complete, call `r.refuse("reason")` on the
-`Registrar` and return. Sunrise records the refusal directly against the mod whose `register`
+`Registrar` and return. Sunset records the refusal directly against the mod whose `register`
 hook is running. It does not panic or exit the hook for you. Because `refuse` and `warn` live
 on `Registrar` (via `DiagnosticsRegistrar`), they are available only in `Hooks::register`.
 These reports are separate from the native block and item declaration errors described above.
@@ -31,7 +31,7 @@ These reports are separate from the native block and item declaration errors des
   or after the call. Later declarations do not add secondary validation errors.
 - Other mods' declarations are unchanged.
 - Every refusal reason recorded during the callback is preserved verbatim and reported,
-  including an empty reason. If the callback later panics, Sunrise logs those reasons and
+  including an empty reason. If the callback later panics, Sunset logs those reasons and
   any already-recorded registration errors with the mod's ID before discarding its pending batch.
 
 ## Loading warnings
@@ -59,16 +59,16 @@ reported it.
 The launcher supplies ordered mod IDs and hook factories to the installed game's
 [native entry template](https://github.com/sunrise-org/sunrise/blob/main/crates/sunrise-client/src/native_main.rs.template).
 The template constructs `ModEntry::new("example", example::hooks())` entries and passes them to
-`sunrise_mod_host::main_with`. `Mods` is `Arc<[ModEntry]>`: each entry binds its ID to its hooks.
+`sunset_mod_host::main_with`. `Mods` is `Arc<[ModEntry]>`: each entry binds its ID to its hooks.
 Before installation, `mod_api::mods()` returns an empty list.
 
 Game source without the required template is refused before mod staging with:
-“This game source has no native inventory entry template. Update Sunrise and rebuild the mods
+“This game source has no native inventory entry template. Update Sunset and rebuild the mods
 against this game.”
 
 A panic in `Hooks::register` disables that mod's registration callback for the session. The
 [shared panic report](hooks-and-the-host.md#failures-and-panics) names the mod and hook in the
-log and client error toast. Sunrise discards the callback's pending registrations, including
+log and client error toast. Sunset discards the callback's pending registrations, including
 biome modifiers, datapack registries, and attribute widenings, without undoing live writes outside
 a transaction. A panic while dropping a rejected Part uses the same report and does not stop
 the next mod from registering.
@@ -79,7 +79,7 @@ Register callbacks inside `Hooks::register` (the counterpart to NeoForge's `Cras
 
 | Registration | Report output |
 | --- | --- |
-| `r.crash_section("caches", Arc::new(Caches))` | `<mod id>: caches: <value>` after Sunrise's system details |
+| `r.crash_section("caches", Arc::new(Caches))` | `<mod id>: caches: <value>` after Sunset's system details |
 | `r.crash_header(Arc::new(Banner))` | `<mod id>: <value>` under the report title |
 
 Both callbacks implement `CrashSection`. The report calls `value()` once when it is written,
@@ -106,7 +106,7 @@ To also register recipe types, serializers, menu screens and other
 `owns_namespace`-checked declarations for generated content packages, opt the
 runtime in with `[native] serves_content = true` and declare
 `served_by = "<runtime_id>"` in each served content package's manifest
-([Manifest reference](../reference/manifest.md#sunrise-modtoml)). Because
+([Manifest reference](../reference/manifest.md#sunset-modtoml)). Because
 `serves_content = true` accepts any installed content package naming the runtime,
 verify that a package in `context.mods()` belongs to your runtime before
 registering declarations for its namespaces. All namespace-owned registrations
@@ -127,9 +127,9 @@ The scope adds `in converted package <id>, export <export>, call site <site>` be
 ## Finding your mod's logs
 
 Start with `logs/latest.log` in the game's **home**, not the world or mod project folder.
-For a default `cargo sunrise-mod run`, that's
-`target/sunrise-mod/run/home/logs/latest.log` inside your project. Otherwise check the
-home set by `--home` or `SUNRISE_HOME`; without either, the client uses the `sunrise`
+For a default `cargo sunset-mod run`, that's
+`target/sunset-mod/run/home/logs/latest.log` inside your project. Otherwise check the
+home set by `--home` or `SUNSET_HOME`; without either, the client uses the `sunset`
 directory in the platform's data folder. A dedicated server logs under its game directory.
 On the client, `--player-dir` overrides the log location.
 
@@ -137,7 +137,7 @@ The default filter writes `INFO`, `WARN` and `ERROR` records, except that
 `calloop` and its submodules log only `ERROR`. Repeated `WARN` and `ERROR` records
 are rate-limited by source location: after 100 in a minute, further records
 from that location are counted instead of written. For targets that don't start
-with `sunrise`, the logger prefixes the message with the record's target in
+with `sunset`, the logger prefixes the message with the record's target in
 brackets: the Rust module path by default, not the mod ID from the manifest.
 For example:
 
@@ -146,7 +146,7 @@ For example:
 ```
 
 Look in the file rather than the terminal: the game logger echoes only targets that
-start with `sunrise` to stderr, without the target prefix. It drops `DEBUG` and
+start with `sunset` to stderr, without the target prefix. It drops `DEBUG` and
 `TRACE`; no setting or environment variable (including `RUST_LOG`) enables them.
 Native `log` records reach the game logger only when the pinned SDK declares native
 log forwarding (`native_log`).
@@ -163,11 +163,11 @@ permission level 3 and is off until you start it.
 4. `/modprofile report` prints the last finished summary, without saving a file or stopping a running measurement.
 
 Replies go only to the player who ran the command. The same controls work through
-`sunrise-ctl command modprofile start` (and `stop` or `report`).
+`sunset-ctl command modprofile start` (and `stop` or `report`).
 
 ### The profile file
 
-Open the file in [Firefox Profiler](https://profiler.firefox.com) and look at its Marker Table. Sunrise never uploads
+Open the file in [Firefox Profiler](https://profiler.firefox.com) and look at its Marker Table. Sunset never uploads
 it.
 
 - The file is written atomically and is at most 8 MiB. If saving fails, the command says so and the summary stays

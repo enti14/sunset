@@ -14,20 +14,20 @@ sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base, integration_env
 
 PARITY_RUST_SCOPE = [
-    'crates/sunrise-world/src/living_hurt.rs',
-    'crates/sunrise-world/src/player_hurt.rs',
-    'crates/sunrise-world/src/living_damage.rs',
-    'crates/sunrise-world/src/server_player_combat.rs',
-    'crates/sunrise-world/src/server_player_damage.rs',
-    'crates/sunrise-sim/src/health',
-    'crates/sunrise-sim/src/health.rs',
-    'crates/sunrise-gameplay-common/src/game.rs',
-    'crates/sunrise-gameplay-common/src/game/mobs/creatures',
-    'crates/sunrise-gameplay/src/game/mobs/creatures',
-    'crates/sunrise-client-gameplay/src/game/mobs/creatures',
-    'crates/sunrise-client-gameplay/src/game/items/potions.rs',
-    'crates/sunrise-client/src/cut_layout/game/entities/falling_damage',
-    'crates/sunrise-gameplay/src/game/entities/falling_damage.rs',
+    'crates/sunset-world/src/living_hurt.rs',
+    'crates/sunset-world/src/player_hurt.rs',
+    'crates/sunset-world/src/living_damage.rs',
+    'crates/sunset-world/src/server_player_combat.rs',
+    'crates/sunset-world/src/server_player_damage.rs',
+    'crates/sunset-sim/src/health',
+    'crates/sunset-sim/src/health.rs',
+    'crates/sunset-gameplay-common/src/game.rs',
+    'crates/sunset-gameplay-common/src/game/mobs/creatures',
+    'crates/sunset-gameplay/src/game/mobs/creatures',
+    'crates/sunset-client-gameplay/src/game/mobs/creatures',
+    'crates/sunset-client-gameplay/src/game/items/potions.rs',
+    'crates/sunset-client/src/cut_layout/game/entities/falling_damage',
+    'crates/sunset-gameplay/src/game/entities/falling_damage.rs',
 ]
 TEST = 'cut_layout::game::server_side::falling_damage::helmet_tests::falling_impacts_wear_the_helmet_before_normal_armor_and_reduction'
 
@@ -38,13 +38,13 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle_root = lab.ROOT / 'mods/sunrise/src/test/java'
-    oracle = oracle_root / 'dev/sunriselab/parity/VanillaHelmetDamageOracle.java'
+    oracle_root = lab.ROOT / 'mods/sunset/src/test/java'
+    oracle = oracle_root / 'dev/sunsetlab/parity/VanillaHelmetDamageOracle.java'
     fixtures = lab.ROOT / 'tests/fixtures/helmet_damage.json'
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', oracle, fixtures,
-               oracle_root / 'dev/sunriselab/parity/ParityData.java',
-               oracle_root / 'dev/sunriselab/parity/VanillaBlockUpdateOracle.java',
+               oracle_root / 'dev/sunsetlab/parity/ParityData.java',
+               oracle_root / 'dev/sunsetlab/parity/VanillaBlockUpdateOracle.java',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock']
     for entry in PARITY_RUST_SCOPE:
         path = lab.ROOT / entry
@@ -61,11 +61,11 @@ def main():
 
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath',
          oracle_root, '-cp', dependencies, '-d', classes, oracle], 'compile-java')
-    with tempfile.TemporaryDirectory(prefix='sunrise-helmet-parity-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-helmet-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env['SUNRISE_TEST_RESOURCES'] = str(Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)).resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)).resolve())
         run(['java', '-Xmx768m', '-Djava.awt.headless=true', '-cp',
-             str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.VanillaHelmetDamageOracle',
+             str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.VanillaHelmetDamageOracle',
              fixtures, build / 'server.txt'], 'server', cwd=scratch, env=env)
         run([lab.parity_fixtures(),
              TEST, '--exact', '--ignored', '--nocapture'], 'rust', env=env)

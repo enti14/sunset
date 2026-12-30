@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate `sunrise-world/src/block_entity_types.rs`: vanilla `BlockEntityType` valid blocks.
+"""Generate `sunset-world/src/block_entity_types.rs`: vanilla `BlockEntityType` valid blocks.
 
 Reads `BlockEntityTypes.java` and `BlockEntityTypeIds.java` from the decompiled 26.3 server
 sources for each type's valid blocks, expands the `ColorCollection` and
@@ -20,8 +20,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT / ".local/minecraft/26.3/sources/server/net/minecraft/world/level/block"
-BEHAVIOURS = ROOT / ".local/sunrise-client/26.3/block-behaviours.json"
-OUT = ROOT / "crates/sunrise-world/src/block_entity_types.rs"
+BEHAVIOURS = ROOT / ".local/sunset-client/26.3/block-behaviours.json"
+OUT = ROOT / "crates/sunset-world/src/block_entity_types.rs"
 
 TUPLE_WIDTH = 62  # rustfmt's width for a tuple on one line
 TYPE_RE =re.compile(r"register\(\s*BlockEntityTypeIds\.([A-Z0-9_]+),")

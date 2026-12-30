@@ -1,10 +1,10 @@
-"""The mechanical part of porting a Horizon mod to Sunrise's API, on a mod's folder.
+"""The mechanical part of porting a Horizon mod to Sunset's API, on a mod's folder.
 
     python autoport.py MOD_DIR
 
 What it does (each only where the old shape is found; the compiler shows what is left):
 - a block entity tick `fn block_entity_tick(&self, host, event)` runs its old body, or the helper it calls with
-  `(host, event)`, on a copy of the block entity (starling_tick.rs, added to the crate);
+  `(host, event)`, on a copy of the block entity (sunset_tick.rs, added to the crate);
 - `run_mod_command` goes: the function it called becomes the executor of every usage the mod declares;
 - `ModContainer { .. }` gains `insert_rules`, `state_for_placement` / `analog_output` / config / client-setup hooks
   take their new host types, `event.types.push(x)` registers, `cx.refuse` is the registrar's;
@@ -16,8 +16,8 @@ import re
 import shutil
 import sys
 
-# Starling's Android store: `autoport.py MOD_DIR`, a Horizon mod's folder (tools/android_native_sdk.py); its shims
-# (starling_tick.rs and the rest) are beside this file.
+# Sunset's Android store: `autoport.py MOD_DIR`, a Horizon mod's folder (tools/android_native_sdk.py); its shims
+# (sunset_tick.rs and the rest) are beside this file.
 SHIMS = pathlib.Path(__file__).resolve().parent
 work = pathlib.Path(sys.argv[1])
 mod = work.name
@@ -73,7 +73,7 @@ for path, text in list(files.items()):
             rest = call.group("rest") or ""
             helpers.add(helper.split("::")[-1])
             new = ("fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {\n"
-                   f"        crate::starling_tick::run(event, |host, entity, pos| {helper}(host, entity, pos{rest}));\n    }}")
+                   f"        crate::sunset_tick::run(event, |host, entity, pos| {helper}(host, entity, pos{rest}));\n    }}")
             uses_tick = True
         else:
             inner = body.replace("&mut *event.entity", "entity")
@@ -81,7 +81,7 @@ for path, text in list(files.items()):
             inner = re.sub(r"\bevent\s*\.\s*pos\b", "tick_pos", inner)
             inner = re.sub(r"\*event\.reply = (?:mod_api::)?BlockEntityTickReply::\w+;", "// (unchanged: nothing is written back)", inner)
             new = ("fn block_entity_tick(&self, event: &mut BlockEntityTickEvent<'_>) {\n"
-                   "        crate::starling_tick::run(event, |host, entity, tick_pos| {" + inner + "});\n    }")
+                   "        crate::sunset_tick::run(event, |host, entity, tick_pos| {" + inner + "});\n    }")
             uses_tick = True
         text = text[:m.start()] + new + text[end:]
         pos = m.start() + len(new)
@@ -96,7 +96,7 @@ for helper in helpers:
             continue
         end = body_end(text, m.start())
         head = text[m.start():text.index("{", m.start())]
-        head = sig.sub(f"fn {helper}(host: &mut dyn ServerHost, entity: &mut crate::starling_tick::OldEntity, tick_pos: [i32; 3]", head)
+        head = sig.sub(f"fn {helper}(host: &mut dyn ServerHost, entity: &mut crate::sunset_tick::OldEntity, tick_pos: [i32; 3]", head)
         inner = text[text.index("{", m.start()):end]
         inner = inner.replace("&mut *event.entity", "entity")
         inner = re.sub(r"\bevent\s*\.\s*entity\b", "(*entity)", inner)
@@ -117,7 +117,7 @@ while changed:
         brace = text.index("{", m.end())
         head = text[m.start():brace]
         head = re.sub(r"\bevent: &mut (?:mod_api::)?BlockEntityTickEvent<'_>",
-                      "entity: &mut crate::starling_tick::OldEntity, tick_pos: [i32; 3]", head)
+                      "entity: &mut crate::sunset_tick::OldEntity, tick_pos: [i32; 3]", head)
         inner = text[brace:end]
         inner = inner.replace("&mut *event.entity", "entity")
         inner = re.sub(r"\bevent\s*\.\s*entity\b", "(*entity)", inner)
@@ -132,7 +132,7 @@ for path, text in list(files.items()):
     files[path] = text
 
 # run_mod_command: the hook goes; its body runs from every usage's executor on a rebuilt event
-# (starling_command.rs), so the mod's own command code stays as written.
+# (sunset_command.rs), so the mod's own command code stays as written.
 RUN = re.compile(r"\n(\s*)(?:///[^\n]*\n\s*)*fn run_mod_command\(\s*&self,\s*(?P<host>_?host): &mut dyn (?:mod_api::)?ServerHost,\s*"
                  r"(?P<ev>_?event): &mut (?:mod_api::)?RunModCommandEvent<'_>,?\s*\)\s*->\s*(?:mod_api::)?Flow\s*\{")
 executor = None
@@ -144,25 +144,25 @@ for path, text in list(files.items()):
     end_at = body_end(text, m.start() + 1)
     body = text[m.end():end_at - 1]
     if re.search(r"\bself\b(?!::)", body):
-        # The body calls the mod's own methods: it runs on an instance of the hooks type, made as Sunrise makes the
-        # registered one (`Default`, which `#[sunrise_mod]` requires), kept for every command. A unit struct, the
+        # The body calls the mod's own methods: it runs on an instance of the hooks type, made as Sunset makes the
+        # registered one (`Default`, which `#[sunset_mod]` requires), kept for every command. A unit struct, the
         # usual hooks type, is the same value either way.
         owner = list(re.finditer(r"impl\s+(?:mod_api::)?Hooks\s+for\s+(\w+)", text[:m.start()]))
         if owner:
             ty = owner[-1].group(1)
-            body = ("\n    static STARLING_SELF: std::sync::OnceLock<" + ty + "> = std::sync::OnceLock::new();\n"
-                    "    let starling_self: &" + ty + " = STARLING_SELF.get_or_init(Default::default);"
-                    + re.sub(r"\bself\b(?!::)", "starling_self", body))
+            body = ("\n    static SUNSET_SELF: std::sync::OnceLock<" + ty + "> = std::sync::OnceLock::new();\n"
+                    "    let sunset_self: &" + ty + " = SUNSET_SELF.get_or_init(Default::default);"
+                    + re.sub(r"\bself\b(?!::)", "sunset_self", body))
     module = "" if path.name == "lib.rs" else f"{path.stem}::"
     files[path] = (text[:m.start()] + text[end_at:] +
-                   "\n/// Starling's port: the old `run_mod_command` hook's body.\n"
-                   f"pub(crate) fn starling_run_mod_command(\n    {m.group('host')}: &mut dyn ServerHost,\n"
-                   f"    {m.group('ev')}: &mut crate::starling_command::RunModCommandEvent<'_>,\n) -> Flow {{" + body + "}\n"
-                   "\n/// Starling's port: every declared usage runs the old hook's body.\n"
-                   "pub(crate) fn starling_executor(\n    host: &mut dyn ServerHost,\n    source: &mod_api::CommandSource,\n"
+                   "\n/// Sunset's port: the old `run_mod_command` hook's body.\n"
+                   f"pub(crate) fn sunset_run_mod_command(\n    {m.group('host')}: &mut dyn ServerHost,\n"
+                   f"    {m.group('ev')}: &mut crate::sunset_command::RunModCommandEvent<'_>,\n) -> Flow {{" + body + "}\n"
+                   "\n/// Sunset's port: every declared usage runs the old hook's body.\n"
+                   "pub(crate) fn sunset_executor(\n    host: &mut dyn ServerHost,\n    source: &mod_api::CommandSource,\n"
                    "    command: &mod_api::CommandInvocation,\n) -> Option<i32> {\n"
-                   "    crate::starling_command::execute(host, source, command, starling_run_mod_command)\n}\n")
-    executor = f"crate::{module}starling_executor"
+                   "    crate::sunset_command::execute(host, source, command, sunset_run_mod_command)\n}\n")
+    executor = f"crate::{module}sunset_executor"
     uses_command = True
 if executor:
     for path, text in list(files.items()):
@@ -173,10 +173,10 @@ if executor:
         text = re.sub(r"-> Vec<Command>", "-> Vec<mod_api::CommandRegistration>", text)
         # The old event's type is the rebuilt one.
         if re.search(r"\bRunModCommandEvent\b", text):
-            text = re.sub(r"\bmod_api::RunModCommandEvent\b", "crate::starling_command::RunModCommandEvent", text)
+            text = re.sub(r"\bmod_api::RunModCommandEvent\b", "crate::sunset_command::RunModCommandEvent", text)
             if re.search(r"use mod_api::\{[^}]*\bRunModCommandEvent\b", text, re.S):
                 text = re.sub(r"\bRunModCommandEvent,\s*", "", text, count=1) if re.search(r"\bRunModCommandEvent,", text) else re.sub(r",\s*RunModCommandEvent\b", "", text, count=1)
-                text = re.sub(r"^(use mod_api::)", r"use crate::starling_command::RunModCommandEvent;\n\1", text, count=1, flags=re.M)
+                text = re.sub(r"^(use mod_api::)", r"use crate::sunset_command::RunModCommandEvent;\n\1", text, count=1, flags=re.M)
         files[path] = text
 
 for path, text in list(files.items()):
@@ -360,8 +360,8 @@ for path, text in list(files.items()):
             continue
         top_commas = [starts[0]]
         old_closure = last.strip().rstrip(",")
-        new_closure = ("move |starling_level, starling_side, _, _, offer| {\n        let old = " + old_closure +
-                       ";\n        if let Some(handler) = old(starling_level, starling_side) {\n            offer.offer(move || handler);\n        }\n    }")
+        new_closure = ("move |sunset_level, sunset_side, _, _, offer| {\n        let old = " + old_closure +
+                       ";\n        if let Some(handler) = old(sunset_level, sunset_side) {\n            offer.offer(move || handler);\n        }\n    }")
         out.append(text[pos:top_commas[-1] + 1] + " " + new_closure)
         pos = i
     text = "".join(out) + text[pos:]
@@ -370,8 +370,8 @@ for path, text in list(files.items()):
                   r"\1.unwrap_or_default().to_owned())", text)
     text = re.sub(r"(Some\((\w+)\) => \2\.id\((host|&\*host)\)),", r"\1.unwrap_or_default().to_owned(),", text)
     # The old tick's lent entity is the copy's type.
-    text = re.sub(r"&mut (?:mod_api::)?ModBlockEntityView<'_>", "&mut crate::starling_tick::OldEntity", text)
-    text = re.sub(r"(&'\w+ mut )(?:mod_api::)?ModBlockEntityView<'\w+>", r"\1crate::starling_tick::OldEntity", text)
+    text = re.sub(r"&mut (?:mod_api::)?ModBlockEntityView<'_>", "&mut crate::sunset_tick::OldEntity", text)
+    text = re.sub(r"(&'\w+ mut )(?:mod_api::)?ModBlockEntityView<'\w+>", r"\1crate::sunset_tick::OldEntity", text)
     # A struct whose second lifetime only named the old view: the lifetime goes.
     for sm in list(re.finditer(r"struct (\w+)<'(\w+), '(\w+)> \{", text)):
         name, first, second = sm.groups()
@@ -386,13 +386,13 @@ for path, text in list(files.items()):
     text = text.replace("&mut dyn StructureRandom", "&mut dyn mod_api::RandomSource")
     files[path] = text
 
-# Screens: a Part's old screen methods move to its `StarlingScreens` impl (starling_screen.rs),
+# Screens: a Part's old screen methods move to its `SunsetScreens` impl (sunset_screen.rs),
 # with Horizon's types rebuilt there; registering it for its menu type is left to do by hand.
 SCREEN_METHODS = ("screen", "screen_draw", "screen_click", "screen_tooltip")
 SHIM_TYPES = ("Screen", "ScreenEvent", "ScreenDrawEvent", "ScreenClickEvent", "ScreenTooltipEvent")
 uses_screen = False
 screen_parts = []
-IMPL = re.compile(r"(#\[mod_api::sunrise_part\]\s*)?impl (?:mod_api::)?BlockEntityPart for (?P<part>\w+(?:<[^>]*>)?) \{")
+IMPL = re.compile(r"(#\[mod_api::sunset_part\]\s*)?impl (?:mod_api::)?BlockEntityPart for (?P<part>\w+(?:<[^>]*>)?) \{")
 for path, text in list(files.items()):
     pos = 0
     while (m := IMPL.search(text, pos)):
@@ -408,7 +408,7 @@ for path, text in list(files.items()):
             block = block[:fm.start()] + block[fend:]
         if moved:
             part = m.group("part")
-            extra = f"\n\nimpl crate::starling_screen::StarlingScreens for {part} {{" + "".join(moved) + "\n}"
+            extra = f"\n\nimpl crate::sunset_screen::SunsetScreens for {part} {{" + "".join(moved) + "\n}"
             text = text[:m.end()] + block + "}" + extra + text[end_at:]
             screen_parts.append(f"{path.stem}::{part}")
             uses_screen = True
@@ -417,20 +417,20 @@ for path, text in list(files.items()):
             pos = end_at
     if uses_screen or re.search(r"\b(?:mod_api::)?Screen(?:Draw|Click|Tooltip)?Event\b|\bmod_api::Screen\b", text):
         for ty in SHIM_TYPES:
-            text = re.sub(rf"\bmod_api::{ty}\b", f"crate::starling_screen::{ty}", text)
+            text = re.sub(rf"\bmod_api::{ty}\b", f"crate::sunset_screen::{ty}", text)
         found = [ty for ty in SHIM_TYPES if re.search(rf"use mod_api::\{{[^}}]*\b{ty}\b", text, re.S)]
         for ty in found:
             text = re.sub(rf"\b{ty},\s*", "", text, count=1) if re.search(rf"\b{ty},", text) else re.sub(rf",\s*{ty}\b", "", text, count=1)
         if found:
-            text = re.sub(r"^(use mod_api::)", "use crate::starling_screen::{" + ", ".join(found) + "};\n" + r"\1", text, count=1, flags=re.M)
+            text = re.sub(r"^(use mod_api::)", "use crate::sunset_screen::{" + ", ".join(found) + "};\n" + r"\1", text, count=1, flags=re.M)
             uses_screen = True
     files[path] = text
 if screen_parts:
     menus = sorted({m for t in files.values() for m in re.findall(r"\b(\w*MENU\w*): &str = \"([\w:/]+)\"", t)})
-    notes.append("screens: register each Part for its menu with crate::starling_screen::register(r, MENU, Part): "
+    notes.append("screens: register each Part for its menu with crate::sunset_screen::register(r, MENU, Part): "
                  + ", ".join(screen_parts) + " | menu consts: " + ", ".join(f"{a}={b}" for a, b in menus))
 
-# Menu buttons: a Part's old `menu_button` moves to its `StarlingMenuButton` impl (starling_menu.rs).
+# Menu buttons: a Part's old `menu_button` moves to its `SunsetMenuButton` impl (sunset_menu.rs).
 uses_menu = False
 button_parts = []
 for path, text in list(files.items()):
@@ -446,51 +446,51 @@ for path, text in list(files.items()):
         method = block[fm.start():fend]
         block = block[:fm.start()] + block[fend:]
         part = m.group("part")
-        extra = f"\n\nimpl crate::starling_menu::StarlingMenuButton for {part} {{" + method + "\n}"
+        extra = f"\n\nimpl crate::sunset_menu::SunsetMenuButton for {part} {{" + method + "\n}"
         text = text[:m.end()] + block + "}" + extra + text[end_at:]
         button_parts.append(f"{path.stem}::{part}")
         uses_menu = True
         pos = m.end() + len(block) + len(extra)
     if uses_menu and re.search(r"\bMenuButtonEvent\b", text):
-        text = re.sub(r"\bmod_api::MenuButtonEvent\b", "crate::starling_menu::MenuButtonEvent", text)
+        text = re.sub(r"\bmod_api::MenuButtonEvent\b", "crate::sunset_menu::MenuButtonEvent", text)
         if re.search(r"use mod_api::\{[^}]*\bMenuButtonEvent\b", text, re.S):
             text = re.sub(r"\bMenuButtonEvent,\s*", "", text, count=1) if re.search(r"\bMenuButtonEvent,", text) else re.sub(r",\s*MenuButtonEvent\b", "", text, count=1)
-            text = re.sub(r"^(use mod_api::)", r"use crate::starling_menu::MenuButtonEvent;\n\1", text, count=1, flags=re.M)
+            text = re.sub(r"^(use mod_api::)", r"use crate::sunset_menu::MenuButtonEvent;\n\1", text, count=1, flags=re.M)
     files[path] = text
 if button_parts:
-    notes.append("buttons: r.menu_part(MENU, crate::starling_menu::Buttons(Box::new(Part))) for " + ", ".join(button_parts))
+    notes.append("buttons: r.menu_part(MENU, crate::sunset_menu::Buttons(Box::new(Part))) for " + ", ".join(button_parts))
 if uses_menu:
-    shutil.copyfile(SHIMS / "starling_menu.rs", src / "starling_menu.rs")
+    shutil.copyfile(SHIMS / "sunset_menu.rs", src / "sunset_menu.rs")
     uses_tick = True
     lib = src / "lib.rs"
     text = files[lib]
-    if "mod starling_menu;" not in text:
+    if "mod sunset_menu;" not in text:
         m = re.search(r"^(pub )?mod \w+;", text, re.M) or re.search(r"^use ", text, re.M)
-        files[lib] = text[:m.start()] + "mod starling_menu;\n" + text[m.start():]
+        files[lib] = text[:m.start()] + "mod sunset_menu;\n" + text[m.start():]
 
 if uses_screen:
-    shutil.copyfile(SHIMS / "starling_screen.rs", src / "starling_screen.rs")
+    shutil.copyfile(SHIMS / "sunset_screen.rs", src / "sunset_screen.rs")
     lib = src / "lib.rs"
     text = files[lib]
-    if "mod starling_screen;" not in text:
+    if "mod sunset_screen;" not in text:
         m = re.search(r"^(pub )?mod \w+;", text, re.M) or re.search(r"^use ", text, re.M)
-        files[lib] = text[:m.start()] + "mod starling_screen;\n" + text[m.start():]
+        files[lib] = text[:m.start()] + "mod sunset_screen;\n" + text[m.start():]
 
 if uses_command:
-    shutil.copyfile(SHIMS / "starling_command.rs", src / "starling_command.rs")
+    shutil.copyfile(SHIMS / "sunset_command.rs", src / "sunset_command.rs")
     lib = src / "lib.rs"
     text = files[lib]
-    if "mod starling_command;" not in text:
+    if "mod sunset_command;" not in text:
         m = re.search(r"^(pub )?mod \w+;", text, re.M) or re.search(r"^use ", text, re.M)
-        files[lib] = text[:m.start()] + "mod starling_command;\n" + text[m.start():]
+        files[lib] = text[:m.start()] + "mod sunset_command;\n" + text[m.start():]
 
-if uses_tick or any("crate::starling_tick" in t for t in files.values()):
-    shutil.copyfile(SHIMS / "starling_tick.rs", src / "starling_tick.rs")
+if uses_tick or any("crate::sunset_tick" in t for t in files.values()):
+    shutil.copyfile(SHIMS / "sunset_tick.rs", src / "sunset_tick.rs")
     lib = src / "lib.rs"
     text = files[lib]
-    if "mod starling_tick;" not in text:
+    if "mod sunset_tick;" not in text:
         m = re.search(r"^(pub )?mod \w+;", text, re.M) or re.search(r"^use ", text, re.M)
-        text = text[:m.start()] + "mod starling_tick;\n" + text[m.start():]
+        text = text[:m.start()] + "mod sunset_tick;\n" + text[m.start():]
         files[lib] = text
 for path, text in files.items():
     path.write_text(text, encoding="utf-8")

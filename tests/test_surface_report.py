@@ -20,7 +20,7 @@ spec.loader.exec_module(surface_report)
 
 def python_stub(path, source, **values):
     """Writes `source` as a script under `path`, `values` bound as names above it, and returns the command that runs
-    it with the Python running the tests: a stand-in `sunrise-stage` that every platform can run."""
+    it with the Python running the tests: a stand-in `sunset-stage` that every platform can run."""
     path.write_text("".join(f"{name} = {value!r}\n" for name, value in values.items()) + source)
     return [sys.executable, str(path)]
 
@@ -36,10 +36,10 @@ with open(Path(WORK, "calls"), "a") as calls:
 if args[0] == "surface":
     if args[1].endswith("base") and BASE_EXPORT != 0:
         print("unclassified: x", file=sys.stderr)
-        print("sunrise-stage surface: unknown key `access`", file=sys.stderr)
+        print("sunset-stage surface: unknown key `access`", file=sys.stderr)
         sys.exit(1)
     if args[1].endswith("head") and HEAD_EXPORT != 0:
-        print("sunrise-stage surface: a.rs: parse error", file=sys.stderr)
+        print("sunset-stage surface: a.rs: parse error", file=sys.stderr)
         sys.exit(1)
     Path(args[2]).write_text("{}\n")
     sys.exit(0)
@@ -49,7 +49,7 @@ print("Surface: report")
 if not DIFF_ERR and DIFF_EXIT != 0:
     print("breaking change without a change note: fn:a", file=sys.stderr)
 if DIFF_ERR:
-    print(f"sunrise-stage: {args[1]}: {DIFF_ERR}", file=sys.stderr)
+    print(f"sunset-stage: {args[1]}: {DIFF_ERR}", file=sys.stderr)
 sys.exit(DIFF_EXIT)
 """
 
@@ -64,7 +64,7 @@ with open(Path(WORK, "calls"), "a") as calls:
 if len(args) != 3:
     sys.exit(2)
 if OWN_EXPORT != 0:
-    print("sunrise-stage surface: base.rs: older form", file=sys.stderr)
+    print("sunset-stage surface: base.rs: older form", file=sys.stderr)
     sys.exit(1)
 Path(args[2]).write_text("{}\n")
 """
@@ -185,7 +185,7 @@ class ArchiveTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
-    """report() against a stub sunrise-stage whose behaviour each test sets."""
+    """report() against a stub sunset-stage whose behaviour each test sets."""
 
     def run_report(self, base_export=0, diff_exit=0, gate_on=False, head_export=0, diff_err="",
                    with_internals=False, own_export=None):
@@ -208,7 +208,7 @@ class ReportTests(unittest.TestCase):
     def test_the_bases_own_export_is_augmented_with_the_heads_catalog_reader(self):
         code, text, calls = self.run_report(own_export=0, with_internals=True)
         self.assertEqual(code, 0)
-        self.assertIn("The base was exported by its own sunrise-stage.\n", text)
+        self.assertIn("The base was exported by its own sunset-stage.\n", text)
         self.assertIn("Surface: report\n", text)
         own, catalogs = (next(call.split() for call in calls.splitlines() if call.startswith(prefix))
                          for prefix in ("own ", "surface-catalogs "))
@@ -259,19 +259,19 @@ class ReportTests(unittest.TestCase):
     def test_an_unreadable_base_fails_naming_the_selected_exporter(self):
         code, text, calls = self.run_report(own_export=1)
         self.assertEqual(code, 1)
-        self.assertEqual(text, "No surface report: the base's own sunrise-stage could not export its tree "
-                               "(sunrise-stage surface: base.rs: older form).\n")
+        self.assertEqual(text, "No surface report: the base's own sunset-stage could not export its tree "
+                               "(sunset-stage surface: base.rs: older form).\n")
         self.assertNotIn("surface-diff", calls)
         code, text, calls = self.run_report(base_export=1)
         self.assertEqual(code, 1)
-        self.assertEqual(text, "No surface report: the head's sunrise-stage cannot read the base tree "
-                               "(sunrise-stage surface: unknown key `access`).\n")
+        self.assertEqual(text, "No surface report: the head's sunset-stage cannot read the base tree "
+                               "(sunset-stage surface: unknown key `access`).\n")
         self.assertNotIn("surface-diff", calls)
 
     def test_a_base_surface_of_another_schema_fails_with_one_line(self):
         code, text, _ = self.run_report(diff_exit=2, diff_err="surface schema 1, this tool reads 2")
         self.assertEqual(code, 1)
-        self.assertTrue(text.startswith("No surface report: the head's sunrise-stage cannot read the base surface "), text)
+        self.assertTrue(text.startswith("No surface report: the head's sunset-stage cannot read the base surface "), text)
         self.assertIn("surface schema 1, this tool reads 2", text)
 
     def test_the_schema_reset_checks_only_the_audited_base_and_still_gates_later_changes(self):
@@ -331,7 +331,7 @@ class ReportTests(unittest.TestCase):
         for base_export in (0, 1):
             code, text, calls = self.run_report(head_export=1, base_export=base_export)
             self.assertEqual(code, 1)
-            self.assertEqual(text, "The surface export of this tree failed: sunrise-stage surface: a.rs: parse error.\n")
+            self.assertEqual(text, "The surface export of this tree failed: sunset-stage surface: a.rs: parse error.\n")
             self.assertNotIn("surface-diff", calls)
 
     def test_the_diff_decides_and_the_gate_is_passed_on(self):
@@ -364,12 +364,12 @@ class ReportTests(unittest.TestCase):
             self.assertIn("--with-internals", call.split())
 
 
-@unittest.skipUnless(os.environ.get("SUNRISE_STAGE_TOOL"), "set SUNRISE_STAGE_TOOL to test the real gate")
+@unittest.skipUnless(os.environ.get("SUNSET_STAGE_TOOL"), "set SUNSET_STAGE_TOOL to test the real gate")
 class EngineCatalogGateTests(unittest.TestCase):
     ITEMS = [
         {"id": "loop:entities.tick", "kind": "loop", "hash": "loop-1", "entry": "ServerGame::tick_entities",
          "generic": "tick_entities_with", "slot": "TickSlot", "side": "server"},
-        {"id": "internal:fn:sunrise_gameplay::game::ServerGame::tick [feature = \"fixture\"]",
+        {"id": "internal:fn:sunset_gameplay::game::ServerGame::tick [feature = \"fixture\"]",
          "kind": "internal", "hash": "internal-1", "signature": "fn tick(&self)",
          "signature_hash": "old-internal"},
     ]
@@ -383,7 +383,7 @@ class EngineCatalogGateTests(unittest.TestCase):
                 changes = work / "head" / surface_report.NOTES
                 changes.mkdir(parents=True)
                 (changes / "engine-change.toml").write_text(f'ids = {json.dumps(notes)}\nwhy = "Use the new sites."\n')
-            return surface_report.compare([os.environ["SUNRISE_STAGE_TOOL"]], work / "base", work / "head", work, True,
+            return surface_report.compare([os.environ["SUNSET_STAGE_TOOL"]], work / "base", work / "head", work, True,
                                           with_internals=True)
 
     def test_undeclared_loop_removal_fails_and_declared_removal_passes(self):
@@ -456,10 +456,10 @@ class SummaryTests(unittest.TestCase):
 
 
 def artifacts(normal=(), harness=()):
-    """The compiler's JSON lines: one sunrise-stage artifact per normal path and per test-harness path, then the
+    """The compiler's JSON lines: one sunset-stage artifact per normal path and per test-harness path, then the
     end of the build."""
     def artifact(path, test):
-        return {"reason": "compiler-artifact", "target": {"name": "sunrise-stage", "kind": ["bin"]},
+        return {"reason": "compiler-artifact", "target": {"name": "sunset-stage", "kind": ["bin"]},
                 "profile": {"test": test}, "executable": str(path)}
     lines = [artifact(path, False) for path in normal] + [artifact(path, True) for path in harness]
     return "".join(json.dumps(line) + "\n" for line in [*lines, {"reason": "build-finished", "success": True}])
@@ -479,14 +479,14 @@ class MainTests(unittest.TestCase):
     """main(): the base it fetches, what it prints, what it writes to the job summary."""
 
     def run_main(self, event="pull_request", pr="", argv=(), tool="/no/tool", env=None, **patches):
-        """main() with its own environment; `tool` None leaves SUNRISE_STAGE_TOOL unset, `env` adds variables."""
+        """main() with its own environment; `tool` None leaves SUNSET_STAGE_TOOL unset, `env` adds variables."""
         with tempfile.TemporaryDirectory() as directory:
             summary_file = Path(directory) / "summary.md"
             own = {"EVENT": event, "PR": pr, "GITHUB_STEP_SUMMARY": str(summary_file), "RUNNER_TEMP": directory,
                    **(env or {})}
-            environ = {key: value for key, value in os.environ.items() if key not in ("SUNRISE_STAGE_TOOL", "JOBS")}
+            environ = {key: value for key, value in os.environ.items() if key not in ("SUNSET_STAGE_TOOL", "JOBS")}
             if tool is not None:
-                own["SUNRISE_STAGE_TOOL"] = tool
+                own["SUNSET_STAGE_TOOL"] = tool
             # The module reads its own environment: the fixture never writes the process's.
             with mock.patch.object(surface_report, "os", ScopedOs({**environ, **own})), \
                     contextlib.redirect_stdout(io.StringIO()) as out, contextlib.ExitStack() as stack:
@@ -571,7 +571,7 @@ class MainTests(unittest.TestCase):
         self.assertIn("--base and --trees", error.getvalue())
 
     def test_the_report_builds_the_tool_only_when_none_is_given(self):
-        built = mock.Mock(return_value="/built/sunrise-stage")
+        built = mock.Mock(return_value="/built/sunset-stage")
         tools = []
 
         def report(tool, *rest, **_):
@@ -584,11 +584,11 @@ class MainTests(unittest.TestCase):
         built.assert_not_called()
         self.run_main(tool=None, env={"JOBS": "-j3"}, **shared)
         built.assert_called_once_with(["-j3"])
-        self.assertEqual(tools, [["/given/stage"], ["/built/sunrise-stage"]])
+        self.assertEqual(tools, [["/given/stage"], ["/built/sunset-stage"]])
 
     def test_build_tool_mode_appends_the_tool_to_the_github_environment(self):
         with tempfile.TemporaryDirectory() as directory:
-            normal = Path(directory, "sunrise-stage")
+            normal = Path(directory, "sunset-stage")
             normal.touch()
             environment = Path(directory, "github-env")
             environment.write_text("JOBS=-j3\n")
@@ -597,7 +597,7 @@ class MainTests(unittest.TestCase):
                 code, out, summary = self.run_main(argv=["--build-tool"], tool=None,
                                                    env={"GITHUB_ENV": str(environment), "JOBS": "-j3"})
                 self.assertEqual(code, 0)
-                self.assertEqual(environment.read_text(), f"JOBS=-j3\nSUNRISE_STAGE_TOOL={normal.resolve()}\n")
+                self.assertEqual(environment.read_text(), f"JOBS=-j3\nSUNSET_STAGE_TOOL={normal.resolve()}\n")
                 self.assertRegex(out, rf"^Stage generator build: \d+s\n{re.escape(str(normal.resolve()))}\n$")
                 self.assertEqual(summary, "")
                 self.assertEqual(cargo.call_args.args[0][:3], ["cargo", "build", "-j3"])
@@ -704,7 +704,7 @@ Path(sys.argv[3]).write_text('{"schema": 3, "by": "' + marker + '"}\n')
             self.assertEqual(exports, [sha, "checkout", "aaaa", sha])
 
     def test_the_base_tool_is_copied_with_the_platforms_executable_suffix(self):
-        for platform, name in (("win32", "sunrise-stage.exe"), ("linux", "sunrise-stage")):
+        for platform, name in (("win32", "sunset-stage.exe"), ("linux", "sunset-stage")):
             with self.subTest(platform), tempfile.TemporaryDirectory() as directory:
                 folder = Path(directory)
                 work = folder / "work"
@@ -720,18 +720,18 @@ Path(sys.argv[3]).write_text('{"schema": 3, "by": "' + marker + '"}\n')
                 with mock.patch.object(surface_report.sys, "platform", platform), \
                      mock.patch.object(surface_report.subprocess, "run", cargo):
                     tool = surface_report.tree_tool(Path("one"), work, work / "target")
-                self.assertEqual(Path(tool[0]).name, "base-stage-0" + name[len("sunrise-stage"):])
+                self.assertEqual(Path(tool[0]).name, "base-stage-0" + name[len("sunset-stage"):])
                 self.assertEqual(Path(tool[0]).read_text(), "stage")
 
 
 @unittest.skipUnless(shutil.which("cargo"), "needs Cargo for the exporter fixture")
 class ExporterTargetTests(unittest.TestCase):
     SOURCES = {
-        "Cargo.toml": '[package]\nname = "sunrise-stage"\nversion = "0.0.0"\nedition = "2024"\n'
+        "Cargo.toml": '[package]\nname = "sunset-stage"\nversion = "0.0.0"\nedition = "2024"\n'
                       '[build-dependencies]\ngenerator = { path = "generator" }\n'
                       '[workspace]\nmembers = ["generator"]\n',
         "Cargo.lock": 'version = 4\n[[package]]\nname = "generator"\nversion = "0.0.0"\n'
-                      '[[package]]\nname = "sunrise-stage"\nversion = "0.0.0"\ndependencies = ["generator"]\n',
+                      '[[package]]\nname = "sunset-stage"\nversion = "0.0.0"\ndependencies = ["generator"]\n',
         "build.rs": 'fn main() {\n'
                     '    println!("cargo:rerun-if-changed=build.rs");\n'
                     '    println!("cargo:rustc-env=VALUE={}", generator::VALUE);\n}\n',
@@ -787,7 +787,7 @@ elif args[0] == "surface-diff":
         (driver / "tools/ci").mkdir(parents=True)
         shutil.copy2(ROOT / "tools/ci/surface.toml", driver / "tools/ci/surface.toml")
         report = surface_report.report
-        env = {**self.env, "SUNRISE_STAGE_TOOL": head_tool[1], "RUNNER_TEMP": str(self.work),
+        env = {**self.env, "SUNSET_STAGE_TOOL": head_tool[1], "RUNNER_TEMP": str(self.work),
                "GITHUB_STEP_SUMMARY": ""}
         with (mock.patch.object(surface_report, "ROOT", driver),
               mock.patch.object(surface_report, "os", ScopedOs(env)),
@@ -871,9 +871,9 @@ elif args[0] == "surface-diff":
 
 
 class BuildToolTests(unittest.TestCase):
-    """build_tool(): the one place that picks the head's sunrise-stage among the compiler's artifacts."""
+    """build_tool(): the one place that picks the head's sunset-stage among the compiler's artifacts."""
 
-    def pick(self, normal=("sunrise-stage",), harness=("sunrise-stage-harness",), returncode=0, jobs=()):
+    def pick(self, normal=("sunset-stage",), harness=("sunset-stage-harness",), returncode=0, jobs=()):
         with tempfile.TemporaryDirectory() as directory:
             paths = {name: Path(directory, name) for name in (*normal, *harness)}
             for path in paths.values():
@@ -886,9 +886,9 @@ class BuildToolTests(unittest.TestCase):
 
     def test_the_normal_executable_is_picked_over_the_test_harness(self):
         tool, paths, cargo = self.pick(jobs=["-j3"])
-        self.assertEqual(tool, str(paths["sunrise-stage"].resolve()))
+        self.assertEqual(tool, str(paths["sunset-stage"].resolve()))
         self.assertEqual(cargo.call_args.args[0], [
-            "cargo", "build", "-j3", "--locked", "--profile", "test", "-p", "sunrise-stage", "--bin", "sunrise-stage",
+            "cargo", "build", "-j3", "--locked", "--profile", "test", "-p", "sunset-stage", "--bin", "sunset-stage",
             "--message-format=json-render-diagnostics"])
         self.assertEqual(cargo.call_args.kwargs["cwd"], surface_report.ROOT)
 
@@ -896,12 +896,12 @@ class BuildToolTests(unittest.TestCase):
         for normal in (("first", "second"), ()):
             with self.subTest(normal=normal), self.assertRaises(SystemExit) as refused:
                 self.pick(normal=normal)
-            self.assertIn("expected one normal sunrise-stage executable", str(refused.exception))
+            self.assertIn("expected one normal sunset-stage executable", str(refused.exception))
 
     def test_a_failed_build_is_refused(self):
         with self.assertRaises(SystemExit) as refused:
             self.pick(returncode=101)
-        self.assertEqual(str(refused.exception), "building the head's sunrise-stage failed")
+        self.assertEqual(str(refused.exception), "building the head's sunset-stage failed")
 
 
 @unittest.skipUnless(shutil.which("bash"), "needs bash for the stub tool")

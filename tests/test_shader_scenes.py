@@ -282,13 +282,13 @@ class CameraTests(unittest.TestCase):
         self.assertEqual(ss.settings_problems(expected, {"render_distance": 12, "simulation_distance": 6, "fov": 80}),
                          ["render_distance 12, the scene pins 8"])
         self.assertEqual(ss.settings_problems(expected, None), ["no drawing settings were read back"])
-        self.assertEqual(ss.sunrise_settings({"render_distance": 8}, {"options": {
+        self.assertEqual(ss.sunset_settings({"render_distance": 8}, {"options": {
             "simulationDistance": {"value": 6}, "fov": {"value": 80}}}),
             {"render_distance": 8, "simulation_distance": 6, "fov": 80})
-        self.assertIs(ss.sunrise_frozen({"success": True, "chat": ["The game is frozen", "Target tick rate"]}), True)
-        self.assertIs(ss.sunrise_frozen({"success": True, "chat": ["The game is running normally"]}), False)
-        self.assertIsNone(ss.sunrise_frozen({"success": False, "chat": ["The game is frozen"]}))
-        self.assertIsNone(ss.sunrise_frozen({"error": "no game"}))
+        self.assertIs(ss.sunset_frozen({"success": True, "chat": ["The game is frozen", "Target tick rate"]}), True)
+        self.assertIs(ss.sunset_frozen({"success": True, "chat": ["The game is running normally"]}), False)
+        self.assertIsNone(ss.sunset_frozen({"success": False, "chat": ["The game is frozen"]}))
+        self.assertIsNone(ss.sunset_frozen({"error": "no game"}))
 
 
 class PackTests(unittest.TestCase):
@@ -330,7 +330,7 @@ class PackTests(unittest.TestCase):
             (shared / "minecraft" / "facts.json").write_text("1")
             resources = tmp / "res"
             resources.mkdir()
-            (resources / "sunrise-resources.json").write_text("{}")
+            (resources / "sunset-resources.json").write_text("{}")
             (resources / "assets").symlink_to(shared)
             (shared / "minecraft" / "loop").symlink_to(shared)  # a loop is walked once
             first = ss.resources_digest(resources)
@@ -339,7 +339,7 @@ class PackTests(unittest.TestCase):
             self.assertNotEqual(first, second)
             plain = tmp / "plain"
             (plain / "assets" / "minecraft").mkdir(parents=True)
-            (plain / "sunrise-resources.json").write_text("{}")
+            (plain / "sunset-resources.json").write_text("{}")
             (plain / "assets" / "minecraft" / "facts.json").write_text("2")
             (plain / "assets" / "minecraft" / "loop").symlink_to(plain / "assets")
             self.assertEqual(second, ss.resources_digest(plain))
@@ -532,7 +532,7 @@ class ReadinessTests(unittest.TestCase):
 
 
 class FakeGame:
-    """A scripted Sunrise: answers the control commands capture_view sends; screenshot-sequence writes `picture`
+    """A scripted Sunset: answers the control commands capture_view sends; screenshot-sequence writes `picture`
     (or replies with the next of `refusals` first)."""
 
     def __init__(self, view, picture, refusals=(), pack=None, day_after=None, writes=True, clock=None, log=None,
@@ -562,7 +562,7 @@ class FakeGame:
     def __call__(self, *words, check=True, timeout=600):
         self.sent.append(words)
         if self.stops_after_capture and self.captured:
-            raise RuntimeError("sunrise-ctl state: cannot connect")
+            raise RuntimeError("sunset-ctl state: cannot connect")
         if words[0] == "command":
             if " run tp @a " in words[1]:
                 # Loads before the move line are the dimension before's; after it, this view's.
@@ -593,7 +593,7 @@ class FakeGame:
         if words[0] == "screenshot-sequence":
             self.sequences += 1
             if self.stops_at_capture:
-                raise subprocess.TimeoutExpired("sunrise-ctl", 600)
+                raise subprocess.TimeoutExpired("sunset-ctl", 600)
             if self.refusals:
                 self.refused = True
                 self.log += self.loads_on_refusal
@@ -670,10 +670,10 @@ class CaptureViewTests(unittest.TestCase):
         record, *_ = self.capture(game)
         self.assertEqual((record["attempts"], record["picture"]), (ss.CAPTURE_ATTEMPTS, None))
         self.assertEqual(record["problems"], [f"screenshot-sequence: {changed}"])
-        game = FakeGame(self.view, self.picture, refusals=["screenshot-sequence needs SUNRISE_STILL=1"])
+        game = FakeGame(self.view, self.picture, refusals=["screenshot-sequence needs SUNSET_STILL=1"])
         record, *_ = self.capture(game)
         self.assertEqual((record["attempts"], record["sha256"]), (1, None))
-        self.assertEqual(record["problems"], ["screenshot-sequence: screenshot-sequence needs SUNRISE_STILL=1"])
+        self.assertEqual(record["problems"], ["screenshot-sequence: screenshot-sequence needs SUNSET_STILL=1"])
 
     def test_a_shot_taken_again_is_checked_against_the_state_it_was_taken_in(self):
         changed = "screenshot-sequence: the world, settings, shader pack or window size changed while it ran"
@@ -1103,14 +1103,14 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out:
             self.make_run(out, "base", "none", {"a": self.pixels, "b": self.pixels}, binary_sha256="b" * 64)
             self.make_run(out, "head", "none", {"a": self.pixels, "b": self.pixels}, binary_sha256="c" * 64,
-                          env={"SUNRISE_PACK_PLAN": "on", "A": "1"})
+                          env={"SUNSET_PACK_PLAN": "on", "A": "1"})
             report = self.compare(out)
             notes = report["packs"]["none"]["notes"]
             self.assertIn("base drawn on: build bbbbbbbbbbbb, --env none; AMD Radeon RX 7900 XTX (RADV NAVI31) (AMD, "
                           "discrete), driver radv Mesa 25.2.4, backend Vulkan; resources r", notes)
-            self.assertIn("head drawn on: build cccccccccccc, --env A=1, SUNRISE_PACK_PLAN=on; AMD Radeon RX 7900 XTX "
+            self.assertIn("head drawn on: build cccccccccccc, --env A=1, SUNSET_PACK_PLAN=on; AMD Radeon RX 7900 XTX "
                           "(RADV NAVI31) (AMD, discrete), driver radv Mesa 25.2.4, backend Vulkan; resources r", notes)
-            self.assertIn("SUNRISE_PACK_PLAN=on", (Path(out) / "report" / "report.md").read_text())
+            self.assertIn("SUNSET_PACK_PLAN=on", (Path(out) / "report" / "report.md").read_text())
 
     def test_an_unreadable_picture_is_invalid_and_the_other_views_still_compare(self):
         with tempfile.TemporaryDirectory() as out:
@@ -1302,35 +1302,35 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             args = ss.parser().parse_args(["run", "--out", "OUT", "--pack", "PACKS/BSL_v10.1.8.zip", "--pack", "none",
                                            "--base-bin-dir", "b", "--head-bin-dir", "h", "--resources", "res",
-                                           "--head-env", "SUNRISE_PACK_PLAN=off"])
+                                           "--head-env", "SUNSET_PACK_PLAN=off"])
             ss.absolute_paths(args, tmp)
             root = Path(tmp).resolve()
             self.assertEqual(Path(args.out), root / "OUT")
             self.assertEqual(args.pack, [str(root / "PACKS/BSL_v10.1.8.zip"), "none"])
             self.assertEqual((Path(args.base_bin_dir), Path(args.head_bin_dir), Path(args.resources)),
                              (root / "b", root / "h", root / "res"))
-            self.assertEqual(ss.env_pairs(args.head_env), {"SUNRISE_PACK_PLAN": "off"})
+            self.assertEqual(ss.env_pairs(args.head_env), {"SUNSET_PACK_PLAN": "off"})
             self.assertTrue(Path(args.scenes).is_absolute())
 
     def test_env_values(self):
         self.assertEqual(ss.env_pairs(["A=1", "B_2=x=y", "C="]), {"A": "1", "B_2": "x=y", "C": ""})
-        for bad in ("A", "=1", "1A=2", "A-B=1", "XDG_DATA_HOME=/home/me/.local/share", "SUNRISE_HOME=/x",
-                    "SUNRISE_STILL=0", "PERF_BENCH_TRACE=/tmp/t.jsonl", "SUNRISE_SHADER_PACK=x.zip",
-                    "WAYLAND_DISPLAY=wayland-1", "SUNRISE_LAUNCHER_HOME=/x"):
+        for bad in ("A", "=1", "1A=2", "A-B=1", "XDG_DATA_HOME=/home/me/.local/share", "SUNSET_HOME=/x",
+                    "SUNSET_STILL=0", "PERF_BENCH_TRACE=/tmp/t.jsonl", "SUNSET_SHADER_PACK=x.zip",
+                    "WAYLAND_DISPLAY=wayland-1", "SUNSET_LAUNCHER_HOME=/x"):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 ss.env_pairs([bad])
 
     def test_the_game_environment(self):
-        inherited = {"SUNRISE_SHADER_PACK": "x.zip", "WAYLAND_DISPLAY": "wayland-1", "PERF_BENCH_TRACE": "/t.jsonl",
-                     "XDG_DATA_HOME": "/home/me/.local/share", "SUNRISE_HOME": "/home/me/.sunrise"}
+        inherited = {"SUNSET_SHADER_PACK": "x.zip", "WAYLAND_DISPLAY": "wayland-1", "PERF_BENCH_TRACE": "/t.jsonl",
+                     "XDG_DATA_HOME": "/home/me/.local/share", "SUNSET_HOME": "/home/me/.sunset"}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, inherited):
             # Even an extra value past env_pairs' refusal can't replace a scratch folder or the frozen scene.
-            env = ss.game_environment(Path(tmp), {"SUNRISE_PACK_PLAN": "off", "XDG_STATE_HOME": "/home/me/state",
-                                                  "SUNRISE_STILL": "0"})
-            self.assertEqual((env["SUNRISE_STILL"], env["SUNRISE_PACK_PLAN"]), ("1", "off"))
-            for key in ("SUNRISE_SHADER_PACK", "WAYLAND_DISPLAY", "PERF_BENCH_TRACE"):
+            env = ss.game_environment(Path(tmp), {"SUNSET_PACK_PLAN": "off", "XDG_STATE_HOME": "/home/me/state",
+                                                  "SUNSET_STILL": "0"})
+            self.assertEqual((env["SUNSET_STILL"], env["SUNSET_PACK_PLAN"]), ("1", "off"))
+            for key in ("SUNSET_SHADER_PACK", "WAYLAND_DISPLAY", "PERF_BENCH_TRACE"):
                 self.assertNotIn(key, env)
-            for key in ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
+            for key in ("SUNSET_HOME", "SUNSET_LAUNCHER_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
                         "XDG_CACHE_HOME", "XDG_STATE_HOME"):
                 self.assertTrue(Path(env[key]).is_relative_to(Path(tmp)), key)
 
@@ -1360,7 +1360,7 @@ class CliTests(unittest.TestCase):
         """A build folder with stand-ins for both programs (only their files are hashed here)."""
         bins = Path(tmp) / "bin"
         bins.mkdir()
-        for name in ("sunrise-client", "sunrise-ctl"):
+        for name in ("sunset-client", "sunset-ctl"):
             (bins / name).write_bytes(name.encode())
         return bins
 
@@ -1398,7 +1398,7 @@ class CliTests(unittest.TestCase):
                 self.proc = None
 
             def __enter__(self):
-                raise RuntimeError("Sunrise did not open its control socket")
+                raise RuntimeError("Sunset did not open its control socket")
 
             def __exit__(self, *_):
                 return False
@@ -1408,7 +1408,7 @@ class CliTests(unittest.TestCase):
             before = (Path(out) / "world" / "current.json").read_text()
             resources = Path(out) / "res"
             resources.mkdir()
-            (resources / "sunrise-resources.json").write_text(json.dumps({"data_version": 5023}))
+            (resources / "sunset-resources.json").write_text(json.dumps({"data_version": 5023}))
             args = argparse.Namespace(out=out, replace=True, resources=str(resources), display="current")
             with mock.patch.object(ss, "Game", NoGame), self.assertRaises(SystemExit) as caught:
                 ss.run_world(args, scenes, bins)
@@ -1424,7 +1424,7 @@ class CliTests(unittest.TestCase):
             (Path(out) / "world" / "current.json").write_text('{"world_')
             resources = Path(out) / "res"
             resources.mkdir()
-            (resources / "sunrise-resources.json").write_text(json.dumps({"data_version": 5023}))
+            (resources / "sunset-resources.json").write_text(json.dumps({"data_version": 5023}))
             args = argparse.Namespace(out=out, replace=False, resources=str(resources), display="current")
 
             class SavedGame:
@@ -1492,11 +1492,11 @@ class CliTests(unittest.TestCase):
                 mock.patch("tools.lab.version_info", side_effect=AssertionError("the client jar was opened")):
             resources = Path(tmp) / "res"
             resources.mkdir()
-            (resources / "sunrise-resources.json").write_text(json.dumps({"data_version": 5023, "minecraft": "26.3"}))
+            (resources / "sunset-resources.json").write_text(json.dumps({"data_version": 5023, "minecraft": "26.3"}))
             ss.prepare_game_dir(scenes, Path(tmp) / "game", resources)
             self.assertEqual((Path(tmp) / "game" / "options.txt").read_text(),
                              "version:5023\nrenderDistance:8\nchatVisibility:0\nlang:en_us\n")
-            (resources / "sunrise-resources.json").write_text(json.dumps({"minecraft": "26.3"}))
+            (resources / "sunset-resources.json").write_text(json.dumps({"minecraft": "26.3"}))
             with self.assertRaises(SystemExit):
                 ss.prepare_game_dir(scenes, Path(tmp) / "game2", resources)
 
@@ -1537,7 +1537,7 @@ class ExitStatusTests(unittest.TestCase):
             out = Path(tmp) / "out"
             resources = Path(tmp) / "res"
             resources.mkdir()
-            (resources / "sunrise-resources.json").write_text(json.dumps({"data_version": 5023}))
+            (resources / "sunset-resources.json").write_text(json.dumps({"data_version": 5023}))
             pack = Path(tmp) / "BSL.zip"
             pack.write_bytes(b"zip")
             capture = ["capture", "--scenes", str(scene_file), "--out", str(out), "--side", "base", "--bin-dir",
@@ -1584,10 +1584,10 @@ class GameCleanupTests(unittest.TestCase):
         def ctl(stdout):
             return mock.Mock(return_value=mock.Mock(communicate=mock.Mock(return_value=(stdout, ""))))
         with mock.patch.object(ss.subprocess, "Popen", ctl('{"ok": tru\n')):
-            reply = ss.Sunrise("ctl", "sock", {})("quit", check=False)
+            reply = ss.Sunset("ctl", "sock", {})("quit", check=False)
         self.assertTrue(reply["error"].startswith("a reply that is not JSON"))
         with mock.patch.object(ss.subprocess, "Popen", ctl('{"a": 1}\n[1]\n')):
-            self.assertEqual(ss.Sunrise("ctl", "sock", {})("quit", check=False), {"a": 1})
+            self.assertEqual(ss.Sunset("ctl", "sock", {})("quit", check=False), {"a": 1})
 
     def test_the_game_is_stopped_whatever_its_quit_does(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1605,18 +1605,18 @@ class GameCleanupTests(unittest.TestCase):
 class ProcessTests(unittest.TestCase):
     def test_each_process_is_named_with_what_it_was_doing(self):
         self.assertEqual(ss.describe_processes({"gamescope": {"pid": 10, "status": None},
-                                                "sunrise-client": {"pid": 11, "state": "gone"}}),
-                         "gamescope (pid 10): running; sunrise-client (pid 11): gone")
+                                                "sunset-client": {"pid": 11, "state": "gone"}}),
+                         "gamescope (pid 10): running; sunset-client (pid 11): gone")
         self.assertEqual(ss.describe_processes({"gamescope": {"pid": 10, "status": 0},
-                                                "sunrise-client": {"pid": None}}),
-                         "gamescope (pid 10): exited, status 0; sunrise-client: pid unknown")
-        self.assertEqual(ss.describe_processes({"sunrise-client": {"pid": 12, "status": -9}}),
-                         "sunrise-client (pid 12): exited, status -9")
+                                                "sunset-client": {"pid": None}}),
+                         "gamescope (pid 10): exited, status 0; sunset-client: pid unknown")
+        self.assertEqual(ss.describe_processes({"sunset-client": {"pid": 12, "status": -9}}),
+                         "sunset-client (pid 12): exited, status -9")
 
     def test_the_game_is_found_under_its_wrapper_and_its_state_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             proc = Path(tmp) / "proc"
-            client = Path(tmp) / "bin" / "sunrise-client"
+            client = Path(tmp) / "bin" / "sunset-client"
             client.parent.mkdir()
             client.write_bytes(b"")
             other = Path(tmp) / "bin" / "gamescope"

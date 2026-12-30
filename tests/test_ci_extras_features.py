@@ -25,12 +25,12 @@ def graph(*units):
     return json.dumps({"version": 1, "units": list(units), "roots": [len(units) - 1]})
 
 
-GAME = unit("sunrise-game@0.1.0", source=f"path+file://{ROOT}/crates/sunrise-game#")
+GAME = unit("sunset-game@0.1.0", source=f"path+file://{ROOT}/crates/sunset-game#")
 SHARED = graph(unit("shared@1.0.0", ["std"]), GAME)
 
 
 class ExtrasFeaturesTest(unittest.TestCase):
-    def check(self, default, extras_off, *, root="sunrise-game"):
+    def check(self, default, extras_off, *, root="sunset-game"):
         def cargo(command, **kwargs):
             self.assertEqual(kwargs["env"]["RUSTC_BOOTSTRAP"], "1")
             self.assertIn("--locked", command)
@@ -49,7 +49,7 @@ class ExtrasFeaturesTest(unittest.TestCase):
         self.assertEqual(self.check(SHARED, SHARED), (0, ""))
 
     def test_a_dependency_with_other_features_fails_in_either_build_and_names_it(self):
-        for root in ("sunrise-game", "sunrise-mod-host"):
+        for root in ("sunset-game", "sunset-mod-host"):
             with self.subTest(root=root):
                 status, diagnostic = self.check(SHARED, graph(unit("shared@1.0.0"), GAME), root=root)
                 self.assertEqual(status, 1)
@@ -61,10 +61,10 @@ class ExtrasFeaturesTest(unittest.TestCase):
         self.assertEqual(self.check(default, SHARED), (0, ""))
 
     def test_workspace_crates_own_the_extras_features_and_may_differ(self):
-        lib = f"path+file://{ROOT}/crates/sunrise-client-lib#"
-        default = graph(unit("shared@1.0.0", ["std"]), unit("sunrise-client-lib@0.1.0", ["audio", "controllers"],
+        lib = f"path+file://{ROOT}/crates/sunset-client-lib#"
+        default = graph(unit("shared@1.0.0", ["std"]), unit("sunset-client-lib@0.1.0", ["audio", "controllers"],
                                                                [0], source=lib), GAME)
-        extras_off = graph(unit("shared@1.0.0", ["std"]), unit("sunrise-client-lib@0.1.0", ["audio"], [0],
+        extras_off = graph(unit("shared@1.0.0", ["std"]), unit("sunset-client-lib@0.1.0", ["audio"], [0],
                                                                   source=lib), GAME)
         self.assertEqual(self.check(default, extras_off), (0, ""))
 

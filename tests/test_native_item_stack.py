@@ -11,7 +11,7 @@ from tests.rust_items import rust_fn
 class NativeItemStackTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_stack_and_decorations_are_forwarded_and_scaled(self):
-        actual = rust_fn("native_item_stack_registered", owner="sunrise-client-gameplay")
+        actual = rust_fn("native_item_stack_registered", owner="sunset-client-gameplay")
         fixture = r"""
 mod game { pub struct ClientTurn; }
 use game::ClientTurn;

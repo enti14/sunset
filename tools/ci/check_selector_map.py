@@ -32,7 +32,7 @@ def main():
     parser.add_argument("selections", type=Path, help="JSON with replaceable keys, hooks and ignored_tests")
     parser.add_argument("functions", type=Path, help="staged functions.json")
     parser.add_argument("surface", type=Path, help="SDK surface.json")
-    parser.add_argument("tests", type=Path, help="Rust test inventory (JSON lines from sunrise-game-discovery)")
+    parser.add_argument("tests", type=Path, help="Rust test inventory (JSON lines from sunset-game-discovery)")
     args = parser.parse_args()
     functions = json.loads(args.functions.read_text(encoding="utf-8"))
     surface = json.loads(args.surface.read_text(encoding="utf-8"))

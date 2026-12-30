@@ -4,14 +4,14 @@
 from pathlib import Path
 
 
-VOCAB = Path("crates/sunrise-mod-vocab/src")
-MODDING = Path("crates/sunrise-client/src/game/modding")
+VOCAB = Path("crates/sunset-mod-vocab/src")
+MODDING = Path("crates/sunset-client/src/game/modding")
 
 
 def error_tuple(name, role):
     return f'''#[derive(Debug)]
 // exhaustive: mods build it themselves as a {role}'s error answer
-#[derive(sunrise_mod_api_macros::Wire)]
+#[derive(sunset_mod_api_macros::Wire)]
 pub struct {name}(pub String);
 impl std::fmt::Display for {name} {{
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{
@@ -146,7 +146,7 @@ def main():
                 1,
             ),
         ],
-        Path("crates/sunrise-mod-api/src/parts/structures.rs"): [
+        Path("crates/sunset-mod-api/src/parts/structures.rs"): [
             (
                 'mod_api::StructureError("fixture has no pieces".into())',
                 'mod_api::StructureError::new(std::io::Error::other("fixture has no pieces"))',

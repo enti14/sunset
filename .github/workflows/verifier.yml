@@ -1,6 +1,6 @@
 name: verifier
-# `sunrise-verify`, the release checker the server install scripts pin (packaging/server/install.sh and install.ps1):
-# the same `verify` the launcher and `sunrise-server update` run, with the keys built in from release-keys.txt, as one
+# `sunset-verify`, the release checker the server install scripts pin (packaging/server/install.sh and install.ps1):
+# the same `verify` the launcher and `sunset-server update` run, with the keys built in from release-keys.txt, as one
 # static binary per platform. Published as the release `verifier@X.Y.Z`: a prerelease, never "latest" (install.sh reads
 # releases/latest as a fallback), with the six binaries, SHA256SUMS and a build-provenance attestation.
 #
@@ -94,7 +94,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
-      NAME: sunrise-verify-${{ matrix.platform }}${{ matrix.ext }}
+      NAME: sunset-verify-${{ matrix.platform }}${{ matrix.ext }}
       # Small and the same everywhere: size-optimised, fat LTO, no unwinding, no symbols.
       CARGO_PROFILE_RELEASE_OPT_LEVEL: z
       CARGO_PROFILE_RELEASE_LTO: fat
@@ -130,16 +130,16 @@ jobs:
             *-apple-darwin) export MACOSX_DEPLOYMENT_TARGET="$DEPLOYMENT" ;;
           esac
           export RUSTFLAGS="$flags"
-          cargo build --release --locked -p sunrise-release-sign --bin sunrise-verify --target "$TARGET"
+          cargo build --release --locked -p sunset-release-sign --bin sunset-verify --target "$TARGET"
           mkdir dist
           ext=""; case "$TARGET" in *windows*) ext=.exe ;; esac
-          cp "target/$TARGET/release/sunrise-verify$ext" "dist/$NAME"
+          cp "target/$TARGET/release/sunset-verify$ext" "dist/$NAME"
           ls -l dist
       # A release build never reads the install tests' key (the `test-key` feature is off), so its variable's name is not
       # in the file at all.
       - name: No test key in the binary
         run: |
-          if grep -q SUNRISE_VERIFY_TEST_KEY "dist/$NAME"; then echo "::error::$NAME was built with the test-key feature"; exit 1; fi
+          if grep -q SUNSET_VERIFY_TEST_KEY "dist/$NAME"; then echo "::error::$NAME was built with the test-key feature"; exit 1; fi
       - name: Static, and it starts (where the runner can run it)
         env:
           RUNNABLE: ${{ matrix.run }}
@@ -154,7 +154,7 @@ jobs:
             # No arguments: its usage line, and a failure exit.
             if out=$("dist/$NAME" 2>&1); then echo "::error::ran with no arguments and succeeded"; exit 1; fi
             echo "$out"
-            grep -q 'usage: sunrise-verify' <<< "$out"
+            grep -q 'usage: sunset-verify' <<< "$out"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -178,7 +178,7 @@ jobs:
           cd dist
           export LC_ALL=C
           ls -l
-          expected="sunrise-verify-linux-aarch64 sunrise-verify-linux-x86_64 sunrise-verify-macos-arm64 sunrise-verify-macos-x64 sunrise-verify-windows-arm64.exe sunrise-verify-windows-x64.exe"
+          expected="sunset-verify-linux-aarch64 sunset-verify-linux-x86_64 sunset-verify-macos-arm64 sunset-verify-macos-x64 sunset-verify-windows-arm64.exe sunset-verify-windows-x64.exe"
           [ "$(ls | tr '\n' ' ' | sed 's/ $//')" = "$expected" ] || { echo "::error::unexpected file set"; exit 1; }
           sha256sum * > SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -226,5 +226,5 @@ jobs:
       - name: Release
         run: |
           set -euo pipefail
-          notes="sunrise-verify, the release checker packaging/server/install.sh and install.ps1 pin by SHA-256 (built from $GITHUB_SHA by verifier.yml; the files carry a build-provenance attestation). Not a Sunrise release."
+          notes="sunset-verify, the release checker packaging/server/install.sh and install.ps1 pin by SHA-256 (built from $GITHUB_SHA by verifier.yml; the files carry a build-provenance attestation). Not a Sunset release."
           gh release create "$TAG" dist/* --verify-tag --prerelease --latest=false --title "Verifier ${TAG#verifier@}" --notes "$notes"

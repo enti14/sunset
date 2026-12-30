@@ -4,7 +4,7 @@
 Compiles and runs VanillaFireballHitTurnOracle against the pinned 26.3 server jar,
 writing fireball_hit_turn.json and meta.json into .local/witness/<version>/fireball_hit_turn/
 (gitignored), then runs projectiles::tests::a_fireball_turns_on_the_tick_it_hits against it
-via SUNRISE_FIREBALL_HIT_TURN_WITNESS.
+via SUNSET_FIREBALL_HIT_TURN_WITNESS.
 """
 import argparse
 import os
@@ -18,9 +18,9 @@ sys.path.insert(0, str(ROOT))
 from tools import lab, oracle_harness, test_rust_parity as base
 
 ORACLE = 'VanillaFireballHitTurnOracle'
-SOURCE = lab.ROOT / f'mods/sunrise/src/test/java/dev/sunriselab/parity/{ORACLE}.java'
+SOURCE = lab.ROOT / f'mods/sunset/src/test/java/dev/sunsetlab/parity/{ORACLE}.java'
 TEST = 'projectiles::tests::a_fireball_turns_on_the_tick_it_hits'
-WITNESS_ENV = 'SUNRISE_FIREBALL_HIT_TURN_WITNESS'
+WITNESS_ENV = 'SUNSET_FIREBALL_HIT_TURN_WITNESS'
 
 
 def java_version_string():
@@ -69,7 +69,7 @@ def main():
 
     # Passing "-" makes the oracle create and remove its own temp world so parity_shim tracks only the JSON output.
     run_cmd = ['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + cp,
-               f'dev.sunriselab.parity.{ORACLE}', '-', str(witness_path)]
+               f'dev.sunsetlab.parity.{ORACLE}', '-', str(witness_path)]
     run(run_cmd, f'oracle-{ORACLE}')
     if not witness_path.is_file():
         sys.exit(f'{ORACLE} did not write {witness_path}')
@@ -99,7 +99,7 @@ def main():
         return 0
 
     env = {**os.environ, WITNESS_ENV: str(witness_path)}
-    oracle_harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', '--', '--ignored', '--exact', TEST],
+    oracle_harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', '--', '--ignored', '--exact', TEST],
                               build, 'rust-test', timeout=3600, env=env)
     print(f'Fireball hit-turn parity passed ({TEST} against {witness_path})')
     return 0

@@ -74,7 +74,7 @@ class ArtifactTests(unittest.TestCase):
                                   "server": {"sha1": lock["minecraft"]["server_sha1"]}}}
         with tempfile.TemporaryDirectory() as temp, mock.patch("urllib.request.urlopen") as request, \
                 mock.patch.dict("os.environ", {}, clear=False) as environment:
-            environment.pop("SUNRISE_SERVER_JAR", None)
+            environment.pop("SUNSET_SERVER_JAR", None)
             launcher, cache = Path(temp) / "minecraft", Path(temp) / "cache"
             version = launcher / "versions" / "26.3"
             version.mkdir(parents=True)
@@ -188,19 +188,19 @@ class ArtifactTests(unittest.TestCase):
 class PublicationTests(unittest.TestCase):
     def test_private_paths_rejected(self):
         for path in [".local/minecraft/source.java", "decompiled/Foo.txt", "game.JAR", "capture.jfr", "source/Foo.java",
-                     "fixtures/26.3/sunrise-data.bin"]:
+                     "fixtures/26.3/sunset-data.bin"]:
             self.assertTrue(check_public_tree.prohibited(path), path)
-        for path in ["tools/lab.py", "crates/sunrise-core/src/lib.rs", "Cargo.lock", "docs/analysis.md",
-                     "mods/sunrise/src/main/java/dev/sunriselab/SunriseLab.java",
-                     "mods/sunrise-lab/src/main/java/dev/sunriselab/SunriseLab.java"]:
+        for path in ["tools/lab.py", "crates/sunset-core/src/lib.rs", "Cargo.lock", "docs/analysis.md",
+                     "mods/sunset/src/main/java/dev/sunsetlab/SunsetLab.java",
+                     "mods/sunset-lab/src/main/java/dev/sunsetlab/SunsetLab.java"]:
             self.assertFalse(check_public_tree.prohibited(path), path)
-        self.assertTrue(check_public_tree.prohibited("mods/sunrise/src/main/java/net/minecraft/Client.java"))
+        self.assertTrue(check_public_tree.prohibited("mods/sunset/src/main/java/net/minecraft/Client.java"))
         for path in ["tools/JfrSummary.java", "tests/java/JfrFixture.java",
-                     "packaging/android/java/io/github/juanluci/starling/StarlingActivity.java",
-                     "packaging/android/java/io/github/juanluci/starling/LauncherActivity.java"]:
+                     "packaging/android/java/io/github/juanluci/sunset/SunsetActivity.java",
+                     "packaging/android/java/io/github/juanluci/sunset/LauncherActivity.java"]:
             self.assertFalse(check_public_tree.prohibited(path), path)
         for path in ["tools/Minecraft.java", "tests/java/Client.java", ".local/tools/JfrSummary.java",
-                     "packaging/android/java/io/github/juanluci/starling/Client.java"]:
+                     "packaging/android/java/io/github/juanluci/sunset/Client.java"]:
             self.assertTrue(check_public_tree.prohibited(path), path)
 
     def test_copied_data_fixer_tables_are_rejected_in_the_tree_only(self):
@@ -226,7 +226,7 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(check().returncode, 0, check().stderr)
             for path, text in [("crates/a/src/items.rs", flattening), ("data/states.txt", states),
                                ("data/states.json", json.dumps(states.splitlines())),
-                               ("crates/sunrise-world/src/datafix/block_state_data.txt", "retired\n")]:
+                               ("crates/sunset-world/src/datafix/block_state_data.txt", "retired\n")]:
                 with self.subTest(path=path):
                     commit(path, text)
                     result = check()
@@ -394,7 +394,7 @@ class GameEnvScreenTests(unittest.TestCase):
                 os.environ.pop("DISPLAY", None)
                 env = agent_control_e2e.game_env("e2e", home=home)
                 run.assert_not_called()
-                self.assertEqual(env["SUNRISE_HOME"], home)
+                self.assertEqual(env["SUNSET_HOME"], home)
                 self.assertNotIn("VSCREEN", env)
 
 
@@ -403,7 +403,7 @@ class FreePortTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(lab.tempfile, "gettempdir", return_value=temp), \
                 mock.patch.object(lab, "_PORT_LOCKS", []) as held:
             first = lab.free_port()
-            claimed = Path(temp).glob("sunrise-harness-ports-*/" + str(first))
+            claimed = Path(temp).glob("sunset-harness-ports-*/" + str(first))
             self.assertEqual(len(list(claimed)), 1)
             # The OS hands out the claimed number again, then another one: the claimed number is not returned.
             real = lab.socket.socket
@@ -459,7 +459,7 @@ if __name__ == "__main__":
 class GameBuildVariantTests(unittest.TestCase):
     """The harnesses and the prebuild agree on the build of the game: the vanilla build (lab.VANILLA_GAME) in the
     shared target folder, and the game with its extras only in a folder of its own. The same holds for a build of
-    sunrise-client, whose default features carry the extras too."""
+    sunset-client, whose default features carry the extras too."""
 
     VARIANTS = {"VANILLA_GAME", "extras_game"}
 
@@ -472,8 +472,8 @@ class GameBuildVariantTests(unittest.TestCase):
                     continue
                 words = {element.value for element in node.elts
                          if isinstance(element, ast.Constant) and isinstance(element.value, str)}
-                if "cargo" not in words or "metadata" in words or not words & {"sunrise-game", "sunrise-official",
-                                                                               "sunrise-client"}:
+                if "cargo" not in words or "metadata" in words or not words & {"sunset-game", "sunset-official",
+                                                                               "sunset-client"}:
                     continue
                 names = {name.attr if isinstance(name, ast.Attribute) else name.id
                          for element in node.elts if isinstance(element, ast.Starred)

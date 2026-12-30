@@ -17,7 +17,7 @@ Keep the collection in a folder of one of your mod repositories, for example `co
 the rest of your mods. In that folder, run:
 
 ```sh
-cargo sunrise-mod collection
+cargo sunset-mod collection
 ```
 
 The first run writes `collection.toml` with a `[[member]]` for each project from this repository with a
@@ -54,7 +54,7 @@ replace that line with the `[[member]]` entries rather than keeping both:
 
 ## Propose it
 
-Run `cargo sunrise-mod collection` again. When the file has no `id` yet, the command gives the collection a new,
+Run `cargo sunset-mod collection` again. When the file has no `id` yet, the command gives the collection a new,
 permanent one and writes it into `collection.toml`, keeping your comments: commit the file. It then checks the
 collection with the registry's own rules and stops with every problem it finds. `--check` stops after the checks.
 

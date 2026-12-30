@@ -2,7 +2,7 @@
 """A player put on a boat, a minecart and a horse by `/ride` on a dedicated server, against vanilla's, seen by a
 vanilla client.
 
-A vanilla dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and Sunset's (`sunset-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, with Alice an operator. LocatorBarClient (a player made of vanilla's protocol code), with
 `mounts on`, records each teleport as its packet carries it (exact numbers, motion, rotation, relative flags), each
 passenger list in order (Alice as `self`) and the effects of entities other than Alice.

@@ -1,10 +1,10 @@
-//! Controllers: Sunrise's own feature (vanilla 26.3 has no gamepad input).
-//! Its default buttons are Sunrise's own; analog walking and toggle sneak follow Bedrock Edition on
+//! Controllers: Sunset's own feature (vanilla 26.3 has no gamepad input).
+//! Its default buttons are Sunset's own; analog walking and toggle sneak follow Bedrock Edition on
 //! consoles. See docs/controllers.md.
 //!
 //! This module is the backend-free part: positional buttons, the action
 //! bindings, deadzones and the look curve, button edges from successive pad
-//! states, and `sunrise-controller.txt`, kept next to `options.txt` so that
+//! states, and `sunset-controller.txt`, kept next to `options.txt` so that
 //! file stays exactly vanilla's. The game reads the pads with gilrs.
 use std::{
     collections::BTreeMap,
@@ -67,7 +67,7 @@ pub fn nearest(point: (f32, f32), targets: &[(f32, f32)], max_distance: f32) -> 
         .map(|(i, _)| i)
 }
 
-pub const FILE: &str = "sunrise-controller.txt";
+pub const FILE: &str = "sunset-controller.txt";
 
 /// A button by its position on the pad (gilrs' and SDL's layout): `South`
 /// is Xbox A, PlayStation ✕, Nintendo B.
@@ -109,7 +109,7 @@ impl Button {
         Button::DPadLeft,
         Button::DPadRight,
     ];
-    /// The name in `sunrise-controller.txt` and `sunrise-ctl pad`.
+    /// The name in `sunset-controller.txt` and `sunset-ctl pad`.
     pub fn name(self) -> &'static str {
         match self {
             Button::South => "south",
@@ -180,7 +180,7 @@ impl PadState {
         }
         state
     }
-    /// Two sources at once (a real pad and `sunrise-ctl pad`): buttons held on
+    /// Two sources at once (a real pad and `sunset-ctl pad`): buttons held on
     /// either, sticks and triggers added.
     pub fn merge(&self, other: &PadState) -> PadState {
         let add = |a: [f32; 2], b: [f32; 2]| {
@@ -304,7 +304,7 @@ impl Activity {
     }
 }
 
-/// Sunrise's pad-only actions (no vanilla key mapping).
+/// Sunset's pad-only actions (no vanilla key mapping).
 pub const HOTBAR_PREVIOUS: &str = "pad.hotbarPrevious";
 pub const HOTBAR_NEXT: &str = "pad.hotbarNext";
 /// Held, opens the radial menu (`radial.rs`).
@@ -320,7 +320,7 @@ const BIND_LAYOUT: u32 = 2;
 const OPENER_LAYOUT: u32 = 2;
 
 /// Bindable actions and their default buttons: vanilla key mappings (the
-/// game acts as their default key) and Sunrise's pad-only actions. Start is
+/// game acts as their default key) and Sunset's pad-only actions. Start is
 /// always pause / back and isn't listed.
 pub const ACTIONS: &[(&str, Option<Button>)] = &[
     ("key.jump", Some(Button::South)),
@@ -398,10 +398,10 @@ pub fn route(action: &str) -> Option<Route> {
 }
 
 /// The radial menu's opener, as the binds list and the gameplay guide name it.
-pub const RADIAL_CAPTION: &str = "sunrise.pad.action.radial";
+pub const RADIAL_CAPTION: &str = "sunset.pad.action.radial";
 
 /// An action's name in the binds list: vanilla's translation key, or
-/// Sunrise's own English for the pad-only actions.
+/// Sunset's own English for the pad-only actions.
 pub fn action_caption(action: &str) -> &str {
     match action {
         HOTBAR_PREVIOUS => "Hotbar: Previous Slot",
@@ -567,10 +567,10 @@ impl GlyphStyle {
     }
     pub fn caption(self) -> &'static str {
         match self {
-            GlyphStyle::Auto => "sunrise.options.glyphs.auto",
-            GlyphStyle::Xbox => "sunrise.options.glyphs.xbox",
-            GlyphStyle::PlayStation => "sunrise.options.glyphs.playstation",
-            GlyphStyle::Nintendo => "sunrise.options.glyphs.nintendo",
+            GlyphStyle::Auto => "sunset.options.glyphs.auto",
+            GlyphStyle::Xbox => "sunset.options.glyphs.xbox",
+            GlyphStyle::PlayStation => "sunset.options.glyphs.playstation",
+            GlyphStyle::Nintendo => "sunset.options.glyphs.nintendo",
         }
     }
     pub fn parse(name: &str) -> Self {
@@ -629,7 +629,7 @@ pub enum GuideDetail {
 impl GuideDetail {
     pub const ALL: [GuideDetail; 3] = [GuideDetail::Full, GuideDetail::Basic, GuideDetail::Off];
 
-    /// The name in `sunrise-controller.txt`.
+    /// The name in `sunset-controller.txt`.
     pub fn name(self) -> &'static str {
         match self {
             GuideDetail::Full => "full",
@@ -639,9 +639,9 @@ impl GuideDetail {
     }
     pub fn caption(self) -> &'static str {
         match self {
-            GuideDetail::Full => "sunrise.options.gameplay_guide.full",
-            GuideDetail::Basic => "sunrise.options.gameplay_guide.basic",
-            GuideDetail::Off => "sunrise.options.gameplay_guide.off",
+            GuideDetail::Full => "sunset.options.gameplay_guide.full",
+            GuideDetail::Basic => "sunset.options.gameplay_guide.basic",
+            GuideDetail::Off => "sunset.options.gameplay_guide.off",
         }
     }
 
@@ -658,35 +658,35 @@ impl GuideDetail {
 /// The on-screen keyboard A opens on a text field in focus mode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum TextKeyboard {
-    /// Steam's on a Steam Deck under Steam, else Sunrise's.
+    /// Steam's on a Steam Deck under Steam, else Sunset's.
     #[default]
     Auto,
-    Sunrise,
+    Sunset,
     Steam,
 }
 impl TextKeyboard {
     pub const ALL: [TextKeyboard; 3] = [
         TextKeyboard::Auto,
-        TextKeyboard::Sunrise,
+        TextKeyboard::Sunset,
         TextKeyboard::Steam,
     ];
     pub fn name(self) -> &'static str {
         match self {
             TextKeyboard::Auto => "auto",
-            TextKeyboard::Sunrise => "sunrise",
+            TextKeyboard::Sunset => "sunset",
             TextKeyboard::Steam => "steam",
         }
     }
     pub fn caption(self) -> &'static str {
         match self {
-            TextKeyboard::Auto => "sunrise.options.keyboard.auto",
-            TextKeyboard::Sunrise => "sunrise.options.keyboard.sunrise",
-            TextKeyboard::Steam => "sunrise.options.keyboard.steam",
+            TextKeyboard::Auto => "sunset.options.keyboard.auto",
+            TextKeyboard::Sunset => "sunset.options.keyboard.sunset",
+            TextKeyboard::Steam => "sunset.options.keyboard.steam",
         }
     }
     pub fn parse(name: &str) -> Self {
         match name {
-            "sunrise" => TextKeyboard::Sunrise,
+            "sunset" => TextKeyboard::Sunset,
             "steam" => TextKeyboard::Steam,
             _ => TextKeyboard::Auto,
         }
@@ -694,12 +694,12 @@ impl TextKeyboard {
 }
 
 /// Whether A on a text field asks Steam for its keyboard
-/// (`steam://open/keyboard`) instead of opening Sunrise's: chosen, or `Auto`
+/// (`steam://open/keyboard`) instead of opening Sunset's: chosen, or `Auto`
 /// on a Steam Deck (Steam sets `SteamDeck=1` for the games it starts).
 pub fn steam_keyboard(choice: TextKeyboard) -> bool {
     match choice {
         TextKeyboard::Steam => true,
-        TextKeyboard::Sunrise => false,
+        TextKeyboard::Sunset => false,
         TextKeyboard::Auto => std::env::var("SteamDeck").is_ok_and(|v| v == "1"),
     }
 }
@@ -739,14 +739,14 @@ impl TriggerIntensity {
     pub fn caption(self) -> &'static str {
         match self {
             Self::Off => "options.off",
-            Self::Weak => "sunrise.options.adaptive_triggers.weak",
-            Self::Medium => "sunrise.options.adaptive_triggers.medium",
-            Self::Strong => "sunrise.options.adaptive_triggers.strong",
+            Self::Weak => "sunset.options.adaptive_triggers.weak",
+            Self::Medium => "sunset.options.adaptive_triggers.medium",
+            Self::Strong => "sunset.options.adaptive_triggers.strong",
         }
     }
 }
 
-/// The controller settings (`sunrise-controller.txt`).
+/// The controller settings (`sunset-controller.txt`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct PadSettings {
     pub enabled: bool,
@@ -791,10 +791,10 @@ pub struct PadSettings {
     pub radial_mode: RadialMode,
     /// The stick that selects in it.
     pub radial_stick: RadialStick,
-    /// Lines this game doesn't read (a newer Sunrise's settings, an action it doesn't have, a
+    /// Lines this game doesn't read (a newer Sunset's settings, an action it doesn't have, a
     /// button it doesn't know), kept as they were so a save here loses nothing.
     extra: Vec<(String, String)>,
-    /// The newest `bindLayout` the file has been written in: this game's, or a newer Sunrise's,
+    /// The newest `bindLayout` the file has been written in: this game's, or a newer Sunset's,
     /// kept so that one doesn't resolve its file again as older than it is.
     bind_layout: u32,
     /// The opener last used with each stick (`RadialStick::ALL` order), so stepping the Selects
@@ -848,7 +848,7 @@ impl PadSettings {
             .map(|t| Self::parse(&t))
             .unwrap_or_default()
     }
-    /// Load `sunrise-controller.txt` from `config_dir`, migrating once from its parent
+    /// Load `sunset-controller.txt` from `config_dir`, migrating once from its parent
     /// (`--player-dir` / game dir) when absent in `config_dir` and present in the parent.
     /// Never overwrites an existing config file; logs any migration performed or refused.
     pub fn load_or_migrate(config_dir: &Path) -> Self {
@@ -880,13 +880,13 @@ impl PadSettings {
                 };
                 if moved {
                     log::info!(
-                        "Sunrise Controllers: migrated {} to {}",
+                        "Sunset Controllers: migrated {} to {}",
                         legacy.display(),
                         dest.display()
                     );
                 } else if !dest.exists() {
                     log::warn!(
-                        "Sunrise Controllers: could not migrate {} to {}; using defaults",
+                        "Sunset Controllers: could not migrate {} to {}; using defaults",
                         legacy.display(),
                         dest.display()
                     );
@@ -1568,7 +1568,7 @@ impl Rumble {
     /// The pulse, or `None` when it is too faint to feel.
     pub fn pulse(self) -> Option<Pulse> {
         match self {
-            // Starling: both grips carry a hit. Android's heavier motor answers the strong
+            // Sunset: both grips carry a hit. Android's heavier motor answers the strong
             // level and its lighter one the weak level, so leaving either near zero made a hit
             // feel like it came from one side only.
             Rumble::Hurt(amount) if amount > 0.0 => Some(Pulse {
@@ -1577,7 +1577,7 @@ impl Rumble {
                 millis: (200.0 + 20.0 * amount).min(450.0) as u32,
             }),
             Rumble::Hurt(_) => None,
-            // Starling: a broken block sent nothing to the heavy motor and 25% for 60 ms to the
+            // Sunset: a broken block sent nothing to the heavy motor and 25% for 60 ms to the
             // light one, on a phone one faint motor, easy to miss or to read as random. Both
             // grips at a level they answer, long enough to spin up.
             Rumble::BlockBroken => Some(Pulse {
@@ -1684,8 +1684,8 @@ impl Lightbar {
     }
     pub fn caption(self) -> &'static str {
         match self {
-            Lightbar::Health => "sunrise.options.lightbar.health",
-            Lightbar::Dimension => "sunrise.options.lightbar.dimension",
+            Lightbar::Health => "sunset.options.lightbar.health",
+            Lightbar::Dimension => "sunset.options.lightbar.dimension",
             Lightbar::Off => "options.off",
         }
     }
@@ -1792,7 +1792,7 @@ bind_key.hotbar.2:north
     #[test]
     fn navigation_preferences_migrate_and_stay_with_each_player() {
         let dir = std::env::temp_dir().join(format!(
-            "sunrise-pad-{}-{}",
+            "sunset-pad-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2000,9 +2000,9 @@ bind_key.hotbar.2:north
 
     #[test]
     fn lines_this_game_doesnt_read_survive_a_save() {
-        // A newer Sunrise's setting, an action this game doesn't have, a button it doesn't know.
+        // A newer Sunset's setting, an action this game doesn't have, a button it doesn't know.
         let text =
-            "bindLayout:2\nhapticStrength:0.4\nbind_sunrise:dash:south\nbind_key.jump:paddle1\n";
+            "bindLayout:2\nhapticStrength:0.4\nbind_sunset:dash:south\nbind_key.jump:paddle1\n";
         let s = PadSettings::parse(text);
         assert_eq!(
             s.binding("key.jump"),
@@ -2012,7 +2012,7 @@ bind_key.hotbar.2:north
         let saved = s.serialize();
         for line in [
             "hapticStrength:0.4\n",
-            "bind_sunrise:dash:south\n",
+            "bind_sunset:dash:south\n",
             "bind_key.jump:paddle1\n",
         ] {
             assert!(saved.contains(line), "{line} lost from\n{saved}");
@@ -2296,14 +2296,14 @@ bind_key.hotbar.2:north
         assert_eq!(stick_direction([-0.2, -0.8], 0.5), Some(Button::DPadDown));
         assert_eq!(stick_direction([0.3, 0.3], 0.5), None);
         let s = PadSettings {
-            keyboard: TextKeyboard::Sunrise,
+            keyboard: TextKeyboard::Sunset,
             ..PadSettings::default()
         };
         assert_eq!(
             PadSettings::parse(&s.serialize()).keyboard,
-            TextKeyboard::Sunrise
+            TextKeyboard::Sunset
         );
-        assert!(steam_keyboard(TextKeyboard::Steam) && !steam_keyboard(TextKeyboard::Sunrise));
+        assert!(steam_keyboard(TextKeyboard::Steam) && !steam_keyboard(TextKeyboard::Sunset));
     }
 
     #[test]

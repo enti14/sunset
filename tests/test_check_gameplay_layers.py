@@ -25,27 +25,27 @@ def write_workspace(root: Path, manifests: dict[str, str], workspace_toml: str |
 
 def clean_manifests() -> dict[str, str]:
     return {
-        "sunrise-gameplay-common": (
-            '[package]\nname = "sunrise-gameplay-common"\nversion = "0.1.0"\n\n'
+        "sunset-gameplay-common": (
+            '[package]\nname = "sunset-gameplay-common"\nversion = "0.1.0"\n\n'
             "[dependencies]\n"
-            'sunrise-core = { path = "../sunrise-core" }\n'
-            'mod_api = { package = "sunrise-mod-vocab", path = "../sunrise-mod-vocab" }\n\n'
+            'sunset-core = { path = "../sunset-core" }\n'
+            'mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab" }\n\n'
             "[dev-dependencies]\n"
-            'mod_platform = { package = "sunrise-mod-api", path = "../sunrise-mod-api" }\n\n'
+            'mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api" }\n\n'
             "[build-dependencies]\n"
-            'sunrise-mod-api-gen = { path = "../sunrise-mod-api-gen" }\n'
+            'sunset-mod-api-gen = { path = "../sunset-mod-api-gen" }\n'
         ),
-        "sunrise-gameplay": (
-            '[package]\nname = "sunrise-gameplay"\nversion = "0.1.0"\n\n'
+        "sunset-gameplay": (
+            '[package]\nname = "sunset-gameplay"\nversion = "0.1.0"\n\n'
             "[dependencies]\n"
-            'sunrise-gameplay-common = { path = "../sunrise-gameplay-common" }\n'
-            'mod_platform = { package = "sunrise-mod-api", path = "../sunrise-mod-api", optional = true }\n'
+            'sunset-gameplay-common = { path = "../sunset-gameplay-common" }\n'
+            'mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api", optional = true }\n'
         ),
-        "sunrise-client-gameplay": (
-            '[package]\nname = "sunrise-client-gameplay"\nversion = "0.1.0"\n\n'
+        "sunset-client-gameplay": (
+            '[package]\nname = "sunset-client-gameplay"\nversion = "0.1.0"\n\n'
             "[dependencies]\n"
-            'sunrise-gameplay-common = { path = "../sunrise-gameplay-common" }\n'
-            'sunrise-client-render = { path = "../sunrise-client-render" }\n'
+            'sunset-gameplay-common = { path = "../sunset-gameplay-common" }\n'
+            'sunset-client-render = { path = "../sunset-client-render" }\n'
             'wgpu = "30"\n'
             'winit = "0.30"\n'
         ),
@@ -64,22 +64,22 @@ class CheckGameplayLayersTests(unittest.TestCase):
 
     def test_common_rejects_side_crates_desktop_crates_and_non_dev_mod_platform(self) -> None:
         cases = [
-            ('[dependencies]\nsunrise-gameplay = { path = "../sunrise-gameplay" }\n', "side crate sunrise-gameplay"),
+            ('[dependencies]\nsunset-gameplay = { path = "../sunset-gameplay" }\n', "side crate sunset-gameplay"),
             (
-                '[dev-dependencies]\nsunrise-client-gameplay = { path = "../sunrise-client-gameplay" }\n',
-                "side crate sunrise-client-gameplay",
+                '[dev-dependencies]\nsunset-client-gameplay = { path = "../sunset-client-gameplay" }\n',
+                "side crate sunset-client-gameplay",
             ),
-            ('[dependencies]\nsunrise-client = { path = "../sunrise-client" }\n', "may not depend on sunrise-client"),
+            ('[dependencies]\nsunset-client = { path = "../sunset-client" }\n', "may not depend on sunset-client"),
             (
-                '[dependencies]\nmod_platform = { package = "sunrise-mod-api", path = "../sunrise-mod-api" }\n',
+                '[dependencies]\nmod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api" }\n',
                 "mod_platform outside dev-dependencies",
             ),
             (
-                '[build-dependencies]\nsunrise-mod-api = { path = "../sunrise-mod-api" }\n',
+                '[build-dependencies]\nsunset-mod-api = { path = "../sunset-mod-api" }\n',
                 "mod_platform outside dev-dependencies",
             ),
             (
-                '[target."cfg(unix)".dependencies]\nmod_platform = { package = "sunrise-mod-api", path = "../sunrise-mod-api" }\n',
+                '[target."cfg(unix)".dependencies]\nmod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api" }\n',
                 "mod_platform outside dev-dependencies",
             ),
         ]
@@ -91,8 +91,8 @@ class CheckGameplayLayersTests(unittest.TestCase):
                 with tempfile.TemporaryDirectory() as tmp:
                     root = Path(tmp)
                     manifests = clean_manifests()
-                    manifests["sunrise-gameplay-common"] = (
-                        '[package]\nname = "sunrise-gameplay-common"\nversion = "0.1.0"\n\n' + extra
+                    manifests["sunset-gameplay-common"] = (
+                        '[package]\nname = "sunset-gameplay-common"\nversion = "0.1.0"\n\n' + extra
                     )
                     write_workspace(root, manifests)
                     problems = cgl.check_gameplay_layers(root)
@@ -102,32 +102,32 @@ class CheckGameplayLayersTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifests = clean_manifests()
-            manifests["sunrise-gameplay-common"] += (
+            manifests["sunset-gameplay-common"] += (
                 '\n[target."cfg(unix)".dev-dependencies]\n'
-                'mod_platform = { package = "sunrise-mod-api", path = "../sunrise-mod-api" }\n'
+                'mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api" }\n'
             )
             write_workspace(root, manifests)
             self.assertEqual(cgl.check_gameplay_layers(root), [])
 
     def test_server_rejects_client_gameplay_entry_and_desktop_crates(self) -> None:
         cases = [
-            ('[dependencies]\nsunrise-client-gameplay = { path = "../sunrise-client-gameplay" }\n',
-             "may not depend on sunrise-client-gameplay"),
-            ('[dependencies]\naliased = { package = "sunrise-client-gameplay", path = "../sunrise-client-gameplay" }\n',
-             "may not depend on sunrise-client-gameplay"),
-            ('[dev-dependencies]\nsunrise-client = { path = "../sunrise-client" }\n',
-             "may not depend on sunrise-client"),
+            ('[dependencies]\nsunset-client-gameplay = { path = "../sunset-client-gameplay" }\n',
+             "may not depend on sunset-client-gameplay"),
+            ('[dependencies]\naliased = { package = "sunset-client-gameplay", path = "../sunset-client-gameplay" }\n',
+             "may not depend on sunset-client-gameplay"),
+            ('[dev-dependencies]\nsunset-client = { path = "../sunset-client" }\n',
+             "may not depend on sunset-client"),
             ('[target."cfg(windows)".dependencies]\nwgpu = "30"\n', "name contains 'wgpu'"),
-            ('[dependencies]\nsunrise-theme = { path = "../sunrise-theme" }\n', "name contains 'theme'"),
-            ('[dependencies]\nsunrise-audio-input = { path = "../sunrise-audio-input" }\n', "name contains 'audio'"),
+            ('[dependencies]\nsunset-theme = { path = "../sunset-theme" }\n', "name contains 'theme'"),
+            ('[dependencies]\nsunset-audio-input = { path = "../sunset-audio-input" }\n', "name contains 'audio'"),
         ]
         for extra, expected in cases:
             with self.subTest(expected=expected):
                 with tempfile.TemporaryDirectory() as tmp:
                     root = Path(tmp)
                     manifests = clean_manifests()
-                    manifests["sunrise-gameplay"] = (
-                        '[package]\nname = "sunrise-gameplay"\nversion = "0.1.0"\n\n' + extra
+                    manifests["sunset-gameplay"] = (
+                        '[package]\nname = "sunset-gameplay"\nversion = "0.1.0"\n\n' + extra
                     )
                     write_workspace(root, manifests)
                     problems = cgl.check_gameplay_layers(root)
@@ -135,20 +135,20 @@ class CheckGameplayLayersTests(unittest.TestCase):
 
     def test_client_gameplay_rejects_server_and_entry_but_allows_desktop(self) -> None:
         cases = [
-            ('[dependencies]\nsunrise-gameplay = { path = "../sunrise-gameplay" }\n',
-             "may not depend on sunrise-gameplay"),
-            ('[dev-dependencies]\nsunrise_gameplay = { path = "../sunrise-gameplay" }\n',
-             "may not depend on sunrise-gameplay"),
-            ('[dependencies]\nsunrise-client = { path = "../sunrise-client" }\n',
-             "may not depend on sunrise-client"),
+            ('[dependencies]\nsunset-gameplay = { path = "../sunset-gameplay" }\n',
+             "may not depend on sunset-gameplay"),
+            ('[dev-dependencies]\nsunset_gameplay = { path = "../sunset-gameplay" }\n',
+             "may not depend on sunset-gameplay"),
+            ('[dependencies]\nsunset-client = { path = "../sunset-client" }\n',
+             "may not depend on sunset-client"),
         ]
         for extra, expected in cases:
             with self.subTest(expected=expected):
                 with tempfile.TemporaryDirectory() as tmp:
                     root = Path(tmp)
                     manifests = clean_manifests()
-                    manifests["sunrise-client-gameplay"] = (
-                        '[package]\nname = "sunrise-client-gameplay"\nversion = "0.1.0"\n\n' + extra
+                    manifests["sunset-client-gameplay"] = (
+                        '[package]\nname = "sunset-client-gameplay"\nversion = "0.1.0"\n\n' + extra
                     )
                     write_workspace(root, manifests)
                     problems = cgl.check_gameplay_layers(root)
@@ -158,7 +158,7 @@ class CheckGameplayLayersTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifests = clean_manifests()
-            manifests["sunrise-gameplay"] += "graphics = { workspace = true }\n"
+            manifests["sunset-gameplay"] += "graphics = { workspace = true }\n"
             ws = '[workspace.dependencies]\ngraphics = { package = "wgpu", version = "30" }\n'
             write_workspace(root, manifests, workspace_toml=ws)
             problems = cgl.check_gameplay_layers(root)
@@ -168,10 +168,10 @@ class CheckGameplayLayersTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifests = clean_manifests()
-            del manifests["sunrise-gameplay"]
+            del manifests["sunset-gameplay"]
             write_workspace(root, manifests)
             problems = cgl.check_gameplay_layers(root)
-            self.assertEqual(problems, ["crates/sunrise-gameplay/Cargo.toml: manifest is missing"])
+            self.assertEqual(problems, ["crates/sunset-gameplay/Cargo.toml: manifest is missing"])
 
     def test_wired_into_pr_ready_and_dyna_ci(self) -> None:
         with mock.patch.object(pr_ready, "affected_here", return_value=[]):
@@ -179,8 +179,8 @@ class CheckGameplayLayersTests(unittest.TestCase):
                 argparse.Namespace(host="local", quick=True, harnesses=False),
                 "origin/main",
                 {"README.md"},
-                {"sunrise-core": "crates/sunrise-core"},
-                {"sunrise-core"},
+                {"sunset-core": "crates/sunset-core"},
+                {"sunset-core"},
                 {},
                 merge_base="deadbeef",
             )

@@ -24,7 +24,7 @@ NOW = "2026-10-28T12:00:00+00:00"
 PATTERNS = ns.guarded_patterns((Path(__file__).resolve().parents[1] / ".github/CODEOWNERS").read_text())
 
 
-def pr(n, head="h", state="open", files=("crates/sunrise-world/src/lib.rs",), base="main"):
+def pr(n, head="h", state="open", files=("crates/sunset-world/src/lib.rs",), base="main"):
     return ns.PullRequest(n, state, f"{head}{n}", f"Fix {n}", f"dev{n}", base, list(files))
 
 
@@ -40,7 +40,7 @@ def run(state, text, login="kacpherek", *prs):
 T = dt.datetime(2026, 10, 28, 12, 0, tzinfo=dt.timezone.utc)
 
 
-def merged_pr(n, title, labels, issues=(), paths=("crates/sunrise-world/src/lib.rs",)):
+def merged_pr(n, title, labels, issues=(), paths=("crates/sunset-world/src/lib.rs",)):
     return {"number": n, "title": title, "labels": labels, "issues": list(issues), "author": f"dev{n}",
             "paths": list(paths)}
 
@@ -120,7 +120,7 @@ class NightlyTests(unittest.TestCase):
             # An older selected checkout may not contain the template. It must already be loaded.
             with mock.patch.object(Path, "read_text", side_effect=AssertionError("late template read")):
                 text = notes(merged=[merged_pr(9, "Fix fork install", [])], issues=["- Known issue"])
-        self.assertTrue(text.startswith(nightly.SUNRISE_PLAYERS + "\n\n"))
+        self.assertTrue(text.startswith(nightly.SUNSET_PLAYERS + "\n\n"))
         self.assertNotIn(nightly.PLAYERS, text)
         self.assertIn("Nightly 2026-10-28 · bbbbbbb: main (mmmmmmm)", text)
         self.assertIn("nightly-source/2026-10-28-bbbbbbb", text)
@@ -129,7 +129,7 @@ class NightlyTests(unittest.TestCase):
         self.assertTrue(text.endswith(nightly.train.DISCLAIMER + "\n"))
 
     def test_other_repositories_keep_the_upstream_intro(self):
-        with mock.patch.object(nightly.train, "REPO", "another/sunrise"):
+        with mock.patch.object(nightly.train, "REPO", "another/sunset"):
             self.assertTrue(notes().startswith(nightly.train.PLAYERS + "\n\n"))
             self.assertIn(nightly.PLAYERS, notes())
 
@@ -180,9 +180,9 @@ WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-# Starling's repository drops Sunrise's nightly and release workflows (it builds its own APK).
-SUNRISE_RELEASES = unittest.skipUnless(
-    (WORKFLOWS / "nightly-build.yml").exists(), "Sunrise's nightly workflows are not in this repository"
+# Sunset's repository drops Sunset's nightly and release workflows (it builds its own APK).
+SUNSET_RELEASES = unittest.skipUnless(
+    (WORKFLOWS / "nightly-build.yml").exists(), "Sunset's nightly workflows are not in this repository"
 )
 class MuslAttachmentTests(unittest.TestCase):
     def setUp(self):
@@ -225,7 +225,7 @@ class MuslAttachmentTests(unittest.TestCase):
     def test_musl_signs_and_uploads_only_its_own_checksums_and_archive(self):
         sign, verify, upload = (step["run"] for step in self.attach["steps"][2:])
         script_root = WORKFLOWS.parents[1]
-        archive = "sunrise-linux-musl-x86_64.tar.gz"
+        archive = "sunset-linux-musl-x86_64.tar.gz"
         for kind, tag in (("nightly", "nightly"), ("dev", "dev-2026-11-04-0123456")):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
@@ -335,7 +335,7 @@ class AttachTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.files = []
-        for name in ("SHA256SUMS-musl", "SHA256SUMS-musl.sig", "sunrise-linux-musl-x86_64.tar.gz"):
+        for name in ("SHA256SUMS-musl", "SHA256SUMS-musl.sig", "sunset-linux-musl-x86_64.tar.gz"):
             (Path(folder.name) / name).write_bytes(name.encode())
             self.files.append(Path(folder.name) / name)
         env = mock.patch.dict(os.environ, GITHUB_REPOSITORY="o/r", GH_TOKEN="t")
@@ -420,7 +420,7 @@ class AttachTests(unittest.TestCase):
                     output.assert_not_called()
 
 
-@SUNRISE_RELEASES
+@SUNSET_RELEASES
 class FirstNightlyTests(unittest.TestCase):
     def test_fetch_succeeds_with_or_without_an_existing_nightly_tag(self):
         class ReachedGreenBase(Exception):
@@ -443,7 +443,7 @@ class FirstNightlyTests(unittest.TestCase):
                 self.assertEqual("+refs/tags/nightly:refs/tags/nightly" in fetched, existing)
 
 
-@SUNRISE_RELEASES
+@SUNSET_RELEASES
 class UntrustedBuildTests(unittest.TestCase):
     """A nightly can hold pull requests nobody reviewed: nothing its build leaves may reach a release (game-build.yml)."""
 
@@ -467,7 +467,7 @@ class UntrustedBuildTests(unittest.TestCase):
         self.assertEqual(self.game.count("Swatinem/rust-cache"), 1)
 
     def test_no_build_job_names_a_self_hosted_mac(self):
-        # Sunrise has no Mac runner of its own: the Macs build on Blacksmith's (or GitHub's) machines, and exporters
+        # Sunset has no Mac runner of its own: the Macs build on Blacksmith's (or GitHub's) machines, and exporters
         # run on Dyna's runner for an untrusted build only, never sharing a trusted build with pull requests' jobs.
         self.assertNotIn("MAC_RUNNER", self.game)
         self.assertNotIn('"macOS"', self.game)
@@ -478,9 +478,9 @@ class UntrustedBuildTests(unittest.TestCase):
     def test_a_trusted_build_never_reads_the_shared_sccache(self):
         both = self.game + self.exporters
         calls = both.count("bash tools/ci/runner-env.sh")
-        self.assertEqual(both.count("SUNRISE_NO_SCCACHE: ${{ inputs.trusted && '1' || '' }}"), calls)
+        self.assertEqual(both.count("SUNSET_NO_SCCACHE: ${{ inputs.trusted && '1' || '' }}"), calls)
         env = (Path(__file__).resolve().parents[1] / "tools/ci/runner-env.sh").read_text()
-        self.assertEqual(env.count('-z "${SUNRISE_NO_SCCACHE:-}"'), 2)
+        self.assertEqual(env.count('-z "${SUNSET_NO_SCCACHE:-}"'), 2)
 
 
 class PruneBuildsTests(unittest.TestCase):
@@ -510,19 +510,19 @@ class PruneBuildsTests(unittest.TestCase):
                     "feature/nightly/build-2026-10-01-1": "g", "nightly/build-2026-10-02-1": "n"}
         self.assertEqual(nightly.stale_builds(branches, set(), self.TODAY, 7), [])
 
-    @SUNRISE_RELEASES
+    @SUNSET_RELEASES
     def test_the_source_is_archived_from_git_signed_attached_and_tagged(self):
         build = (WORKFLOWS / "nightly-build.yml").read_text()
         pick = build.split("\n  build:", 1)[0]
-        self.assertIn('git archive --format=tar.gz --prefix="sunrise-${SHA:0:7}/" -o sunrise-source.tar.gz "$SHA"',
+        self.assertIn('git archive --format=tar.gz --prefix="sunset-${SHA:0:7}/" -o sunset-source.tar.gz "$SHA"',
                       pick)
         sign = build.split("\n  sign:", 1)[1].split("\n  publish:", 1)[0]
-        self.assertIn("dist/sunrise-source.tar.gz", sign.split('sign_release.sh "$SIGN_FOR"', 1)[1])
+        self.assertIn("dist/sunset-source.tar.gz", sign.split('sign_release.sh "$SIGN_FOR"', 1)[1])
         publish = build.split("\n  publish:", 1)[1].split("\n  answer:", 1)[0]
-        self.assertIn('"dist/sunrise-source.tar.gz#Source of this Nightly', publish)
+        self.assertIn('"dist/sunset-source.tar.gz#Source of this Nightly', publish)
         self.assertIn('nightly.py keep-source "$SHA" "$DATE"', publish)
 
-    @SUNRISE_RELEASES
+    @SUNSET_RELEASES
     def test_the_workflow_prunes_on_real_runs_only(self):
         build = (WORKFLOWS / "nightly-build.yml").read_text()
         step = build.split("Old nightly/build-* branches deleted", 1)[1].split("- uses:", 1)[0]
@@ -544,7 +544,7 @@ class SdkPairTests(unittest.TestCase):
                 "x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu", "aarch64-apple-darwin")))]
         release = {"draft": False, "tag_name": "sdk-" + "a" * 40, "assets": assets}
         with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("SUNRISE_DECOUPLE_MACOS", None)
+            os.environ.pop("SUNSET_DECOUPLE_MACOS", None)
             for changes, expected in [({}, True), ({"draft": True}, False),
                                       ({"tag_name": "sdk-" + "b" * 40}, False),
                                       # The old prebuilt-<sha> release is not an SDK.
@@ -663,7 +663,7 @@ class SdkPairTests(unittest.TestCase):
         good = {"build": {"commit": sha}, "package_format": nightly.package_format(),
                 "assets": {name: {} for name in nightly.SDK_ARCHIVES}}
         with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("SUNRISE_DECOUPLE_MACOS", None)
+            os.environ.pop("SUNSET_DECOUPLE_MACOS", None)
             self.assertEqual(nightly.checked_index(sha, json.dumps(good).encode()), good)
             for why, document in (
                     ("for build", {**good, "build": {"commit": "b" * 40}}),
@@ -747,25 +747,25 @@ class DecoupleMacosTests(unittest.TestCase):
             "engine-aarch64-apple-darwin.tar.xz",
             "tool-aarch64-apple-darwin.tar.xz",
         })
-        with unset_env("SUNRISE_DECOUPLE_MACOS"):
+        with unset_env("SUNSET_DECOUPLE_MACOS"):
             self.assertFalse(nightly.decouple_macos())
             self.assertTrue(nightly.decouple_macos(True))
             self.assertFalse(nightly.decouple_macos(False))
-        with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+        with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
             self.assertTrue(nightly.decouple_macos())
             self.assertTrue(nightly.decouple_macos(True))
             self.assertFalse(nightly.decouple_macos(False))
         for value in ("ON", "On", " on ", "\tON\n"):
-            with self.subTest(on_value=value), mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": value}):
+            with self.subTest(on_value=value), mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": value}):
                 self.assertTrue(nightly.decouple_macos())
         for value in ("", "off", "OFF", "true", "1"):
-            with self.subTest(value=value), mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": value}):
+            with self.subTest(value=value), mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": value}):
                 self.assertFalse(nightly.decouple_macos())
 
     def test_checked_index_respects_decouple_macos_and_always_requires_core(self):
         core = self.sdk_index(archives=nightly.SDK_CORE_ARCHIVES)
         full = self.sdk_index(archives=nightly.SDK_ARCHIVES)
-        with unset_env("SUNRISE_DECOUPLE_MACOS"):
+        with unset_env("SUNSET_DECOUPLE_MACOS"):
             self.assertEqual(nightly.checked_index(self.SHA, full)["build"]["commit"], self.SHA)
             for mac in nightly.SDK_MACOS_ARCHIVES:
                 without_one = self.sdk_index(archives=[n for n in nightly.SDK_ARCHIVES if n != mac])
@@ -774,7 +774,7 @@ class DecoupleMacosTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "aarch64-apple-darwin"):
                 nightly.checked_index(self.SHA, core)
             self.assertEqual(nightly.checked_index(self.SHA, core, allow_without_macos=True)["build"]["commit"], self.SHA)
-        with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+        with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
             self.assertEqual(nightly.checked_index(self.SHA, core)["build"]["commit"], self.SHA)
             self.assertEqual(nightly.checked_index(self.SHA, full)["build"]["commit"], self.SHA)
             with self.assertRaisesRegex(SystemExit, "aarch64-apple-darwin"):
@@ -787,11 +787,11 @@ class DecoupleMacosTests(unittest.TestCase):
     def test_published_index_forwards_allow_without_macos(self):
         core = self.sdk_index(archives=nightly.SDK_CORE_ARCHIVES)
         with mock.patch.object(nightly, "released", return_value=core):
-            with unset_env("SUNRISE_DECOUPLE_MACOS"):
+            with unset_env("SUNSET_DECOUPLE_MACOS"):
                 with self.assertRaisesRegex(SystemExit, "aarch64-apple-darwin"):
                     nightly.published_index(self.SHA)
                 self.assertEqual(nightly.published_index(self.SHA, allow_without_macos=True), core)
-            with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+            with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
                 self.assertEqual(nightly.published_index(self.SHA), core)
                 with self.assertRaisesRegex(SystemExit, "aarch64-apple-darwin"):
                     nightly.published_index(self.SHA, allow_without_macos=False)
@@ -800,13 +800,13 @@ class DecoupleMacosTests(unittest.TestCase):
         core_rel = self.sdk_release(sha="a" * 40, assets=nightly.SDK_CORE_ASSETS)
         full_rel = self.sdk_release(sha="b" * 40, assets=nightly.SDK_ASSETS)
         with mock.patch.object(nightly.train, "gh_json", return_value=[[core_rel, full_rel]]):
-            with unset_env("SUNRISE_DECOUPLE_MACOS"):
+            with unset_env("SUNSET_DECOUPLE_MACOS"):
                 self.assertEqual(nightly.ready_sdk_shas(), {"b" * 40})
                 self.assertFalse(nightly.sdk_ready("a" * 40))
                 self.assertTrue(nightly.sdk_ready("b" * 40))
                 self.assertEqual(nightly.ready_sdk_shas(allow_without_macos=True), {"a" * 40, "b" * 40})
                 self.assertTrue(nightly.sdk_ready("a" * 40, allow_without_macos=True))
-            with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+            with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
                 self.assertEqual(nightly.ready_sdk_shas(), {"a" * 40, "b" * 40})
                 self.assertTrue(nightly.sdk_ready("a" * 40))
                 self.assertTrue(nightly.sdk_ready("b" * 40))
@@ -815,7 +815,7 @@ class DecoupleMacosTests(unittest.TestCase):
         for missing in nightly.SDK_CORE_ASSETS:
             broken = self.sdk_release(sha="c" * 40, assets=[n for n in nightly.SDK_CORE_ASSETS if n != missing])
             with self.subTest(core_missing=missing), \
-                    mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}), \
+                    mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}), \
                     mock.patch.object(nightly.train, "gh_json", return_value=[[broken]]):
                 self.assertFalse(nightly.sdk_ready("c" * 40))
 
@@ -825,16 +825,16 @@ class DecoupleMacosTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "sunrise-org/sunrise"}), \
                 mock.patch.object(nightly.train, "gh_json", return_value=[[core_rel]]), \
                 mock.patch.object(nightly, "released", return_value=core_idx):
-            with unset_env("SUNRISE_DECOUPLE_MACOS"):
+            with unset_env("SUNSET_DECOUPLE_MACOS"):
                 with self.assertRaisesRegex(SystemExit, "publication refused"):
                     nightly.require_sdk(self.SHA)
                 nightly.require_sdk(self.SHA, allow_without_macos=True)
-            with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+            with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
                 nightly.require_sdk(self.SHA)
                 with self.assertRaisesRegex(SystemExit, "publication refused"):
                     nightly.require_sdk(self.SHA, allow_without_macos=False)
         missing_core_idx = self.sdk_index(archives=nightly.SDK_CORE_ARCHIVES[:-1])
-        with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "sunrise-org/sunrise", "SUNRISE_DECOUPLE_MACOS": "on"}), \
+        with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "sunrise-org/sunrise", "SUNSET_DECOUPLE_MACOS": "on"}), \
                 mock.patch.object(nightly.train, "gh_json", return_value=[[core_rel]]), \
                 mock.patch.object(nightly, "released", return_value=missing_core_idx):
             with self.assertRaisesRegex(SystemExit, nightly.SDK_CORE_ARCHIVES[-1]):
@@ -845,9 +845,9 @@ class DecoupleMacosTests(unittest.TestCase):
         with mock.patch.object(nightly.train, "gh_json", return_value=[[prev_rel, broken_rel]]), \
                 mock.patch.object(nightly, "is_ancestor", return_value=True), \
                 mock.patch.object(nightly, "git", return_value="1"):
-            with unset_env("SUNRISE_DECOUPLE_MACOS"):
+            with unset_env("SUNSET_DECOUPLE_MACOS"):
                 self.assertEqual(nightly.previous_sdk(self.SHA), "")
-            with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+            with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
                 self.assertEqual(nightly.previous_sdk(self.SHA), prev)
 
     def test_cli_without_macos_flag_on_require_sdk_and_sdk_index(self):
@@ -1068,7 +1068,7 @@ class SdkCompleteMetaTests(unittest.TestCase):
 
     def test_complete_signed_release_passes_and_downloads_only_metadata(self):
         release, blobs, names = self.build_fixture()
-        ok, downloaded = self.run_meta(release, blobs, names, env={"SUNRISE_DECOUPLE_MACOS": "on"})
+        ok, downloaded = self.run_meta(release, blobs, names, env={"SUNSET_DECOUPLE_MACOS": "on"})
         self.assertTrue(ok)
         self.assertEqual(set(downloaded), {"sdk.json", "SHA256SUMS", "SHA256SUMS.sig"})
 
@@ -1090,7 +1090,7 @@ class SdkCompleteMetaTests(unittest.TestCase):
                     ok, _ = self.run_meta(None, {}, {})
                 else:
                     release, blobs, names = fixture
-                    ok, _ = self.run_meta(release, blobs, names, env={"SUNRISE_DECOUPLE_MACOS": "on"})
+                    ok, _ = self.run_meta(release, blobs, names, env={"SUNSET_DECOUPLE_MACOS": "on"})
                 self.assertFalse(ok)
 
     def test_f14_strict_sdk_json_entries_digests_and_recovery_asset(self):
@@ -1099,7 +1099,7 @@ class SdkCompleteMetaTests(unittest.TestCase):
         archive_sha = f"{nightly.SDK_ARCHIVES.index(target_archive):064x}"
 
         release, blobs, names = self.build_fixture(include_digests=True)
-        ok, _ = self.run_meta(release, blobs, names, env={"SUNRISE_DECOUPLE_MACOS": "on"})
+        ok, _ = self.run_meta(release, blobs, names, env={"SUNSET_DECOUPLE_MACOS": "on"})
         self.assertTrue(ok)
 
         bad_cases = [
@@ -1115,7 +1115,7 @@ class SdkCompleteMetaTests(unittest.TestCase):
         ]
         for label, (rel, b, n) in bad_cases:
             with self.subTest(case=label):
-                ok, _ = self.run_meta(rel, b, n, env={"SUNRISE_DECOUPLE_MACOS": "on"})
+                ok, _ = self.run_meta(rel, b, n, env={"SUNSET_DECOUPLE_MACOS": "on"})
                 self.assertFalse(ok)
 
     def test_cli_sdk_complete_meta_exits_zero_or_one(self):
@@ -1157,7 +1157,7 @@ class SdkIndexMatchTests(unittest.TestCase):
     def test_decoupled_mode_allows_only_macos_additions(self):
         core_bytes = self.make_index(nightly.SDK_CORE_ARCHIVES)
         full_bytes = self.make_index(nightly.SDK_ARCHIVES)
-        with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "on"}):
+        with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "on"}):
             nightly.sdk_index_match(self.SHA, core_bytes, core_bytes)
             nightly.sdk_index_match(self.SHA, full_bytes, full_bytes)
             nightly.sdk_index_match(self.SHA, core_bytes, full_bytes)
@@ -1193,7 +1193,7 @@ class SdkIndexMatchTests(unittest.TestCase):
     def test_strict_mode_rejects_any_byte_diff(self):
         full_bytes = self.make_index(nightly.SDK_ARCHIVES)
         pretty_full = json.dumps(json.loads(full_bytes), indent=2).encode()
-        with unset_env("SUNRISE_DECOUPLE_MACOS"):
+        with unset_env("SUNSET_DECOUPLE_MACOS"):
             nightly.sdk_index_match(self.SHA, full_bytes, full_bytes)
             with self.assertRaisesRegex(SystemExit, "differs from"):
                 nightly.sdk_index_match(self.SHA, full_bytes, pretty_full)
@@ -1204,7 +1204,7 @@ class SdkIndexMatchTests(unittest.TestCase):
             sdk_p = Path(tmp) / "sdk.json"
             game_p.write_bytes(self.make_index(nightly.SDK_CORE_ARCHIVES))
             sdk_p.write_bytes(self.make_index(nightly.SDK_ARCHIVES))
-            with mock.patch.dict(os.environ, {"SUNRISE_DECOUPLE_MACOS": "ON"}), \
+            with mock.patch.dict(os.environ, {"SUNSET_DECOUPLE_MACOS": "ON"}), \
                     mock.patch("sys.argv", ["nightly.py", "sdk-index-match", self.SHA, str(game_p), str(sdk_p)]):
                 nightly.main()
 
@@ -1364,8 +1364,8 @@ class ReleaseByIdTests(unittest.TestCase):
             "draft": False,
             "target_commitish": "a" * 40,
             "assets": [
-                {"id": 10, "name": "sunrise-release.json"},
-                {"id": 11, "name": "sunrise-linux-x86_64.tar.gz"},
+                {"id": 10, "name": "sunset-release.json"},
+                {"id": 11, "name": "sunset-linux-x86_64.tar.gz"},
             ],
         }
         with tempfile.TemporaryDirectory() as tmp:
@@ -1380,7 +1380,7 @@ class ReleaseByIdTests(unittest.TestCase):
                     mock.patch.object(nightly, "_download_asset", side_effect=fake_dl):
                 got = nightly.download_release_by_id(77, dest, patterns=("*.json",), expect_tag="nightly")
             self.assertEqual(got["id"], 77)
-            self.assertEqual(downloaded, [("sunrise-org/sunrise", 10, "sunrise-release.json")])
+            self.assertEqual(downloaded, [("sunrise-org/sunrise", 10, "sunset-release.json")])
 
             # Simulated nightly rotation: release 77 now has tag nightly-2026-12-19
             rotated = {**release, "tag_name": "nightly-2026-12-19"}
@@ -1408,7 +1408,7 @@ class ReleaseByIdTests(unittest.TestCase):
                 "SHA256SUMS",
                 "sdk.json",
                 "SHA256SUMS.sig",
-                "sunrise-macos-arm64.zip",
+                "sunset-macos-arm64.zip",
                 "api-aarch64-apple-darwin.tar.xz",
             ]
             files = []
@@ -1454,7 +1454,7 @@ class ReleaseByIdTests(unittest.TestCase):
                 store.uploaded,
                 [
                     "api-aarch64-apple-darwin.tar.xz",
-                    "sunrise-macos-arm64.zip",
+                    "sunset-macos-arm64.zip",
                     nightly.ATTACH_RECOVERY_ASSET,
                     "sdk.json",
                     "SHA256SUMS",
@@ -1474,7 +1474,7 @@ class ReleaseByIdTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             payloads = {
-                "sunrise-macos-arm64.zip": b"mac-zip-bytes",
+                "sunset-macos-arm64.zip": b"mac-zip-bytes",
                 "sdk.json": b'{"sdk":1}',
                 "SHA256SUMS": b"sums-bytes\n",
                 "SHA256SUMS.sig": b"sig1\n",
@@ -1493,7 +1493,7 @@ class ReleaseByIdTests(unittest.TestCase):
 
             # F3: Existing recovery bundle fails closed without deleting it
             with store.patch():
-                with self.assertRaisesRegex(SystemExit, "already has sunrise-attach-recovery.json"):
+                with self.assertRaisesRegex(SystemExit, "already has sunset-attach-recovery.json"):
                     nightly.upload_release_by_id(91, files, expect_tag="nightly")
             self.assertEqual(store.deleted, [])
             self.assertIn(nightly.ATTACH_RECOVERY_ASSET, store.asset_names(91))
@@ -1525,7 +1525,7 @@ class ReleaseByIdTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             files = []
-            for name in ("sunrise-macos-arm64.zip", "sdk.json", "SHA256SUMS", "SHA256SUMS.sig"):
+            for name in ("sunset-macos-arm64.zip", "sdk.json", "SHA256SUMS", "SHA256SUMS.sig"):
                 p = d / name
                 p.write_bytes(name.encode())
                 files.append(p)
@@ -1536,14 +1536,14 @@ class ReleaseByIdTests(unittest.TestCase):
             store.put_asset(92, "SHA256SUMS", b"old-sums", asset_id=11, label="")
             store.put_asset(92, "SHA256SUMS.sig", b"old-sig", asset_id=12, label="Old sig label")
 
-            mac_label = "Game files the launcher installs (Nightly): macOS on Apple silicon (sunrise-macos-arm64.zip)"
+            mac_label = "Game files the launcher installs (Nightly): macOS on Apple silicon (sunset-macos-arm64.zip)"
             with store.patch():
                 nightly.upload_release_by_id(
                     92, files, expect_tag="nightly",
-                    labels={"sunrise-macos-arm64.zip": mac_label, "SHA256SUMS.sig": "New sig label"},
+                    labels={"sunset-macos-arm64.zip": mac_label, "SHA256SUMS.sig": "New sig label"},
                 )
 
-            self.assertIn(f"&label={nightly.urllib.parse.quote(mac_label, safe='')}", store.upload_urls["sunrise-macos-arm64.zip"])
+            self.assertIn(f"&label={nightly.urllib.parse.quote(mac_label, safe='')}", store.upload_urls["sunset-macos-arm64.zip"])
             self.assertIn(
                 f"&label={nightly.urllib.parse.quote('The mod SDK of this build (sdk.json)', safe='')}",
                 store.upload_urls["sdk.json"],
@@ -1733,7 +1733,7 @@ class InterruptedResumeTests(unittest.TestCase):
             self.assertIsNotNone(recovery_entry)
             recovery_id = recovery_entry["id"]
             deleted_before = list(store.deleted)
-            with self.assertRaisesRegex(SystemExit, "already has sunrise-attach-recovery.json"):
+            with self.assertRaisesRegex(SystemExit, "already has sunset-attach-recovery.json"):
                 nightly.upload_release_by_id(1001, upload_paths, expect_tag=tag, resume_recovery=False)
             self.assertEqual(store.deleted, deleted_before)
             self.assertEqual(store.asset_by_name(1001, nightly.ATTACH_RECOVERY_ASSET)["id"], recovery_id)
@@ -1779,11 +1779,11 @@ class InterruptedResumeTests(unittest.TestCase):
         also = "nightly-2026-12-20-aaaaaaa"
         store.add_release(2001, tag, draft=False, target_commitish=self.SHA)
         base_files = {
-            "sunrise-linux-x86_64.tar.gz": b"linux-game",
-            "sunrise-windows-x64.zip": b"win-game",
-            "sunrise-server-linux-x86_64.tar.gz": b"linux-server",
-            "sunrise-source.tar.gz": b"source-tar",
-            "sunrise-release.json": json.dumps({"commit": self.SHA, "build": also}).encode(),
+            "sunset-linux-x86_64.tar.gz": b"linux-game",
+            "sunset-windows-x64.zip": b"win-game",
+            "sunset-server-linux-x86_64.tar.gz": b"linux-server",
+            "sunset-source.tar.gz": b"source-tar",
+            "sunset-release.json": json.dumps({"commit": self.SHA, "build": also}).encode(),
             "sdk.json": b'{"old_sdk":true}',
         }
         old_sums = self.make_sums(base_files)
@@ -1795,10 +1795,10 @@ class InterruptedResumeTests(unittest.TestCase):
 
         attach_dir = self.work / "game-attach"
         attach_dir.mkdir()
-        new_files = {**base_files, "sdk.json": b'{"new_sdk":true}', "sunrise-macos-arm64.zip": b"macos-game-zip"}
+        new_files = {**base_files, "sdk.json": b'{"new_sdk":true}', "sunset-macos-arm64.zip": b"macos-game-zip"}
         new_sums = self.make_sums(new_files)
         upload_map = {
-            "sunrise-macos-arm64.zip": new_files["sunrise-macos-arm64.zip"],
+            "sunset-macos-arm64.zip": new_files["sunset-macos-arm64.zip"],
             "sdk.json": new_files["sdk.json"],
             "SHA256SUMS": new_sums,
             "SHA256SUMS.sig": self.sign(tag, new_sums),
@@ -1829,7 +1829,7 @@ class InterruptedResumeTests(unittest.TestCase):
             meta_paths = [retry_dir / n for n in ("sdk.json", "SHA256SUMS", "SHA256SUMS.sig", "SHA256SUMS.v2.sig")]
             nightly.upload_release_by_id(2001, meta_paths, expect_tag=tag, resume_recovery=True)
 
-            self.assertNotIn("sunrise-macos-arm64.zip", {name for _, name in store.deleted})
+            self.assertNotIn("sunset-macos-arm64.zip", {name for _, name in store.deleted})
             self.assertEqual(store.deleted[-1], (recovery_id, nightly.ATTACH_RECOVERY_ASSET))
             self.assertNotIn(nightly.ATTACH_RECOVERY_ASSET, store.asset_names(2001))
 
@@ -1905,7 +1905,7 @@ class InterruptedResumeTests(unittest.TestCase):
         self.assertIn("tool-aarch64-apple-darwin.tar.xz", store.uploaded)
         self.assertIn((stale_id, "tool-aarch64-apple-darwin.tar.xz"), store.deleted)
 
-        # Phase-4 byte mismatch must fail before deleting sunrise-attach-recovery.json
+        # Phase-4 byte mismatch must fail before deleting sunset-attach-recovery.json
         store2 = _FakeReleasesStore()
         store2.add_release(4002, tag, draft=False, target_commitish=self.SHA)
         store2.corrupt_download = lambda name, data: b"corrupted" if name == "SHA256SUMS.sig" else data
@@ -1963,11 +1963,11 @@ class InterruptedResumeTests(unittest.TestCase):
         old_sdk_idx = self.make_sdk_index(core_sdk_bytes)
         new_sdk_idx = self.make_sdk_index({**core_sdk_bytes, **mac_sdk_bytes})
         base_files = {
-            "sunrise-linux-x86_64.tar.gz": b"linux-game",
-            "sunrise-windows-x64.zip": b"win-game",
-            "sunrise-server-linux-x86_64.tar.gz": b"linux-server",
-            "sunrise-source.tar.gz": b"source-tar",
-            "sunrise-release.json": json.dumps({"commit": self.SHA, "build": also}).encode(),
+            "sunset-linux-x86_64.tar.gz": b"linux-game",
+            "sunset-windows-x64.zip": b"win-game",
+            "sunset-server-linux-x86_64.tar.gz": b"linux-server",
+            "sunset-source.tar.gz": b"source-tar",
+            "sunset-release.json": json.dumps({"commit": self.SHA, "build": also}).encode(),
             nightly.SDK_INDEX: old_sdk_idx,
         }
         old_sums = self.make_sums(base_files)
@@ -1979,10 +1979,10 @@ class InterruptedResumeTests(unittest.TestCase):
 
         attach_dir = self.work / "game-pre3-attach"
         attach_dir.mkdir()
-        new_files = {**base_files, nightly.SDK_INDEX: new_sdk_idx, "sunrise-macos-arm64.zip": b"macos-game-zip"}
+        new_files = {**base_files, nightly.SDK_INDEX: new_sdk_idx, "sunset-macos-arm64.zip": b"macos-game-zip"}
         new_sums = self.make_sums(new_files)
         upload_map = {
-            "sunrise-macos-arm64.zip": new_files["sunrise-macos-arm64.zip"],
+            "sunset-macos-arm64.zip": new_files["sunset-macos-arm64.zip"],
             nightly.SDK_INDEX: new_sdk_idx,
             "SHA256SUMS": new_sums,
             "SHA256SUMS.sig": self.sign(tag, new_sums),
@@ -2025,13 +2025,13 @@ class InterruptedResumeTests(unittest.TestCase):
             nightly.upload_release_by_id(2002, meta_paths, expect_tag=tag, resume_recovery=True)
 
             self.assertNotIn(nightly.ATTACH_RECOVERY_ASSET, store.asset_names(2002))
-            self.assertNotIn("sunrise-macos-arm64.zip", {name for _, name in store.deleted})
+            self.assertNotIn("sunset-macos-arm64.zip", {name for _, name in store.deleted})
             final_dir = self.work / "game-pre3-final"
             nightly.download_release_by_id(2002, final_dir, expect_tag=tag)
             nightly.verify_sums(final_dir, tag, publishing=True)
             nightly.verify_sums(final_dir, also, signature="SHA256SUMS.v2.sig", publishing=True)
             listed = {name for name, _ in nightly.sums_rows(tag, (final_dir / "SHA256SUMS").read_bytes())}
-            self.assertIn("sunrise-macos-arm64.zip", listed)
+            self.assertIn("sunset-macos-arm64.zip", listed)
             nightly.checked_index(self.SHA, (final_dir / nightly.SDK_INDEX).read_bytes(), allow_without_macos=False)
 
     def test_zero_file_resume_cleanup_verifies_live_metadata_against_recovery_bundle(self):
@@ -2201,18 +2201,18 @@ class RecoverReleaseDirTests(unittest.TestCase):
         mac_zip = b"macos-game"
         rel_json = b'{"commit":"' + b"a" * 40 + b'","build":"nightly-2026-12-20-aaaaaaa"}'
         new_game_sums = self.make_sums({
-            "sunrise-linux-x86_64.tar.gz": linux_zip,
-            "sunrise-macos-arm64.zip": mac_zip,
-            "sunrise-release.json": rel_json,
+            "sunset-linux-x86_64.tar.gz": linux_zip,
+            "sunset-macos-arm64.zip": mac_zip,
+            "sunset-release.json": rel_json,
             "sdk.json": new_sdk_json,
         })
         v1_sig = self.sign("nightly", new_game_sums)
         v2_sig = self.sign("nightly-2026-12-20-aaaaaaa", new_game_sums)
 
         # Crash happened right after deleting old SHA256SUMS before uploading new SHA256SUMS
-        (game_dir / "sunrise-linux-x86_64.tar.gz").write_bytes(linux_zip)
-        (game_dir / "sunrise-macos-arm64.zip").write_bytes(mac_zip)
-        (game_dir / "sunrise-release.json").write_bytes(rel_json)
+        (game_dir / "sunset-linux-x86_64.tar.gz").write_bytes(linux_zip)
+        (game_dir / "sunset-macos-arm64.zip").write_bytes(mac_zip)
+        (game_dir / "sunset-release.json").write_bytes(rel_json)
         (game_dir / "sdk.json").write_bytes(new_sdk_json)
         self.write_bundle(game_dir, 402, "nightly", {
             "sdk.json": new_sdk_json,
@@ -2254,7 +2254,7 @@ class RecoverReleaseDirTests(unittest.TestCase):
         tag = "nightly"
         also = "nightly-2026-12-20-aaaaaaa"
         base_bin = b"linux-game"
-        good_sums = self.make_sums({"sunrise-linux-x86_64.tar.gz": base_bin, "sdk.json": b"{}"})
+        good_sums = self.make_sums({"sunset-linux-x86_64.tar.gz": base_bin, "sdk.json": b"{}"})
         good_v1 = self.sign(tag, good_sums)
         good_v2 = self.sign(also, good_sums)
         forged_v1 = self.sign(tag, good_sums, key=self.other_key)
@@ -2264,7 +2264,7 @@ class RecoverReleaseDirTests(unittest.TestCase):
             ("wrong_release_id", 999, tag, {"sdk.json": b"{}", "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1, "SHA256SUMS.v2.sig": good_v2}, 1, None),
             ("wrong_tag", 500, "nightly-2026-12-19", {"sdk.json": b"{}", "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1, "SHA256SUMS.v2.sig": good_v2}, 1, None),
             ("wrong_version", 500, tag, {"sdk.json": b"{}", "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1, "SHA256SUMS.v2.sig": good_v2}, 2, None),
-            ("disallowed_file", 500, tag, {"sunrise-linux-x86_64.tar.gz": base_bin, "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1, "SHA256SUMS.v2.sig": good_v2}, 1, None),
+            ("disallowed_file", 500, tag, {"sunset-linux-x86_64.tar.gz": base_bin, "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1, "SHA256SUMS.v2.sig": good_v2}, 1, None),
             ("missing_v2_sig", 500, tag, {"sdk.json": b"{}", "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1}, 1, None),
             ("tampered_disk_binary", 500, tag, {"sdk.json": b"{}", "SHA256SUMS": good_sums, "SHA256SUMS.sig": good_v1, "SHA256SUMS.v2.sig": good_v2}, 1, b"corrupted"),
         ]
@@ -2272,7 +2272,7 @@ class RecoverReleaseDirTests(unittest.TestCase):
             with self.subTest(case=label):
                 folder = self.work / f"bad-{label}"
                 folder.mkdir()
-                (folder / "sunrise-linux-x86_64.tar.gz").write_bytes(disk_override or base_bin)
+                (folder / "sunset-linux-x86_64.tar.gz").write_bytes(disk_override or base_bin)
                 (folder / "sdk.json").write_bytes(b'{"broken":true}')
                 (folder / "SHA256SUMS").write_bytes(b"0" * 64 + b"  sdk.json\n")
                 (folder / "SHA256SUMS.sig").write_bytes(b"bad\n")
@@ -2287,7 +2287,7 @@ class RecoverReleaseDirTests(unittest.TestCase):
         # Forged recovery bundle on an otherwise clean live folder must fail closed and stay untouched.
         clean_with_forged = self.work / "clean-with-forged"
         clean_with_forged.mkdir()
-        (clean_with_forged / "sunrise-linux-x86_64.tar.gz").write_bytes(base_bin)
+        (clean_with_forged / "sunset-linux-x86_64.tar.gz").write_bytes(base_bin)
         (clean_with_forged / "sdk.json").write_bytes(b"{}")
         (clean_with_forged / "SHA256SUMS").write_bytes(good_sums)
         (clean_with_forged / "SHA256SUMS.sig").write_bytes(good_v1)
@@ -2318,7 +2318,7 @@ class RecoverReleaseDirTests(unittest.TestCase):
         # Partial download recovery with --only (fetch-exporters flow)
         partial = self.work / "partial-only"
         partial.mkdir()
-        (partial / "sunrise-linux-x86_64.tar.gz").write_bytes(base_bin)
+        (partial / "sunset-linux-x86_64.tar.gz").write_bytes(base_bin)
         (partial / "SHA256SUMS").write_bytes(good_sums)
         (partial / "SHA256SUMS.sig").write_bytes(b"stale-sig\n")
         (partial / "SHA256SUMS.v2.sig").write_bytes(b"stale-sig\n")
@@ -2331,11 +2331,11 @@ class RecoverReleaseDirTests(unittest.TestCase):
         with mock.patch.object(nightly, "release_keys", return_value=[self.public]), \
                 contextlib.redirect_stderr(io.StringIO()):
             self.assertTrue(nightly.recover_release_dir(
-                partial, 501, tag, sign_for=tag, also_for=also, only=("sunrise-linux-x86_64.tar.gz",),
+                partial, 501, tag, sign_for=tag, also_for=also, only=("sunset-linux-x86_64.tar.gz",),
             ))
             self.assertFalse((partial / nightly.ATTACH_RECOVERY_ASSET).exists())
-            nightly.verify_sums(partial, tag, only=("sunrise-linux-x86_64.tar.gz",), publishing=True)
-            nightly.verify_sums(partial, also, only=("sunrise-linux-x86_64.tar.gz",), signature="SHA256SUMS.v2.sig", publishing=True)
+            nightly.verify_sums(partial, tag, only=("sunset-linux-x86_64.tar.gz",), publishing=True)
+            nightly.verify_sums(partial, also, only=("sunset-linux-x86_64.tar.gz",), signature="SHA256SUMS.v2.sig", publishing=True)
 
 
 class MergeMacosSdkIndexTests(unittest.TestCase):
@@ -2499,13 +2499,13 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("attach_ref", jobs["pick"]["outputs"])
         pick_steps = jobs["pick"]["steps"]
         pick_step = next(s for s in pick_steps if s.get("id") == "pick")
-        self.assertIn("SUNRISE_DECOUPLE_MACOS", pick_step.get("env", {}))
+        self.assertIn("SUNSET_DECOUPLE_MACOS", pick_step.get("env", {}))
         pick_sdk_index = next(s for s in pick_steps if "nightly.py sdk-index" in s.get("run", ""))
-        self.assertIn("SUNRISE_DECOUPLE_MACOS", pick_sdk_index.get("env", {}))
+        self.assertIn("SUNSET_DECOUPLE_MACOS", pick_sdk_index.get("env", {}))
 
         sdk_index_steps = jobs["sdk-index"]["steps"]
         sdk_index_step = next(s for s in sdk_index_steps if "nightly.py sdk-index" in s.get("run", ""))
-        self.assertIn("SUNRISE_DECOUPLE_MACOS", sdk_index_step.get("env", {}))
+        self.assertIn("SUNSET_DECOUPLE_MACOS", sdk_index_step.get("env", {}))
 
         publish_job = jobs["publish"]
         self.assertGreaterEqual(int(publish_job["timeout-minutes"]), 45)
@@ -2518,7 +2518,7 @@ class WorkflowPolicyTests(unittest.TestCase):
         stable_publish = next(
             s for s in publish_steps if "Publish as the stable release" in s.get("name", "")
         )
-        self.assertIn("SUNRISE_DECOUPLE_MACOS", stable_publish.get("env", {}))
+        self.assertIn("SUNSET_DECOUPLE_MACOS", stable_publish.get("env", {}))
         rustup_idx = self.step_index(
             publish_steps, lambda s: "tools/ci/rustup_install.sh" in s.get("run", "")
         )
@@ -2547,7 +2547,7 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_daily_dispatch_macos_sdk_and_paused_retry_rules(self):
         wf = self.load("daily.yml")
         commit_step = next(s for s in wf["jobs"]["resolve"]["steps"] if s.get("id") == "commit")
-        decouple_env = commit_step.get("env", {}).get("SUNRISE_DECOUPLE_MACOS", "")
+        decouple_env = commit_step.get("env", {}).get("SUNSET_DECOUPLE_MACOS", "")
         self.assertIn("'on'", decouple_env)
         self.assertIn("'off'", decouple_env)
         commit_run = commit_step["run"]
@@ -2630,7 +2630,7 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("upload-release-by-id", attach_game_text)
         self.assertIn("--resume-recovery", attach_game_text)
         self.assertIn("--label", attach_game_text)
-        self.assertIn("sunrise-macos-arm64.zip=", attach_game_text)
+        self.assertIn("sunset-macos-arm64.zip=", attach_game_text)
         self.assertIn("macOS on Apple silicon", attach_game_text)
         self.assertIn("RELEASES_PAUSED", attach_game_text)
         attach_game_concurrency = attach_game.get("concurrency")
@@ -2639,7 +2639,7 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertNotIn("nightly-build", str(attach_game_concurrency.get("group", "")))
         self.assertEqual(str(attach_game_concurrency.get("cancel-in-progress")).lower(), "false")
         self.assertEqual(str(attach_game_concurrency.get("queue", "")), "max")
-        self.assertRegex(attach_game_text, r"sunrise-release\.json.*\.build|\.build.*sunrise-release\.json")
+        self.assertRegex(attach_game_text, r"sunset-release\.json.*\.build|\.build.*sunset-release\.json")
 
     def test_sdk_publish_and_promote_dev_guards(self):
         sdk_wf = self.load("sdk-publish.yml")
@@ -2890,11 +2890,11 @@ class VerifySumsTests(unittest.TestCase):
         self.assertIn("::warning::nightly: published with SHA256SUMS but unsigned", out.getvalue())
         with self.assertRaisesRegex(SystemExit, "has no SHA256SUMS.sig"):
             self.verify(folder, "nightly", publishing=True)
-        # Only Sunrise's own releases: a fork has no keys either, and publishes nothing unchecked, signed or not.
+        # Only Sunset's own releases: a fork has no keys either, and publishes nothing unchecked, signed or not.
         signed = self.release("nightly", {"a.tar.gz": b"a"})
         for release in (folder, signed):
             with self.subTest(release=release.name), \
-                    mock.patch.dict(nightly.os.environ, {"GITHUB_REPOSITORY": "someone/sunrise"}), \
+                    mock.patch.dict(nightly.os.environ, {"GITHUB_REPOSITORY": "someone/sunset"}), \
                     self.assertRaisesRegex(SystemExit, "has no SHA256SUMS.sig|no key to check"):
                 nightly.verify_sums(release, "nightly", keys=[], publishing=True)
         with mock.patch.dict(nightly.os.environ, {"GITHUB_REPOSITORY": "sunrise-org/sunrise"}), \
@@ -3064,7 +3064,7 @@ class SdkBodyTests(unittest.TestCase):
         notes = [{"ids": ["item:0"], "why": "WHY"}]
         body = nightly.sdk_body(self.index(changes=changes, notes=notes))
         self.assertIn("299 changed records", body)
-        self.assertIn("cargo sunrise-mod sdk diff", body)
+        self.assertIn("cargo sunset-mod sdk diff", body)
         self.assertNotIn("item:1`", body)
         self.assertNotIn("item:299", body)
 

@@ -6,19 +6,19 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1] / 'crates'
 FIXTURES = {
-    'sunrise-game-data/src/block_entity_types.rs': [
+    'sunset-game-data/src/block_entity_types.rs': [
         ['mod:own', 'mod:other'], ['test:machine', 'test:single', 'test:empty'], ['test:machine'],
     ],
-    'sunrise-client/src/block_entity_item.rs': [['example:crate', 'example:tank']],
-    'sunrise-client/src/content_identity.rs': [[]],
-    'sunrise-client/src/structure_blocks.rs': [['test:machine']],
-    'sunrise-client/src/save.rs': [['test:machine', 'test:other']],
-    'sunrise-client/src/lan/chunks.rs': [['test:machine']] * 4,
-    'sunrise-client/src/lan/hub.rs': [['test:machine']],
-    'sunrise-client/src/game/network/remote/block_entity_data_tests.rs': [['notice:counter', 'notice:silent']],
-    'sunrise-client/src/game/administration/commands/data/mod_block_entity_tests.rs': [[None, 'fixture:replacement']],
-    'sunrise-client/tests/lan_bot.rs': [['test:machine_entity']],
-    'sunrise-command/src/item.rs': [['example:crate']],
+    'sunset-client/src/block_entity_item.rs': [['example:crate', 'example:tank']],
+    'sunset-client/src/content_identity.rs': [[]],
+    'sunset-client/src/structure_blocks.rs': [['test:machine']],
+    'sunset-client/src/save.rs': [['test:machine', 'test:other']],
+    'sunset-client/src/lan/chunks.rs': [['test:machine']] * 4,
+    'sunset-client/src/lan/hub.rs': [['test:machine']],
+    'sunset-client/src/game/network/remote/block_entity_data_tests.rs': [['notice:counter', 'notice:silent']],
+    'sunset-client/src/game/administration/commands/data/mod_block_entity_tests.rs': [[None, 'fixture:replacement']],
+    'sunset-client/tests/lan_bot.rs': [['test:machine_entity']],
+    'sunset-command/src/item.rs': [['example:crate']],
 }
 CALL = re.compile(r'(BlockEntityTypes::new\(\n.*?\n)( +)\)', re.DOTALL)
 

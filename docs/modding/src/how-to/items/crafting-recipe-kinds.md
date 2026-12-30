@@ -25,7 +25,7 @@ r.register_crafting_recipe_serializer("my_mod:diagonal", Diagonal);
 
 Implement `CraftingRecipeKind` with a mod-owned `Value`. `decode` reads the
 recipe JSON object with `type` removed. `write` produces an equivalent JSON
-object for Sunrise client synchronization; the game adds the serializer's `type`.
+object for Sunset client synchronization; the game adds the serializer's `type`.
 The loader retains the decoded `Value` with its owning serializer for that
 resource generation. Callbacks borrow that value directly; it does not need a
 local codec or a `Wire` implementation. A known serializer that refuses malformed
@@ -142,7 +142,7 @@ engine decoder refusals fail the whole recipe load; a registered mod
 serializer's decode error skips only that recipe.
 
 Reload decodes a fresh generation and preserves startup registration. Joining
-Sunrise clients receive serializer-written JSON under the existing recipe-content
+Sunset clients receive serializer-written JSON under the existing recipe-content
 packet limits and decode it into their own generation. A writer returning `Err`
 omits that recipe from the payload and reports the error each time. A writer panic
 is logged with the mod's name, queues an error toast on a local client and disables

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the resident view and handle paths, with and without an ambient transaction.
 
-    cargo build --locked --release -p sunrise-hot-paths-game --features sunrise-client/alloc-count
+    cargo build --locked --release -p sunset-hot-paths-game --features sunset-client/alloc-count
     python3 tools/block_entity_view_bench.py --resources PATH --work target/block-entity-view-run
 
 The work directory must be new. It keeps raw per-process samples and logs. Use
@@ -31,7 +31,7 @@ PREFIX = "mod.block_entity_view_v2."
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", type=Path, default=Path("target/release/sunrise-hot-paths-game"))
+    parser.add_argument("--game", type=Path, default=Path("target/release/sunset-hot-paths-game"))
     parser.add_argument("--resources", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--valgrind")
@@ -58,7 +58,7 @@ def main():
                 offset = repeat % len(ROUTES)
                 for route in ROUTES[offset:] + ROUTES[:offset]:
                     name = PREFIX + route
-                    os.environ["SUNRISE_BLOCK_ENTITY_VIEW_BENCH"] = route
+                    os.environ["SUNSET_BLOCK_ENTITY_VIEW_BENCH"] = route
                     mods = "none" if route in ("empty", "no_listener") else "native"
                     folder = work / f"{'ir' if instrumented else 'native'}-{repeat}-{route}"
                     if instrumented:
@@ -72,7 +72,7 @@ def main():
                         rows = hot_paths.run_game(game, resources, folder, mods, name)
                         sample = {k: rows[name][k] for k in ("wall_ns", "allocations", "allocated_bytes")}
                         if sample["allocations"] is None:
-                            raise SystemExit("benchmark binary was built without sunrise-client/alloc-count")
+                            raise SystemExit("benchmark binary was built without sunset-client/alloc-count")
                     row = rows[name]
                     group = "write" if route.endswith("_write") else "no_write"
                     observed = (row["checksum"], row["operations"])

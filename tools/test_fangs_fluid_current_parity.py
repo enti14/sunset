@@ -17,7 +17,7 @@ from tools import harness_args, test_command_exec_parity as driver
 
 MINECRAFT_VERSION = '26.3'
 TEST = 'cut_layout::game::server_side::fangs::current_tests::fangs_in_a_current_are_pushed_and_fangs_in_still_water_are_not'
-ORACLE = driver.lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = driver.lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 TICKS = (0, 1, 2)
 MOTION_RE = re.compile(r'entity data: \[([^,\]]+)d, ([^,\]]+)d, ([^,\]]+)d\]$')
 
@@ -184,7 +184,7 @@ def format_witness(rows, version=MINECRAFT_VERSION):
 
 
 def pop_resources(argv):
-    resources = Path(os.environ.get('SUNRISE_TEST_RESOURCES', driver.lab.RESOURCES))
+    resources = Path(os.environ.get('SUNSET_TEST_RESOURCES', driver.lab.RESOURCES))
     kept = [argv[0]]
     index = 1
     while index < len(argv):
@@ -234,8 +234,8 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_fangs_fluid_current_parity.py',
-        'oracle': 'dev.sunriselab.parity.VanillaCommandExecOracle',
-        'witness_env': 'SUNRISE_FANGS_FLUID_CURRENT_WITNESS',
+        'oracle': 'dev.sunsetlab.parity.VanillaCommandExecOracle',
+        'witness_env': 'SUNSET_FANGS_FLUID_CURRENT_WITNESS',
         'command': [sys.executable, 'tools/test_fangs_fluid_current_parity.py', '--record'],
         'input_hashes': {
             'research-lock.json': driver.lab.digest(driver.lab.LOCK, 'sha256'),
@@ -275,12 +275,12 @@ def main():
     print(f'Strict raw records: {report["passed"]}/{report["records"]}')
     if differences:
         raise SystemExit(1)
-    with tempfile.TemporaryDirectory(prefix='sunrise-fangs-fluid-current-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-fangs-fluid-current-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = driver.lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(resources.resolve())
-        env['SUNRISE_FANGS_FLUID_CURRENT_WITNESS'] = str(witness_path.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(resources.resolve())
+        env['SUNSET_FANGS_FLUID_CURRENT_WITNESS'] = str(witness_path.resolve())
         binary = driver.lab.parity_fixtures()
         log_path = build / 'rust-fixture.log'
         with log_path.open('w', encoding='utf-8') as log:

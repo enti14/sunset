@@ -53,7 +53,7 @@ fn panel_receives_only_named_nonrepeat_presses() {
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_original_event_after_handling_and_source_gates(self):
-        source = (ROOT / "crates/sunrise-client-gameplay/src/game/runtime/window_handler.rs").read_text(encoding="utf-8")
+        source = (ROOT / "crates/sunset-client-gameplay/src/game/runtime/window_handler.rs").read_text(encoding="utf-8")
         actual = method(source, "window_event") + method(source, "window_event_in")
         fixture = r"""
 type WindowId = i32;
@@ -66,7 +66,7 @@ mod input_trace {
     #[derive(Clone, Copy)]
     pub enum InputOrigin { User, Agent, Game }
 }
-mod sunrise_client {
+mod sunset_client {
     pub mod keybinds {
         pub fn key_name(code: i32) -> Option<&'static str> { (code == 1).then_some("key.keyboard.a") }
         pub fn layout_key_name(_: super::super::PhysicalKey, layout: &&'static str) -> Option<&'static str> {
@@ -103,7 +103,7 @@ enum PhysicalKey { Code(i32), Unidentified(i32) }
 struct KeyEvent { physical_key: PhysicalKey, text: &'static str, state: ElementState, repeat: bool }
 enum WindowEvent { KeyboardInput { event: KeyEvent, is_synthetic: bool }, Other }
 fn glfw_modifiers(bits: u32) -> u32 { bits }
-// Starling's window_handler.rs reads the unmodified key through a function of its own (Android has no modifier
+// Sunset's window_handler.rs reads the unmodified key through a function of its own (Android has no modifier
 // supplement).
 fn key_without_modifiers(event: &KeyEvent) -> &'static str { event.text }
 struct ClientState { window: (Option<Window>,), modifiers: u32, unclaimed_window: bool }

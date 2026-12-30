@@ -1,6 +1,6 @@
-# `sunrise-prepare` needs, missing-extras and extras
+# `sunset-prepare` needs, missing-extras and extras
 
-Three questions a launcher asks a version's own `sunrise-prepare` instead of linking the preparer: what preparing
+Three questions a launcher asks a version's own `sunset-prepare` instead of linking the preparer: what preparing
 will need, which extras prepared resources lack, and adding them. With them, and with `--prepare --progress json`
 and `sounds` ([launch.md](launch.md#preparing)), a launcher runs the preparer that shipped with each version and
 never compiles one in.
@@ -11,13 +11,13 @@ never compiles one in.
 | --- | --- |
 | Format | `"format": 1` in every reply |
 | Level | experimental ([stability.md](stability.md)): its first user is the launcher, after the launcher split |
-| Covers | `sunrise-prepare needs`, `missing-extras`, `extras` and `data-file` with `--json`: the replies, the message lines and the exit codes |
+| Covers | `sunset-prepare needs`, `missing-extras`, `extras` and `data-file` with `--json`: the replies, the message lines and the exit codes |
 | Not in | the Launch API's `--launch-api` options: these are subcommands, as `sounds` and `fonts` are |
 
 ```sh
-sunrise-prepare needs --json
-sunrise-prepare missing-extras --json --output PREPARED
-sunrise-prepare extras --json --output PREPARED --minecraft-dir ~/.minecraft --minecraft-dir ~/other-launcher
+sunset-prepare needs --json
+sunset-prepare missing-extras --json --output PREPARED
+sunset-prepare extras --json --output PREPARED --minecraft-dir ~/.minecraft --minecraft-dir ~/other-launcher
 ```
 
 Each takes `--root PATH` (default: the folder the program is in, else the nearest folder above the current one with
@@ -41,15 +41,15 @@ Each takes `--root PATH` (default: the folder the program is in, else the neares
 ### `missing-extras --json`
 
 ```json
-{"format": 1, "resources": "/home/a/.local/share/sunrise/versions/nightly/.local/sunrise-client/26.3", "prepared": true,
+{"format": 1, "resources": "/home/a/.local/share/sunset/versions/nightly/.local/sunset-client/26.3", "prepared": true,
  "missing": [{"kind": "sounds", "what": "the sounds"}]}
 ```
 
-- `resources`: the folder asked about, `--output` or `--root`'s `.local/sunrise-client/<version>`.
-- `prepared`: whether it holds a preparation (`sunrise-resources.json`). When it doesn't, `missing` lists every
+- `resources`: the folder asked about, `--output` or `--root`'s `.local/sunset-client/<version>`.
+- `prepared`: whether it holds a preparation (`sunset-resources.json`). When it doesn't, `missing` lists every
   extra and preparing comes first.
 - `missing`: the extras it lacks, in the order `extras` adds them. `kind` is one of `packs`, `panorama`, `fonts`,
-  `languages`, `sounds`, the same as `sunrise-prepare <kind>`; `what` names it for a person. It is the same test
+  `languages`, `sounds`, the same as `sunset-prepare <kind>`; `what` names it for a person. It is the same test
   `--check` makes for extras: which files are there, not their contents.
 - Exit 0 whatever is missing, or 1 with an error reply. It reads files only.
 
@@ -70,7 +70,7 @@ store for every folder. Nothing is downloaded and nothing else is prepared.
 ```
 
 - `added`: the kinds it added. When it added any, it also removed the game's cache of prepared data
-  (`sunrise-data.bin`), which would otherwise keep answering that they are missing.
+  (`sunset-data.bin`), which would otherwise keep answering that they are missing.
 - `failed`: each kind no folder could give, with the first folder's reason.
 - `missing`: what the resources still lack afterwards, of every kind, as in `missing-extras`.
 - Exit 0 when nothing failed, 1 when an extra failed (with the reply) or on an error reply. An extra left missing
@@ -79,7 +79,7 @@ store for every folder. Nothing is downloaded and nothing else is prepared.
 
 ### `data-file --json`
 
-Writes the prepared resources' cache of prepared data, `sunrise-data.bin`, when they have none, so the game's first
+Writes the prepared resources' cache of prepared data, `sunset-data.bin`, when they have none, so the game's first
 start reads one file instead of thousands (#1961). A launcher asks it after preparing or adding extras; the game
 writes the file itself on a start that finds none. One already there is kept.
 
@@ -93,7 +93,7 @@ writes the file itself on a start that finds none. One already there is kept.
 ### Errors and exit codes
 
 An error reply is the last line on stdout, with `error:` and the message on stderr, and exits 1. It has the
-`{"kind", "message"}` shape every launcher-split contract uses (`sunrise-server engine-command` too):
+`{"kind", "message"}` shape every launcher-split contract uses (`sunset-server engine-command` too):
 
 ```json
 {"format": 1, "error": {"kind": "lock", "message": "…"}}
@@ -103,7 +103,7 @@ An error reply is the last line on stdout, with `error:` and the message on stde
 | --- | --- |
 | `lock` | `--root` has no `research-lock.json`, or it doesn't name a safe version |
 | `unprepared` | `extras` or `data-file` was asked about resources that aren't prepared: prepare them first |
-| `io` | a file couldn't be read, written, linked or removed (reusing a sibling's import, writing or removing `sunrise-data.bin`) |
+| `io` | a file couldn't be read, written, linked or removed (reusing a sibling's import, writing or removing `sunset-data.bin`) |
 
 These three are every kind: each is one case of `extras::Error::kind`, with no catch-all. An extra that couldn't be
 added is not an error: it is in `extras`' `failed`.
@@ -119,8 +119,8 @@ and `--launch-api` given to these commands.
 ## Stability
 
 Experimental. A new field, line key or extra `kind` keeps `format`; a changed or removed one makes the next
-`format`, and the release contract in `sunrise-release.json` moves with it. `extras::tests` and the `extras_*` tests
-in `crates/sunrise-prepare/src/sounds.rs` pin the replies and what `extras` adds.
+`format`, and the release contract in `sunset-release.json` moves with it. `extras::tests` and the `extras_*` tests
+in `crates/sunset-prepare/src/sounds.rs` pin the replies and what `extras` adds.
 
 ## Changelog
 

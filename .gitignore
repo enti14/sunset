@@ -16,7 +16,7 @@
 /run/
 /logs/
 /dist/
-/mods/sunrise/build/
+/mods/sunset/build/
 /saves/
 /backups/
 /tools/logs/
@@ -24,28 +24,28 @@
 # What the client writes to its working directory when run from the repo root.
 /options.txt
 /debug-profile.json
-/sunrise.txt
-/sunrise-graphics.txt
-/sunrise-controller.txt
-/sunrise-extras.txt
-/sunrise-player.txt
+/sunset.txt
+/sunset-graphics.txt
+/sunset-controller.txt
+/sunset-extras.txt
+/sunset-player.txt
 /servers.dat
 /touch-layout.json
 /resourcepacks/
-/sunrise-mods/
+/sunset-mods/
 /screenshots/
-/.sunrise-cache/
+/.sunset-cache/
 # The same cache real-Game tests write, from a crate's own directory.
-/crates/sunrise-client/.sunrise-cache/
-/crates/sunrise-gameplay/.sunrise-cache/
-/crates/sunrise-client-gameplay/.sunrise-cache/
-/crates/sunrise-gameplay-common/.sunrise-cache/
-/crates/sunrise-client/sunrise-player.txt
+/crates/sunset-client/.sunset-cache/
+/crates/sunset-gameplay/.sunset-cache/
+/crates/sunset-client-gameplay/.sunset-cache/
+/crates/sunset-gameplay-common/.sunset-cache/
+/crates/sunset-client/sunset-player.txt
 /crash-reports/
 /debug/
 
 # Mod storage the game writes beside a mod it runs (--dev-mod of a source folder).
-.sunrise-mod-data/
+.sunset-mod-data/
 # Release-only compiled original exporter bundle.
 /exporters/
 

@@ -11,21 +11,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, oracle_harness, test_rust_parity as base
 
-PARITY_MANUAL = "python3 tools/test_spawn_obstruction_parity.py --test-binary <sunrise-client-libtest-executable>"
+PARITY_MANUAL = "python3 tools/test_spawn_obstruction_parity.py --test-binary <sunset-client-libtest-executable>"
 FIXTURE = "cut_layout::game::server_side::natural_spawning::spawn_obstruction_fixture::spawn_entity_obstruction"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test-binary", type=Path,
-                        help="the lib test executable of package sunrise-client (cargo test -p sunrise-client --lib "
-                             "--no-run), which holds the fixture; not sunrise-client-lib's")
+                        help="the lib test executable of package sunset-client (cargo test -p sunset-client --lib "
+                             "--no-run), which holds the fixture; not sunset-client-lib's")
     parser.add_argument("--reference-only", action="store_true")
     parser.add_argument("--resources", type=Path, default=lab.RESOURCES)
     parser.add_argument("--recording", type=Path, default=lab.LOCAL / "spawn-obstruction-parity")
     args = parser.parse_args()
     if not args.test_binary and not args.reference_only:
-        parser.error("pass --test-binary (package sunrise-client's lib test executable) or --reference-only")
+        parser.error("pass --test-binary (package sunset-client's lib test executable) or --reference-only")
 
     work = args.recording.resolve()
     classes = work / "classes"
@@ -50,8 +50,8 @@ def main():
                         "batch" if installation == "batch" else "obstruction")
                        for name, installation, *_ in cases]
     lock, jars, libraries = base.verify_artifacts()
-    sourcepath = lab.ROOT / "mods/sunrise/src/test/java"
-    oracle = sourcepath / "dev/sunriselab/parity/VanillaNaturalSpawnOracle.java"
+    sourcepath = lab.ROOT / "mods/sunset/src/test/java"
+    oracle = sourcepath / "dev/sunsetlab/parity/VanillaNaturalSpawnOracle.java"
     deps = os.pathsep.join(map(str, [jars["server"], *libraries]))
 
     def run(log_name, command, env=None):
@@ -63,7 +63,7 @@ def main():
                      "-sourcepath", sourcepath, "-cp", deps, "-d", classes, oracle]):
         raise SystemExit("oracle compilation failed (see the private javac log)")
     if run("java", ["java", "-Xmx1G", "-cp", str(classes) + os.pathsep + deps,
-                    "dev.sunriselab.parity.VanillaNaturalSpawnOracle", inputs, work / "vanilla.txt"]):
+                    "dev.sunsetlab.parity.VanillaNaturalSpawnOracle", inputs, work / "vanilla.txt"]):
         raise SystemExit("oracle failed (see the private Java log)")
 
     def read_recording(file):
@@ -86,11 +86,11 @@ def main():
         print(f"{version}: reference fixture passed")
         return
 
-    scratch = {key: work / key for key in ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
+    scratch = {key: work / key for key in ("SUNSET_HOME", "SUNSET_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME")}
     for path in scratch.values():
         path.mkdir(exist_ok=True)
-    env = lab.game_env(**scratch, SUNRISE_TEST_RESOURCES=args.resources.resolve(),
-                       SUNRISE_SPAWN_OBSTRUCTION_RECORDING=work / "rust.txt")
+    env = lab.game_env(**scratch, SUNSET_TEST_RESOURCES=args.resources.resolve(),
+                       SUNSET_SPAWN_OBSTRUCTION_RECORDING=work / "rust.txt")
     (work / "rust.txt").unlink(missing_ok=True)
     command = [args.test_binary.resolve(), FIXTURE, "--exact", "--ignored"]
     status = run("rust", command, env)

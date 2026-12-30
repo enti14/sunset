@@ -53,7 +53,7 @@ impl HolderSetKind for TagWithoutKind {
 #[derive(Default)]
 pub struct ExampleHolderSetMod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for ExampleHolderSetMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let id =

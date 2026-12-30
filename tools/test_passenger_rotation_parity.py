@@ -6,7 +6,7 @@ horse and a boat, with the packet as the server sends it: an equine's list (Abst
 each rider to the horse's view, wrapped and clamped), a repeated list after the horse turned, a first boat
 boarding (the local player takes the boat's yaw raw, not when already an indirect passenger), a boat whose
 yaw is outside -360..360, a nested ride (a horse on a boat carrying the player), a -0.0 previous angle and an
-out-of-range view pitch. Sunrise runs its remote passenger handler in a headless process with the same
+out-of-range view pitch. Sunset runs its remote passenger handler in a headless process with the same
 entities and packets. After every packet and every turn, the rotations of all four must match bit for bit:
 yRot, yRotO, xRot, xRotO and yHeadRot for the player, zombie and horse, yHeadRotO for the zombie and
 horse, and yRot and yRotO for the boat. The player's model pitch is also checked against xRot and xRotO.
@@ -27,12 +27,12 @@ from tools import lab, test_rust_parity as base, test_model_baking_parity as bak
 from tools.integration_env import run_game
 
 SOURCES = [
-    'crates/sunrise-client-gameplay/src/game/network/remote_vehicles.rs',
-    'crates/sunrise-client-gameplay/src/game/entities/passenger_rotation_fixture.rs',
-    'crates/sunrise-client/src/cut_layout/game/network/remote_vehicles.rs',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaPassengerRotationOracle.java',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java',
-    'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaVehicleContainerOracle.java',
+    'crates/sunset-client-gameplay/src/game/network/remote_vehicles.rs',
+    'crates/sunset-client-gameplay/src/game/entities/passenger_rotation_fixture.rs',
+    'crates/sunset-client/src/cut_layout/game/network/remote_vehicles.rs',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaPassengerRotationOracle.java',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java',
+    'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaVehicleContainerOracle.java',
     'tools/test_passenger_rotation_parity.py',
 ]
 RIDERS = ('player', 'zombie', 'horse', 'boat')
@@ -104,8 +104,8 @@ def main():
     lab.write_json(work / 'inputs.json', inputs)
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / 'mods/sunrise/src/test/java'
-    package = sources / 'dev/sunriselab/parity'
+    sources = lab.ROOT / 'mods/sunset/src/test/java'
+    package = sources / 'dev/sunsetlab/parity'
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
     def run(command, name):
@@ -120,21 +120,21 @@ def main():
          *(package / f'{name}.java' for name in
            ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaPassengerRotationOracle'))], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.sunriselab.parity.VanillaPassengerRotationOracle', work / 'inputs.json', work / 'vanilla.json'],
+         'dev.sunsetlab.parity.VanillaPassengerRotationOracle', work / 'inputs.json', work / 'vanilla.json'],
         'vanilla')
     if args.java_only:
         print(f'actual Java passenger lists: {len(inputs)} cases')
         return
     binary = args.binary
     if binary is None:
-        run(['cargo', 'build', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME], 'compile-rust')
-        binary = lab.cargo_target() / 'debug' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+        run(['cargo', 'build', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME], 'compile-rust')
+        binary = lab.cargo_target() / 'debug' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     with tempfile.TemporaryDirectory(prefix='hz-passenger-rotation-') as scratch:
         with (work / 'rust.log').open('w', encoding='utf-8') as log:
             run_game([str(binary.resolve()), '--headless', '--resources', str(args.resources.resolve()),
                       '--game-dir', scratch], cwd=scratch,
-                     env=lab.game_env(SUNRISE_PASSENGER_ROTATION_FIXTURE=str(work),
-                                      SUNRISE_API_DISCOVERY='http://127.0.0.1:9'),
+                     env=lab.game_env(SUNSET_PASSENGER_ROTATION_FIXTURE=str(work),
+                                      SUNSET_API_DISCOVERY='http://127.0.0.1:9'),
                      stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
     native = json.loads((work / 'vanilla.json').read_text(encoding='utf-8'))
     rust = json.loads((work / 'rust.json').read_text(encoding='utf-8'))

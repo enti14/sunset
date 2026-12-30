@@ -13,7 +13,7 @@ use mod_api::{DataLoadContext, Hooks, IngredientDefinition, IngredientEvent, Jav
 
 struct MyMod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for MyMod {
     fn ingredient(
         &self,
@@ -46,7 +46,7 @@ The predicate itself reads just the borrowed stack and the parsed minimum.
 
 - The hook receives the owning load's `DataLoadContext`.
 - Each occurrence is dispatched once per load, including nested ingredients and ingredients in any recipe slot.
-- Dispatch occurs before the load's tables parse recipes. Server tables and stations use the bound answer; the data sent to guests is derived from its candidates, not its code. The loader does not write answers into recipe JSON, and a file field such as `sunrise:resolved_items` cannot supply candidates. Only the winning definition supplies candidates.
+- Dispatch occurs before the load's tables parse recipes. Server tables and stations use the bound answer; the data sent to guests is derived from its candidates, not its code. The loader does not write answers into recipe JSON, and a file field such as `sunset:resolved_items` cannot supply candidates. Only the winning definition supplies candidates.
 - The client's recipe preload reports `ClientPreload` through `origin()`; the server's recipe load reports `ServerDataLoad`, including on a dedicated server.
 - `/reload` dispatches the occurrences again. A client joining a remote server does not receive `ServerDataLoad`.
 - Return a consistent answer for the same input. If no mod answers for the kind, a recipe file naming a custom kind fails whole at load with an error naming the file and the kind, and the recipe is absent everywhere. If a mod returns a definition with an empty list, the recipe and its match-time predicate are retained, with a warning naming the file and the kind that the recipe cannot be placed. It is excluded from recipe-book learning/displays, recipe property sets and stonecutter selections; the server also refuses recipe-book placement. The effective recipe map and manual matcher still retain it.

@@ -1,8 +1,8 @@
-//! Sunrise Inventory — built-in typed-API client mod (`sunrise_inventory`).
+//! Sunset Inventory — built-in typed-API client mod (`sunset_inventory`).
 //!
 //! Moves Mouse Tweaks-style inventory dragging, scroll-wheel transfers, and
 //! inventory sorting out of the engine onto the typed mod API. Off by default
-//! (`default_enabled = false`); toggled from the launcher's Sunrise Extras menu
+//! (`default_enabled = false`); toggled from the launcher's Sunset Extras menu
 //! with zero rebuild.
 pub mod plan;
 pub mod settings;
@@ -19,10 +19,10 @@ use mod_api::{
 };
 use std::sync::Mutex;
 
-/// Built-in mod identifier (matches `id` in `sunrise-mod.toml`).
-pub const MOD_ID: &str = "sunrise_inventory";
-/// Embedded `sunrise-mod.toml` — single source of truth for `sunrise_game::BuiltInMod`.
-pub const MANIFEST_TOML: &str = include_str!("../sunrise-mod.toml");
+/// Built-in mod identifier (matches `id` in `sunset-mod.toml`).
+pub const MOD_ID: &str = "sunset_inventory";
+/// Embedded `sunset-mod.toml` — single source of truth for `sunset_game::BuiltInMod`.
+pub const MANIFEST_TOML: &str = include_str!("../sunset-mod.toml");
 
 #[derive(Default)]
 struct State {
@@ -48,7 +48,7 @@ impl Default for InventoryMod {
     }
 }
 
-/// Entry point discovered by `sunrise-official/build.rs`.
+/// Entry point discovered by `sunset-official/build.rs`.
 pub fn mod_hooks() -> Box<dyn mod_api::Hooks> {
     Box::new(InventoryMod::new())
 }
@@ -82,7 +82,7 @@ fn glfw_mouse_key_name(button: i32) -> Option<String> {
     })
 }
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for InventoryMod {
     fn register(&self, registrar: &mut dyn Registrar, _context: &RegistrationContext) {
         if let Ok(mut st) = self.state.lock() {

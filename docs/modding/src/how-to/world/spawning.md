@@ -85,7 +85,7 @@ their custom rules afterward.
 
 An unavailable key both returns `SpawnPlacementError::InvalidEntityType` and records a startup
 refusal, so ignoring the returned error does not hide it. A type missing at resource load or
-invalid placement/heightmap options refuse resource loading with the mod and type named. Sunrise
+invalid placement/heightmap options refuse resource loading with the mod and type named. Sunset
 resolves entity keys from the accepted gameplay resources, not a provisional pack load.
 Recovery from a failed client pack load clears the optional pack selection without removing
 registered mod entity types or changing their spawn facts. Each prepared type must have a
@@ -396,7 +396,7 @@ spawned.
 
 ```rust,ignore
 struct ZombiePacks;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl mod_api::EntityPart for ZombiePacks {
     fn spawn_cluster_size(
         &self,
@@ -553,7 +553,7 @@ A level's natural spawning (`NaturalSpawner.spawnForChunk`) also has a policy a 
 
 - `spawn_limits(host)` and `set_spawn_limits(host, limits)`: a `SpawnLimits` with each spawning category's `getMaxInstancesPerChunk`, `SpawnLimits::VANILLA` (70 monsters, 10 creatures, 15 ambient, 5 axolotls, underground water and water creatures each, 20 water ambient) until a mod sets others. A limit caps the category twice, as vanilla's does: over the level, under `limit * spawnable chunks / 289`, and around each player near the chunk, under `limit`. A limit of 0 stops the category.
 - `spawn_flags(host)` and `set_spawn_flags(host, flags)`: a `SpawnFlags` with `monsters` and `friendlies`, both on until a mod turns one off. Off keeps that side out of the level's natural spawning; neither turns monsters on against the `spawn_monsters` rule or anything on with `spawn_mobs` off.
-- `can_spawn_entities_in_chunk(host, [x, z])`: `ServerLevel.canSpawnEntitiesInChunk`, the question natural spawning asks of a spawn position outside the chunk it started in. Sunrise's spawner answers it as "the chunk is loaded", and so does this call.
+- `can_spawn_entities_in_chunk(host, [x, z])`: `ServerLevel.canSpawnEntitiesInChunk`, the question natural spawning asks of a spawn position outside the chunk it started in. Sunset's spawner answers it as "the chunk is loaded", and so does this call.
 
 ```rust,ignore
 fn level_load(&self, host: &mut dyn mod_api::ServerHost, event: &mut mod_api::LevelLoadEvent<'_>) {

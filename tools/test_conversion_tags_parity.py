@@ -18,11 +18,11 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    paths = ['crates/sunrise-sim/src/entity_nbt.rs',
-             'crates/sunrise-sim/src/entity_nbt/common.rs',
-             'crates/sunrise-gameplay-common/src/game/mobs/creatures/mod.rs',
-             'crates/sunrise-client/examples/probe/conversion_tags_fixture.rs',
-             'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaConversionTagsOracle.java',
+    paths = ['crates/sunset-sim/src/entity_nbt.rs',
+             'crates/sunset-sim/src/entity_nbt/common.rs',
+             'crates/sunset-gameplay-common/src/game/mobs/creatures/mod.rs',
+             'crates/sunset-client/examples/probe/conversion_tags_fixture.rs',
+             'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaConversionTagsOracle.java',
              'tools/test_conversion_tags_parity.py']
     sources = [lab.ROOT / p for p in paths]
     hashes = base.source_hashes(sources)
@@ -36,7 +36,7 @@ def main():
         libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaConversionTagsOracle',
                [inputs, build / 'vanilla.txt'], 'vanilla')
-    h.run_logged(['cargo', 'build', '--locked', '-p', 'sunrise-client-lib',
+    h.run_logged(['cargo', 'build', '--locked', '-p', 'sunset-client-lib',
                   '--example', 'client_probe'], build, 'build-rust',
                  env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     metadata = json.loads(subprocess.check_output(

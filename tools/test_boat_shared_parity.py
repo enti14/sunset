@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Two players in one boat, against the pinned 26.3 server jar.
 
-The jar and Sunrise's dedicated server (`sunrise-client --dedicated --nogui`) each serve a fresh flat world with the
-same server.properties. Two real Sunrise clients join each server through their own capture proxy (`net_capture`,
+The jar and Sunset's dedicated server (`sunset-client --dedicated --nogui`) each serve a fresh flat world with the
+same server.properties. Two real Sunset clients join each server through their own capture proxy (`net_capture`,
 every play packet they are sent). For each boarding order, A then B and B then A, the console summons an oak boat at
 BOAT facing YAW, and the clients get in with a right click, as a player does (`ServerGamePacketListenerImpl
 .handleInteract`). Then, on the server and exactly:
@@ -70,7 +70,7 @@ def varint(data, at):
 
 
 def stop_games_on(socket, grace=10.0):
-    """Stops every game started with `--control-socket socket` (sunrise-ctl's launch passes it), found in Linux's
+    """Stops every game started with `--control-socket socket` (sunset-ctl's launch passes it), found in Linux's
     /proc; where there is no /proc there is nothing to scan. SIGTERM first, SIGKILL after `grace` seconds."""
     proc = Path('/proc')
     if not proc.is_dir():
@@ -374,13 +374,13 @@ class Side:
                                f'({len(failures)} of the stops failed)') from error
 
 
-def differences(vanilla, sunrise, path=''):
-    if isinstance(vanilla, dict) and isinstance(sunrise, dict):
+def differences(vanilla, sunset, path=''):
+    if isinstance(vanilla, dict) and isinstance(sunset, dict):
         out = []
-        for key in sorted(set(vanilla) | set(sunrise)):
-            out += differences(vanilla.get(key), sunrise.get(key), f'{path}/{key}')
+        for key in sorted(set(vanilla) | set(sunset)):
+            out += differences(vanilla.get(key), sunset.get(key), f'{path}/{key}')
         return out
-    return [] if vanilla == sunrise else [f'{path}: vanilla {vanilla!r}, sunrise {sunrise!r}']
+    return [] if vanilla == sunset else [f'{path}: vanilla {vanilla!r}, sunset {sunset!r}']
 
 
 def main():
@@ -391,14 +391,14 @@ def main():
     build = lab.LOCAL / NAME
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir(parents=True)
-    oh.run_logged(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '-p', 'sunrise-client-lib',
-                   '--bin', 'sunrise-client', '--bin', 'sunrise-ctl', *lab.VANILLA_GAME], build, 'compile-rust')
+    oh.run_logged(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '-p', 'sunset-client-lib',
+                   '--bin', 'sunset-client', '--bin', 'sunset-ctl', *lab.VANILLA_GAME], build, 'compile-rust')
     os.environ.update(lab.game_env())
     exe = '.exe' if os.name == 'nt' else ''
     fast = lab.cargo_target() / 'fast'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     commands = {'vanilla': ['java', '-Xmx2g', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui'],
-                'sunrise': [str(fast / f'sunrise-client{exe}'), '--resources', str(lab.RESOURCES), '--dedicated',
+                'sunset': [str(fast / f'sunset-client{exe}'), '--resources', str(lab.RESOURCES), '--dedicated',
                             '--nogui']}
     reports = {}
     for label, command in commands.items():
@@ -410,7 +410,7 @@ def main():
             side.close()
     (build / 'report.json').write_text(json.dumps(reports, indent=1))
     print(json.dumps(reports, indent=1))
-    problems = differences(reports['vanilla'], reports['sunrise'])
+    problems = differences(reports['vanilla'], reports['sunset'])
     for p in problems:
         print('DIFFERS', p)
     if not args.keep and not problems:

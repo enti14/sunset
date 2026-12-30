@@ -66,8 +66,8 @@ the first typed read. `CodecContext` provides read-only registry lookups (`Block
 `FluidKey`, `EntityTypeKey`, dynamic and datapack registries) and nothing else; store typed keys or
 canonical identifiers in `T` rather than caching name-to-index tables across restarts. Without a
 codec the value is lost on unload or restart. Unknown mods' encoded entries survive load and save
-without being decoded. Holder data is stored under `sunrise:attachments`, by namespace and name;
-each level uses the dimension's `data/sunrise/attachments.dat` file rather than `level.dat`. See
+without being decoded. Holder data is stored under `sunset:attachments`, by namespace and name;
+each level uses the dimension's `data/sunset/attachments.dat` file rather than `level.dat`. See
 `Holder::Entity` in the [generated API reference](../reference/api.md) for entity persistence
 details.
 

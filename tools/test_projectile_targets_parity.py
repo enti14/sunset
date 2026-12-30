@@ -2,14 +2,14 @@
 """Record vanilla 26.3 projectile witnesses into .local and run the Rust witness suites.
 
 Compiles and runs the three real-server 26.3 oracles under
-mods/sunrise/src/test/java/dev/sunriselab/parity/:
+mods/sunset/src/test/java/dev/sunsetlab/parity/:
   - VanillaProjectileTargetsOracle  -> witness.json (#119 non-mob pickable targets)
   - VanillaFishingTargetsOracle     -> fishing_witness.json (fishing bobber pickable + items)
   - VanillaProjectilesParityOracle  -> projectiles_120_124_witness.json (#120-#124)
 
 Outputs and a meta.json manifest are written to .local/witness/<version>/projectile_targets/
-(gitignored). Unless --record-only is given, builds the sunrise-client lib test binary once
-and runs the registered witness tests against that directory via SUNRISE_PROJECTILE_WITNESS_DIR.
+(gitignored). Unless --record-only is given, builds the sunset-client lib test binary once
+and runs the registered witness tests against that directory via SUNSET_PROJECTILE_WITNESS_DIR.
 
   test_projectile_targets_parity.py [--prepare] [--record-only] [--filter SUBSTRING] [--resources DIR]
 """
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base
 
-PARITY = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+PARITY = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
 ORACLES = [
     ('VanillaProjectileTargetsOracle', 'witness.json'),
     ('VanillaFishingTargetsOracle', 'fishing_witness.json'),
@@ -56,7 +56,7 @@ def main():
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--record-only', action='store_true')
     parser.add_argument('--filter', default='')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     if args.prepare:
@@ -93,7 +93,7 @@ def main():
     for cls, filename in ORACLES:
         output = witness_dir / filename
         # Passing "-" makes the oracle create and remove its own temp world so parity_shim tracks only the JSON output.
-        cmd = ['java', '-Xmx2G', '-cp', classpath, f'dev.sunriselab.parity.{cls}', '-', output]
+        cmd = ['java', '-Xmx2G', '-cp', classpath, f'dev.sunsetlab.parity.{cls}', '-', output]
         run(cmd, f'oracle-{cls}')
         if not output.is_file():
             sys.exit(f'{cls} did not write {output}')
@@ -111,7 +111,7 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_projectile_targets_parity.py',
-        'witness_env': 'SUNRISE_PROJECTILE_WITNESS_DIR',
+        'witness_env': 'SUNSET_PROJECTILE_WITNESS_DIR',
         'commands': commands,
         'input_hashes': input_hashes,
         'outputs': outputs,
@@ -125,13 +125,13 @@ def main():
     if not chosen:
         sys.exit(f'no projectile witness tests match --filter {args.filter!r}')
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-projectile-targets-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-projectile-targets-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
         binaries = [lab.parity_fixtures()]
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_PROJECTILE_WITNESS_DIR'] = str(witness_dir.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_PROJECTILE_WITNESS_DIR'] = str(witness_dir.resolve())
         for idx, test in enumerate(chosen):
             # Run each witness test in a fresh process so process-global registries stay isolated.
             log = run([binaries[0], test, '--exact', '--ignored', '--nocapture'], f'rust-{idx}', cwd=scratch, env=env)

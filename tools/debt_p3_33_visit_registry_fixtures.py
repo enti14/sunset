@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT / "crates/sunrise-client/src/game"
+GAME = ROOT / "crates/sunset-client/src/game"
 
 
 def main():

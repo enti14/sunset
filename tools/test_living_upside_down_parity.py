@@ -31,10 +31,10 @@ def main():
     harness.run_logged([*probe, '--living-upside-down', lab.RESOURCES, inputs, rust_out], build, 'rust')
 
     vanilla = java_out.read_text().splitlines()
-    sunrise = rust_out.read_text().splitlines()
-    if len(vanilla) != len(cases) or len(sunrise) != len(cases):
+    sunset = rust_out.read_text().splitlines()
+    if len(vanilla) != len(cases) or len(sunset) != len(cases):
         raise AssertionError('Incomplete living render output')
-    diff = [case for case, expected, actual in zip(cases, vanilla, sunrise) if expected != actual]
+    diff = [case for case, expected, actual in zip(cases, vanilla, sunset) if expected != actual]
     if diff:
         raise AssertionError(f'{len(diff)} living render cases differ: {", ".join(diff)}')
     print(f'Living upside-down transform: {len(cases)} cases match bit-for-bit')

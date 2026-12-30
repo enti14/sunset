@@ -1,5 +1,5 @@
 //! The on-screen keyboard a controller types with in focus mode: a QWERTY grid and a symbols
-//! grid in Sunrise's design language, moved over with the D-pad or stick.
+//! grid in Sunset's design language, moved over with the D-pad or stick.
 //! A types the key, X deletes, Y is a space, Start is the Done key, B closes it.
 //! A field of many lines (a book's page, a sign) gets a New Line key, so Done never makes a line.
 //! Over chat, RT is Tab (fill in the suggestion, again for the next) and the right stick moves
@@ -380,35 +380,35 @@ impl Keyboard {
         let complete = suggests.then(|| {
             (
                 MenuJob::GroupNext,
-                canvas_kit::tr_or(host, "sunrise.osk.complete", "Complete"),
+                canvas_kit::tr_or(host, "sunset.osk.complete", "Complete"),
             )
         });
         let hints = [
             Some((
                 MenuJob::Confirm,
-                canvas_kit::tr_or(host, "sunrise.osk.type", "Type"),
+                canvas_kit::tr_or(host, "sunset.osk.type", "Type"),
             )),
             Some((
                 MenuJob::Alternate,
-                canvas_kit::tr_or(host, "sunrise.osk.delete", "Delete"),
+                canvas_kit::tr_or(host, "sunset.osk.delete", "Delete"),
             )),
             Some((
                 MenuJob::Extra,
-                canvas_kit::tr_or(host, "sunrise.osk.space", "Space"),
+                canvas_kit::tr_or(host, "sunset.osk.space", "Space"),
             )),
             Some((
                 MenuJob::GroupPrev,
-                canvas_kit::tr_or(host, "sunrise.osk.shift", "Shift"),
+                canvas_kit::tr_or(host, "sunset.osk.shift", "Shift"),
             )),
             complete,
             Some((
                 MenuJob::PageNext,
-                canvas_kit::tr_or(host, "sunrise.osk.symbols", "Symbols"),
+                canvas_kit::tr_or(host, "sunset.osk.symbols", "Symbols"),
             )),
             Some((MenuJob::Start, canvas_kit::tr_or(host, "gui.done", "Done"))),
             Some((
                 MenuJob::Back,
-                canvas_kit::tr_or(host, "sunrise.osk.close", "Close"),
+                canvas_kit::tr_or(host, "sunset.osk.close", "Close"),
             )),
         ];
         let items = hints
@@ -483,12 +483,12 @@ impl Keyboard {
                 let label = match key {
                     Key::Char(ch) => self.letter(*ch),
                     Key::Shift if self.caps => "CAPS".into(),
-                    Key::Shift => canvas_kit::tr_or(host, "sunrise.osk.shift", "Shift"),
+                    Key::Shift => canvas_kit::tr_or(host, "sunset.osk.shift", "Shift"),
                     Key::Layer if self.symbols => "abc".into(),
                     Key::Layer => "&123".into(),
-                    Key::Space => canvas_kit::tr_or(host, "sunrise.osk.space", "Space"),
-                    Key::Backspace => canvas_kit::tr_or(host, "sunrise.osk.delete", "Delete"),
-                    Key::NewLine => canvas_kit::tr_or(host, "sunrise.osk.new_line", "New Line"),
+                    Key::Space => canvas_kit::tr_or(host, "sunset.osk.space", "Space"),
+                    Key::Backspace => canvas_kit::tr_or(host, "sunset.osk.delete", "Delete"),
+                    Key::NewLine => canvas_kit::tr_or(host, "sunset.osk.new_line", "New Line"),
                     Key::Done => canvas_kit::tr_or(host, "gui.done", "Done"),
                 };
                 let room = (w - 2.0 * LABEL_PAD).max(4.0);

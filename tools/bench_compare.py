@@ -253,9 +253,9 @@ def comparison_settings(args):
         sys.exit('--noise requires METRIC=MS')
     if set(bounds) != set(METRICS) or any(not math.isfinite(n) or n < 0 for n in bounds.values()):
         sys.exit('--noise needs finite nonnegative bounds for median, p95 and p99')
-    if (args.pairs < 2 or args.server != ['sunrise'] or not args.raw_ticks or not args.pre_generated
+    if (args.pairs < 2 or args.server != ['sunset'] or not args.raw_ticks or not args.pre_generated
             or args.profile is not None or args.save_world or not args.build_command):
-        sys.exit('comparison needs at least two pairs, a saved Sunrise spread, a common build command and capture off')
+        sys.exit('comparison needs at least two pairs, a saved Sunset spread, a common build command and capture off')
     if bool(args.engine) != bool(args.compare_engine):
         sys.exit('supply explicit engines for both arms or use both supervisors’ default engines')
     return bounds
@@ -443,7 +443,7 @@ def run_comparison(args, report, report_path, run_once_fn):
                 directory = args.out / f'{phase}-{index + 1}-{arm}'
                 directory.mkdir()
                 print(f'{phase.upper()} pair {index + 1}, arm {arm}...', flush=True)
-                pair['runs'][arm] = run_once_fn('sunrise', args if arm == 'a' else right, directory)
+                pair['runs'][arm] = run_once_fn('sunset', args if arm == 'a' else right, directory)
                 lab.write_json(report_path, report)
     report['comparison'] = compare(report['pairs'], bounds)
     lab.write_json(report_path, report)

@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Tha smachd aig Mouse Tweaks",
+  "sunset_inventory.category.sorting": "Deasaich putanan",
+  "sunset_inventory.setting.mouse_tweaks": "Tha smachd aig Mouse Tweaks",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Bidh slaodadh deas a’ cur aon airson gach slot, bidh slaodadh clì a’ cruinneachadh an rud a tha air a chumail, bidh Shift + slaodadh clì a’ gluasad a h-uile slot.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Bidh cuibhle scrollaidh a’ gluasad nithean",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Sìos a 'cur aon nì den t-slot chun an taobh eile, suas a' toirt aon air ais.",
+  "sunset_inventory.setting.sort": "Deasaich putanan",
+  "sunset_inventory.setting.sort.tooltip": "A ’rèiteach clàr-seilbhe, cisteachan, baraillean, cisteachan ender agus bogsaichean shulker ann an òrdugh tabaichean cruthachail, a’ tighinn còmhla ri stacan.",
+  "sunset_inventory.setting.sort_key": "Seòrsa iuchair",
+  "sunset_inventory.setting.sort_key.tooltip": "Deasaich am pàirt fon cursair. Cliog, an uairsin brùth air iuchair; Bidh teicheadh ga cheangal."
+}

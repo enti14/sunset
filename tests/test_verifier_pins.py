@@ -1,4 +1,4 @@
-"""The install scripts pin one `sunrise-verify`: the same version and the same SHA-256 per platform.
+"""The install scripts pin one `sunset-verify`: the same version and the same SHA-256 per platform.
 
 PURPOSE: install.sh and install.ps1 each carry the pin block tools/ci/pin_verifier.py rewrites; a hand edit of one
 that leaves the other behind would make a platform check against a hash the other script doesn't trust, and the
@@ -17,12 +17,12 @@ from tools.ci import pin_verifier
 SH, PS1 = pin_verifier.SCRIPTS
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 ASSETS = [
-    "sunrise-verify-linux-aarch64",
-    "sunrise-verify-linux-x86_64",
-    "sunrise-verify-macos-arm64",
-    "sunrise-verify-macos-x64",
-    "sunrise-verify-windows-arm64.exe",
-    "sunrise-verify-windows-x64.exe",
+    "sunset-verify-linux-aarch64",
+    "sunset-verify-linux-x86_64",
+    "sunset-verify-macos-arm64",
+    "sunset-verify-macos-x64",
+    "sunset-verify-windows-arm64.exe",
+    "sunset-verify-windows-x64.exe",
 ]
 
 

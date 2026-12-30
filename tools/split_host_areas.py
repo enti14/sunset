@@ -4,7 +4,7 @@
 Their backend traits (`LevelsBackend`, `LevelsBackendMut`, `EntitiesBackend`,
 `EntitiesBackendMut`, `PlayersBackend`, `PlayersBackendMut`) held 55 to 92 methods each. Every
 method moves, verbatim with its docs and attributes, into the area file of its concern under
-`crates/sunrise-mod-vocab/src/host/`: a file `level_blocks.rs` holds `LevelBlocksBackend` (the
+`crates/sunset-mod-vocab/src/host/`: a file `level_blocks.rs` holds `LevelBlocksBackend` (the
 reads) and `LevelBlocksBackendMut` (the writes). The `Host`, `ServerHost`, `ClientHost` and client
 traits of the three files stay where they are. Each method keeps its tier.
 
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-HOST = Path(__file__).resolve().parent.parent / "crates/sunrise-mod-vocab/src/host"
+HOST = Path(__file__).resolve().parent.parent / "crates/sunset-mod-vocab/src/host"
 
 # source file stem -> (method prefix, trait prefix)
 SOURCES = {"levels": "level_", "entities": "entity_", "players": "player_"}
@@ -314,7 +314,7 @@ def main():
                     f"/// The handles' {word} of the `{stem}` area, implemented by the game and reached through [`{union}`].",
                     "// hidden: a handle's backend, reached through `Backend`; mods call the handle, never this trait",
                     "#[doc(hidden)]",
-                    "#[sunrise_mod_api_macros::host_area]",
+                    "#[sunset_mod_api_macros::host_area]",
                     f"pub trait {camel(stem)}{tier} {{",
                 ]
                 out += [line for i, line in enumerate(tiers[tier]) if line or any(tiers[tier][:i])]

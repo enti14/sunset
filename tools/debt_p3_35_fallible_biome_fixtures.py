@@ -20,7 +20,7 @@ def replace(path: str, substitutions: dict[str, str]) -> None:
 
 
 replace(
-    "crates/sunrise-client-render/src/biome.rs",
+    "crates/sunset-client-render/src/biome.rs",
     {
         "base.with_packs(files);": "base.with_packs(files).unwrap();",
         "world.with_packs([]);": "world.with_packs([]).unwrap();",
@@ -30,11 +30,11 @@ replace(
     },
 )
 replace(
-    "crates/sunrise-client/src/game/world/world_loading.rs",
+    "crates/sunset-client/src/game/world/world_loading.rs",
     {"game.res.biomes().with_packs([]);": "game.res.biomes().with_packs([]).unwrap();"},
 )
 replace(
-    "crates/sunrise-client/tests/it/datapack_biome_sync.rs",
+    "crates/sunset-client/tests/it/datapack_biome_sync.rs",
     {
         'base.with_packs([("minecraft:tundra_x", &pack)]);':
         'base.with_packs([("minecraft:tundra_x", &pack)]).unwrap();',
@@ -50,7 +50,7 @@ replace(
     },
 )
 replace(
-    "crates/sunrise-client/tests/it/mod_biome_sync.rs",
+    "crates/sunset-client/tests/it/mod_biome_sync.rs",
     {
         'with.with_packs([("pack:late", &pack), ("zinc:foo", &pack)]);':
         'with.with_packs([("pack:late", &pack), ("zinc:foo", &pack)]).unwrap();',

@@ -40,7 +40,7 @@ start line has had no result for the same 60 s kills the binary and is named. Su
 tier's FAIL limit already. A network-guard diagnosis rerun is watched the same way.
 
 `--no-data-skips` (verify) fails the run when a test that ran prints the `skipped: no vanilla data; test=NAME` line of
-the shared helper (`crates/sunrise-sim/src/test_fixtures.rs`, `report_missing`): such a test returns early and is
+the shared helper (`crates/sunset-sim/src/test_fixtures.rs`, `report_missing`): such a test returns early and is
 counted as passed, though verify has no prepared resources. Every one is listed with its package and the fix. The
 daily run has the data, so those tests print nothing there and do not pass the flag.
 """
@@ -69,7 +69,7 @@ def package_identity(package_id: str) -> tuple[str, str]:
         return found[1], found[2]
     fragment = package_id.rsplit("#", 1)[-1]
     name, _, version = fragment.rpartition("@")
-    if not name:  # `path+file:///x/sunrise-world#0.1.0`: the name is the last path segment.
+    if not name:  # `path+file:///x/sunset-world#0.1.0`: the name is the last path segment.
         name = package_id.split("#", 1)[0].rstrip("/").rsplit("/", 1)[-1]
     return name, version
 

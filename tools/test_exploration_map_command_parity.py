@@ -38,8 +38,8 @@ def clients(build):
     classes=build/'classes'
     if not classes.exists():
         classes.mkdir()
-        subprocess.run(['javac','--release',str(lock['minecraft']['java_major']),'-proc:none','-nowarn','-sourcepath',str(net.lab.ROOT/'mods/sunrise/src/test/java'),'-cp',cp,'-d',str(classes),str(net.lab.ROOT/'mods/sunrise/src/test/java/dev/sunriselab/parity/LocatorBarClient.java')],check=True)
-    return ['java','-Xmx2g','-Duser.timezone=UTC','-cp',cp,'net.minecraft.server.Main','nogui'],['java','-Xmx1g','-cp',str(classes)+os.pathsep+cp,'dev.sunriselab.parity.LocatorBarClient']
+        subprocess.run(['javac','--release',str(lock['minecraft']['java_major']),'-proc:none','-nowarn','-sourcepath',str(net.lab.ROOT/'mods/sunset/src/test/java'),'-cp',cp,'-d',str(classes),str(net.lab.ROOT/'mods/sunset/src/test/java/dev/sunsetlab/parity/LocatorBarClient.java')],check=True)
+    return ['java','-Xmx2g','-Duser.timezone=UTC','-cp',cp,'net.minecraft.server.Main','nogui'],['java','-Xmx1g','-cp',str(classes)+os.pathsep+cp,'dev.sunsetlab.parity.LocatorBarClient']
 
 def generate(java,build):
     directory=build/'generate';net.server_dir(directory);server=net.Server(java,directory,'generate')
@@ -157,7 +157,7 @@ def main():
         a.build.mkdir(parents=True,exist_ok=True);return side(a.side,a.binary,a.build)
     build=net.lab.LOCAL/'exploration_map_command';shutil.rmtree(build,ignore_errors=True)
     # Builds the classes into build/classes and the game binary; each phase writes fresh folders under build.
-    _,build,_,sunrise,_=net.sides('exploration_map_command',a.binary)
-    return side('java',None,build) or side('native',sunrise[0],build)
+    _,build,_,sunset,_=net.sides('exploration_map_command',a.binary)
+    return side('java',None,build) or side('native',sunset[0],build)
 
 if __name__=='__main__':raise SystemExit(main())

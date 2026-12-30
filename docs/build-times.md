@@ -1,19 +1,19 @@
 # Build times
 
-`tools/build_times.py` measures how long Sunrise takes to build, the same way on any checkout, so that two
+`tools/build_times.py` measures how long Sunset takes to build, the same way on any checkout, so that two
 machines or two commits can be compared. It only measures; it does not change the build.
 
 ## What it measures
 
-Every build is the one a developer runs, `cargo build --locked -p sunrise-game --profile <profile> --timings`
-(the game and `sunrise-ctl`), in a target folder of its own.
+Every build is the one a developer runs, `cargo build --locked -p sunset-game --profile <profile> --timings`
+(the game and `sunset-ctl`), in a target folder of its own.
 
 - **Cold:** a build from an empty target folder, for the `dev` and `fast` profiles. Its timings page gives the
   time of each crate and the critical path: the chain of units, each one waiting for the one before it, that
   ended last. Shortening any other unit does not shorten the build.
 - **Nothing changed:** the same build again. This is the least any build costs.
-- **Incremental:** a one-line change in one file of `sunrise-world`, `sunrise-client-render`,
-  `sunrise-client` (`game.rs`, the game binary) and `sunrise-items` (a small crate low in the tree), then
+- **Incremental:** a one-line change in one file of `sunset-world`, `sunset-client-render`,
+  `sunset-client` (`game.rs`, the game binary) and `sunset-items` (a small crate low in the tree), then
   the build. The report lists the crates cargo recompiled and the slowest of them.
 
 ## Run it
@@ -21,7 +21,7 @@ Every build is the one a developer runs, `cargo build --locked -p sunrise-game -
 ```sh
 python3 tools/build_times.py run                       # everything: 20 to 40 minutes
 python3 tools/build_times.py run --profiles dev        # one profile
-python3 tools/build_times.py run --only incremental --crates sunrise-items --profiles dev   # a quick check
+python3 tools/build_times.py run --only incremental --crates sunset-items --profiles dev   # a quick check
 python3 tools/build_times.py run --only cold --profiles dev
 ```
 
@@ -40,7 +40,7 @@ Before you run it:
   came from. `CARGO_TARGET_DIR` is not used: the tool builds in `.local/build-times/target-<profile>` and
   leaves yours alone. It only ever empties a folder it made itself, and never `target/`.
 - `--repeats 3` runs each incremental measurement three times and reports the median.
-- `--file sunrise-items=crates/sunrise-items/src/enchant.rs` edits another file. Any crate of the workspace
+- `--file sunset-items=crates/sunset-items/src/enchant.rs` edits another file. Any crate of the workspace
   can go in `--crates`; one that is not in the game's dependencies is reported as not recompiled.
 
 ## The edit

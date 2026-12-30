@@ -36,9 +36,9 @@ def main():
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/integration_env.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/items/fishing.rs',
-               lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaBreezeHookOracle.java',
-               lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java']
+               lab.ROOT / 'crates/sunset-gameplay/src/game/items/fishing.rs',
+               lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaBreezeHookOracle.java',
+               lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'
@@ -48,9 +48,9 @@ def main():
                                                      {'client': client}, libraries, lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaBreezeHookOracle',
                      [inputs, build / 'client.txt'], 'client')
-    with tempfile.TemporaryDirectory(prefix='sunrise-breeze-hook-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-breeze-hook-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(SUNRISE_BREEZE_HOOK_INPUT=str(inputs), SUNRISE_BREEZE_HOOK_OUTPUT=str(build / 'rust.txt'))
+        env.update(SUNSET_BREEZE_HOOK_INPUT=str(inputs), SUNSET_BREEZE_HOOK_OUTPUT=str(build / 'rust.txt'))
         harness.run_tests([lab.parity_fixtures(),
                             'game::server_side::fishing::tests::breeze_hook_parity_fixture', '--exact', '--ignored'],
                            build, 'rust', env=env)

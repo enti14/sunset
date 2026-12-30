@@ -37,11 +37,11 @@ def main():
     run(argparse.Namespace(work_dir=base/'java',reference_only=True,reference_dir=None,binary=None))
     binary=args.binary
     if not binary:
-        subprocess.run(['cargo','build','--profile','fast','-p','sunrise-game','--bin','sunrise-client', *runner.lab.VANILLA_GAME],
+        subprocess.run(['cargo','build','--profile','fast','-p','sunset-game','--bin','sunset-client', *runner.lab.VANILLA_GAME],
                        cwd=runner.lab.ROOT,check=True)
         metadata=json.loads(subprocess.check_output(['cargo','metadata','--no-deps','--format-version','1'],
                                                     cwd=runner.lab.ROOT,text=True))
-        binary=Path(metadata['target_directory'])/'fast'/('sunrise-client.exe' if os.name=='nt' else 'sunrise-client')
+        binary=Path(metadata['target_directory'])/'fast'/('sunset-client.exe' if os.name=='nt' else 'sunset-client')
     return run(argparse.Namespace(work_dir=base/'native',reference_only=False,reference_dir=base/'java',binary=binary))
 
 
@@ -81,7 +81,7 @@ def run(args):
         lock,jars,libraries=runner.base.verify_artifacts()
         classes=out/'classes';classes.mkdir()
         dependency=os.pathsep.join(map(str,libraries))
-        oracle = runner.lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+        oracle = runner.lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
         command = oracle_harness.javac_test_command(
             lock['minecraft']['java_major'], str(jars['server']) + os.pathsep + dependency, classes, oracle,
         )
@@ -89,7 +89,7 @@ def run(args):
             subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
         cwd=out/'java';cwd.mkdir()
         with (out/'java.log').open('w') as log:
-            subprocess.run(['java','-Xmx3G','-Duser.timezone=UTC','-cp',os.pathsep.join([str(classes),str(jars['server']),dependency]),'dev.sunriselab.parity.VanillaCommandExecOracle',str(cwd/'universe'),str(source),str(out/'java.jsonl'),str(runner.SEED)],cwd=cwd,stdout=log,stderr=subprocess.STDOUT,check=True)
+            subprocess.run(['java','-Xmx3G','-Duser.timezone=UTC','-cp',os.pathsep.join([str(classes),str(jars['server']),dependency]),'dev.sunsetlab.parity.VanillaCommandExecOracle',str(cwd/'universe'),str(source),str(out/'java.jsonl'),str(runner.SEED)],cwd=cwd,stdout=log,stderr=subprocess.STDOUT,check=True)
         rows=read(out/'java.jsonl');admit(rows)
         print('Fresh Java admitted',len(rows),'complete records',flush=True)
         return 0
@@ -100,7 +100,7 @@ def run(args):
     java=read(ref/'java.jsonl');admit(java)
     (out/'java.jsonl').write_bytes(reference_bytes)
     binary_sha=sha(binary);cwd=out/'native';cwd.mkdir()
-    env=runner.lab.game_env(SUNRISE_PLAYER_NAME='Player',SUNRISE_COMMAND_SCRIPT=source,SUNRISE_COMMAND_OUTPUT=out/'native.jsonl',SUNRISE_API_DISCOVERY='http://127.0.0.1:9/')
+    env=runner.lab.game_env(SUNSET_PLAYER_NAME='Player',SUNSET_COMMAND_SCRIPT=source,SUNSET_COMMAND_OUTPUT=out/'native.jsonl',SUNSET_API_DISCOVERY='http://127.0.0.1:9/')
     with (out/'native.log').open('w') as log:
         result=runner.run_game([str(binary),'--resources',str(runner.lab.RESOURCES),'--world','harness','--seed',str(runner.SEED),'--radius','4'],cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT)
     assert result.returncode==0,result.returncode

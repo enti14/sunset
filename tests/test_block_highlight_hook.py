@@ -14,19 +14,19 @@ ROOT = Path(__file__).resolve().parents[1]
 class BlockHighlightHookTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_cancel_and_camera_outline_gates(self):
-        source = (ROOT / "crates/sunrise-client-gameplay/src/game/game_client.rs").read_text(encoding="utf-8")
+        source = (ROOT / "crates/sunset-client-gameplay/src/game/game_client.rs").read_text(encoding="utf-8")
         call = source.index("self.native_block_highlight(")
         start = source.rindex(".filter(|h| {", 0, call)
-        # Starling: a filter of its own comes first, which sets the chain one level deeper.
+        # Sunset: a filter of its own comes first, which sets the chain one level deeper.
         end = re.compile(r"\n +}\)").search(source, call).end()
         self.assertLess(source.index(".block_outline_hit(lp)"), start)
-        gate_hit = rust_fn("block_outline_hit", owner="sunrise-client-gameplay")
-        gate_fn = rust_fn("should_render_block_outline_for_hit", owner="sunrise-client-gameplay")
+        gate_hit = rust_fn("block_outline_hit", owner="sunset-client-gameplay")
+        gate_fn = rust_fn("should_render_block_outline_for_hit", owner="sunset-client-gameplay")
         mob_body = rust_fn("mob_body", owner="ClientGame")
         fixture = r"""
 use std::cell::Cell;
 
-mod sunrise_items {
+mod sunset_items {
     pub mod equipment {
         pub const MAINHAND: usize = 0;
     }
@@ -38,7 +38,7 @@ struct Hit { pos: [i32; 3] }
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct BlockStateId(u32);
 
-mod sunrise_client_gameplay {
+mod sunset_client_gameplay {
     pub mod hud_gates {
         pub fn block_outline_drawn(
             hide_gui: bool,
@@ -68,7 +68,7 @@ struct ItemStack {
 struct Extra { main_hand: Option<ItemStack> }
 impl Extra {
     fn slot_stack(&self, slot: usize) -> Option<&ItemStack> {
-        assert_eq!(slot, sunrise_items::equipment::MAINHAND);
+        assert_eq!(slot, sunset_items::equipment::MAINHAND);
         self.main_hand.as_ref()
     }
 }

@@ -15,7 +15,7 @@ it are on [Bridges](4-bridges.md#example).
 ```toml
 [[native.module]]
 id = "runtime"
-file = "crates/sunrise-gameplay/src/game/world/autosave_server.rs"
+file = "crates/sunset-gameplay/src/game/world/autosave_server.rs"
 name = "fnr_runtime"
 source = "src/runtime.rs"
 ```
@@ -39,7 +39,7 @@ helpers call `pub`. The module may call your mod's crate; your mod's crate canno
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | The row's name, unique in the mod. |
-| `file` | yes | The game source file whose module is mirrored, relative to the repository root: `crates/sunrise-gameplay-common/src/…`, `crates/sunrise-gameplay/src/…`, or `crates/sunrise-client-gameplay/src/…`. State files are `crates/sunrise-gameplay/src/game/server_side.rs` and `crates/sunrise-client-gameplay/src/game/client_side.rs` (see [Repinning native targets for gameplay crates](../../how-to/native-mods/16-repinning-side-module-targets.md) and [Moving a native mod to the gameplay crates](../../how-to/native-mods/17-moving-to-the-gameplay-crates.md)). |
+| `file` | yes | The game source file whose module is mirrored, relative to the repository root: `crates/sunset-gameplay-common/src/…`, `crates/sunset-gameplay/src/…`, or `crates/sunset-client-gameplay/src/…`. State files are `crates/sunset-gameplay/src/game/server_side.rs` and `crates/sunset-client-gameplay/src/game/client_side.rs` (see [Repinning native targets for gameplay crates](../../how-to/native-mods/16-repinning-side-module-targets.md) and [Moving a native mod to the gameplay crates](../../how-to/native-mods/17-moving-to-the-gameplay-crates.md)). |
 | `name` | yes | The module's Rust name. Pick one the destination module does not use, with a prefix of your own, such as `fnr_`. |
 | `source` | yes | Your file under `src/` with the module's items. |
 | `visibility` | no | The module's visibility: `"pub(crate)"` (the default, enough for your helpers) or `"pub"`. |
@@ -50,14 +50,14 @@ A module builds with the mixins, so the build log's `Function replacement:` line
 
 ## Errors
 
-The `sunrise-mod.toml:` errors come when the manifest is read; the coded ones come at build time.
+The `sunset-mod.toml:` errors come when the manifest is read; the coded ones come at build time.
 
 | Message | Fix |
 | --- | --- |
-| ``E_MIXIN_MODULE_DESTINATION: <mod>:<row>: <file> is not a file of the game crate (`sunrise_client`); …`` | Name a file under `crates/sunrise-gameplay-common/src/`, `crates/sunrise-gameplay/src/`, or `crates/sunrise-client-gameplay/src/`. |
+| ``E_MIXIN_MODULE_DESTINATION: <mod>:<row>: <file> is not a file of the game crate (`sunset_client`); …`` | Name a file under `crates/sunset-gameplay-common/src/`, `crates/sunset-gameplay/src/`, or `crates/sunset-client-gameplay/src/`. |
 | `E_MIXIN_MODULE_SOURCE: <mod>:<row>: <parse error>` | Fix the Rust error shown in `source`. |
-| `sunrise-mod.toml: module file must be a plain path` | Write `file` as a relative path without `..`. |
-| `sunrise-mod.toml: module name must be an identifier` | Use a Rust identifier. |
-| `sunrise-mod.toml: module source must be a file under src/` | Move the file under `src/`. |
-| `sunrise-mod.toml: module visibility must be pub or pub(crate)` | Use one of the two, or leave it out. |
-| `sunrise-mod.toml: empty or duplicate module id` | Give the row an id no other row uses. |
+| `sunset-mod.toml: module file must be a plain path` | Write `file` as a relative path without `..`. |
+| `sunset-mod.toml: module name must be an identifier` | Use a Rust identifier. |
+| `sunset-mod.toml: module source must be a file under src/` | Move the file under `src/`. |
+| `sunset-mod.toml: module visibility must be pub or pub(crate)` | Use one of the two, or leave it out. |
+| `sunset-mod.toml: empty or duplicate module id` | Give the row an id no other row uses. |

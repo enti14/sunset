@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base
 
 RESOURCES = lab.RESOURCES
-PARITY = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+PARITY = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
 
 
 def work_dir(name):
@@ -35,7 +35,7 @@ class Vanilla:
     def compile(self, *oracles):
         sources = [PARITY / (name + '.java') for name in oracles]
         done = subprocess.run(['javac', '--release', str(self.lock['minecraft']['java_major']), '-proc:none',
-                               '-sourcepath', str(lab.ROOT / 'mods/sunrise/src/test/java'), '-nowarn', '-Xmaxerrs', '30',
+                               '-sourcepath', str(lab.ROOT / 'mods/sunset/src/test/java'), '-nowarn', '-Xmaxerrs', '30',
                                '-cp', self.deps, '-d', str(self.classes), *map(str, sources)], capture_output=True, text=True)
         if done.returncode:
             print(done.stderr.replace(str(lab.ROOT) + '/', ''))
@@ -43,14 +43,14 @@ class Vanilla:
 
     def run(self, oracle, *args, heap='2G'):
         subprocess.run(['java', f'-Xmx{heap}', '-cp', str(self.classes) + os.pathsep + self.deps,
-                        'dev.sunriselab.parity.' + oracle, *map(str, args)], check=True)
+                        'dev.sunsetlab.parity.' + oracle, *map(str, args)], check=True)
 
 
-PROBE_PACKAGES = {'sunrise-client': 'sunrise-client-lib'}  # the client's probe lives in its reusable library package
+PROBE_PACKAGES = {'sunset-client': 'sunset-client-lib'}  # the client's probe lives in its reusable library package
 
 
 def cargo_example(package, example, *args, profile=None):
-    probe = package.removeprefix('sunrise-') + '_probe'  # each crate's probe example: client_probe, world_probe
+    probe = package.removeprefix('sunset-') + '_probe'  # each crate's probe example: client_probe, world_probe
     command = ['cargo', 'run', '-q', '-j3', *(['--profile', profile] if profile else []),
                '-p', PROBE_PACKAGES.get(package, package), '--example', probe, '--', example, *map(str, args)]
     subprocess.run(command, check=True, cwd=lab.ROOT)

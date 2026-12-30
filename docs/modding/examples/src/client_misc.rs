@@ -10,7 +10,7 @@ pub mod block_changed {
         fn stale(&self, _dimension: &str, _chunk: [i32; 2]) {}
     }
 
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for ChunkCache {
         // ANCHOR: client_block_changed
         fn client_block_changed(
@@ -35,7 +35,7 @@ pub mod break_progress {
         stage: AtomicI32,
     }
 
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for MiningHelper {
         // ANCHOR: client_break_progress
         fn client_break_progress(

@@ -1,17 +1,17 @@
 [package]
-name = "starling-wasm-probe"
+name = "sunset-wasm-probe"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
-# The pinned SDK's API crate, fetched into .sunrise/sdk/ by `cargo sunrise-mod build --wasm`, as a
-# modder's project has it (cargo-sunrise-mod's template).
-sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
+# The pinned SDK's API crate, fetched into .sunset/sdk/ by `cargo sunset-mod build --wasm`, as a
+# modder's project has it (cargo-sunset-mod's template).
+sunset-mod-api = { path = ".sunset/sdk/api/crates/sunset-mod-api" }
 
 # The SDK build this mod is made for: the arismoko/horizon commit sync 7 merged (bade262391), so
-# that it is built as a mod for that Sunrise is.
-[package.metadata.sunrise]
+# that it is built as a mod for that Sunset is.
+[package.metadata.sunset]
 sdk = "bade262391477ff2a668e3ae5ea6ee34f3115035"
 
 # A mod is its own project, not a member of the game's workspace.

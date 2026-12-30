@@ -2,7 +2,7 @@
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for Mod {}
 
 /// Called by a helper; formats with the mod's own registry dependency.

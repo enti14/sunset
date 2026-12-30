@@ -7,12 +7,12 @@ One small mod made for whichever game line the test builds it for. It has:
 - **content**: that block, the item `cross_line_proof:token` and the recipe that crafts it
   (`data/` and `assets/`).
 
-`sunrise-mod.toml` carries the placeholders `GAME` and `HEAD` in `[native]`; no file here names a game line.
+`sunset-mod.toml` carries the placeholders `GAME` and `HEAD` in `[native]`; no file here names a game line.
 The tests copy the folder and fill them in:
 
-- `crates/sunrise-mod-package/tests/cross_line_proof.rs` reads the copy with the line-aware loader: it
+- `crates/sunset-mod-package/tests/cross_line_proof.rs` reads the copy with the line-aware loader: it
   loads on its own line and is refused on another, naming both. No SDK is needed.
-- `crates/cargo-sunrise-mod/tests/cross_line_proof.rs` (daily, `own-sdk`) builds the copy against the run's
+- `crates/cargo-sunset-mod/tests/cross_line_proof.rs` (daily, `own-sdk`) builds the copy against the run's
   SDK and starts a dedicated server with it, then offers the same installation the package made for
   another line: the game must refuse it, naming both lines.
 

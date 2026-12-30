@@ -1,4 +1,4 @@
-//! The radial menu's settings in the controller file (`sunrise-controller.txt`): how its opener
+//! The radial menu's settings in the controller file (`sunset-controller.txt`): how its opener
 //! holds it open, the stick that selects, which buttons the opener may be with that stick, and the
 //! opener each stick had this session. `PadSettings::parse` and `serialize` read and write their
 //! lines (`radialMode`, `radialStick`, `bind_pad.radial`).
@@ -82,9 +82,9 @@ impl RadialStick {
     }
     pub fn caption(self) -> &'static str {
         match self {
-            Self::Right => "sunrise.options.radial_stick.right",
-            Self::Left => "sunrise.options.radial_stick.left",
-            Self::Either => "sunrise.options.radial_stick.either",
+            Self::Right => "sunset.options.radial_stick.right",
+            Self::Left => "sunset.options.radial_stick.left",
+            Self::Either => "sunset.options.radial_stick.either",
         }
     }
     pub fn parse(value: &str) -> Self {

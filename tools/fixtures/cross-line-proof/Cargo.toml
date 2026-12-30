@@ -5,5 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-# The pinned SDK's API crate, fetched into .sunrise/sdk/ by any `cargo sunrise-mod` command.
-sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
+# The pinned SDK's API crate, fetched into .sunset/sdk/ by any `cargo sunset-mod` command.
+sunset-mod-api = { path = ".sunset/sdk/api/crates/sunset-mod-api" }

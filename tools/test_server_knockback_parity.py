@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Knockback on a dedicated server, against vanilla's, seen by vanilla clients.
 
-A vanilla dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and Sunset's (`sunset-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, in survival on Normal, with Alice and Bob as operators. KnockbackClient, two
 players made of vanilla's protocol code, joins them both and runs one script on each:
 
@@ -25,7 +25,7 @@ before and after, so each client holds what the server sent), `tickstep [N]` run
 `frozen` waits for a frozen game to stop, and `hit` waits for a hit to land (a frozen server still ticks its
 players, so a hit lands in Alice's next tick). A server that stalls under load gets the same ticks as an idle one.
 
-Each case is compared on its own. KNOWN lists the cases Sunrise still gets wrong and why; one that matches
+Each case is compared on its own. KNOWN lists the cases Sunset still gets wrong and why; one that matches
 again is reported, and should leave the list.
 """
 import json
@@ -60,7 +60,7 @@ PROPERTIES = {
     'max-players': '5',
     'pause-when-empty-seconds': '-1',
 }
-# Cases Sunrise still gets wrong, and why.
+# Cases Sunset still gets wrong, and why.
 KNOWN = {
 }
 
@@ -405,29 +405,29 @@ def compared(lines):
     return cases
 
 
-def harness_commands(lock, jars, libraries, build, sunrise_binary=None):
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/KnockbackClient.java'
+def harness_commands(lock, jars, libraries, build, sunset_binary=None):
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/KnockbackClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/sunrise/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/sunset/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    if sunrise_binary:
-        binary = sunrise_binary.resolve(strict=True)
+    if sunset_binary:
+        binary = sunset_binary.resolve(strict=True)
     else:
-        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client',
+        subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client',
                         *lab.VANILLA_GAME],
                        cwd=lab.ROOT, check=True, capture_output=True)
         metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                        cwd=lab.ROOT, text=True))
-        binary = Path(metadata['target_directory']) / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+        binary = Path(metadata['target_directory']) / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    sunrise_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.KnockbackClient']
+    sunset_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.KnockbackClient']
 
-    return vanilla_server, sunrise_server, client
+    return vanilla_server, sunset_server, client
 
 
 def main():
@@ -436,16 +436,16 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    vanilla_server, sunrise_server, client = harness_commands(lock, jars, libraries, build)
+    vanilla_server, sunset_server, client = harness_commands(lock, jars, libraries, build)
     world = generate_world(vanilla_server, build)
     vanilla = compared(run_side('vanilla', vanilla_server, client, build, world, CASES))
     takeoff = [line for line in vanilla.get('pvp-takeoff', []) if line.startswith('Alice motion self ')]
     if len(takeoff) != 1 or not 0.4 < float(takeoff[0].split()[4]) < 0.43:
         raise AssertionError(f'pvp-takeoff: vanilla did not hit after the jump and before travel: {takeoff}')
-    sunrise = compared(run_side('sunrise', sunrise_server, client, build, world, CASES))
+    sunset = compared(run_side('sunset', sunset_server, client, build, world, CASES))
     differ, fixed = [], []
     for case in CASES:
-        want, got = vanilla.get(case, []), sunrise.get(case, [])
+        want, got = vanilla.get(case, []), sunset.get(case, [])
         if case not in vanilla or any(' error ' in f' {l} ' or 'disconnected' in l for l in want):
             raise AssertionError(f'{case}: vanilla recorded nothing or failed: {want}')
         if want == got:
@@ -455,16 +455,16 @@ def main():
         if case in KNOWN:
             continue
         import difflib
-        differ.append(f'{case}:\n' + '\n'.join(difflib.unified_diff(want, got, 'vanilla', 'sunrise', n=1, lineterm='')))
+        differ.append(f'{case}:\n' + '\n'.join(difflib.unified_diff(want, got, 'vanilla', 'sunset', n=1, lineterm='')))
     if fixed:
         print('matching vanilla now, take them out of KNOWN: ' + ', '.join(fixed))
     if differ:
-        raise AssertionError(f'{len(differ)} cases differ (see {build}/vanilla.txt and sunrise.txt):\n'
+        raise AssertionError(f'{len(differ)} cases differ (see {build}/vanilla.txt and sunset.txt):\n'
                              + '\n'.join(differ)[:8000])
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        cases=len(CASES), known=sorted(KNOWN), output_sha256=lab.digest(build / 'sunrise.txt', 'sha256'),
+        cases=len(CASES), known=sorted(KNOWN), output_sha256=lab.digest(build / 'sunset.txt', 'sha256'),
         scope='Knockback on a dedicated server, as two vanilla-codec players get it: a player hitting a cow and '
               'a zombie (plain, sprinting, Knockback II, critical, in the air; the mob\'s motion and path over 20 '
               'ticks), a player hitting a player (the same, a raised shield, netherite, two hits, a mace smash; '

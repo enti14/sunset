@@ -1,6 +1,6 @@
 # Adding a hook
 
-Declare a new hook in `crates/sunrise-mod-vocab/src/hooks/<name>.rs`: add `///` lines and a
+Declare a new hook in `crates/sunset-mod-vocab/src/hooks/<name>.rs`: add `///` lines and a
 `#[hook(...)]` attribute to its bodiless `fn name(parameters);`. Write the parameters in vocabulary
 types and keep the receiver and phase context out of the list. For example:
 
@@ -27,7 +27,7 @@ A hook that stands in for a vanilla block, block entity, item or menu method als
 
 Free-function targets keep their hand-written wiring. A crate that can call a generated dispatcher
 calls it directly; other crates call an installed callback such as `NativeLoadHooks` in
-`sunrise-world` or `NativeClientHooks` in the client library. Raw render hooks keep their replaceable
+`sunset-world` or `NativeClientHooks` in the client library. Raw render hooks keep their replaceable
 functions and the renderer calls them through generated typed adapters.
 
 Mutable owned stack-list arguments and collection outputs use generated per-listener validation, not

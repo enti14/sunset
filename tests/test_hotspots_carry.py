@@ -71,8 +71,8 @@ class IgnoredTestCarryTest(unittest.TestCase):
 
 
 
-PARTS = "crates/sunrise-mod-vocab/src/parts"
-EXPORTS = "crates/sunrise-mod-vocab/src/exports"
+PARTS = "crates/sunset-mod-vocab/src/parts"
+EXPORTS = "crates/sunset-mod-vocab/src/exports"
 TABLE = """mod parts;
 pub use parts::{Attached, BlockProvider};
 mod __private {

@@ -1,5 +1,5 @@
 //! The gameplay guide: what the buttons do right now, in the corners of the HUD while a pad plays
-//! and of an inventory it drives (Sunrise's; vanilla has no gamepad input). The game reads the facts
+//! and of an inventory it drives (Sunset's; vanilla has no gamepad input). The game reads the facts
 //! from its own hit results and capabilities (`game/pad/guide.rs`); this turns them into rows, and
 //! places the rows around what was drawn.
 use crate::gamepad::{Button, GlyphOf, GuideDetail, MenuJob, PadSettings, Rect};
@@ -27,22 +27,22 @@ pub enum Verb {
 impl Verb {
     fn caption(self) -> &'static str {
         match self {
-            Verb::Use => "sunrise.controller.guide.use",
-            Verb::Open => "sunrise.controller.guide.open",
-            Verb::Ride => "sunrise.controller.guide.ride",
-            Verb::Trade => "sunrise.controller.guide.trade",
-            Verb::Feed => "sunrise.controller.guide.feed",
-            Verb::Place => "sunrise.controller.guide.place",
-            Verb::Eat => "sunrise.controller.guide.eat",
-            Verb::Drink => "sunrise.controller.guide.drink",
-            Verb::Shoot => "sunrise.controller.guide.shoot",
-            Verb::Load => "sunrise.controller.guide.load",
-            Verb::Throw => "sunrise.controller.guide.throw",
-            Verb::Raise => "sunrise.controller.guide.raise",
-            Verb::Equip => "sunrise.controller.guide.equip",
-            Verb::Fish => "sunrise.controller.guide.fish",
-            Verb::Zoom => "sunrise.controller.guide.zoom",
-            Verb::Boost => "sunrise.controller.guide.boost",
+            Verb::Use => "sunset.controller.guide.use",
+            Verb::Open => "sunset.controller.guide.open",
+            Verb::Ride => "sunset.controller.guide.ride",
+            Verb::Trade => "sunset.controller.guide.trade",
+            Verb::Feed => "sunset.controller.guide.feed",
+            Verb::Place => "sunset.controller.guide.place",
+            Verb::Eat => "sunset.controller.guide.eat",
+            Verb::Drink => "sunset.controller.guide.drink",
+            Verb::Shoot => "sunset.controller.guide.shoot",
+            Verb::Load => "sunset.controller.guide.load",
+            Verb::Throw => "sunset.controller.guide.throw",
+            Verb::Raise => "sunset.controller.guide.raise",
+            Verb::Equip => "sunset.controller.guide.equip",
+            Verb::Fish => "sunset.controller.guide.fish",
+            Verb::Zoom => "sunset.controller.guide.zoom",
+            Verb::Boost => "sunset.controller.guide.boost",
         }
     }
 }
@@ -177,11 +177,11 @@ pub fn resolve(facts: &Facts, settings: &PadSettings) -> Guide {
             row("key.inventory", player.then_some("key.inventory")),
             row(
                 "key.drop",
-                (player && facts.main_hand_item).then_some("sunrise.controller.guide.drop"),
+                (player && facts.main_hand_item).then_some("sunset.controller.guide.drop"),
             ),
             row(
                 "key.swapOffhand",
-                (player && any_item).then_some("sunrise.controller.guide.swap"),
+                (player && any_item).then_some("sunset.controller.guide.swap"),
             ),
             // Nothing else in play says the menu is there; it opens for a spectator too.
             row(crate::gamepad::RADIAL, Some(crate::gamepad::RADIAL_CAPTION)),
@@ -204,31 +204,31 @@ fn jump_caption(f: &Facts) -> Option<&'static str> {
     if f.riding {
         f.vehicle_jumps.then_some("key.jump")
     } else if f.flying {
-        Some("sunrise.controller.guide.fly_up")
+        Some("sunset.controller.guide.fly_up")
     } else if f.gliding {
         None
     } else if f.in_water {
-        Some("sunrise.controller.guide.swim_up")
+        Some("sunset.controller.guide.swim_up")
     } else if f.on_ground {
         Some("key.jump")
     } else if f.can_glide {
-        Some("sunrise.controller.guide.glide")
+        Some("sunset.controller.guide.glide")
     } else {
-        f.may_fly.then_some("sunrise.controller.guide.fly")
+        f.may_fly.then_some("sunset.controller.guide.fly")
     }
 }
 
 fn sneak_caption(f: &Facts) -> Option<&'static str> {
     if f.riding {
-        Some("sunrise.controller.guide.dismount")
+        Some("sunset.controller.guide.dismount")
     } else if f.flying {
-        Some("sunrise.controller.guide.fly_down")
+        Some("sunset.controller.guide.fly_down")
     } else if f.gliding {
         None
     } else if f.in_water && !f.on_ground {
-        Some("sunrise.controller.guide.swim_down")
+        Some("sunset.controller.guide.swim_down")
     } else if f.sneak_latched {
-        Some("sunrise.controller.guide.stand")
+        Some("sunset.controller.guide.stand")
     } else {
         Some("key.sneak")
     }
@@ -243,13 +243,13 @@ fn attack_caption(f: &Facts) -> Option<&'static str> {
     match f.target {
         Target::Entity {
             attackable: true, ..
-        } if f.spectator => Some("sunrise.controller.guide.spectate"),
+        } if f.spectator => Some("sunset.controller.guide.spectate"),
         Target::Entity {
             attackable: true, ..
-        } => Some("sunrise.controller.guide.attack"),
+        } => Some("sunset.controller.guide.attack"),
         Target::Block {
             breakable: true, ..
-        } => Some("sunrise.controller.guide.break"),
+        } => Some("sunset.controller.guide.break"),
         _ => None,
     }
 }
@@ -257,9 +257,9 @@ fn attack_caption(f: &Facts) -> Option<&'static str> {
 /// `Minecraft.startUseItem`: what is aimed at first, then the item.
 fn use_caption(f: &Facts) -> Option<&'static str> {
     match f.using {
-        Some(Active::Shoot) => return Some("sunrise.controller.guide.release_shoot"),
-        Some(Active::Throw) => return Some("sunrise.controller.guide.release_throw"),
-        Some(Active::Stop) => return Some("sunrise.controller.guide.release_stop"),
+        Some(Active::Shoot) => return Some("sunset.controller.guide.release_shoot"),
+        Some(Active::Throw) => return Some("sunset.controller.guide.release_throw"),
+        Some(Active::Stop) => return Some("sunset.controller.guide.release_stop"),
         None => {}
     }
     if f.hands_busy {
@@ -275,7 +275,7 @@ fn use_caption(f: &Facts) -> Option<&'static str> {
 fn pick_caption(f: &Facts) -> Option<&'static str> {
     if f.spectator {
         // key.spectatorHotbar is this button: it opens the teleport menu.
-        return Some("sunrise.controller.guide.spectator_menu");
+        return Some("sunset.controller.guide.spectator_menu");
     }
     (f.can_pick && f.using.is_none()).then_some("key.pickItem")
 }
@@ -320,8 +320,8 @@ pub struct MenuFacts {
 pub fn resolve_menu(f: &MenuFacts) -> Guide {
     use MenuJob::{Alternate, Back, Confirm, Extra, GroupNext, GroupPrev};
     use MenuJob::{LeftStick, PageNext, PagePrev, View};
-    const TAKE: &str = "sunrise.controller.guide.take";
-    const MOVE: &str = "sunrise.controller.guide.quick_move";
+    const TAKE: &str = "sunset.controller.guide.take";
+    const MOVE: &str = "sunset.controller.guide.quick_move";
     let under = match f.under {
         // A result takes only into empty hands or the same stack.
         Under::Slot {
@@ -336,57 +336,57 @@ pub fn resolve_menu(f: &MenuFacts) -> Guide {
             Row::new(
                 Confirm,
                 if item && !same {
-                    "sunrise.controller.guide.swap_stack"
+                    "sunset.controller.guide.swap_stack"
                 } else {
-                    "sunrise.controller.guide.put"
+                    "sunset.controller.guide.put"
                 },
             ),
-            Row::new(Alternate, "sunrise.controller.guide.put_one"),
+            Row::new(Alternate, "sunset.controller.guide.put_one"),
         ],
         Under::Slot { item: true, .. } => vec![
             Row::new(Confirm, TAKE),
-            Row::new(Alternate, "sunrise.controller.guide.take_half"),
+            Row::new(Alternate, "sunset.controller.guide.take_half"),
             Row::new(Extra, MOVE),
-            Row::new(View, "sunrise.controller.guide.drop"),
-            Row::new(LeftStick, "sunrise.controller.guide.drop_stack"),
+            Row::new(View, "sunset.controller.guide.drop"),
+            Row::new(LeftStick, "sunset.controller.guide.drop_stack"),
         ],
         Under::Nothing | Under::Slot { .. } => Vec::new(),
         Under::Recipe {
             direct_craft,
             alternatives,
         } => [
-            Some(Row::new(Confirm, "sunrise.controller.guide.place_recipe")),
+            Some(Row::new(Confirm, "sunset.controller.guide.place_recipe")),
             direct_craft.then_some(Row::pair(
                 GroupPrev,
                 Confirm,
-                "sunrise.controller.direct_craft",
+                "sunset.controller.direct_craft",
             )),
-            Some(Row::new(Extra, "sunrise.controller.guide.place_recipe_all")),
-            alternatives.then_some(Row::new(Alternate, "sunrise.controller.guide.alternatives")),
+            Some(Row::new(Extra, "sunset.controller.guide.place_recipe_all")),
+            alternatives.then_some(Row::new(Alternate, "sunset.controller.guide.alternatives")),
         ]
         .into_iter()
         .flatten()
         .collect(),
-        Under::Control => vec![Row::new(Confirm, "sunrise.controller.guide.select")],
+        Under::Control => vec![Row::new(Confirm, "sunset.controller.guide.select")],
     };
     let screen = [
         f.book.then_some(Row::pair(
             PagePrev,
             PageNext,
-            "sunrise.controller.guide.pages",
+            "sunset.controller.guide.pages",
         )),
         f.book.then_some(Row::pair(
             GroupPrev,
             GroupNext,
-            "sunrise.controller.guide.categories",
+            "sunset.controller.guide.categories",
         )),
         (f.tabs && !f.book).then_some(Row::pair(
             PagePrev,
             PageNext,
-            "sunrise.controller.guide.tabs",
+            "sunset.controller.guide.tabs",
         )),
     ];
-    let close = Row::new(Back, "sunrise.controller.guide.close");
+    let close = Row::new(Back, "sunset.controller.guide.close");
     let rows = std::iter::once(close)
         .chain(under)
         .chain(screen.into_iter().flatten());
@@ -559,8 +559,8 @@ mod tests {
         assert_eq!(
             rows(&guide.right, &settings),
             [
-                (Button::RightTrigger, "sunrise.controller.guide.break"),
-                (Button::LeftTrigger, "sunrise.controller.guide.place"),
+                (Button::RightTrigger, "sunset.controller.guide.break"),
+                (Button::LeftTrigger, "sunset.controller.guide.place"),
                 (Button::DPadLeft, "key.pickItem"),
             ]
         );
@@ -571,8 +571,8 @@ mod tests {
                 (Button::RightStick, "key.sneak"),
                 (Button::LeftStick, "key.sprint"),
                 (Button::North, "key.inventory"),
-                (Button::DPadDown, "sunrise.controller.guide.drop"),
-                (Button::West, "sunrise.controller.guide.swap"),
+                (Button::DPadDown, "sunset.controller.guide.drop"),
+                (Button::West, "sunset.controller.guide.swap"),
                 (Button::DPadRight, crate::gamepad::RADIAL_CAPTION),
             ]
         );
@@ -591,7 +591,7 @@ mod tests {
         let guide = resolve(&facts, &settings);
         assert_eq!(
             rows(&guide.right, &settings),
-            [(Button::North, "sunrise.controller.guide.break")]
+            [(Button::North, "sunset.controller.guide.break")]
         );
         // Start only ever pauses.
         assert!(!captions(&guide.left).contains(&"key.jump"));
@@ -607,8 +607,8 @@ mod tests {
         assert_eq!(
             captions(&resolve(&chest, &settings).right),
             [
-                "sunrise.controller.guide.break",
-                "sunrise.controller.guide.open"
+                "sunset.controller.guide.break",
+                "sunset.controller.guide.open"
             ]
         );
         let villager = Facts {
@@ -622,8 +622,8 @@ mod tests {
         assert_eq!(
             captions(&resolve(&villager, &settings).right),
             [
-                "sunrise.controller.guide.attack",
-                "sunrise.controller.guide.trade"
+                "sunset.controller.guide.attack",
+                "sunset.controller.guide.trade"
             ]
         );
         // A mob the item means nothing to: the item is used on.
@@ -636,7 +636,7 @@ mod tests {
         };
         assert_eq!(
             captions(&resolve(&cow, &settings).right)[1],
-            "sunrise.controller.guide.eat"
+            "sunset.controller.guide.eat"
         );
     }
 
@@ -661,7 +661,7 @@ mod tests {
         };
         assert_eq!(
             captions(&resolve(&facts, &PadSettings::default()).right),
-            ["sunrise.controller.guide.release_shoot"]
+            ["sunset.controller.guide.release_shoot"]
         );
     }
 
@@ -690,8 +690,8 @@ mod tests {
                 ..Facts::default()
             }),
             [
-                "sunrise.controller.guide.fly_up",
-                "sunrise.controller.guide.fly_down"
+                "sunset.controller.guide.fly_up",
+                "sunset.controller.guide.fly_down"
             ]
         );
         assert_eq!(
@@ -700,8 +700,8 @@ mod tests {
                 ..Facts::default()
             }),
             [
-                "sunrise.controller.guide.swim_up",
-                "sunrise.controller.guide.swim_down"
+                "sunset.controller.guide.swim_up",
+                "sunset.controller.guide.swim_down"
             ]
         );
         // In the air, only a glider or creative flight makes a jump do anything.
@@ -711,7 +711,7 @@ mod tests {
                 can_glide: true,
                 ..Facts::default()
             })[0],
-            "sunrise.controller.guide.glide"
+            "sunset.controller.guide.glide"
         );
         assert_eq!(
             first_two(Facts {
@@ -719,7 +719,7 @@ mod tests {
                 on_ground: true,
                 ..Facts::default()
             })[1],
-            "sunrise.controller.guide.stand"
+            "sunset.controller.guide.stand"
         );
         // A boat can't jump; a saddled horse can; both dismount.
         assert_eq!(
@@ -728,7 +728,7 @@ mod tests {
                 on_ground: true,
                 ..Facts::default()
             })[0],
-            "sunrise.controller.guide.dismount"
+            "sunset.controller.guide.dismount"
         );
         assert_eq!(
             first_two(Facts {
@@ -736,7 +736,7 @@ mod tests {
                 vehicle_jumps: true,
                 ..Facts::default()
             }),
-            ["key.jump", "sunrise.controller.guide.dismount"]
+            ["key.jump", "sunset.controller.guide.dismount"]
         );
         // Gliding: neither jump nor sneak does anything.
         assert_eq!(
@@ -765,15 +765,15 @@ mod tests {
         assert_eq!(
             captions(&guide.right),
             [
-                "sunrise.controller.guide.spectate",
-                "sunrise.controller.guide.spectator_menu"
+                "sunset.controller.guide.spectate",
+                "sunset.controller.guide.spectator_menu"
             ]
         );
         assert_eq!(
             captions(&guide.left),
             [
-                "sunrise.controller.guide.fly_up",
-                "sunrise.controller.guide.fly_down",
+                "sunset.controller.guide.fly_up",
+                "sunset.controller.guide.fly_down",
                 crate::gamepad::RADIAL_CAPTION
             ]
         );

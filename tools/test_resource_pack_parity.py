@@ -9,7 +9,7 @@ sources) and selects them over the prepared vanilla resources. The Java oracle
 and MultiPackResourceManager and asks what each reload listener reads: which
 pack a file comes from, translations (ClientLanguage), sound events
 (SoundManager.prepare), font providers (FontManager) and atlas sources
-(SpriteSourceList). examples/probe/pack_resources_fixture builds Sunrise's resource
+(SpriteSourceList). examples/probe/pack_resources_fixture builds Sunset's resource
 view for the same selection (packs::resources) and reads it without extracting
 archive entries. Every answer must agree.
 """
@@ -45,38 +45,38 @@ def packs(folder):
         "assets/minecraft/textures/block/granite.png": b"alpha granite",
         "alpha_now/assets/minecraft/textures/block/dirt.png": b"alpha overlay dirt",
         "alpha_old/assets/minecraft/textures/block/sand.png": b"old overlay sand",
-        "assets/minecraft/lang/en_us.json": {"block.minecraft.stone": "Alpha Stone", "sunrise.k1": "A1",
-                                             "sunrise.k2": "A2"},
+        "assets/minecraft/lang/en_us.json": {"block.minecraft.stone": "Alpha Stone", "sunset.k1": "A1",
+                                             "sunset.k2": "A2"},
         "assets/minecraft/sounds.json": {
-            "sunrise.test": {"subtitle": "subtitles.sunrise.a", "sounds": ["sunrise/a1"]},
-            "block.stone.break": {"sounds": [{"name": "sunrise/a2", "weight": 2}]},
-            "sunrise.ref": {"sounds": [{"name": "sunrise.test", "type": "event"}]}},
-        "assets/minecraft/sounds/sunrise/a1.ogg": b"a1",
-        "assets/minecraft/sounds/sunrise/a2.ogg": b"a2",
+            "sunset.test": {"subtitle": "subtitles.sunset.a", "sounds": ["sunset/a1"]},
+            "block.stone.break": {"sounds": [{"name": "sunset/a2", "weight": 2}]},
+            "sunset.ref": {"sounds": [{"name": "sunset.test", "type": "event"}]}},
+        "assets/minecraft/sounds/sunset/a1.ogg": b"a1",
+        "assets/minecraft/sounds/sunset/a2.ogg": b"a2",
         "assets/minecraft/font/default.json": {"providers": [{"type": "space", "advances": {" ": 9}}]},
-        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "sunrise:block/a"}]},
-        "assets/sunrise/lang/en_us.json": {"sunrise.ns": "Alpha namespace"},
+        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "sunset:block/a"}]},
+        "assets/sunset/lang/en_us.json": {"sunset.ns": "Alpha namespace"},
     })
     beta = folder / "beta-src"
     write(beta, {
         "pack.mcmeta": {"pack": {"description": "beta", **FORMAT},
                         "filter": {"block": [{"namespace": "minecraft", "path": "textures/block/stone\\.png"}]}},
         "assets/minecraft/textures/block/granite.png": b"beta granite",
-        "assets/minecraft/lang/en_us.json": {"sunrise.k1": "B1"},
+        "assets/minecraft/lang/en_us.json": {"sunset.k1": "B1"},
         "assets/minecraft/sounds.json": {
-            "sunrise.test": {"replace": True, "subtitle": "subtitles.sunrise.b",
-                             "sounds": ["sunrise/b1", {"name": "sunrise/a1", "weight": 3}]},
-            "block.stone.break": {"sounds": ["sunrise/missing"]}},
-        "assets/minecraft/sounds/sunrise/b1.ogg": b"b1",
+            "sunset.test": {"replace": True, "subtitle": "subtitles.sunset.b",
+                             "sounds": ["sunset/b1", {"name": "sunset/a1", "weight": 3}]},
+            "block.stone.break": {"sounds": ["sunset/missing"]}},
+        "assets/minecraft/sounds/sunset/b1.ogg": b"b1",
         "assets/minecraft/font/default.json": {"providers": [{"type": "space", "advances": {" ": 4}},
                                                              {"type": "space", "advances": {" ": 5}}]},
-        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "sunrise:block/b"}]},
+        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "sunset:block/b"}]},
     })
     # Gamma: a sounds.json Gson rejects (a bad entry) is skipped whole.
     write(folder / "Gamma", {
         "pack.mcmeta": {"pack": {"description": "gamma", **FORMAT}},
-        "assets/minecraft/sounds.json": {"sunrise.test": {"sounds": ["sunrise/a1"]}, "bad": 3},
-        "assets/minecraft/lang/en_us.json": {"sunrise.k2": "G2"},
+        "assets/minecraft/sounds.json": {"sunset.test": {"sounds": ["sunset/a1"]}, "bad": 3},
+        "assets/minecraft/lang/en_us.json": {"sunset.k2": "G2"},
     })
     with zipfile.ZipFile(folder / "Beta.zip", "w") as z:
         for path in sorted(beta.rglob("*")):
@@ -93,12 +93,12 @@ QUERIES = [
     "file minecraft:textures/block/oak_planks.png",
     "lang block.minecraft.stone",
     "lang block.minecraft.dirt",
-    "lang sunrise.k1",
-    "lang sunrise.k2",
-    "lang sunrise.ns",
+    "lang sunset.k1",
+    "lang sunset.k2",
+    "lang sunset.ns",
     "lang menu.singleplayer",
-    "sound sunrise.test",
-    "sound sunrise.ref",
+    "sound sunset.test",
+    "sound sunset.ref",
     "sound block.stone.break",
     "sound block.stone.place",
     "font minecraft:default",
@@ -129,9 +129,9 @@ def main():
         harness.differential(f"resource-pack-parity-{index}", "VanillaPackResourcesOracle",
                                     "pack_resources_fixture", make,
                                     "Pack discovery, overlays, filters and the resource stacks vanilla merges.",
-                                    sources=[lab.ROOT / "crates/sunrise-client-render/src/packs.rs",
-                                             lab.ROOT / "crates/sunrise-level/src/sound_events.rs",
-                                             lab.ROOT / "crates/sunrise-game-data/src/lang.rs"])
+                                    sources=[lab.ROOT / "crates/sunset-client-render/src/packs.rs",
+                                             lab.ROOT / "crates/sunset-level/src/sound_events.rs",
+                                             lab.ROOT / "crates/sunset-game-data/src/lang.rs"])
         total += len(QUERIES)
     print(f"{total} resource pack queries match the pinned client over {len(SELECTIONS)} selections")
 

@@ -521,12 +521,12 @@ class SurfaceReportIntegrationTests(unittest.TestCase):
                  report_code=0, write_diff=True, git_fn=None, env_extra=None):
         with tempfile.TemporaryDirectory() as directory:
             summary = Path(directory) / "summary.md"
-            env = {key: val for key, val in os.environ.items() if key not in ("SUNRISE_STAGE_TOOL", "JOBS")}
+            env = {key: val for key, val in os.environ.items() if key not in ("SUNSET_STAGE_TOOL", "JOBS")}
             env.update({
                 "EVENT": event, "PR": pr, "PR_NUMBER": pr_number, "PR_HEAD_SHA": pr_head_sha,
                 "GITHUB_REPOSITORY": REPO, "GITHUB_API_URL": api_url,
                 "GITHUB_STEP_SUMMARY": str(summary), "RUNNER_TEMP": directory,
-                "SUNRISE_STAGE_TOOL": "/no/tool", **(env_extra or {}),
+                "SUNSET_STAGE_TOOL": "/no/tool", **(env_extra or {}),
             })
             if base_ref is not None:
                 env["BASE_REF"] = base_ref
@@ -722,9 +722,9 @@ elif args[0] == "surface-diff":
         seen_envs = []
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            exe = work / "sunrise-stage"
+            exe = work / "sunset-stage"
             exe.touch()
-            artifact = json.dumps({"reason": "compiler-artifact", "target": {"name": "sunrise-stage", "kind": ["bin"]},
+            artifact = json.dumps({"reason": "compiler-artifact", "target": {"name": "sunset-stage", "kind": ["bin"]},
                                    "profile": {"test": False}, "executable": str(exe)}) + "\n"
 
             def fake_run(cmd, **kwargs):
@@ -732,7 +732,7 @@ elif args[0] == "surface-diff":
                 if "--target-dir" in cmd:
                     target = Path(cmd[cmd.index("--target-dir") + 1])
                     suffix = ".exe" if sys.platform == "win32" else ""
-                    built = target / "debug" / f"sunrise-stage{suffix}"
+                    built = target / "debug" / f"sunset-stage{suffix}"
                     built.parent.mkdir(parents=True, exist_ok=True)
                     built.write_text("bin")
                     return subprocess.CompletedProcess(cmd, 0, "", "")

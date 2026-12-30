@@ -11,7 +11,7 @@ SPEC.loader.exec_module(record)
 COMMIT = "a" * 40
 MAIN = "refs/heads/main"
 RELEASE = "refs/heads/release"
-FILES = {"sunrise-launcher-linux-x86_64.tar.gz": "1" * 64, "sunrise-launcher-setup.exe": "2" * 64}
+FILES = {"sunset-launcher-linux-x86_64.tar.gz": "1" * 64, "sunset-launcher-setup.exe": "2" * 64}
 
 
 def attested(tag="v1.1.0", files=FILES, commit=COMMIT, trigger="workflow_dispatch", ref=MAIN):
@@ -36,7 +36,7 @@ class LauncherReleaseRecord(unittest.TestCase):
     def test_a_missing_renamed_or_swapped_file_is_refused(self):
         missing = dict(list(FILES.items())[:1])
         self.assertFalse(self.passes([attested()], files=missing, sums=missing))
-        renamed = {"sunrise-launcher-windows-x64.zip" if n.endswith(".exe") else n: d for n, d in FILES.items()}
+        renamed = {"sunset-launcher-windows-x64.zip" if n.endswith(".exe") else n: d for n, d in FILES.items()}
         self.assertFalse(self.passes([attested()], files=renamed, sums=renamed))
         swapped = dict(zip(FILES, reversed(list(FILES.values()))))
         self.assertFalse(self.passes([attested()], files=swapped, sums=swapped))
@@ -55,11 +55,11 @@ class LauncherReleaseRecord(unittest.TestCase):
         self.assertFalse(self.passes([attested()], ref=RELEASE))
 
     def test_sha256sums_must_list_the_same_files(self):
-        self.assertFalse(self.passes([attested()], sums={**FILES, "sunrise-launcher-extra.zip": "3" * 64}))
+        self.assertFalse(self.passes([attested()], sums={**FILES, "sunset-launcher-extra.zip": "3" * 64}))
 
     def test_a_reruns_identical_records_pass_and_disagreeing_ones_are_refused(self):
         self.assertTrue(self.passes([attested(), attested()]))
-        other = {**FILES, "sunrise-launcher-setup.exe": "3" * 64}
+        other = {**FILES, "sunset-launcher-setup.exe": "3" * 64}
         self.assertFalse(self.passes([attested(), attested(files=other)]))
         self.assertFalse(self.passes([attested(), attested(commit="b" * 40)]))
         self.assertFalse(self.passes([]))

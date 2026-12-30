@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pins `sunrise-verify` in the server install scripts.
+"""Pins `sunset-verify` in the server install scripts.
 
     pin_verifier.py verifier@X.Y.Z --commit SHA [--repository OWNER/NAME] [--from-dir FOLDER]
 
@@ -11,7 +11,7 @@ anything is written, `gh attestation verify` must accept SHA256SUMS and every bi
 REPOSITORY on refs/heads/main at COMMIT, the commit the caller names (the one the release was dispatched from), never
 one read from the release. The change goes in an ordinary pull request.
 `--repository` changes only where the files are downloaded from. `--from-dir` reads the files from a folder
-instead of the release. Both still require the official Sunrise verifier workflow's attestation.
+instead of the release. Both still require the official Sunset verifier workflow's attestation.
 """
 import argparse
 import hashlib
@@ -33,12 +33,12 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 WORKFLOW = ".github/workflows/verifier.yml"
 # platform -> the release asset; the names verifier.yml publishes.
 PLATFORMS = {
-    "linux-x86_64": "sunrise-verify-linux-x86_64",
-    "linux-aarch64": "sunrise-verify-linux-aarch64",
-    "macos-arm64": "sunrise-verify-macos-arm64",
-    "macos-x64": "sunrise-verify-macos-x64",
-    "windows-x64": "sunrise-verify-windows-x64.exe",
-    "windows-arm64": "sunrise-verify-windows-arm64.exe",
+    "linux-x86_64": "sunset-verify-linux-x86_64",
+    "linux-aarch64": "sunset-verify-linux-aarch64",
+    "macos-arm64": "sunset-verify-macos-arm64",
+    "macos-x64": "sunset-verify-macos-x64",
+    "windows-x64": "sunset-verify-windows-x64.exe",
+    "windows-arm64": "sunset-verify-windows-arm64.exe",
 }
 BEGIN = "# >>> verifier pin"
 END = "# <<< verifier pin"
@@ -161,7 +161,7 @@ if __name__ == "__main__":
     parser.add_argument("tag")
     parser.add_argument("--commit", required=True, help="the full commit the release was dispatched from")
     parser.add_argument("--repository", default=REPOSITORY,
-                        help="download from this repository; the signer is always the official Sunrise verifier workflow")
+                        help="download from this repository; the signer is always the official Sunset verifier workflow")
     parser.add_argument("--from-dir", type=Path)
     args = parser.parse_args()
     pin(args.tag, args.repository, args.from_dir, args.commit)

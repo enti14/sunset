@@ -116,7 +116,7 @@ jobs:
           GAME_ID: ${{ needs.resolve.outputs.game_id }}
           SDK_ID: ${{ needs.resolve.outputs.sdk_id }}
           RELEASES_PAUSED: ${{ vars.RELEASES_PAUSED }}
-          SUNRISE_DECOUPLE_MACOS: ${{ vars.DECOUPLE_MACOS == 'on' && 'on' || 'off' }}
+          SUNSET_DECOUPLE_MACOS: ${{ vars.DECOUPLE_MACOS == 'on' && 'on' || 'off' }}
         run: |
           set -euo pipefail
           if [[ "${RELEASES_PAUSED:-}" == "1" ]]; then
@@ -139,8 +139,8 @@ jobs:
           rm -rf "$sdk" "$game"
           python3 tools/ci/nightly.py download-release-by-id "$SDK_ID" "$sdk" --expect-tag "sdk-$SHA" > /dev/null
           python3 tools/ci/nightly.py download-release-by-id "$GAME_ID" "$game" --expect-tag "$TAG" > /dev/null
-          [[ ! -f "$sdk/sunrise-attach-recovery.json" && ! -f "$game/sunrise-attach-recovery.json" ]] \
-            || { echo "::error::refused: active sunrise-attach-recovery.json WAL asset detected"; exit 1; }
+          [[ ! -f "$sdk/sunset-attach-recovery.json" && ! -f "$game/sunset-attach-recovery.json" ]] \
+            || { echo "::error::refused: active sunset-attach-recovery.json WAL asset detected"; exit 1; }
           python3 tools/ci/nightly.py verify-sums --tag "sdk-$SHA" --publishing "$sdk"
           python3 - "$SHA" "$TARGET" "$sdk" <<'PY'
           import sys
@@ -165,12 +165,12 @@ jobs:
           PY
           python3 tools/ci/nightly.py verify-sums --tag "$SIGN_FOR" --publishing "$game"
           python3 tools/ci/nightly.py verify-sums --tag "$TAG" --signature SHA256SUMS.v2.sig --publishing "$game"
-          got_version_id=$(jq -r '.version_id // empty' "$game/sunrise-release.json")
-          got_build=$(jq -r '.build // empty' "$game/sunrise-release.json")
-          got_commit=$(jq -r '.commit // empty' "$game/sunrise-release.json")
-          got_channel=$(jq -r '.channel // empty' "$game/sunrise-release.json")
+          got_version_id=$(jq -r '.version_id // empty' "$game/sunset-release.json")
+          got_build=$(jq -r '.build // empty' "$game/sunset-release.json")
+          got_commit=$(jq -r '.commit // empty' "$game/sunset-release.json")
+          got_channel=$(jq -r '.channel // empty' "$game/sunset-release.json")
           [[ "$got_version_id" == "$TARGET" && "$got_build" == "$TAG" && "$got_commit" == "$SHA" && "$got_channel" == "dev" ]] \
-            || { echo "::error::$TAG sunrise-release.json mismatch (version_id=${got_version_id:-<missing>}, build=${got_build:-<missing>}, commit=${got_commit:-<missing>}, channel=${got_channel:-<missing>})"; exit 1; }
+            || { echo "::error::$TAG sunset-release.json mismatch (version_id=${got_version_id:-<missing>}, build=${got_build:-<missing>}, commit=${got_commit:-<missing>}, channel=${got_channel:-<missing>})"; exit 1; }
           python3 tools/ci/nightly.py sdk-index-match "$SHA" "$game/sdk.json" "$sdk/sdk.json"
           sdk_promoted=false
           if [[ "$sdk_is_draft" == true ]]; then

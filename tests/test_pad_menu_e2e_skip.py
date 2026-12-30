@@ -59,7 +59,7 @@ class SkippedCases(unittest.TestCase):
 
 
 class EveryPageFits:
-    """A game whose Sunrise Settings shows every page's tab (a tall window): records what the case asks of it."""
+    """A game whose Sunset Settings shows every page's tab (a tall window): records what the case asks of it."""
     games = []
 
     def __init__(self, args, name):
@@ -79,30 +79,30 @@ class EveryPageFits:
 
     def widgets(self):
         return [{'id': page.lower().replace(' ', '-'), 'label': page, 'kind': 'tab'}
-                for page in pad_menu_e2e.SUNRISE_PAGES]
+                for page in pad_menu_e2e.SUNSET_PAGES]
 
     def quit(self):
         self.quit_called = True
 
 
-class SunriseBumpersWherePagesFit(unittest.TestCase):
+class SunsetBumpersWherePagesFit(unittest.TestCase):
     def test_the_real_case_skips_quits_its_game_and_the_run_exits_2(self):
         EveryPageFits.games = []
         out = io.StringIO()
         with mock.patch.object(pad_menu_e2e, 'Game', EveryPageFits), mock.patch.object(pad_menu_e2e, 'SETTLE', 0), \
                 contextlib.redirect_stdout(out):
-            status = pad_menu_e2e.run_cases({'sunrise_bumpers': pad_menu_e2e.sunrise_bumpers}, ['sunrise_bumpers'], 1,
+            status = pad_menu_e2e.run_cases({'sunset_bumpers': pad_menu_e2e.sunset_bumpers}, ['sunset_bumpers'], 1,
                                             None)
         lines = out.getvalue().splitlines()
         self.assertEqual(status, 2)
-        self.assertEqual(lines, ['skip sunrise_bumpers: every page fits at [468.0, 509.0] GUI px: the list never '
+        self.assertEqual(lines, ['skip sunset_bumpers: every page fits at [468.0, 509.0] GUI px: the list never '
                                  'scrolls in this window',
-                                 '0 ok, 0 failed, 1 skipped (sunrise_bumpers)', 'nothing ran'])
+                                 '0 ok, 0 failed, 1 skipped (sunset_bumpers)', 'nothing ran'])
         [game] = EveryPageFits.games
         self.assertTrue(game.quit_called)
-        # It got as far as Sunrise Settings at GUI scale 4 and pressed nothing on it.
+        # It got as far as Sunset Settings at GUI scale 4 and pressed nothing on it.
         self.assertIn(('options-set', 'guiScale', '4'), game.calls)
-        self.assertIn(('options', 'sunrise'), game.calls)
+        self.assertIn(('options', 'sunset'), game.calls)
         self.assertNotIn(('pad', 'rb'), game.calls)
 
 

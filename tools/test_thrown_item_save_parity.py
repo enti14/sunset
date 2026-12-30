@@ -4,9 +4,9 @@
 Runs the 'moved thrown item save' group of tools/test_command_exec_parity.py against
 VanillaCommandExecOracle in --reference-only mode, writes moved_thrown_item_save.json and
 meta.json into .local/witness/<version>/thrown_item_save/ (gitignored), and unless --record /
---record-only is passed, runs sunrise-parity-fixtures on
+--record-only is passed, runs sunset-parity-fixtures on
 cut_layout::game::server_side::persist::thrown_item_tests::a_moved_thrown_item_projectile_saves_its_loaded_item
-with SUNRISE_THROWN_ITEM_SAVE_WITNESS pointing at the recorded witness.
+with SUNSET_THROWN_ITEM_SAVE_WITNESS pointing at the recorded witness.
 
   test_thrown_item_save_parity.py [--prepare] [--record | --record-only] [--resources DIR]
 """
@@ -22,11 +22,11 @@ sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base
 
 GROUP = 'moved thrown item save'
-ORACLE = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 CORPUS = lab.ROOT / 'tools/command_exec_corpus.py'
 DRIVER = lab.ROOT / 'tools/test_command_exec_parity.py'
 TEST = 'cut_layout::game::server_side::persist::thrown_item_tests::a_moved_thrown_item_projectile_saves_its_loaded_item'
-ENV_VAR = 'SUNRISE_THROWN_ITEM_SAVE_WITNESS'
+ENV_VAR = 'SUNSET_THROWN_ITEM_SAVE_WITNESS'
 
 
 def java_version_string():
@@ -66,7 +66,7 @@ def main():
     parser.add_argument(
         '--resources',
         type=Path,
-        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)),
+        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)),
     )
     args = parser.parse_args()
 
@@ -103,7 +103,7 @@ def main():
             'java_major': lock['minecraft']['java_major'],
             'java_version': java_version_string(),
             'harness': 'tools/test_thrown_item_save_parity.py',
-            'oracle': 'dev.sunriselab.parity.VanillaCommandExecOracle',
+            'oracle': 'dev.sunsetlab.parity.VanillaCommandExecOracle',
             'witness_env': ENV_VAR,
             'command': [str(part) for part in record_cmd],
             'input_hashes': {
@@ -126,14 +126,14 @@ def main():
         print(f'Recorded thrown-item save witness into {witness}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-thrown-item-save-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-thrown-item-save-') as tmp:
         scratch = Path(tmp)
         homes = {
             key: scratch / key
-            for key in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')
+            for key in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')
         }
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
         env[ENV_VAR] = str(witness.resolve())
         binary = lab.parity_fixtures()
         log = run_logged(

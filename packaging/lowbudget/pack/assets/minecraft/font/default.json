@@ -21,10 +21,10 @@
    ]
   }
  ],
- "starling:variants": [
-  "starling:hand_1",
-  "starling:hand_2",
-  "starling:hand_3",
-  "starling:hand_4"
+ "sunset:variants": [
+  "sunset:hand_1",
+  "sunset:hand_2",
+  "sunset:hand_3",
+  "sunset:hand_4"
  ]
 }

@@ -1,13 +1,13 @@
 # Find the next bottleneck
 
-## Sunrise startup and frame timing
+## Sunset startup and frame timing
 
 Run a benchmark capture to measure resource loading, world opening, and the first rendered frames in one file:
 
 ```sh
-sunrise-client --benchmark village --profile-startup --profile-threads all
-sunrise-perf query marks FILE
-sunrise-perf query frames FILE --side client --worst 5
+sunset-client --benchmark village --profile-startup --profile-threads all
+sunset-perf query marks FILE
+sunset-perf query frames FILE --side client --worst 5
 ```
 
 The frame rows give `start_t` and `t` in seconds since capture start (`t` is the end), and `wall_ms` for the full frame interval. Work before the first frame shows in the startup marks and call samples. On Linux, `--profile-threads all` includes `Render submit` when the renderer uses its submit thread.
@@ -15,17 +15,17 @@ The frame rows give `start_t` and `t` in seconds since capture start (`t` is the
 Use a frame's interval or the load's marks to select function samples. The query rounds out to the sampler's one-second blocks for a benchmark capture and reports the actual bounds in `selection`.
 
 ```sh
-sunrise-perf query frames '/translate/' FILE --side client --total \
+sunset-perf query frames '/translate/' FILE --side client --total \
     --from mark:benchmark.world.begin --to mark:benchmark.world.loaded
-sunrise-perf query frames '/submit/' FILE --side client --thread 'Render submit' --total \
+sunset-perf query frames '/submit/' FILE --side client --thread 'Render submit' --total \
     --from 5 --to 10
 ```
 
-See [Benchmark](benchmark.md) for report metrics and [Control command reference](sunrise-ctl-commands.md) for captures started in a running game.
+See [Benchmark](benchmark.md) for report metrics and [Control command reference](sunset-ctl-commands.md) for captures started in a running game.
 
 ## Compare the work behind a server timing
 
-Run `sunrise-perf diff A.hzperf B.hzperf` or `sunrise-perf summary B.hzperf --baseline A.hzperf`.
+Run `sunset-perf diff A.hzperf B.hzperf` or `sunset-perf summary B.hzperf --baseline A.hzperf`.
 Read the workload lines before the deltas. A run with more entities or loaded chunks can have a
 higher MSPT even when the cost per unit of load is similar. The report shows tick time per
 1,000 entities and chunks where counts are available.
@@ -33,7 +33,7 @@ higher MSPT even when the cost per unit of load is similar. The report shows tic
 A dedicated capture also shows active chunk streaming between ticks. Read that wall and CPU time
 alongside the level phases. It measures work the tick thread does outside MSPT.
 
-`sunrise-perf query spans FILE` labels timed laps in captures that store their metadata. For example,
+`sunset-perf query spans FILE` labels timed laps in captures that store their metadata. For example,
 the sample filter for `creature_loop` is its enclosing span, `--where span=tick_creature_entities`.
 Use the lap's timing row for the interval itself.
 
@@ -51,7 +51,7 @@ Then use a terminal inside the repository:
 
 ```sh
 # Replace 12345 with the game's Java PID and use your own absolute .local path.
-jcmd 12345 JFR.start name=sunrise settings=profile duration=120s filename=/absolute/path/to/repo/.local/profiles/mac.jfr
+jcmd 12345 JFR.start name=sunset settings=profile duration=120s filename=/absolute/path/to/repo/.local/profiles/mac.jfr
 ```
 
 Keep the same route, resolution, heap, collector and video settings used for your

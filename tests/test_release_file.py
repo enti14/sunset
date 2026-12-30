@@ -61,7 +61,7 @@ class ReleaseFileTest(unittest.TestCase):
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True,
                               text=True).stdout.strip()
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "sunrise-release.json"
+            out = Path(tmp) / "sunset-release.json"
             release_file.main(["write", "--channel", "nightly", "--date", "2026-11-16", "--commit", head, str(out)])
             written = json.loads(out.read_text())
         self.assertEqual(written["commit"], head)
@@ -173,7 +173,7 @@ class ReleaseFileTest(unittest.TestCase):
 
     def test_cli_write_passes_branch_and_build(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "sunrise-release.json"
+            out = Path(tmp) / "sunset-release.json"
             with mock.patch.object(release_file, "git_reader", return_value=self._files_for("26.4.1").__getitem__):
                 release_file.main([
                     "write", "--channel", "dev", "--build", f"dev-26.4.1-2026-12-20-{COMMIT[:7]}",
@@ -185,7 +185,7 @@ class ReleaseFileTest(unittest.TestCase):
         self.assertEqual(written["branch"], "dev/26.4.1")
         self.assertEqual(written["version_id"], "26.4.1")
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "sunrise-release.json"
+            out = Path(tmp) / "sunset-release.json"
             with mock.patch.object(release_file, "git_reader", return_value=self._files_for("26.4.1").__getitem__):
                 with self.assertRaises(SystemExit):
                     release_file.main([
@@ -258,7 +258,7 @@ class SignReleaseScriptTest(unittest.TestCase):
             with self.subTest(tag=tag, also_for=also_for), tempfile.TemporaryDirectory() as tmp:
                 res = self._run_sign(tag, also_for, Path(tmp))
                 self.assertNotEqual(res.returncode, 0, f"unexpectedly accepted tag={tag} also_for={also_for}")
-                self.assertIn("not a valid Sunrise release tag", res.stderr)
+                self.assertIn("not a valid Sunset release tag", res.stderr)
 
     def test_validates_primary_tag_without_also_for(self):
         accepted = [
@@ -294,7 +294,7 @@ class SignReleaseScriptTest(unittest.TestCase):
             with self.subTest(rejected=tag), tempfile.TemporaryDirectory() as tmp:
                 res = self._run_sign(tag, "", Path(tmp))
                 self.assertNotEqual(res.returncode, 0, f"unexpectedly accepted tag={tag}")
-                self.assertIn("not a valid Sunrise release tag", res.stderr)
+                self.assertIn("not a valid Sunset release tag", res.stderr)
 
 
 if __name__ == "__main__":

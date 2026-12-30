@@ -3,14 +3,14 @@
 from pathlib import Path
 import re
 
-GAME = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src/game"
+GAME = Path(__file__).resolve().parents[1] / "crates/sunset-client/src/game"
 TURNS = GAME / "network/lan_actions/turns.rs"
-SIGNATURE = "f: impl FnOnce(&mut LanHost, &sunrise_client::items::Items) -> Option<R>,"
+SIGNATURE = "f: impl FnOnce(&mut LanHost, &sunset_client::items::Items) -> Option<R>,"
 if SIGNATURE in (source := TURNS.read_text()):
     TURNS.write_text(source.replace(
         SIGNATURE,
-        "f: impl FnOnce(&mut LanHost, &sunrise_client::items::Items, "
-        "&sunrise_client::world::World) -> Option<R>,",
+        "f: impl FnOnce(&mut LanHost, &sunset_client::items::Items, "
+        "&sunset_client::world::World) -> Option<R>,",
     ).replace("f(self.lan.as_mut()?, world_items!(self))", "f(self.lan.as_mut()?, world_items!(self), &self.world)"))
     for relative in (
         "modding/native_menus.rs", "network/lan_actions/interaction.rs",

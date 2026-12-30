@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LAN = ROOT / "crates/sunrise-client/src/lan"
+LAN = ROOT / "crates/sunset-client/src/lan"
 for filename in (
     "hub.rs",
     "hub/tests/collision_exclusion_tests.rs",

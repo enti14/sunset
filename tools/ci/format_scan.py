@@ -25,14 +25,14 @@ else:
 
 ROOT = Path(__file__).resolve().parents[2]
 # Every `.rs` file under these folders, checked one file at a time (no child modules followed).
-TREES = ("crates/sunrise-mod-api/src", "crates/sunrise-mod-vocab/src",
-         "crates/sunrise-client/src/cut_layout",
-         "crates/sunrise-sim/src/health", "crates/sunrise-sim/src/mobs/goals",
-         "crates/sunrise-sim/src/save/carrier")
-GAMEPLAY_OWNERS = ("sunrise-gameplay-common", "sunrise-gameplay", "sunrise-client-gameplay")
+TREES = ("crates/sunset-mod-api/src", "crates/sunset-mod-vocab/src",
+         "crates/sunset-client/src/cut_layout",
+         "crates/sunset-sim/src/health", "crates/sunset-sim/src/mobs/goals",
+         "crates/sunset-sim/src/save/carrier")
+GAMEPLAY_OWNERS = ("sunset-gameplay-common", "sunset-gameplay", "sunset-client-gameplay")
 # Files no `mod` line reaches.
-DISCOVERED = ("crates/sunrise-mod-api-gen/dispatch-tests/src/fixtures/*.rs",
-              "crates/sunrise-mod-api-gen/dispatch-tests/src/fixtures/*/*.rs")
+DISCOVERED = ("crates/sunset-mod-api-gen/dispatch-tests/src/fixtures/*.rs",
+              "crates/sunset-mod-api-gen/dispatch-tests/src/fixtures/*/*.rs")
 RUSTFMT = ["rustfmt", "--edition", "2024", "--check", "--config", "skip_children=true"]
 # Windows limits a command line to 32,767 characters (CHUNK=200).
 # On Linux and macOS, ARG_MAX is at least 2 MiB (MAX_ARG_STRLEN is 128 KiB); 500 relative

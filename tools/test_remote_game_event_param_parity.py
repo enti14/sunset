@@ -54,14 +54,14 @@ def main():
     classpath = os.pathsep.join(map(str, [jars['client'], *libraries]))
     params = build / 'inputs.txt'
     params.write_text(''.join(f'{b:08x}\n' for b in inputs()))
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaGameEventParamOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaGameEventParamOracle.java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', classpath, '-d', str(classes), str(oracle)], check=True)
     subprocess.run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + classpath,
-                    'dev.sunriselab.parity.VanillaGameEventParamOracle', str(params), str(build / 'vanilla.txt')],
+                    'dev.sunsetlab.parity.VanillaGameEventParamOracle', str(params), str(build / 'vanilla.txt')],
                    check=True)
     with (build / 'rust.txt').open('w') as out:
-        subprocess.run(['cargo', 'run', '--quiet', '-p', 'sunrise-client-lib', '--example', 'client_probe', '--',
+        subprocess.run(['cargo', 'run', '--quiet', '-p', 'sunset-client-lib', '--example', 'client_probe', '--',
                         'game_event_param_fixture', str(params)], cwd=lab.ROOT, stdout=out, check=True)
     matched = base.compare(build / 'vanilla.txt', build / 'rust.txt')
     print(f'Game event parameter parity passed: {matched} parameters give vanilla\'s game mode and curse sound')

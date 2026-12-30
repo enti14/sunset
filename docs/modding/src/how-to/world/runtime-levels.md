@@ -146,7 +146,7 @@ shutdown closes the level and fires `level_unload`.
 
 `delete(id)` removes a level for good: its folder `dimensions/<namespace>/<path>/` and the
 structure references the game keeps beside the world for it
-(`data/sunrise_structure_references_<namespace>_<path>.json`, kept if another id would share that
+(`data/sunset_structure_references_<namespace>_<path>.json`, kept if another id would share that
 file and its level exists: `a_b:c` and `a:b_c` do), then the folders those leave empty. It refuses
 invalid or reserved ids (`InvalidId`, `ReservedId`), and the folder it removes comes from the
 validated id and nothing else.
@@ -192,14 +192,14 @@ A handle from before the delete reads as stale, as after an `unload`.
 ## Players and clients
 
 A player goes into a runtime level and out of it as into any level, with
-`entity.teleport_to_level`. Its client, vanilla or Sunrise, learns the level on the way in: the
+`entity.teleport_to_level`. Its client, vanilla or Sunset, learns the level on the way in: the
 Respawn names it and its dimension type, which the client has had since it joined. On the way out
-a Sunrise client forgets a level the server opened after it logged in, so a long session through
+a Sunset client forgets a level the server opened after it logged in, so a long session through
 many instances keeps none of them. A level opened again under the same id after a `delete`
 reaches the client afresh, with nothing of the old one.
 
 A runtime level opened after a player logged in is viewed through [chunk areas](../entities/chunk-areas.md)
-like any other level, by a Sunrise client of this version. A client of an older version names the
+like any other level, by a Sunset client of this version. A client of an older version names the
 levels it views by their place in the list it got at login, where such a level is not: the areas
 there are kept, but nothing of the level is sent to it, and it sees the level only by going in.
 When a runtime level closes, by `unload` or `delete`, every client that viewed it drops its world

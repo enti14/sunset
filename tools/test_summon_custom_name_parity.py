@@ -4,8 +4,8 @@
 Runs VanillaCommandExecOracle on the `summon custom name replies` corpus group through
 tools/test_command_exec_parity.py (--record-summon-name-witness), writing
 summon_custom_name_replies.json and meta.json into .local/witness/<version>/summon_custom_name/
-(gitignored). Unless --record / --record-only is given, runs the sunrise-client fixture
-through lab.parity_fixtures() with SUNRISE_SUMMON_CUSTOM_NAME_WITNESS pointing at the witness.
+(gitignored). Unless --record / --record-only is given, runs the sunset-client fixture
+through lab.parity_fixtures() with SUNSET_SUMMON_CUSTOM_NAME_WITNESS pointing at the witness.
 
   test_summon_custom_name_parity.py [--prepare] [--record | --record-only] [--resources DIR]
 """
@@ -22,7 +22,7 @@ from tools import lab, test_command_exec_parity as driver, test_rust_parity as b
 
 GROUP = 'summon custom name replies'
 TEST = 'cut_layout::game::server_side::commands::summon_item_orb_tests::summon_replies_with_the_custom_name_of_every_kind'
-ORACLE = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 
 
 def java_version_string():
@@ -61,7 +61,7 @@ def record(lock, jars, build, witness_dir):
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_summon_custom_name_parity.py',
-        'witness_env': 'SUNRISE_SUMMON_CUSTOM_NAME_WITNESS',
+        'witness_env': 'SUNSET_SUMMON_CUSTOM_NAME_WITNESS',
         'oracle': ORACLE.relative_to(lab.ROOT).as_posix(),
         'group': GROUP,
         'command': [
@@ -86,7 +86,7 @@ def main():
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--record', '--record-only', dest='record_only', action='store_true',
                         help='record only the vanilla witness into .local/witness/<version>/summon_custom_name/')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     if args.prepare:
@@ -103,12 +103,12 @@ def main():
         print(f'Recorded summon custom name witness into {witness}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-summon-custom-name-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-summon-custom-name-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_SUMMON_CUSTOM_NAME_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_SUMMON_CUSTOM_NAME_WITNESS'] = str(witness.resolve())
         binary = lab.parity_fixtures()
         log = build / 'rust.log'
         with log.open('w', encoding='utf-8') as out:

@@ -8,9 +8,9 @@ import unittest
 from tests.test_world_input_capture import method
 
 ROOT = Path(__file__).resolve().parents[1]
-LEVEL = ROOT / "crates/sunrise-world/src/level"
-COMMON = ROOT / "crates/sunrise-gameplay-common/src"
-CLIENT_GAMEPLAY = ROOT / "crates/sunrise-client-gameplay/src"
+LEVEL = ROOT / "crates/sunset-world/src/level"
+COMMON = ROOT / "crates/sunset-gameplay-common/src"
+CLIENT_GAMEPLAY = ROOT / "crates/sunset-client-gameplay/src"
 
 
 def between(source, start, end):
@@ -60,7 +60,7 @@ impl Blocks {
 }
 #[derive(Default)] struct Entities(std::collections::HashMap<(i32, i32, i32), BlockEntity>);
 impl std::ops::Deref for Entities { type Target = std::collections::HashMap<(i32, i32, i32), BlockEntity>; fn deref(&self) -> &Self::Target { &self.0 } }
-// BlockEntities::mods_near has its own test in sunrise-client-render; here every mod entity is near.
+// BlockEntities::mods_near has its own test in sunset-client-render; here every mod entity is near.
 impl Entities {
     fn stateful_entity(&self, state: u32) -> bool { state == 2 }
     fn has_mods(&self) -> bool { self.0.values().any(|e| matches!(e, BlockEntity::Mod(_))) }

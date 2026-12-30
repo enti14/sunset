@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Two-player arrow-hit ClientboundGameEventPacket parity against vanilla 26.3.
 
-Vanilla 26.3 and Sunrise dedicated servers each serve a copy of one flat world
+Vanilla 26.3 and Sunset dedicated servers each serve a copy of one flat world
 vanilla generated first, with Alice and Bob joined through LocatorBarClient
 (vanilla's official 26.3 packet codecs). With ticks frozen, arrows owned by
 Alice or Bob fall into Bob under five conditions: another player's non-silent
@@ -9,8 +9,8 @@ arrow, another player's silent arrow, Bob's own arrow, another player's arrow
 with the pvp game rule disabled, and another player's arrow hitting a creative
 victim. Every ClientboundGameEventPacket either player receives during each
 step is recorded from the wire into .local/witness/<version>/arrow_hit_ding/
-alongside meta.json, compared exact with Sunrise, and replayed against the
-Rust LAN PvP fixture through SUNRISE_ARROW_HIT_DING_WITNESS.
+alongside meta.json, compared exact with Sunset, and replayed against the
+Rust LAN PvP fixture through SUNSET_ARROW_HIT_DING_WITNESS.
 """
 import argparse
 import hashlib
@@ -33,8 +33,8 @@ from tools import lab, test_locator_bar_parity as net, test_rust_parity as base
 from tools.test_dedicated_server_parity import Server, game_time
 
 NAME = 'arrow-hit-ding-parity'
-ORACLE_SOURCE = 'mods/sunrise/src/test/java/dev/sunriselab/parity/LocatorBarClient.java'
-WITNESS_ENV = 'SUNRISE_ARROW_HIT_DING_WITNESS'
+ORACLE_SOURCE = 'mods/sunset/src/test/java/dev/sunsetlab/parity/LocatorBarClient.java'
+WITNESS_ENV = 'SUNSET_ARROW_HIT_DING_WITNESS'
 TEST = 'cut_layout::game::server_side::lan_pvp::arrow_hit_sound_tests::an_arrow_that_hurts_another_player_dings_its_shooter'
 PLAYERS = ['Alice', 'Bob']
 # (case name, shooter player name, Silent flag, pvp game rule, victim game mode)
@@ -69,12 +69,12 @@ def compile_java_sides(build):
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(
         ['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
-         '-sourcepath', lab.ROOT / 'mods/sunrise/src/test/java', '-cp', dependencies,
+         '-sourcepath', lab.ROOT / 'mods/sunset/src/test/java', '-cp', dependencies,
          '-d', classes, lab.ROOT / ORACLE_SOURCE],
         cwd=lab.ROOT, check=True, capture_output=True,
     )
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.LocatorBarClient']
+    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.LocatorBarClient']
     return lock, jars, vanilla_server, client
 
 
@@ -128,12 +128,12 @@ def write_witness(witness_path, lock, jars, vanilla, command):
 
 
 def run_rust_witness_test(build, witness_path, resources):
-    with tempfile.TemporaryDirectory(prefix='sunrise-arrow-hit-ding-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-arrow-hit-ding-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
         binary = lab.parity_fixtures()
-        env['SUNRISE_TEST_RESOURCES'] = str(resources.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(resources.resolve())
         env[WITNESS_ENV] = str(witness_path.resolve())
         log_path = build / 'rust-witness-test.log'
         with log_path.open('w', encoding='utf-8') as log:
@@ -350,15 +350,15 @@ def main():
         '--record', '--record-only', action='store_true', dest='record',
         help='run vanilla 26.3 only and write the witness JSON and meta.json into .local',
     )
-    parser.add_argument('--binary', type=Path, help='prebuilt Sunrise server binary')
+    parser.add_argument('--binary', type=Path, help='prebuilt Sunset server binary')
     parser.add_argument(
         '--witness', type=Path,
         help='witness JSON path (default: .local/witness/<version>/arrow_hit_ding/arrow_hit_ding.json)',
     )
     parser.add_argument(
         '--resources', type=Path,
-        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)),
-        help='prepared Sunrise resources directory for the Rust witness fixture',
+        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)),
+        help='prepared Sunset resources directory for the Rust witness fixture',
     )
     args = parser.parse_args()
     configure_net()
@@ -371,18 +371,18 @@ def main():
         write_witness(witness_path, lock, jars, vanilla, 'python3 tools/test_arrow_hit_ding_parity.py --record')
         print(f'Recorded {len(vanilla)} vanilla {lock["minecraft"]["version"]} cases to {witness_path}')
         return 0
-    lock, build, vanilla_server, sunrise_server, client = net.sides(NAME, args.binary)
+    lock, build, vanilla_server, sunset_server, client = net.sides(NAME, args.binary)
     _, jars, _ = base.verify_artifacts()
     world = net.generate_world(vanilla_server, build)
     vanilla = run_side('vanilla', vanilla_server, client, build, world)
     witness_path = args.witness or default_witness_path(lock['minecraft']['version'])
     java_ver = write_witness(witness_path, lock, jars, vanilla, 'python3 tools/test_arrow_hit_ding_parity.py')
-    sunrise = run_side('sunrise', sunrise_server, client, build, world)
-    if comparable(vanilla) != comparable(sunrise):
+    sunset = run_side('sunset', sunset_server, client, build, world)
+    if comparable(vanilla) != comparable(sunset):
         raise AssertionError(
-            f'Sunrise differs from vanilla (see {build}/vanilla.txt and sunrise.txt):\n'
+            f'Sunset differs from vanilla (see {build}/vanilla.txt and sunset.txt):\n'
             f'vanilla={json.dumps(comparable(vanilla), indent=2)}\n'
-            f'sunrise={json.dumps(comparable(sunrise), indent=2)}'
+            f'sunset={json.dumps(comparable(sunset), indent=2)}'
         )
     run_rust_witness_test(build, witness_path, args.resources)
     lab.write_json(
@@ -393,7 +393,7 @@ def main():
             'platform': platform.platform(),
             'java': java_ver,
             'cases': len(vanilla),
-            'output_sha256': lab.digest(build / 'sunrise.txt', 'sha256'),
+            'output_sha256': lab.digest(build / 'sunset.txt', 'sha256'),
             'scope': 'ClientboundGameEventPacket sent to shooter and victim on a player-owned arrow hit.',
         },
     )

@@ -2,14 +2,14 @@
 """The built-in levels' lifetime on a dedicated server with nobody in them, against vanilla's.
 
 Vanilla keeps the Overworld, the Nether and the End in `MinecraftServer.levels` from `createLevels` to
-`stopServer`; an idle level only unloads the chunks no ticket holds (`ChunkMap.processUnloads`). Sunrise saves and
+`stopServer`; an idle level only unloads the chunks no ticket holds (`ChunkMap.processUnloads`). Sunset saves and
 closes an idle custom level after 300 ticks, but never a built-in one.
 
 The pinned server JAR first generates a world (its chunk (0, 0) in the Nether and in the End saved); a vanilla
-dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) then serve copies of it, with nobody joining,
+dedicated server and Sunset's (`sunset-client --dedicated --nogui`) then serve copies of it, with nobody joining,
 and the console:
 
-- idles past Sunrise's 300-tick idle close, then checks whether each built-in level answers (`execute in`) and
+- idles past Sunset's 300-tick idle close, then checks whether each built-in level answers (`execute in`) and
   whether chunk (0, 0) in the Nether and in the End is ready for entity ticking (`execute if loaded`);
 - force-loads both chunks, waits until both are ready, and asks again;
 - releases the Nether's ticket, idles again, and asks again: only the End chunk is still ready;
@@ -36,14 +36,14 @@ NAME = 'server-level-lifetime-parity'
 LEVELS = (('overworld', 'minecraft:overworld'), ('nether', 'minecraft:the_nether'), ('end', 'minecraft:the_end'))
 # The levels whose chunk (0, 0) is forced and asked about (the Overworld's spawn is not this harness's business).
 FORCED = ('minecraft:the_nether', 'minecraft:the_end')
-# Past Sunrise's idle close of a custom level (`IDLE_TICKS`, 300).
+# Past Sunset's idle close of a custom level (`IDLE_TICKS`, 300).
 IDLE_TICKS = 400
 
 
 def say_payloads(server, start, barrier, timeout):
     """Read the console's `say` payloads only up to the command queue barrier."""
     # SayCommand broadcasts unsigned console chat; MinecraftServer.logChatMessage
-    # writes the trust tag before the decorated sender. Sunrise logs it the same way.
+    # writes the trust tag before the decorated sender. Sunset logs it the same way.
     prefix = '[Not Secure] [Server] '
     server.console(f'say {barrier}')
     server.wait_for(rf': {re.escape(prefix + barrier)}$', timeout=timeout, after=start)
@@ -142,34 +142,34 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME],
+    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME],
                    cwd=lab.ROOT,
                    check=True, capture_output=True)
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    sunrise_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    sunset_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
 
     world = generate_world(vanilla_server, build)
     results = {label: run_side(label, command, build, world)
-               for label, command in (('vanilla', vanilla_server), ('sunrise', sunrise_server))}
+               for label, command in (('vanilla', vanilla_server), ('sunset', sunset_server))}
     for label, phases in results.items():
         lab.write_json(build / f'{label}.json', phases)
-    vanilla, sunrise = results['vanilla'], results['sunrise']
+    vanilla, sunset = results['vanilla'], results['sunset']
     expected = dict(idle=dict(nether='unloaded', end='unloaded'),
                     forced=dict(nether='loaded', end='loaded'),
                     released=dict(nether='unloaded', end='loaded'))
     for step, chunks in expected.items():
         if vanilla[step] != dict(addressable=['overworld', 'nether', 'end'], chunks=chunks):
             raise AssertionError(f'vanilla: unexpected {step} outcomes (see {build}/vanilla.json and vanilla.log)')
-    if vanilla != sunrise:
-        raise AssertionError(f'lifecycle outcomes differ (see vanilla.json, sunrise.json and raw logs in {build})')
+    if vanilla != sunset:
+        raise AssertionError(f'lifecycle outcomes differ (see vanilla.json, sunset.json and raw logs in {build})')
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        phases=len(vanilla), output_sha256=lab.digest(build / 'sunrise.json', 'sha256'),
+        phases=len(vanilla), output_sha256=lab.digest(build / 'sunset.json', 'sha256'),
         scope='Built-in dimension addressability and entity-ticking readiness of the Nether and End chunks '
               'after idling, forcing both chunks, and releasing the Nether ticket.'))
     print('server level lifetime: pass')

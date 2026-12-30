@@ -1,7 +1,7 @@
 # From 1.7.10 coremods and ASM to hooks and mixins
 
 A 1.7.10 coremod patched compiled Java classes while the game loaded: a class transformer rewrote method
-bodies, redirected calls, added fields or replaced whole classes. Sunrise loads no Java and patches no
+bodies, redirected calls, added fields or replaced whole classes. Sunset loads no Java and patches no
 class files. A port does the same job with the mod API in this order:
 
 1. a **hook** or **Part method** when the game already exposes the moment;
@@ -11,12 +11,12 @@ class files. A port does the same job with the mod API in this order:
    field, method or shared code inside the game's module.
 
 A mixin changes the game function itself, so it is the closest thing to a transformer. It is still a
-declaration in `sunrise-mod.toml`, compiled against one exact game build, not bytecode edited at runtime.
+declaration in `sunset-mod.toml`, compiled against one exact game build, not bytecode edited at runtime.
 Use a hook whenever one exists: hooks are the typed mod API and keep the game's own control flow. They are not a stability guarantee before 26.3-0.1.0.
 
 ## The mapping
 
-| 1.7.10 coremod or ASM | Sunrise route |
+| 1.7.10 coremod or ASM | Sunset route |
 | --- | --- |
 | `@Mod.EventHandler`, `TickEvent`, `PlayerEvent`, a listener registered in `init` | A hook in `impl Hooks` (`player_logged_in`, `server_tick`, `break_block`, …). The hook's rustdoc names its side, event and NeoForge counterpart. See [Hooks and the Host](../../concepts/hooks-and-the-host.md). |
 | `IClassTransformer` replacing a whole method | `[[native.mixin]]` with `kind = "OVERWRITE"` and the function's `fingerprint`. It must be the only mixin on its target, and the replacement must own the function's full behaviour. |
@@ -90,12 +90,12 @@ request rather than patching a private copy of the engine.
 
 ## Builds are tied to one game build
 
-Every row compiles against the `sunrise` commit pinned in `[native]`, with the `mixins` tool pinned beside it.
+Every row compiles against the `sunset` commit pinned in `[native]`, with the `mixins` tool pinned beside it.
 A renamed target fails the build; a change elsewhere in the target's body is not reported unless a
 fingerprint covers it. A fingerprint is required for `OVERWRITE` and optional for the other kinds. Reread the targets you patch when the pin moves, exactly as you would
 reread a transformer's mappings for a new Minecraft version. A player's launcher builds the same declarations
 from the package: nothing in the port edits the installed game.
 
 The full lifecycle is on [How the native route works](../../concepts/native-route/7-how-it-works.md). The
-1.7.10-to-Sunrise mapping for everything else is on
-[Porting a 1.7.10 mod to Sunrise](../../reference/porting-from-1.7.10.md).
+1.7.10-to-Sunset mapping for everything else is on
+[Porting a 1.7.10 mod to Sunset](../../reference/porting-from-1.7.10.md).

@@ -1,5 +1,5 @@
 target/
-.sunrise/
+.sunset/
 mod.wasm
-# Built by `cargo sunrise-mod build --wasm`, which also writes [wasm] into sunrise-mod.toml.
+# Built by `cargo sunset-mod build --wasm`, which also writes [wasm] into sunset-mod.toml.
 Cargo.lock

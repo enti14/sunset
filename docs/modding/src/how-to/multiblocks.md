@@ -2,7 +2,7 @@
 
 A multiblock is a block entity that behaves differently once the blocks around it form a shape: a
 boiler that only heats when its casing, firebox and hatches are placed, a farm that needs its
-structure intact. Sunrise has no separate multiblock framework. The mod API gives you the two pieces
+structure intact. Sunset has no separate multiblock framework. The mod API gives you the two pieces
 the check needs, and `mod_api::Pattern` combines them:
 
 - a **pattern** read once from layers of characters, with a legend saying what each character accepts;

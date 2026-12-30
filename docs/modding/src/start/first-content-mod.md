@@ -5,11 +5,11 @@ from a working example, see what each file does, and pack your mod into a single
 There's no Rust code to write: a content mod describes its blocks, items and recipes in data files.
 
 You need Rust 1.95 or newer (`cargo`) and a text editor. You can make and pack the mod before you have the
-Sunrise game and [prepared resources](first-mod.md#prepared-resources), which you only need to play it.
+Sunset game and [prepared resources](first-mod.md#prepared-resources), which you only need to play it.
 
 ## 1. Install the mod tool
 
-Follow [Install the mod tool](install-tool.md) to get the `cargo sunrise-mod` command. Keep your terminal
+Follow [Install the mod tool](install-tool.md) to get the `cargo sunset-mod` command. Keep your terminal
 open as you go through the guide.
 
 ## 2. Make the project
@@ -17,11 +17,11 @@ open as you go through the guide.
 In your terminal, start in the folder where you keep your projects:
 
 ```sh
-cargo sunrise-mod new glowing-blocks
+cargo sunset-mod new glowing-blocks
 cd glowing-blocks
 ```
 
-You can also fill in the [mod generator](https://playsunrise.net/mods/generator) on the website: it makes the
+You can also fill in the [mod generator](https://sunset.nureinfach.net/mods/generator) on the website: it makes the
 same project as a `.zip` in your browser. Unzip it and `cd` into the folder.
 
 Open `glowing-blocks` in your editor. The tool gave you a complete mod, not a blank folder. Here's where
@@ -29,7 +29,7 @@ its block, assets and crafting recipe live:
 
 ```text
 glowing-blocks/
-├── sunrise-mod.toml
+├── sunset-mod.toml
 ├── assets/
 │   └── glowing_blocks/
 │       ├── blockstates/glowing_amethyst.json
@@ -38,7 +38,7 @@ glowing-blocks/
 │       └── lang/en_us.json
 └── data/
     ├── glowing_blocks/
-    │   ├── sunrise/block/glowing_amethyst.json
+    │   ├── sunset/block/glowing_amethyst.json
     │   ├── loot_table/blocks/glowing_amethyst.json
     │   └── recipe/glowing_amethyst.json
     └── minecraft/tags/block/mineable/pickaxe.json
@@ -46,7 +46,7 @@ glowing-blocks/
 
 ### Give the mod an identity
 
-Open `sunrise-mod.toml`. The tool turned the folder name `glowing-blocks` into the mod ID `glowing_blocks`.
+Open `sunset-mod.toml`. The tool turned the folder name `glowing-blocks` into the mod ID `glowing_blocks`.
 That ID is the namespace for the files in `assets/glowing_blocks/` and `data/glowing_blocks/`, so your new block
 will be `glowing_blocks:glowing_amethyst`, distinct from vanilla's `minecraft:amethyst_block`.
 [How a mod works](../concepts/how-mods-work.md) explains why those names matter.
@@ -58,7 +58,7 @@ same mod ID, version and registered content on both the server and the joining c
 
 ### Define the block
 
-Open `data/glowing_blocks/sunrise/block/glowing_amethyst.json`. The path gives the block its ID, and the
+Open `data/glowing_blocks/sunset/block/glowing_amethyst.json`. The path gives the block its ID, and the
 file says what to borrow from vanilla and what to change:
 
 ```json
@@ -95,29 +95,29 @@ Inside `assets/glowing_blocks/`, follow the block from its state to the picture 
 ## 3. Build it
 
 ```sh
-cargo sunrise-mod build
+cargo sunset-mod build
 ```
 
 This reads the content with the game's own package rules, checks that the files of your mod agree with each other
-(see [`check`](../how-to/content-mods.md#create-and-package-your-mod)) and writes `target/sunrise-mod/glowing_blocks.smod`,
+(see [`check`](../how-to/content-mods.md#create-and-package-your-mod)) and writes `target/sunset-mod/glowing_blocks.smod`,
 the file you share.
 
 ## 4. Play it
 
 <!-- quickstart-test: skip, needs the reader's game and prepared resources -->
 ```sh
-cargo sunrise-mod run --game <path to sunrise-client> -- --resources <resources folder> \
-  --game-dir target/sunrise-mod/game --home target/sunrise-mod/run/home
+cargo sunset-mod run --game <path to sunset-client> -- --resources <resources folder> \
+  --game-dir target/sunset-mod/game --home target/sunset-mod/run/home
 ```
 
 `run` builds the mod and starts that game with it always on. Everything after `--` goes to the game.
 
-- `sunrise-client` is the game, from the download for your computer in the
+- `sunset-client` is the game, from the download for your computer in the
   [Nightly release](https://github.com/sunrise-org/sunrise/releases/tag/nightly), or one you built yourself.
 - `--resources` names [resources prepared from your own Minecraft](first-mod.md#prepared-resources). Write the
   folder's full path: only `--game-dir`, `--home` and the mod's own path are read from the folder you start in.
 - `--game-dir` and `--home` keep the game's saves, `options.txt` and logs under the project's `target/`. Without
-  them the saves and settings land in the project folder itself and the logs in your own Sunrise data folder.
+  them the saves and settings land in the project folder itself and the logs in your own Sunset data folder.
 - If your mod uses [`[[jar]]` originals](../how-to/content-mods.md#java-jars-as-external-assets), `run` sets the
   development home itself; you can omit `--home`. Use `--jars <dir>` to choose a different source folder.
 - Quote a path that has spaces.
@@ -131,17 +131,17 @@ Want your block to look different from ordinary amethyst? Save your own PNG at
 `glowing_blocks:block/glowing_amethyst`. After editing a file, quit the game and run the same command again
 so the game sees the rebuilt package.
 
-To play it in a game folder you already use, copy `glowing_blocks.smod` into that folder's `sunrise-mods/` (the game
-folder is the one that holds `options.txt`; create `sunrise-mods/` if it is missing) and turn it on with the line
-`mod.glowing_blocks:true` in `sunrise-mods.txt` there ([Installing and using mods](../players/installing-mods.md)).
+To play it in a game folder you already use, copy `glowing_blocks.smod` into that folder's `sunset-mods/` (the game
+folder is the one that holds `options.txt`; create `sunset-mods/` if it is missing) and turn it on with the line
+`mod.glowing_blocks:true` in `sunset-mods.txt` there ([Installing and using mods](../players/installing-mods.md)).
 
 ## 5. Check the package
 
 ```sh
-cargo sunrise-mod check
+cargo sunset-mod check
 ```
 
-Before tagging a release, `cargo sunrise-mod check` in the project folder also reports any missing page
+Before tagging a release, `cargo sunset-mod check` in the project folder also reports any missing page
 information. The content template includes the shared release workflow caller. Follow
 [Releasing](../how-to/publish.md#releasing) to register and publish your mod.
 

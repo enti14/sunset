@@ -6,7 +6,7 @@ from pathlib import Path
 
 PATH = (
     Path(__file__).resolve().parents[1]
-    / "crates/sunrise-client/src/game/modding/client_item_extensions.rs"
+    / "crates/sunset-client/src/game/modding/client_item_extensions.rs"
 )
 marker = "#[cfg(test)]\nmod tests {"
 engine, tests = PATH.read_text().split(marker, 1)

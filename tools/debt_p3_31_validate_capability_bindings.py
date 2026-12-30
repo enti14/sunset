@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-PARTS = Path(__file__).resolve().parent.parent / "crates/sunrise-mod-api/src/parts"
+PARTS = Path(__file__).resolve().parent.parent / "crates/sunset-mod-api/src/parts"
 
 
 def replace_once(source: str, old: str, new: str) -> str:

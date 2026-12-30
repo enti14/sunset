@@ -1,4 +1,4 @@
-//! macOS Mach-O resources shared by the `sunrise-game` and `sunrise-official` build scripts.
+//! macOS Mach-O resources shared by the `sunset-game` and `sunset-official` build scripts.
 //! Embeds `packaging/macos/game-info.plist` into `__TEXT,__info_plist` so standalone macOS
 //! executables carry `CFBundleIdentifier`, `CFBundleName`, and `NSMicrophoneUsageDescription`
 //! required by TCC before opening microphone capture.

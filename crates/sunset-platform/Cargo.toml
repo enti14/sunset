@@ -1,0 +1,35 @@
+[package]
+name = "sunset-platform"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The platform's public API: what the Sunset layer and mods may use of the engine (docs/layers.md#platform)"
+
+[features]
+# Each part of the engine a Sunset crate may reach, so a crate builds only the engine it uses.
+# NBT, compression, and region-file reads and writes.
+world = ["dep:sunset-world"]
+# A server's own files: server.properties, the op, white and ban lists, the user cache.
+server-files = ["dep:sunset-server-files", "dep:sunset-server-profiles-http", "dep:sunset-java-properties"]
+
+mod-build = ["dep:sunset-mod-api-gen"]
+# Proxy-aware HTTP used by the game-file preparer and the server manager.
+http-proxy = ["dep:sunset-proxy"]
+
+[dependencies]
+sunset-mod-api-gen = { path = "../sunset-mod-api-gen", optional = true }
+sunset-core = { path = "../sunset-core" }
+sunset-system = { path = "../sunset-system" }
+sunset-bench = { path = "../sunset-bench" }
+sunset-perf-format = { path = "../sunset-perf-format" }
+sunset-world = { path = "../sunset-world", optional = true }
+sunset-proxy = { path = "../sunset-proxy", optional = true }
+sunset-server-files = { path = "../sunset-server-files", optional = true }
+sunset-server-profiles-http = { path = "../sunset-server-profiles-http", optional = true }
+sunset-java-properties = { path = "../sunset-java-properties", optional = true }
+# The game's extension points, re-exported as `hooks`.
+sunset-hooks = { path = "../sunset-hooks" }
+
+[lints]
+workspace = true

@@ -1,5 +1,5 @@
-//! Self-contained GUI drawing kit for `sunrise_controllers`, built strictly on
-//! `mod_api::GuiCanvas`, `mod_api::ClientHost`, and `sunrise_theme`.
+//! Self-contained GUI drawing kit for `sunset_controllers`, built strictly on
+//! `mod_api::GuiCanvas`, `mod_api::ClientHost`, and `sunset_theme`.
 //!
 //! Provides motion tweens, text fitting (ellipsize / wrap / circle chords), plates,
 //! hint rows, curved radial shapes via `GuiCanvas::triangles`, rounded panels, tab strips,
@@ -28,7 +28,7 @@ pub fn faded(c: u32, factor: f32) -> u32 {
     (c & 0x00FF_FFFF) | ((alpha & 0xFF) << 24)
 }
 
-/// Overlay colour palette matching Sunrise's design system (`sunrise_theme`).
+/// Overlay colour palette matching Sunset's design system (`sunset_theme`).
 pub mod palette {
     pub const PAGE: u32 = 0x0D0E13;
     pub const RAISED: u32 = 0x1A1C24;
@@ -927,8 +927,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bezier_matches_sunrise_theme_curves() {
-        for motion in sunrise_theme::MOTION {
+    fn bezier_matches_sunset_theme_curves() {
+        for motion in sunset_theme::MOTION {
             for i in 0..=20 {
                 let t = i as f32 / 20.0;
                 assert_eq!(bezier(motion.curve, t), motion.ease(t));

@@ -30,51 +30,51 @@ KINDS = [
     ("bug", "bug", "Something isn't working"),
     ("perf", "perf", "Kind: faster, or less memory"),
     ("feature", "feature", "A new feature: listed under New in the release notes (Kira pings for it)"),
-    ("extra", "extra", "Kind: Sunrise-only, off by default"),
+    ("extra", "extra", "Kind: Sunset-only, off by default"),
     ("tooling", "tooling", "Kind: tools, CI, tests, harnesses"),
     ("docs", "documentation", "Improvements or additions to documentation"),
 ]
 KIND_LABELS = {label for _, label, _ in KINDS}
 
-_G = r"crates/(?:sunrise-client(?:-render|-core|-input|-gameplay)?|sunrise-gameplay(?:-common)?)/src/"
+_G = r"crates/(?:sunset-client(?:-render|-core|-input|-gameplay)?|sunset-gameplay(?:-common)?)/src/"
 _GAME = _G + r"(?:(?:cut_layout/)?game/(?:[^/]+/)?)?"
 _SIDE = r"(?:_(?:common|server|client))?"
 # Area: (label, description, the paths). First match wins for each file.
 AREAS = [
     ("mods", "Area: mods, mod SDK, modpack porting",
-     r"^crates/(?:sunrise-mod|cargo-sunrise-mod|sunrise-port-pack)|" + _GAME
+     r"^crates/(?:sunset-mod|cargo-sunset-mod|sunset-port-pack)|" + _GAME
      + r"(?:native_hooks/|(?:mods|mod_content|mod_list|native_\w+)" + _SIDE + r"\.rs$)|^docs/(?:mods|native-mods|modpacks)"),
-    ("worldgen", "Area: world generation", r"^crates/sunrise-world/src/worldgen/|/vanillagen\.rs$"),
+    ("worldgen", "Area: world generation", r"^crates/sunset-world/src/worldgen/|/vanillagen\.rs$"),
     ("mobs", "Area: mobs, their AI, spawning and models",
      r"/mobs/|/mobs\.rs$|" + _GAME + r"(?:creatures|natural_spawning|spawners?|dragon|wither|villagers|piglins|golems"
      r"|raids|llamas|wardens?)" + _SIDE + r"\.rs$"),
     ("rendering", "Area: the renderer, shaders, models, particles",
-     r"\.wgsl$|/gfx(?:\.rs$|/)|/mesher(?:\.rs$|/)|/lod(?:\.rs$|/)|^crates/(?:sunrise-shader|sunrise-assets|sunrise-hdr)|"
+     r"\.wgsl$|/gfx(?:\.rs$|/)|/mesher(?:\.rs$|/)|/lod(?:\.rs$|/)|^crates/(?:sunset-shader|sunset-assets|sunset-hdr)|"
      + _GAME + r"(?:particles|block_entity_render|item_render|fog|clouds|camera|first_person|render_tick|item_draw"
      r"|sprites|atlas_sources|mipmap|model_library)" + _SIDE + r"\.rs$"),
     ("server", "Area: dedicated and integrated server, hosting",
-     r"^crates/sunrise-server|/dedicated(?:\.rs$|/)|" + _GAME + r"(?:integrated|levels|server_travel)" + _SIDE + r"\.rs$"
+     r"^crates/sunset-server|/dedicated(?:\.rs$|/)|" + _GAME + r"(?:integrated|levels|server_travel)" + _SIDE + r"\.rs$"
      r"|^docs/hosting"),
     ("multiplayer", "Area: protocol, LAN, multiplayer client, friends",
-     r"^crates/(?:sunrise-protocol|sunrise-friends|sunrise-relay)/|/lan/|" + _GAME + r"(?:lan\w*|remote\w*|net)" + _SIDE + r"\.rs$"),
+     r"^crates/(?:sunset-protocol|sunset-friends|sunset-relay)/|/lan/|" + _GAME + r"(?:lan\w*|remote\w*|net)" + _SIDE + r"\.rs$"),
     ("saves", "Area: saving and loading worlds",
-     r"^crates/sunrise-world/src/(?:region|nbt)\.rs$|/datafix/|" + _GAME
+     r"^crates/sunset-world/src/(?:region|nbt)\.rs$|/datafix/|" + _GAME
      + r"(?:save|saving|persist|entity_nbt|block_entity_nbt)" + _SIDE + r"\.rs$"),
     ("commands", "Area: commands and functions",
-     r"^crates/sunrise-command/|/commands(?:\.rs$|/)|" + _GAME + r"(?:scoreboard_cmd|data_cmd|functions"
+     r"^crates/sunset-command/|/commands(?:\.rs$|/)|" + _GAME + r"(?:scoreboard_cmd|data_cmd|functions"
      r"|command_blocks)" + _SIDE + r"\.rs$"),
     ("audio", "Area: sound and music",
      _GAME + r"(?:audio|sound_\w+|music|ambience|subtitle_hud)" + _SIDE + r"\.rs$"),
     ("chunks", "Area: chunk streaming, light, sections, tickets",
      _GAME + r"(?:streaming|chunk|chunk_map|light|world|world_loading|ticket_levels|section\w*|\w+_sections"
-     r"|tick_chunk_membership)" + _SIDE + r"\.rs$|^crates/sunrise-core/src/paletted"),
+     r"|tick_chunk_membership)" + _SIDE + r"\.rs$|^crates/sunset-core/src/paletted"),
     ("blocks", "Area: blocks, items, redstone, block entities",
-     r"^crates/sunrise-world/src/level/|^crates/sunrise-items/|" + _GAME + r"(?:dispenser|machines|moving_pistons"
+     r"^crates/sunset-world/src/level/|^crates/sunset-items/|" + _GAME + r"(?:dispenser|machines|moving_pistons"
      r"|block_entity_ticks|hand|consume|potions|crossbow|trident|fishing|shield|stations|crafting|menu)" + _SIDE + r"\.rs$"),
     ("ui", "Area: screens, menus, HUD, chat",
-     r"^crates/sunrise-theme/|/title(?:\.rs$|/)|" + _GAME + r"(?:\w+_ui|\w+_screen|screens|screen_draw|ui|hud\w*"
+     r"^crates/sunset-theme/|/title(?:\.rs$|/)|" + _GAME + r"(?:\w+_ui|\w+_screen|screens|screen_draw|ui|hud\w*"
      r"|chat|tab_list|startup_menu|options|sign_edit|books|containers)" + _SIDE + r"\.rs$"),
-    ("website", "Area: what playsunrise.net reads from this repository",
+    ("website", "Area: what sunset.nureinfach.net reads from this repository",
      r"^docs/api/|^roadmap/|^README\.md$"),
 ]
 AREA_RES = [(label, re.compile(paths)) for label, _, paths in AREAS]
@@ -226,7 +226,7 @@ def guess_kind(title: str, body: str | None, files: list[tuple[str, int]]) -> st
     paths = [p for p, _ in files]
     if paths and all(p.endswith(".md") or p.startswith("docs/") for p in paths):
         return "documentation"
-    if paths and all(re.match(r"^(?:tools/|tests/|\.github/|\.githooks/|xtask/|mods/sunrise/src/test/)", p)
+    if paths and all(re.match(r"^(?:tools/|tests/|\.github/|\.githooks/|xtask/|mods/sunset/src/test/)", p)
                      for p in paths):
         return "tooling"
     if re.search(r"^perf\b|\b(?:faster|stutters?|allocations?|fps|mspt)\b", title, re.I):

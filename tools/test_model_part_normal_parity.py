@@ -2,7 +2,7 @@
 """Compare a model part polygon's normal, bit for bit, with 26.3's ModelPart.compile (#6414).
 
 The oracle runs vanilla's own ModelPart.translateAndRotate over a PoseStack (after an optional
-root PoseStack.scale) and PoseStack.Pose.transformNormal; the probe steps Sunrise's ModelNormals
+root PoseStack.scale) and PoseStack.Pose.transformNormal; the probe steps Sunset's ModelNormals
 the same way (the step `draw_model_part` and the entity draw both use). Cases: rigid poses that
 keep a supplied normal's length (a zero one included), winding-opposed normals, turns, uniform and
 negative scales, and nonuniform scales, including ones that cancel in the geometry matrix but
@@ -49,7 +49,7 @@ def main():
                          make_input,
                          "ModelPart.translateAndRotate's normal pose and PoseStack.Pose.transformNormal, bit for bit; "
                          'not the vertex packing or shading.',
-                         sources=[lab.ROOT / 'crates/sunrise-client/src/mobs/model.rs'])
+                         sources=[lab.ROOT / 'crates/sunset-client/src/mobs/model.rs'])
 
 
 if __name__ == '__main__':

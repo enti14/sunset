@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""The prepared output's version: what keeps `OUTPUT_VERSION` (crates/sunrise-prepare/src/lib.rs) honest.
+"""The prepared output's version: what keeps `OUTPUT_VERSION` (crates/sunset-prepare/src/lib.rs) honest.
 
-The launcher copies a prepared version's resources (`.local/sunrise-client/<version>`) to a newly installed
+The launcher copies a prepared version's resources (`.local/sunset-client/<version>`) to a newly installed
 one when both pin the same Minecraft jars and their preparers declare the same `OUTPUT_VERSION`, so a release
 that changes the preparer's code without changing what it makes asks nobody to prepare again. The number is
 bumped by hand; this tool catches a change to the output without a bump.
 
-crates/sunrise-prepare/output-versions.txt lists every `OUTPUT_VERSION` with the digest of what it prepares.
+crates/sunset-prepare/output-versions.txt lists every `OUTPUT_VERSION` with the digest of what it prepares.
 It only grows: the last line is the current version, and a change to the output appends a line.
 
     python3 tools/prepare_output.py digest [--server] [RESOURCES]          the digest of a preparation
     python3 tools/prepare_output.py check [--server] [--base SHA] [--cache] [RESOURCES]
-        fails when RESOURCES (default: this checkout's .local/sunrise-client/<version>, as CI prepares it) is
+        fails when RESOURCES (default: this checkout's .local/sunset-client/<version>, as CI prepares it) is
         not what the last line says, or when the file changed other than by appending since SHA. --cache keeps
         the digest beside RESOURCES (CI: a preparation never changes once made; it takes ~30 s to compute).
         --server checks the independent server-output-versions.txt, defaulting to
-        game-files/sunrise-client/<version>-server as sunrise-prepare --server does.
+        game-files/sunset-client/<version>-server as sunset-prepare --server does.
 
 The digest covers every file of the preparation, canonicalised where the preparer is not deterministic between
 runs (verified across the CI runners): JSON is compared as data (key order, the order of each `tags` list of
 creative-inventory.json, and the addresses in `$$Lambda/0x...` class names don't count); logs, compiled classes,
 the sounds, the languages but the JAR's and the asset index (copied from the player's launcher by another step; CI
-clones the languages into a preparation after the fact), the game's run-time caches (sunrise-sprites.cache,
-sunrise-data.bin), the stamp naming the OUTPUT_VERSION
-(sunrise-prepare.json), the lock file (.sunrise-prepare.lock) and the manifest's file hashes (raw bytes) don't count. The manifest's own scalar fields (schema, data version, jar hashes, file count) do.
+clones the languages into a preparation after the fact), the game's run-time caches (sunset-sprites.cache,
+sunset-data.bin), the stamp naming the OUTPUT_VERSION
+(sunset-prepare.json), the lock file (.sunset-prepare.lock) and the manifest's file hashes (raw bytes) don't count. The manifest's own scalar fields (schema, data version, jar hashes, file count) do.
 """
 
 from __future__ import annotations
@@ -38,20 +38,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSIONS = 'crates/sunrise-prepare/output-versions.txt'
-SERVER_VERSIONS = 'crates/sunrise-prepare/server-output-versions.txt'
-LIB = 'crates/sunrise-prepare/src/lib.rs'
-MANIFEST = 'sunrise-resources.json'
-# The OUTPUT_VERSION that made the preparation (crates/sunrise-prepare/src/check.rs), for --check.
-STAMP = 'sunrise-prepare.json'
-# The empty file a preparation locks while it writes (crates/sunrise-prepare/src/lib.rs, LOCK).
-LOCK = '.sunrise-prepare.lock'
+VERSIONS = 'crates/sunset-prepare/output-versions.txt'
+SERVER_VERSIONS = 'crates/sunset-prepare/server-output-versions.txt'
+LIB = 'crates/sunset-prepare/src/lib.rs'
+MANIFEST = 'sunset-resources.json'
+# The OUTPUT_VERSION that made the preparation (crates/sunset-prepare/src/check.rs), for --check.
+STAMP = 'sunset-prepare.json'
+# The empty file a preparation locks while it writes (crates/sunset-prepare/src/lib.rs, LOCK).
+LOCK = '.sunset-prepare.lock'
 # Written into a preparation by something other than the preparer's export: the sounds and languages step
-# (crates/sunrise-prepare/src/sounds.rs) and, at run time, the game's caches (sunrise-client-render's sprite_cache.rs,
-# sunrise-core's prepared_files.rs). Whether a harness ran the game before the check must not change the digest.
-DATA_FILE = 'sunrise-data.bin'
+# (crates/sunset-prepare/src/sounds.rs) and, at run time, the game's caches (sunset-client-render's sprite_cache.rs,
+# sunset-core's prepared_files.rs). Whether a harness ran the game before the check must not change the digest.
+DATA_FILE = 'sunset-data.bin'
 LAUNCHER_FILES = ('assets/minecraft/sounds.json', 'assets/pack.mcmeta', 'asset-index.json')
-FROM_ELSEWHERE = ('sunrise-sprites.cache', DATA_FILE, STAMP, LOCK)
+FROM_ELSEWHERE = ('sunset-sprites.cache', DATA_FILE, STAMP, LOCK)
 LAMBDA = re.compile(r'\$\$Lambda/0x[0-9a-fA-F]+')
 CONSTANT = re.compile(r'^pub const OUTPUT_VERSION: u32 = (\d+);', re.M)
 SERVER_CONSTANT = re.compile(r'^pub const SERVER_OUTPUT_VERSION: u32 = (\d+);', re.M)
@@ -152,8 +152,8 @@ def default_resources(server: bool = False) -> Path:
     lock = json.loads((ROOT / 'research-lock.json').read_text())
     version = lock['minecraft']['version']
     if server:
-        return ROOT / 'game-files/sunrise-client' / f'{version}-server'
-    return ROOT / '.local/sunrise-client' / version
+        return ROOT / 'game-files/sunset-client' / f'{version}-server'
+    return ROOT / '.local/sunset-client' / version
 
 
 def main() -> int:

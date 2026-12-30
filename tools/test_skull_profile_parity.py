@@ -11,7 +11,7 @@ the first `textures` property value of partialProfile(), and the decoded
 PlayerSkin.Patch fields (body, cape and elytra as `<id>|<texturePath>`, model
 as `slim`/`wide`). The Rust example (skull_profile_fixture) answers with the
 skin Skull::new gives the head (none for a dropped profile) and
-sunrise_level::profile_lookup's skull_profile_nbt.
+sunset_level::profile_lookup's skull_profile_nbt.
 Compared for the list and old map forms of `properties` with and without a
 name, at 16 and 17 properties, name-only and with an id; bad list elements and
 map entries; the ExtraCodecs.PROPERTY lengths and a bad signature; invalid,
@@ -128,7 +128,7 @@ def main():
     all_cases = cases()
     (work / 'cases.jsonl').write_text(''.join(json.dumps(c) + '\n' for c in all_cases), encoding='utf-8')
     vanilla.run('VanillaSkullProfileOracle', work / 'cases.jsonl', work / 'native.txt')
-    lib.cargo_example('sunrise-client', 'skull_profile_fixture', work / 'cases.jsonl', work / 'rust.txt')
+    lib.cargo_example('sunset-client', 'skull_profile_fixture', work / 'cases.jsonl', work / 'rust.txt')
     native_lines = (work / 'native.txt').read_text(encoding='utf-8').splitlines()
     rust_lines = (work / 'rust.txt').read_text(encoding='utf-8').splitlines()
     if not all_cases or len(native_lines) != len(all_cases) or len(rust_lines) != len(all_cases):

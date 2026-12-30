@@ -10,16 +10,16 @@ STRANDS = ["loading", "host", "slots", "attachments", "content_render", "hooks"]
 LABEL = {"loading": "phase 1", "host": "stays in the engine", "slots": "phase 3",
          "attachments": "stays in the engine", "content_render": "phase 5", "hooks": "phase 6, not built"}
 HOST_AREAS = (
-    "crates/sunrise-client/src/game/modding/",
-    "crates/sunrise-client/src/game/native_hooks/",
-    "crates/sunrise-client/src/cut_layout/game/modding/",
-    "crates/sunrise-client/src/cut_layout/game/native_hooks/",
-    "crates/sunrise-gameplay-common/src/game/modding/",
-    "crates/sunrise-gameplay-common/src/game/native_hooks/",
-    "crates/sunrise-gameplay/src/game/modding/",
-    "crates/sunrise-gameplay/src/game/native_hooks/",
-    "crates/sunrise-client-gameplay/src/game/modding/",
-    "crates/sunrise-client-gameplay/src/game/native_hooks/",
+    "crates/sunset-client/src/game/modding/",
+    "crates/sunset-client/src/game/native_hooks/",
+    "crates/sunset-client/src/cut_layout/game/modding/",
+    "crates/sunset-client/src/cut_layout/game/native_hooks/",
+    "crates/sunset-gameplay-common/src/game/modding/",
+    "crates/sunset-gameplay-common/src/game/native_hooks/",
+    "crates/sunset-gameplay/src/game/modding/",
+    "crates/sunset-gameplay/src/game/native_hooks/",
+    "crates/sunset-client-gameplay/src/game/modding/",
+    "crates/sunset-client-gameplay/src/game/native_hooks/",
 )
 # What a hook-firing engine file needs of mod_api, from least to most.
 DISPATCH = re.compile(r"^mod_api::(HookId|Flow|Hooks|__subscriptions|InteractionResult|\w+(Event|Call|Result)"
@@ -32,18 +32,18 @@ MORE = re.compile(r"^mod_api::(\w*Host|HostSide|Backend\w*|RegistrationContext|R
 
 
 def area(path):
-    m = re.match(r"crates/(?:sunrise-client/src/(?:cut_layout/)?|sunrise-gameplay(?:-common)?/src/|sunrise-client-gameplay/src/)game/(\w+)/", path)
+    m = re.match(r"crates/(?:sunset-client/src/(?:cut_layout/)?|sunset-gameplay(?:-common)?/src/|sunset-client-gameplay/src/)game/(\w+)/", path)
     if m:
         return f"game/{m.group(1)}"
     if path in {
-        "crates/sunrise-gameplay-common/src/game.rs",
-        "crates/sunrise-gameplay/src/game.rs",
-        "crates/sunrise-client-gameplay/src/game.rs",
-        "crates/sunrise-client/src/cut_layout/game.rs",
-        "crates/sunrise-client/src/game.rs",
+        "crates/sunset-gameplay-common/src/game.rs",
+        "crates/sunset-gameplay/src/game.rs",
+        "crates/sunset-client-gameplay/src/game.rs",
+        "crates/sunset-client/src/cut_layout/game.rs",
+        "crates/sunset-client/src/game.rs",
     }:
         return "game.rs"
-    if path.startswith("crates/sunrise-client/"):
+    if path.startswith("crates/sunset-client/"):
         return "client (non-game)"
     return path.split("/")[1]
 
@@ -79,7 +79,7 @@ def render(result):
         row[2 if e["test"] else 1] += 1
     out.append(table(["engine crate", "mod crate", "files", "prod refs", "test refs"],
                      [(c, m, len(v[0]), v[1], v[2]) for (c, m), v in sorted(by.items())]))
-    out.append("\n### By area (sunrise-client game areas, other crates whole)\n")
+    out.append("\n### By area (sunset-client game areas, other crates whole)\n")
     by = defaultdict(lambda: [set(), 0, 0])
     for e in edges:
         row = by[area(e["file"])]
@@ -100,7 +100,7 @@ def render(result):
     per_file = defaultdict(set)
     test_only = Counter()
     for e in edges:
-        if e["file"].startswith(HOST_AREAS) or e["mod_crate"] != "sunrise-mod-api":
+        if e["file"].startswith(HOST_AREAS) or e["mod_crate"] != "sunset-mod-api":
             continue
         if e["test"]:
             test_only["test code"] += 1
@@ -124,8 +124,8 @@ def render(result):
     out.append(f"\nOutside the host areas, {test_only['test code']} `mod_api` references are in test code; "
                f"{test_only['testing items']} of them name `testing`, `part_tests` or `with_test_packages`.")
     out.append("\n### The host areas by strand (files under game/modding/ and game/native_hooks/)\n")
-    out.append("`inherent impls`: `impl Game`/`impl GameLevel` blocks, which can't leave sunrise-client as they "
-               "are. `foreign trait impls`: impls of a mod crate's trait, which sunrise-mod-host may not write for "
+    out.append("`inherent impls`: `impl Game`/`impl GameLevel` blocks, which can't leave sunset-client as they "
+               "are. `foreign trait impls`: impls of a mod crate's trait, which sunset-mod-host may not write for "
                "an engine type (orphan rule). `to make public`: distinct engine-private functions, `Game` fields "
                "and `game` items the files use (textual estimate). `inbound`: engine references into them.\n")
     rows = []
@@ -140,7 +140,7 @@ def render(result):
                       "inbound refs (prod)", "inbound files"], rows))
     voc = result["vocabulary"]
     fs = [f for f in voc["files"] if not f["test"]]
-    out.append("\n### sunrise-mod-api: vocabulary or not (non-test files)\n")
+    out.append("\n### sunset-mod-api: vocabulary or not (non-test files)\n")
     out.append(table(["", "files", "lines"], [
         ("all", len(fs), sum(f["lines"] for f in fs)),
         ("pure (no generated include, unsafe, process state or non-core crate path)",
@@ -157,5 +157,5 @@ def render(result):
         parts = [f"{k} {','.join(map(str, f[k][:12]))}{'…' if len(f[k]) > 12 else ''}"
                  for k in ("generated_include", "unsafe", "state") if f[k]]
         if parts:
-            out.append(f"- `{Path(f['file']).relative_to('crates/sunrise-mod-api')}`: " + "; ".join(parts))
+            out.append(f"- `{Path(f['file']).relative_to('crates/sunset-mod-api')}`: " + "; ".join(parts))
     return "\n".join(out)

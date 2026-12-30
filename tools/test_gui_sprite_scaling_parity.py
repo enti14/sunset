@@ -118,11 +118,11 @@ def main():
     inputs.write_text("".join(json.dumps(row) + "\n" for row in fixtures), encoding="utf-8")
     classes = build / "classes"
     classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / "mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaGuiSpriteScalingOracle.java"
-    probe = lab.ROOT / "crates/sunrise-client-render/examples/gui_sprite_scaling_probe.rs"
-    tested_paths = [Path(__file__), oracle, probe, lab.ROOT / "crates/sunrise-client-render/src/ui.rs",
-                    lab.ROOT / "crates/sunrise-level/src/java_text.rs",
-                    lab.ROOT / "crates/sunrise-client-render/src/packs.rs", lab.ROOT / "Cargo.lock"]
+    oracle = lab.ROOT / "mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaGuiSpriteScalingOracle.java"
+    probe = lab.ROOT / "crates/sunset-client-render/examples/gui_sprite_scaling_probe.rs"
+    tested_paths = [Path(__file__), oracle, probe, lab.ROOT / "crates/sunset-client-render/src/ui.rs",
+                    lab.ROOT / "crates/sunset-level/src/java_text.rs",
+                    lab.ROOT / "crates/sunset-client-render/src/packs.rs", lab.ROOT / "Cargo.lock"]
     tested_sources = base.source_hashes(tested_paths)
     tested_fixtures = base.source_hashes([inputs])
     dependencies = os.pathsep.join(map(str, [jars["client"], *baking.client_libraries()]))
@@ -133,12 +133,12 @@ def main():
 
     run(["javac", "--release", lock["minecraft"]["java_major"], "-proc:none", "-cp", dependencies, "-d", classes,
          oracle], "compile-java")
-    run(["cargo", "build", "--profile", args.profile, "-p", "sunrise-client-render", "--example",
+    run(["cargo", "build", "--profile", args.profile, "-p", "sunset-client-render", "--example",
          "gui_sprite_scaling_probe"], "compile-rust")
     target = lab.cargo_target() / ("debug" if args.profile == "dev" else args.profile)
     run([lab.binary(target / "examples", "gui_sprite_scaling_probe"), inputs, build / "rust.jsonl"], "rust")
     run(["java", "-Xmx512M", "-cp", str(classes) + os.pathsep + dependencies,
-         "dev.sunriselab.parity.VanillaGuiSpriteScalingOracle", inputs, build / "client.jsonl"], "client")
+         "dev.sunsetlab.parity.VanillaGuiSpriteScalingOracle", inputs, build / "client.jsonl"], "client")
     native, rust = canonical(build / "client.jsonl"), canonical(build / "rust.jsonl")
     if [row["name"] for row in native] != [row["name"] for row in fixtures] or len(rust) != len(native):
         raise AssertionError("an output is missing rows or has extra ones")
@@ -152,7 +152,7 @@ def main():
         "quads": quads, "matched_lines": matched, "client_jar_sha256": lab.digest(jars["client"], "sha256"),
         "sources_sha256": tested_sources, "fixtures_sha256": tested_fixtures,
         "scope": "ResourceMetadata.fromJsonStream then getSection(GuiMetadataSection.TYPE) on each .png.mcmeta text, "
-                 "against Sunrise's ui::sprite_metadata_of over a resource source; TiledBlitRenderState.buildVertices with "
+                 "against Sunset's ui::sprite_metadata_of over a resource source; TiledBlitRenderState.buildVertices with "
                  "UVs from a real TextureAtlasSprite (getU/getV as blitTiledSprite calls them), against ui::tile, "
                  "every quad's positions and UVs as float bits. No GPU, atlas packing or screen layout."})
     print(f"GUI sprite scaling: {matched} lines match ({rejected} rejected metadata, {quads} tiled quads)", flush=True)

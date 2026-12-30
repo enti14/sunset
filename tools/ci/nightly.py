@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Nightly, the only build Sunrise ships (.github/workflows/nightly-build.yml, docs/release-flow.md "Nightly").
+"""The Nightly, the only build Sunset ships (.github/workflows/nightly-build.yml, docs/release-flow.md "Nightly").
 
     nightly.py pick [--force]      which commit tonight's nightly builds: GitHub outputs and nightly-notes.md
     nightly.py pick --kind dev     builds NIGHTLY_BASE (default branch head), a commit of main or dev/<target> with
@@ -25,7 +25,7 @@
 
 A nightly builds main plus the pull requests the trusted reviewers picked (the set: tools/ci/nightly_set.py), merged
 in their order and pushed as nightly/build-<date>-<n>; with no set, main alone. Main is the commit the
-`daily-green` tag points to (release_train.daily_green_commit; on Sunrise through release_train.channel_head, below),
+`daily-green` tag points to (release_train.daily_green_commit; on Sunset through release_train.channel_head, below),
 or NIGHTLY_BASE when the caller gives that commit. It is published as the
 `nightly` pre-release; the previous one stays a week as nightly-<date>.
 On sunrise-org/sunrise only, the base is the commit `daily-green` points to (the newest daily run that passed every
@@ -35,7 +35,7 @@ disabled, and the final SHA is rechecked before pushing.
 Its notes list what reached main since the previous nightly, then the picked pull requests. Runs from main's
 checkout with `gh`; it reads and merges the branches with git and never runs anything from them.
 
-Each nightly ships its exact source: sunrise-source.tar.gz (`git archive` of the commit, signed with the builds) on
+Each nightly ships its exact source: sunset-source.tar.gz (`git archive` of the commit, signed with the builds) on
 the release, and the tag nightly-source/<date>-<short>, which no prune deletes. Native mods pin a nightly's commit
 (docs/modding/src/how-to/native-mods.md), so that commit must stay downloadable after its release and build branch are gone.
 """
@@ -70,7 +70,7 @@ DATED = re.compile(rf"^nightly-(?:({_MC})-)?(\d{{4}}-\d{{2}}-\d{{2}})$", re.ASCI
 TITLE_DATE = re.compile(rf"Nightly (?:({_MC}) )?(\d{{4}}-\d{{2}}-\d{{2}})", re.ASCII)
 SOURCE_TAG = "nightly-source/"
 # Load from the trusted workflow checkout before pick() switches to a possibly older green tree.
-SUNRISE_PLAYERS = Path(__file__).with_name("nightly-players.md").read_text().strip()
+SUNSET_PLAYERS = Path(__file__).with_name("nightly-players.md").read_text().strip()
 
 
 def _active_target(ref: str | None = None, *, commit: str | None = None) -> str:
@@ -124,7 +124,7 @@ def source_tag(today: str, sha: str) -> str:
 
 
 def source_line(today: str, sha: str) -> str:
-    return (f"Source: commit {sha}, kept for good as the tag `{source_tag(today, sha)}`; sunrise-source.tar.gz is "
+    return (f"Source: commit {sha}, kept for good as the tag `{source_tag(today, sha)}`; sunset-source.tar.gz is "
             "its tree. Native mods built for this Nightly pin that commit.")
 
 
@@ -140,7 +140,7 @@ def notes(today: str, chosen: Ref, main: Ref, picked: list[dict], left_out: list
                 else train.build_title("nightly", today, chosen.sha, target=target, versioned=versioned))
     # The banner first: people who land on the Nightly ran its game zip for the launcher (a player, 2026-10-30).
     fork = train.REPO == "sunrise-org/sunrise"
-    parts = [SUNRISE_PLAYERS if fork else train.PLAYERS,
+    parts = [SUNSET_PLAYERS if fork else train.PLAYERS,
              f"{headline}: {built}, built from `{chosen.name}` ({chosen.sha}).",
              source_line(today, chosen.sha)]
     if not fork:
@@ -301,7 +301,7 @@ def build_set(main: Ref, prs: list[dict], left_out: list[str], today: str, force
 
 def package_format() -> int:
     """The prebuilt package's layout number, from its one place; anything but a number fails."""
-    return int((Path(__file__).resolve().parents[2] / "crates/sunrise-mod-package/src/sdk/package-format").read_text().rstrip())
+    return int((Path(__file__).resolve().parents[2] / "crates/sunset-mod-package/src/sdk/package-format").read_text().rstrip())
 
 
 # The SDK's packing legs (prebuilt-game-build.yml's matrix): each target, and the Linux server's side.
@@ -320,11 +320,11 @@ SDK_CORE_ARCHIVES = (tuple(f"{kind}-{target}{side}.tar.xz" for target, side in S
                      + tuple(f"tool-{target}.tar.xz" for target, side in SDK_CORE_LEGS if not side)
                      + ("api-source.tar.xz", SDK_BUILD_DATA, SDK_SURFACE))
 SDK_MACOS_ARCHIVES = tuple(name for name in SDK_ARCHIVES if name not in SDK_CORE_ARCHIVES)
-# Beside them in the release: the index and the signed sums (`sunrise_mod_package::sdk::BESIDE_ASSETS`).
+# Beside them in the release: the index and the signed sums (`sunset_mod_package::sdk::BESIDE_ASSETS`).
 SDK_INDEX = "sdk.json"
 SDK_ASSETS = SDK_ARCHIVES + (SDK_INDEX, "SHA256SUMS", "SHA256SUMS.sig")
 SDK_CORE_ASSETS = SDK_CORE_ARCHIVES + (SDK_INDEX, "SHA256SUMS", "SHA256SUMS.sig")
-ATTACH_RECOVERY_ASSET = "sunrise-attach-recovery.json"
+ATTACH_RECOVERY_ASSET = "sunset-attach-recovery.json"
 RECOVERY_ASSET = ATTACH_RECOVERY_ASSET
 RECOVERY_META_FILES = frozenset({SDK_INDEX, "SHA256SUMS", "SHA256SUMS.sig", "SHA256SUMS.v2.sig"})
 
@@ -348,7 +348,7 @@ def _refuse_recovery_wal(label: str) -> None:
 
 
 def require_no_recovery_wal(tag: str = "", *, release_id: int | None = None, repo: str | None = None) -> None:
-    """Fail closed if the live GitHub release (public or draft) carries `sunrise-attach-recovery.json`."""
+    """Fail closed if the live GitHub release (public or draft) carries `sunset-attach-recovery.json`."""
     if release_id is None and not tag:
         raise SystemExit("::error::refused: check-no-recovery requires a release tag or --id")
     target_repo = repo or os.environ.get("GITHUB_REPOSITORY") or "sunrise-org/sunrise"
@@ -424,7 +424,7 @@ def require_no_recovery_wal(tag: str = "", *, release_id: int | None = None, rep
 def decouple_macos(allow_without_macos: bool | None = None) -> bool:
     if allow_without_macos is not None:
         return allow_without_macos
-    return os.environ.get("SUNRISE_DECOUPLE_MACOS", "").strip().lower() == "on"
+    return os.environ.get("SUNSET_DECOUPLE_MACOS", "").strip().lower() == "on"
 
 
 def break_glass_present() -> bool:
@@ -468,7 +468,7 @@ def isolated_env() -> dict[str, str]:
 
 # The release keys launchers trust, read from main, never from the checkout a release builds: a candidate's own copy
 # could list a key of its own.
-KEYS_FILE = "crates/sunrise-release-sign/release-keys.txt"
+KEYS_FILE = "crates/sunset-release-sign/release-keys.txt"
 # An Ed25519 public key's DER: this SubjectPublicKeyInfo header, then its 32 bytes.
 ED25519_SPKI = bytes.fromhex("302a300506032b6570032100")
 # What Rust's `str::trim` strips (Unicode White_Space), which the native verifier uses. Python's own strip() takes
@@ -515,7 +515,7 @@ def release_keys() -> list[str]:
 
 
 def sums_rows(tag: str, sums: bytes) -> list[tuple[str, str]]:
-    """The `(file, sha256)` rows of a SHA256SUMS, read as sunrise-release-sign's parse_sums reads them: UTF-8 text,
+    """The `(file, sha256)` rows of a SHA256SUMS, read as sunset-release-sign's parse_sums reads them: UTF-8 text,
     blank lines skipped, each line `<64 hex digits> <file>` with one ` ` or `*` before the file stripped. A file is a
     name in the release's folder: one with a `/` or `\\`, or `.` or `..`, refuses."""
     try:
@@ -537,7 +537,7 @@ def sums_rows(tag: str, sums: bytes) -> list[tuple[str, str]]:
 
 def verify_sums(folder: Path, tag: str, only=(), signature: str = "SHA256SUMS.sig", keys=None,
                 publishing: bool = False) -> None:
-    """Checks a release folder as launchers do (sunrise-release-sign's `verify`): this script, from the workflow's
+    """Checks a release folder as launchers do (sunset-release-sign's `verify`): this script, from the workflow's
     checkout, with the runner's OpenSSL, compiling and running nothing of the release: a key of `keys` (main's release-keys.txt by default) signed SHA256SUMS for `tag` (the
     message `horizon release <tag>` and a newline, then SHA256SUMS), and each file of `only` (every file SHA256SUMS
     lists when empty) is listed and matches. `publishing`: while no key is listed, a release of sunrise-org/sunrise
@@ -552,7 +552,7 @@ def verify_sums(folder: Path, tag: str, only=(), signature: str = "SHA256SUMS.si
     rows = sums_rows(tag, sums)
     if not only and not rows:
         raise SystemExit(f"::error::{tag}'s SHA256SUMS lists no file")
-    # Before any key exists, only Sunrise's own releases may go out unchecked, as with the native verifier.
+    # Before any key exists, only Sunset's own releases may go out unchecked, as with the native verifier.
     unkeyed = publishing and not keys and os.environ.get("GITHUB_REPOSITORY", "sunrise-org/sunrise") == "sunrise-org/sunrise"
     try:
         lines = text_lines((folder / signature).read_bytes().decode())
@@ -753,7 +753,7 @@ def download_release_by_id(release_id: int, dest: Path, patterns: tuple[str, ...
 
 def _parse_recovery_bundle(raw: bytes, release_id: int, tag: str, *, require_v2_sig: bool = False,
                            require_sdk_index: bool = True) -> dict[str, bytes]:
-    """Validate and decode a `sunrise-attach-recovery.json` payload."""
+    """Validate and decode a `sunset-attach-recovery.json` payload."""
     try:
         doc = json.loads(raw)
     except (ValueError, UnicodeDecodeError) as error:
@@ -970,7 +970,7 @@ def upload_release_by_id(release_id: int, files: list[Path], expect_tag: str | N
 def recover_release_dir(folder: Path, release_id: int, tag: str, *, sign_for: str | None = None,
                         also_for: str | None = None, only: list[str] | tuple[str, ...] = (),
                         publishing: bool = True) -> bool:
-    """Verify `folder` or restore authenticated signed metadata from `sunrise-attach-recovery.json`."""
+    """Verify `folder` or restore authenticated signed metadata from `sunset-attach-recovery.json`."""
     if type(release_id) is not int or release_id <= 0:
         raise SystemExit(f"::error::release_id must be a positive integer, got {release_id!r}")
     recovery_path = folder / ATTACH_RECOVERY_ASSET
@@ -1246,7 +1246,7 @@ def sdk_body(index: dict, previous_surface: dict | None = None, current_surface:
     lines = [f"## Changes since sdk-{previous}\n", f"Verdict: {surface['source']}; {len(changes)} records changed.\n"]
     if unnamed:
         lines.append(f"{unnamed} changed records are named by no note below; "
-                     "`cargo sunrise-mod sdk diff` lists them.\n")
+                     "`cargo sunset-mod sdk diff` lists them.\n")
     section = "\n".join(lines)
     # The notes' longest cut line, kept free while the version list is written.
     notes_cut = notes_cut_line(len(notes)) if notes else ""
@@ -1315,7 +1315,7 @@ def require_sdk(sha: str, drafts: bool = False, allow_without_macos: bool | None
 
 
 def green_base(repo: str, issue: str, *, target: str | None = None, branch: str | None = None) -> Ref:
-    """NIGHTLY_BASE, else a green base commit (channel_head on Sunrise, daily-green elsewhere)."""
+    """NIGHTLY_BASE, else a green base commit (channel_head on Sunset, daily-green elsewhere)."""
     explicit = os.environ.get("NIGHTLY_BASE", "").strip()
     exception = os.environ.get("NIGHTLY_EXCEPTION", "").strip()
     daily_run = os.environ.get("NIGHTLY_DAILY_RUN", "").strip()
@@ -1409,7 +1409,7 @@ def pick(force: bool) -> None:
             else green_base(repo, issue, target=actual, branch=branch))
     if repo == "sunrise-org/sunrise":
         if os.environ.get("NIGHTLY_PRS", "").strip():
-            stop(repo, issue, "Sunrise Nightlies require a gate-checked main commit, not PR picks")
+            stop(repo, issue, "Sunset Nightlies require a gate-checked main commit, not PR picks")
         return build_set(main, [], [], today, force, dry_run, target=actual, branch=branch)
     if spec := os.environ.get("NIGHTLY_PRS", "").strip():  # a dry run's own set; the saved one stays
         return build_set(main, requested(spec, ns.lookup(repo)), [], today, force, dry_run, target=actual, branch=branch)
@@ -1448,9 +1448,9 @@ def pick_dev() -> None:
     build = dry_run or not gh("release", "view", tag, "--json", "tagName", check=False)
     with open("nightly-notes.md", "w") as f:
         f.write(f"{title}: {branch} at {sha}, built to test it after merge.\n\n"
-                "Starting with Sunrise Launcher 1.1.3, install Dev builds by exact tag "
-                f"(`sunrise-launcher install {tag}`); until then, download and verify the release assets by hand. "
-                f"Run `sunrise-release-sign verify --tag {tag} --signature SHA256SUMS.v2.sig <folder>`. "
+                "Starting with Sunset Launcher 1.1.3, install Dev builds by exact tag "
+                f"(`sunset-launcher install {tag}`); until then, download and verify the release assets by hand. "
+                f"Run `sunset-release-sign verify --tag {tag} --signature SHA256SUMS.v2.sig <folder>`. "
                 f"The matching SDK is `sdk-{sha}`.\n\n{train.DISCLAIMER}\n")
     output(build=str(build).lower(), sha=sha, short=sha[:7], source=branch, date=today, version=version_label,
            nightly=nightly_label, source_tag="", tag=tag, sign_for=sign_for, also_for=tag, title=title,
@@ -1503,8 +1503,8 @@ def pick_stable() -> None:
             stop(repo, "", f"the release stopped: {wrong}.")
         print(f"::warning::a real release would stop here: {wrong}")
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    parts = [f"Sunrise {tag}: the stable release for Minecraft {actual}, commit {sha} of "
-             f"`{rel_branch}`. sunrise-source.tar.gz is its tree; native mods built for it pin that commit, "
+    parts = [f"Sunset {tag}: the stable release for Minecraft {actual}, commit {sha} of "
+             f"`{rel_branch}`. sunset-source.tar.gz is its tree; native mods built for it pin that commit, "
              f"and its SDK is the release sdk-{sha}."]
     if parent:
         picked = git("log", "--reverse", "--format=- %s", f"{parent.sha}..{sha}")
@@ -1523,7 +1523,7 @@ def pick_stable() -> None:
 
 
 # The facts a launcher reads from a game build, in every release's signed sums (tools/release_file.py).
-RELEASE_FILE = "sunrise-release.json"
+RELEASE_FILE = "sunset-release.json"
 
 
 def stable_parent(tag: str = "", verify: bool = True, *, target: str | None = None) -> train.Release | None:
@@ -1576,7 +1576,7 @@ def stable_step(tag: str, parent: train.Release | None) -> str:
         f"the first stable release on {actual} is {actual}-0.1.0, not {tag}")
 
 
-# The build-data header shared with sunrise_mod_surface::build_data.
+# The build-data header shared with sunset_mod_surface::build_data.
 BUILD_DATA_SCHEMA = 1
 MixinFingerprints = dict[str, tuple[str, str, tuple[str, str] | None]]
 
@@ -1688,13 +1688,13 @@ def unpack(sha: str, into: Path) -> None:
 
 
 def parent_stage(sha: str, work: Path) -> str:
-    """`sha`'s own sunrise-stage, built from its tree alone in `work`: cargo runs there, so no `.cargo/config.toml` of
+    """`sha`'s own sunset-stage, built from its tree alone in `work`: cargo runs there, so no `.cargo/config.toml` of
     the candidate's checkout applies, into its own target folder, with no inherited wrapper."""
     tree = work / "judge"
     unpack(sha, tree)
-    subprocess.run(["cargo", "build", "--locked", "--quiet", "--bin", "sunrise-stage",
+    subprocess.run(["cargo", "build", "--locked", "--quiet", "--bin", "sunset-stage",
                     "--target-dir", str(work / "judge-target")], cwd=tree, env=isolated_env(), check=True)
-    return str(work / "judge-target" / "debug" / "sunrise-stage")
+    return str(work / "judge-target" / "debug" / "sunset-stage")
 
 
 def json_text(value) -> str:
@@ -1752,7 +1752,7 @@ def canonical_surface(surface: dict) -> dict:
 
 
 def stable_mod_api(sha: str, tag: str, notes: Path, *, target: str | None = None) -> None:
-    """Compare to the latest published stable release on `target`, judged by the parent's own sunrise-stage."""
+    """Compare to the latest published stable release on `target`, judged by the parent's own sunset-stage."""
     if break_glass_present():
         raise SystemExit("::error::refused: break-glass releases are disabled")
     actual = train._resolve_target(target) if target is not None else _active_target()
@@ -1782,7 +1782,7 @@ def stable_mod_api(sha: str, tag: str, notes: Path, *, target: str | None = None
             published = {}
             for name, file in ((old_tag, before), (tag, after)):
                 published[name] = signed_surface(name, file.read_bytes())
-            # No candidate code judges the candidate: the parent's own sunrise-stage, built from the parent's tree
+            # No candidate code judges the candidate: the parent's own sunset-stage, built from the parent's tree
             # alone, exports both trees and diffs them. Its export of the parent must be the parent's signed surface.
             stage = parent_stage(old_sha, work)
             exported = {}
@@ -1792,11 +1792,11 @@ def stable_mod_api(sha: str, tag: str, notes: Path, *, target: str | None = None
                 done = subprocess.run([stage, "surface", str(tree), str(out)], cwd=work, env=isolated_env(),
                                       capture_output=True, text=True)
                 if done.returncode:
-                    raise SystemExit(f"::error::refused: {old_tag}'s sunrise-stage cannot export {name} {commit}: "
+                    raise SystemExit(f"::error::refused: {old_tag}'s sunset-stage cannot export {name} {commit}: "
                                      f"{done.stderr.strip()}")
                 exported[name] = json.loads(out.read_bytes())
             if canonical_surface(exported["parent"]) != canonical_surface(published[old_tag]):
-                raise SystemExit(f"::error::refused: {old_tag}'s own sunrise-stage does not export its published "
+                raise SystemExit(f"::error::refused: {old_tag}'s own sunset-stage does not export its published "
                                  "surface.json from its tree")
             # Both files are plain SDK surfaces: no native internals, loops, or change-note waivers.
             subprocess.run([stage, "surface-diff", str(work / "parent.json"), str(work / "candidate.json"), "--json",

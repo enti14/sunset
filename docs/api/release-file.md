@@ -1,8 +1,8 @@
-# `sunrise-release.json`
+# `sunset-release.json`
 
 What a game build is, in one small file a launcher reads before it runs anything in the build: the release contract
 it needs, the Minecraft version, and the Rust its native mods build with. It replaces values a launcher used to
-compile in from the game's sources (`sunrise_core::version::VERSION_ID`, `tools/ci/rust-version`), so the launcher
+compile in from the game's sources (`sunset_core::version::VERSION_ID`, `tools/ci/rust-version`), so the launcher
 can live in its own repository.
 
 ## Overview
@@ -14,7 +14,7 @@ can live in its own repository.
 | Where | every Nightly, Dev and Stable release, listed in `SHA256SUMS` and so covered by its signatures |
 | Written by | `tools/release_file.py write`, in `nightly-build.yml`'s `pick` job, from the built commit |
 
-SDK releases (`sdk-<sha>`) have no `sunrise-release.json`: their signed `sdk.json` covers them, with the same facts
+SDK releases (`sdk-<sha>`) have no `sunset-release.json`: their signed `sdk.json` covers them, with the same facts
 (`build.commit`, `toolchain.rust`) and the assets. A reader of an SDK release reads `sdk.json`.
 
 ## Reference

@@ -38,7 +38,7 @@ def matrix(binary, root, reference):
                 if kind == 'player':
                     server.console(f'item replace entity {h.PLAYER} hotbar.0 with minecraft:{NEW_ITEM}')
                     h.check_choices(server, f'items entity {h.PLAYER} hotbar.0', [NEW_ITEM], 'marked-new-item')
-                (directory / '.sunrise-save-fault-armed').touch()
+                (directory / '.sunset-save-fault-armed').touch()
                 server.console('save-all flush')
                 kill(server, kind)
 

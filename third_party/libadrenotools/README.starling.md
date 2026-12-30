@@ -1,4 +1,4 @@
-# libadrenotools in Starling
+# libadrenotools in Sunset
 
 Vendored from [bylaws/libadrenotools](https://github.com/bylaws/libadrenotools)
 at `8fae8ce254dfc1344527e05301e43f37dea2df80`, with its
@@ -10,13 +10,13 @@ Both under the BSD-2-Clause license (`LICENSE.adrenotools`,
 
 ## What is vendored
 
-Only what Starling builds and reads on Android (`arm64-v8a`):
+Only what Sunset builds and reads on Android (`arm64-v8a`):
 
 - `include/adrenotools/`: the public headers (`driver.h`, `priv.h`, `bcenabler.h`).
 - `src/driver.cpp`: `adrenotools_open_libvulkan`.
 - `src/hook/`: `hook_impl` (`hook_impl.cpp`), the `main_hook` and
   `file_redirect_hook` entry points, and `gsl_alloc_hook.c` (kept for
-  reference; not built: Starling never sets
+  reference; not built: Sunset never sets
   `ADRENOTOOLS_DRIVER_GPU_MAPPING_IMPORT`).
 - `lib/linkernsbypass/`: the namespace-bypass helpers `driver.cpp` and the
   hooks link against.
@@ -28,7 +28,7 @@ Only what Starling builds and reads on Android (`arm64-v8a`):
 
 ## What is left out
 
-Upstream's `CMakeLists.txt` files (Starling compiles these sources
+Upstream's `CMakeLists.txt` files (Sunset compiles these sources
 directly with the NDK clang in `packaging/android/build_apk.py`, without
 CMake), `build_asm.sh`, `adrenotools.pc.in`, and `tools/` (driver
 packaging helpers unrelated to the game).

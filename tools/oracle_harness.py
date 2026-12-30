@@ -154,7 +154,7 @@ def run_logged(command, build, name, timeout=900, outputs=(), **kwargs):
     for output in outputs:
         output.unlink(missing_ok=True)
     with path.open('w') as log:
-        runner = run_game if Path(command[0]).name == 'sunrise-client' else subprocess.run
+        runner = run_game if Path(command[0]).name == 'sunset-client' else subprocess.run
         result = runner([str(c) for c in command], timeout=timeout, stdout=log, stderr=subprocess.STDOUT, **kwargs)
     if result.returncode:
         # The log stays in the build folder, which CI doesn't keep: a failed cargo build says why here, in the
@@ -215,12 +215,12 @@ def cargo_failure(log, tail=30):
 def javac_test_command(java_major, classpath, classes, *sources):
     """Find dependencies of Java test sources without changing the caller's classpath or runner."""
     return ['javac', '--release', str(java_major), '-proc:none',
-            '-sourcepath', lab.ROOT / 'mods/sunrise/src/test/java',
+            '-sourcepath', lab.ROOT / 'mods/sunset/src/test/java',
             '-cp', classpath, '-d', classes, *sources]
 
 
 def compile_oracle(build, oracle_name, jars, libraries, java_major):
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity' / (oracle_name + '.java')
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity' / (oracle_name + '.java')
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['client'], *libraries]))
@@ -230,8 +230,8 @@ def compile_oracle(build, oracle_name, jars, libraries, java_major):
 
 
 def build_probe(build, example):
-    """Build the sunrise-client probe binary; returns the command that runs probe `example`."""
-    run_logged(['cargo', 'build', '--locked', '-p', 'sunrise-client-lib', '--example', 'client_probe'],
+    """Build the sunset-client probe binary; returns the command that runs probe `example`."""
+    run_logged(['cargo', 'build', '--locked', '-p', 'sunset-client-lib', '--example', 'client_probe'],
                build, 'compile-rust-' + example, env=dict(os.environ, CARGO_BUILD_JOBS='3'))
     import json
     metadata = json.loads(subprocess.check_output(
@@ -241,7 +241,7 @@ def build_probe(build, example):
 
 def java_run(build, classes, dependencies, main_class, args, name, jvm=()):
     run_logged(['java', '-Xmx2g', '-Djava.awt.headless=true', *jvm, '-cp', str(classes) + os.pathsep + dependencies,
-                'dev.sunriselab.parity.' + main_class, *args], build, name)
+                'dev.sunsetlab.parity.' + main_class, *args], build, name)
 
 
 def compare(client_out, rust_out, expected_lines):
@@ -260,11 +260,11 @@ def differential(name, oracle, probe, make_input, scope, sources=(), expected_li
     build.mkdir(exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle_path = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity' / (oracle + '.java')
+    oracle_path = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity' / (oracle + '.java')
     all_sources = [Path(__file__).resolve(), lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
                    lab.ROOT / 'tools/lab.py', oracle_path, lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-                   lab.ROOT / 'crates/sunrise-client/Cargo.toml', lab.ROOT / 'crates/sunrise-client/src/lib.rs',
-                   lab.ROOT / f'crates/sunrise-client/examples/probe/{probe}.rs', *map(Path, sources)]
+                   lab.ROOT / 'crates/sunset-client/Cargo.toml', lab.ROOT / 'crates/sunset-client/src/lib.rs',
+                   lab.ROOT / f'crates/sunset-client/examples/probe/{probe}.rs', *map(Path, sources)]
     tested = base.source_hashes(all_sources)
     input_path, units = make_input(build)
     input_hash = lab.digest(input_path, 'sha256') if input_path.is_file() else None

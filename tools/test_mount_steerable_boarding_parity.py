@@ -32,9 +32,9 @@ def main():
         output.unlink(missing_ok=True)
 
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / f'mods/sunrise/src/test/java/dev/sunriselab/parity/{ORACLE}.java'
+    source = lab.ROOT / f'mods/sunset/src/test/java/dev/sunsetlab/parity/{ORACLE}.java'
     sources = [Path(__file__).resolve(), source, lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-client/src/cut_layout/game/mobs/tests/steerable_boarding_tests.rs']
+               lab.ROOT / 'crates/sunset-client/src/cut_layout/game/mobs/tests/steerable_boarding_tests.rs']
     hashes = base.source_hashes(sources)
     cp = os.pathsep.join(map(str, (jars['server'], *libraries)))
     oracle_harness.run_logged(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
@@ -42,11 +42,11 @@ def main():
     with tempfile.TemporaryDirectory(dir=build) as scratch:
         with (build / 'vanilla.log').open('w', encoding='utf-8') as log:
             subprocess.run(['java', '-Xmx2g', '-Djava.awt.headless=true', '-Duser.home=' + scratch,
-                            '-cp', str(classes) + os.pathsep + cp, 'dev.sunriselab.parity.' + ORACLE,
+                            '-cp', str(classes) + os.pathsep + cp, 'dev.sunsetlab.parity.' + ORACLE,
                             scratch, vanilla], cwd=scratch, stdout=log, stderr=subprocess.STDOUT,
                            timeout=180, check=True)
-    resources = Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
-    env = lab.game_env(SUNRISE_TEST_RESOURCES=resources, SUNRISE_STEERABLE_BOARDING_REPORT=rust)
+    resources = Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
+    env = lab.game_env(SUNSET_TEST_RESOURCES=resources, SUNSET_STEERABLE_BOARDING_REPORT=rust)
     oracle_harness.run_tests([lab.parity_fixtures(),
                                TEST, '--exact', '--ignored', '--nocapture'], build, 'rust', env=env)
     expected, actual = (json.loads(path.read_text(encoding='utf-8')) for path in (vanilla, rust))

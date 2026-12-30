@@ -386,15 +386,15 @@ def needs_rust(paths):
     return bool(paths) and (gated_by("rust", paths) or bool(rust_reads(paths)))
 
 
-# verify's second clippy, the server build (sunrise-client without default features): what it checks differently from
+# verify's second clippy, the server build (sunset-client without default features): what it checks differently from
 # the first is the feature-gated code of the client crates and the features the manifests choose. Pull requests that
 # change neither skip it; main's pushes and the merge queue always run it.
 SERVER_BUILD_CHECK = {".github/workflows/ci.yml", "tools/ci/rust_changes.py"}
 
 
 def needs_server_build(paths):
-    return any(path.startswith(("crates/sunrise-client", "crates/sunrise-gameplay",
-                                "crates/sunrise-game/", "crates/sunrise-game-data/"))
+    return any(path.startswith(("crates/sunset-client", "crates/sunset-gameplay",
+                                "crates/sunset-game/", "crates/sunset-game-data/"))
                or path.endswith("Cargo.toml") or path in ROOT_RUST
                or path.startswith(".cargo/") or path in SERVER_BUILD_CHECK for path in paths)
 
@@ -406,8 +406,8 @@ UNKNOWN_CHANGE = "Cargo.lock"
 
 def needs_sample(paths):
     return any(path in ROOT_RUST or path == "tools/ci/check_machine_sample.py"
-               or path.startswith(("crates/sunrise-mod-", "crates/sunrise-core/",
-                                   "crates/sunrise-game-discovery/")) for path in paths)
+               or path.startswith(("crates/sunset-mod-", "crates/sunset-core/",
+                                   "crates/sunset-game-discovery/")) for path in paths)
 
 
 # Python whose path literals are examples of what selection decides, not files it reads: the selectors and their tests.

@@ -1,21 +1,21 @@
 name: telemetry-image
 
-# Sunrise-only: builds the telemetry server's image, pushes it to Harbor, and bumps sunrise-org/infra so ArgoCD rolls it out.
+# Sunset-only: builds the telemetry server's image, pushes it to Harbor, and bumps sunrise-org/infra so ArgoCD rolls it out.
 on:
   push:
     branches: [main]
     # The crates the Dockerfile copies (tests/test_service_images.py keeps that list complete).
     paths:
       - Cargo.toml
-      - crates/sunrise-addresses/**
-      - crates/sunrise-bench/**
-      - crates/sunrise-core/**
-      - crates/sunrise-hooks/**
-      - crates/sunrise-perf-format/**
-      - crates/sunrise-platform/**
-      - crates/sunrise-system/**
-      - crates/sunrise-telemetry/**
-      - crates/sunrise-telemetry-server/**
+      - crates/sunset-addresses/**
+      - crates/sunset-bench/**
+      - crates/sunset-core/**
+      - crates/sunset-hooks/**
+      - crates/sunset-perf-format/**
+      - crates/sunset-platform/**
+      - crates/sunset-system/**
+      - crates/sunset-telemetry/**
+      - crates/sunset-telemetry-server/**
       - .github/workflows/telemetry-image.yml
   workflow_dispatch:
 
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: hub.umceko.com/sunrise/telemetry
+  IMAGE: hub.umceko.com/sunset/telemetry
 
 jobs:
   build:
@@ -48,7 +48,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: crates/sunrise-telemetry-server/Dockerfile
+          file: crates/sunset-telemetry-server/Dockerfile
           push: true
           provenance: false
           tags: ${{ env.IMAGE }}:${{ github.sha }}
@@ -75,8 +75,8 @@ jobs:
 
       - name: Bump the telemetry image; ArgoCD rolls it out
         run: |
-          git config user.name "sunrise-sunny[bot]"
-          git config user.email "356764333+sunrise-sunny[bot]@users.noreply.github.com"
+          git config user.name "sunset-sunny[bot]"
+          git config user.email "356764333+sunset-sunny[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
             git pull -q --rebase
             sed -i "s|newTag: .*|newTag: ${GITHUB_SHA}|" apps/telemetry/kustomization.yaml

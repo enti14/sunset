@@ -43,11 +43,11 @@ class TestMerge:
 def integration(labels, head_ref: str) -> bool:
     """A rollup or sync pull request: its own pushes run the heavy gate.
 
-    A rollup builder session pushes only branches named after itself (`rollup-76`, `sunrise-review-rollup-3`), and a
+    A rollup builder session pushes only branches named after itself (`rollup-76`, `sunset-review-rollup-3`), and a
     label added after the pull request opens misses its first event, so the branch name alone counts too.
     """
     return bool({"rollup", "sync"}.intersection(labels)) or head_ref.startswith(
-        ("fork-review-rollup-", "sunrise-review-rollup-", "rollup-", "sync-", "sync/upstream-"))
+        ("fork-review-rollup-", "sunset-review-rollup-", "rollup-", "sync-", "sync/upstream-"))
 
 
 def select_merge(number: str, repository: str) -> TestMerge:

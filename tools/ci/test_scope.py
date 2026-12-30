@@ -25,11 +25,11 @@ from tools.ci.rust_changes import changed_paths  # noqa: E402
 # own files had changed: whatever depends on it is selected too.
 # tests/test_ci_test_scope.py scans crates/ and xtask/ and fails on a read missing here. Entries outside every package
 # directory only document the read: a change there selects the whole workspace.
-SUNRISE_CLIENT = [
+SUNSET_CLIENT = [
     # The build script and the native hook tests read the hook targets' sources; prepared-data tests include the shared boundary.
-    "crates/sunrise-client-render/src", "crates/sunrise-core/src/prepared_test_root.rs",
-    "crates/sunrise-world/src", "crates/sunrise-items/src",
-    "docs/api/launch-reference.md", "docs/sunrise-ctl-commands.md", "docs/modding/examples/src/worldgen.rs",
+    "crates/sunset-client-render/src", "crates/sunset-core/src/prepared_test_root.rs",
+    "crates/sunset-world/src", "crates/sunset-items/src",
+    "docs/api/launch-reference.md", "docs/sunset-ctl-commands.md", "docs/modding/examples/src/worldgen.rs",
     "docs/parity/block-entity-client-ticks.jsonl", "docs/parity/random-chance-seeded.jsonl",
     "packaging/android/bedrock-controls.json", "packaging/android/build-server.txt",
     "research-lock.json", "tests/fixture_support/item_resource_properties.rs", "tests/fixtures",
@@ -39,23 +39,23 @@ SUNRISE_CLIENT = [
 # The generator scans these to write the mod API and the host boundary: its own sources, the vocabulary, the
 # engine crates holding hook targets and their manifests.
 MOD_API_GEN = [
-    "Cargo.lock", "crates/sunrise-assets/src", "crates/sunrise-client", "crates/sunrise-client-gameplay",
-    "crates/sunrise-game-data/src", "crates/sunrise-client-render", "crates/sunrise-core/src",
-    "crates/sunrise-gameplay", "crates/sunrise-gameplay-common", "crates/sunrise-items",
-    "crates/sunrise-mod-api", "crates/sunrise-mod-api-macros/src/lib.rs", "crates/sunrise-mod-package/src",
-    "crates/sunrise-mod-render", "crates/sunrise-mod-runtime/src", "crates/sunrise-mod-vocab/behaviours",
-    "crates/sunrise-mod-vocab/src", "crates/sunrise-sim/src", "crates/sunrise-world",
+    "Cargo.lock", "crates/sunset-assets/src", "crates/sunset-client", "crates/sunset-client-gameplay",
+    "crates/sunset-game-data/src", "crates/sunset-client-render", "crates/sunset-core/src",
+    "crates/sunset-gameplay", "crates/sunset-gameplay-common", "crates/sunset-items",
+    "crates/sunset-mod-api", "crates/sunset-mod-api-macros/src/lib.rs", "crates/sunset-mod-package/src",
+    "crates/sunset-mod-render", "crates/sunset-mod-runtime/src", "crates/sunset-mod-vocab/behaviours",
+    "crates/sunset-mod-vocab/src", "crates/sunset-sim/src", "crates/sunset-world",
     "tools/layering/mod_vocab_state.json",
 ]
 READERS = {
-    "cargo-sunrise-mod": [
-        "Cargo.lock", "crates/sunrise-attestation/tests/fixtures", "crates/sunrise-mod-api",
+    "cargo-sunset-mod": [
+        "Cargo.lock", "crates/sunset-attestation/tests/fixtures", "crates/sunset-mod-api",
         # The cold-discovery test copies the generator's inputs into a scratch tree.
-        "crates/sunrise-mod-api-gen/internals.txt", "crates/sunrise-mod-api-gen/source-layout",
-        "crates/sunrise-mod-package/src/sdk/fixture.tar.xz",
+        "crates/sunset-mod-api-gen/internals.txt", "crates/sunset-mod-api-gen/source-layout",
+        "crates/sunset-mod-package/src/sdk/fixture.tar.xz",
         # The page checks read the package crate's screenshot fixtures.
-        "crates/sunrise-mod-package/tests/fixtures",
-        "crates/sunrise-mod-package/tests/index", "crates/sunrise-mod-vocab/changes/debt-re-wl-re-wl.toml",
+        "crates/sunset-mod-package/tests/fixtures",
+        "crates/sunset-mod-package/tests/index", "crates/sunset-mod-vocab/changes/debt-re-wl-re-wl.toml",
         "docs/modding/src/how-to/native-mods.md", "tools/ci/rust-version",
         # The installed-client daily builds and installs the fn-replace-check `lower` fixture.
         "tools/ci/fn-replace-check/lower",
@@ -63,142 +63,142 @@ READERS = {
         "tools/fixtures/cross-line-proof",
     ],
     # The pinned Rust, the mods library's template and the packager's game/SDK lock pair.
-    "sunrise-native-build": [
-        "crates/sunrise-client/src/native_mod_entry.rs.template",
+    "sunset-native-build": [
+        "crates/sunset-client/src/native_mod_entry.rs.template",
         "tools/ci/rust-version", "tools/fixtures/sdk-git-patches",
     ],
     # The pipeline bench example links the bench mod's source in.
-    "sunrise-mod-host": ["tools/fixtures/mod-pipeline-bench"],
-    "sunrise-client": SUNRISE_CLIENT,
-    # Starling's Android library is built from sunrise-client's files, like sunrise-client-lib.
-    # Starling: its build.rs embeds the built-in mods' packages (inventory, JEI).
-    "sunrise-android": [*SUNRISE_CLIENT, "extras/mods"],
-    # Shares sunrise-client's sources, so its unit tests run the same reads.
-    "sunrise-client-lib": SUNRISE_CLIENT,
-    "sunrise-gameplay-common": [
-        "crates/sunrise-core/src/prepared_test_root.rs",
-        "crates/sunrise-gameplay/src", "crates/sunrise-mod-vocab/src/hooks", "crates/sunrise-world/src",
+    "sunset-mod-host": ["tools/fixtures/mod-pipeline-bench"],
+    "sunset-client": SUNSET_CLIENT,
+    # Sunset's Android library is built from sunset-client's files, like sunset-client-lib.
+    # Sunset: its build.rs embeds the built-in mods' packages (inventory, JEI).
+    "sunset-android": [*SUNSET_CLIENT, "extras/mods"],
+    # Shares sunset-client's sources, so its unit tests run the same reads.
+    "sunset-client-lib": SUNSET_CLIENT,
+    "sunset-gameplay-common": [
+        "crates/sunset-core/src/prepared_test_root.rs",
+        "crates/sunset-gameplay/src", "crates/sunset-mod-vocab/src/hooks", "crates/sunset-world/src",
         "docs/api/launch-reference.md", "docs/modding/examples/src/worldgen.rs",
     ],
     # The parked-level import test reads the hub's JVM kit cases.
-    "sunrise-gameplay": [
-        "crates/sunrise-core/src/prepared_test_root.rs", "crates/sunrise-mod-vocab/src/hooks",
-        "crates/sunrise-sim/src/lan/hub/chunk_send_cases.json", "tests/fixtures",
+    "sunset-gameplay": [
+        "crates/sunset-core/src/prepared_test_root.rs", "crates/sunset-mod-vocab/src/hooks",
+        "crates/sunset-sim/src/lan/hub/chunk_send_cases.json", "tests/fixtures",
     ],
     # Its prepared-data dailies include the shared prepared-root boundary.
-    "sunrise-client-gameplay": [
-        "crates/sunrise-core/src/prepared_test_root.rs", "crates/sunrise-mod-vocab/src/hooks",
+    "sunset-client-gameplay": [
+        "crates/sunset-core/src/prepared_test_root.rs", "crates/sunset-mod-vocab/src/hooks",
     ],
-    "sunrise-sim": [
-        "crates/sunrise-client/tests/fixtures/advancement-icons/data",
-        "crates/sunrise-client/tests/fixtures/dialog_codec_cases.json",
-        "crates/sunrise-core/src/prepared_test_root.rs",
+    "sunset-sim": [
+        "crates/sunset-client/tests/fixtures/advancement-icons/data",
+        "crates/sunset-client/tests/fixtures/dialog_codec_cases.json",
+        "crates/sunset-core/src/prepared_test_root.rs",
         "docs/parity/random-chance-seeded.jsonl",
     ],
     # lang.rs embeds the bundled language files.
-    "sunrise-game-data": ["crates/sunrise-client/assets/sunrise/lang"],
-    "sunrise-client-render": [
-        "crates/sunrise-client/assets/sunrise/lang", "crates/sunrise-client/assets/sunrise/textures/gui",
-        "crates/sunrise-client/assets/touch",
-        "crates/sunrise-core/src/prepared_test_root.rs",
+    "sunset-game-data": ["crates/sunset-client/assets/sunset/lang"],
+    "sunset-client-render": [
+        "crates/sunset-client/assets/sunset/lang", "crates/sunset-client/assets/sunset/textures/gui",
+        "crates/sunset-client/assets/touch",
+        "crates/sunset-core/src/prepared_test_root.rs",
         # Its WGSL validation compiles the shader pack crate's shaders too.
-        "crates/sunrise-render-shaderpack/src",
+        "crates/sunset-render-shaderpack/src",
         "tools/light_storage_scenario.txt", "tools/light_storage_witness.txt",
     ],
     # The daily Character comparator reads the original public-JDK API helper.
-    "sunrise-core": ["tools/JavaCharacterTables.java"],
-    "sunrise-game": ["packaging/windows/exe.rs", "packaging/macos/exe.rs"],
+    "sunset-core": ["tools/JavaCharacterTables.java"],
+    "sunset-game": ["packaging/windows/exe.rs", "packaging/macos/exe.rs"],
     # The ignored-test inventory reads the game's modules and the vocabulary's export fragments.
-    "sunrise-game-discovery": [
-        "crates/sunrise-client/src", "crates/sunrise-gameplay-common/src", "crates/sunrise-gameplay/src",
-        "crates/sunrise-client-gameplay/src", "crates/sunrise-mod-vocab/src",
+    "sunset-game-discovery": [
+        "crates/sunset-client/src", "crates/sunset-gameplay-common/src", "crates/sunset-gameplay/src",
+        "crates/sunset-client-gameplay/src", "crates/sunset-mod-vocab/src",
     ],
-    "sunrise-items": ["crates/sunrise-core/src/prepared_test_root.rs"],
-    "sunrise-mod-api": MOD_API_GEN,
-    "sunrise-mod-api-gen": [
+    "sunset-items": ["crates/sunset-core/src/prepared_test_root.rs"],
+    "sunset-mod-api": MOD_API_GEN,
+    "sunset-mod-api-gen": [
         *MOD_API_GEN,
-        "crates/sunrise-mod-surface/tests/fixtures/occultism-0.9.0-alpha.1/uses.json",
-        "crates/sunrise-mod-vocab/changes",
-        "crates/sunrise-mod-vocab/extension-tags",
+        "crates/sunset-mod-surface/tests/fixtures/occultism-0.9.0-alpha.1/uses.json",
+        "crates/sunset-mod-vocab/changes",
+        "crates/sunset-mod-vocab/extension-tags",
         # The generator's build test lays out the vocabulary-state file in a scratch tree.
         "tools/layering",
     ],
-    "sunrise-mod-api-gen-tests": MOD_API_GEN,
+    "sunset-mod-api-gen-tests": MOD_API_GEN,
     # content_keys' source guard searches these crates' sources for the files that define declaration types.
-    "sunrise-mod-package": [
-        "Cargo.lock", "crates/sunrise-core/src", "crates/sunrise-mod-vocab/src", "docs/developer-install.md",
+    "sunset-mod-package": [
+        "Cargo.lock", "crates/sunset-core/src", "crates/sunset-mod-vocab/src", "docs/developer-install.md",
         "tools/fixtures/cross-line-proof", "tools/mixins/narrow-reference-rule.patch",
     ],
-    "sunrise-mod-render": MOD_API_GEN,
-    "sunrise-official": ["extras", "extras/mods", "packaging/windows/exe.rs", "packaging/macos/exe.rs"],
-    "sunrise-perf": ["crates/sunrise-perf-format/tests/fixtures", "tests/fixtures/pacing_slow_frames.hzperf"],
-    "sunrise-port-pack": ["docs/modpacks/atm10-mods.csv"],
-    "sunrise-prepare": [
-        "crates/sunrise-gameplay-common/src/game/runtime/launch_api.rs", "mods/sunrise/src/test/java", "research-lock.json",
+    "sunset-mod-render": MOD_API_GEN,
+    "sunset-official": ["extras", "extras/mods", "packaging/windows/exe.rs", "packaging/macos/exe.rs"],
+    "sunset-perf": ["crates/sunset-perf-format/tests/fixtures", "tests/fixtures/pacing_slow_frames.hzperf"],
+    "sunset-port-pack": ["docs/modpacks/atm10-mods.csv"],
+    "sunset-prepare": [
+        "crates/sunset-gameplay-common/src/game/runtime/launch_api.rs", "mods/sunset/src/test/java", "research-lock.json",
     ],
     # The RSA key tests verify the client's signed-textures fixture.
-    "sunrise-protocol": [
-        "crates/sunrise-client/src/cut_layout/game/network/remote/fixtures/signed_textures.json",
-        "crates/sunrise-core/src/prepared_test_root.rs",
+    "sunset-protocol": [
+        "crates/sunset-client/src/cut_layout/game/network/remote/fixtures/signed_textures.json",
+        "crates/sunset-core/src/prepared_test_root.rs",
     ],
-    "sunrise-relay": ["docs/play-with-friends.md"],
-    "sunrise-release-sign": [
+    "sunset-relay": ["docs/play-with-friends.md"],
+    "sunset-release-sign": [
         "packaging/server/install.sh", "tests/install_ps1_signature.ps1", "tools/ci/sign_native_build.sh",
         "tools/ci/sign_release.sh",
     ],
     # The HDR extension's fixture pack, read and translated as the game loads it.
-    "sunrise-shaders": ["tools/fixtures/shaderpacks/hdr_extension"],
-    "sunrise-server": [
-        "crates/sunrise-theme/fonts", "crates/sunrise-theme/icons", "docs/api/server-reference.md",
+    "sunset-shaders": ["tools/fixtures/shaderpacks/hdr_extension"],
+    "sunset-server": [
+        "crates/sunset-theme/fonts", "crates/sunset-theme/icons", "docs/api/server-reference.md",
     ],
-    # Starling's own crates: the account tests read the research lock, the catalog its launcher's sources.
-    "starling-account": ["research-lock.json"],
-    "starling-catalog": ["launcher/src"],
-    "sunrise-shader-api": ["docs/api/shaders-reference.md", "docs/api/shaders-reference-0.2.md"],
+    # Sunset's own crates: the account tests read the research lock, the catalog its launcher's sources.
+    "sunset-account": ["research-lock.json"],
+    "sunset-catalog": ["launcher/src"],
+    "sunset-shader-api": ["docs/api/shaders-reference.md", "docs/api/shaders-reference-0.2.md"],
     # Its daily stable-release test drives the release gate's Python through the real surface differ.
-    "sunrise-stage": [
+    "sunset-stage": [
         "tests/stable_mod_api_integration.py", "tests/test_stable_mod_api.py", "tools/ci/nightly.py",
         "tools/release_train.py",
     ],
     # Worldgen prepared-data tests include the shared prepared-root boundary.
-    "sunrise-world": ["crates/sunrise-core/src/prepared_test_root.rs"],
+    "sunset-world": ["crates/sunset-core/src/prepared_test_root.rs"],
     # Commands (tokens, icons, package), not tests: listed so the scan finds nothing unexplained.
     "xtask": [
-        "crates/sunrise-client/src", "crates/sunrise-mod-vocab/src/hooks",
-        "extras", "crates/sunrise-perf/web",
-        "crates/sunrise-prepare", "crates/sunrise-theme", "docs/media/brand", "mods/sunrise/src/test/java", "packaging",
+        "crates/sunset-client/src", "crates/sunset-mod-vocab/src/hooks",
+        "extras", "crates/sunset-perf/web",
+        "crates/sunset-prepare", "crates/sunset-theme", "docs/media/brand", "mods/sunset/src/test/java", "packaging",
         "research-lock.json", "tools", "LICENSES/MIT-Horizon.txt",
     ],
 }
 # What a package's tests only read at run time and nothing else uses: the package is selected, its dependents are not.
-# sunrise-game-data's lang.rs tests read the sources of every crate for the language keys the code names.
-SCANNED = {"sunrise-game-data": ["crates"]}
+# sunset-game-data's lang.rs tests read the sources of every crate for the language keys the code names.
+SCANNED = {"sunset-game-data": ["crates"]}
 # Literals the scan takes for a walk up to crates/ that are not one (a ".." among path-traversal checks).
 # "machines/.." in a test's sample paths, "mods/" in an instance's file names: no read either.
 NOT_READS = {
-    "sunrise-android": {"crates"}, "sunrise-client": {"crates"}, "sunrise-client-lib": {"crates"},
-    "sunrise-gameplay-common": {"crates"}, "sunrise-sim": {"crates"},
-    "sunrise-level": {"crates/sunrise-client-render"},
-    "sunrise-mod-package": {"crates"},
+    "sunset-android": {"crates"}, "sunset-client": {"crates"}, "sunset-client-lib": {"crates"},
+    "sunset-gameplay-common": {"crates"}, "sunset-sim": {"crates"},
+    "sunset-level": {"crates/sunset-client-render"},
+    "sunset-mod-package": {"crates"},
     # The retained-SDK test writes a synthetic render.rs into its temporary archive, not this checkout.
-    "cargo-sunrise-mod": {"crates/sunrise-mod-render/src/render.rs"},
-    "sunrise-mod-vocab": {"."}, "sunrise-port-pack": {"mods"}, "sunrise-prepare": {"crates"},
+    "cargo-sunset-mod": {"crates/sunset-mod-render/src/render.rs"},
+    "sunset-mod-vocab": {"."}, "sunset-port-pack": {"mods"}, "sunset-prepare": {"crates"},
     # A package's source-file names (`package::source_files`), never this checkout's lock.
-    "sunrise-mod-source": {"Cargo.lock"},
+    "sunset-mod-source": {"Cargo.lock"},
     # shader_fuzz's `..` path parts, in the packs it writes and reads, beside its own seed pack.
-    "sunrise-render-shaderpack": {"crates"},
-    # Server init uses the filename as a checkout-root sentinel; only sunrise-prepare reads its contents.
-    "sunrise-server": {"research-lock.json"},
+    "sunset-render-shaderpack": {"crates"},
+    # Server init uses the filename as a checkout-root sentinel; only sunset-prepare reads its contents.
+    "sunset-server": {"research-lock.json"},
     # Paths inside a staged game source or a test's scratch folder, never this checkout's files.
-    "sunrise-native-build": {
-        "Cargo.lock", "crates/sunrise-client/Cargo.toml", "crates/sunrise-client/build.rs", "crates/sunrise-client/src",
-        "crates/sunrise-client/src/native_main.rs.template", "crates/sunrise-core/src", "crates/sunrise-core/src/storage.rs",
-        "crates/sunrise-mod-api", "crates/sunrise-mod-host", "crates/sunrise-mod-host/Cargo.toml", "crates/sunrise-official",
-        "crates/sunrise-official/Cargo.toml",
+    "sunset-native-build": {
+        "Cargo.lock", "crates/sunset-client/Cargo.toml", "crates/sunset-client/build.rs", "crates/sunset-client/src",
+        "crates/sunset-client/src/native_main.rs.template", "crates/sunset-core/src", "crates/sunset-core/src/storage.rs",
+        "crates/sunset-mod-api", "crates/sunset-mod-host", "crates/sunset-mod-host/Cargo.toml", "crates/sunset-official",
+        "crates/sunset-official/Cargo.toml",
         # The discovery tests' scratch game source (`discover_tests.rs`).
-        "crates/sunrise-client/src/entry.rs", "crates/sunrise-gameplay-common/src/game.rs", "crates/sunrise-client/src/lib.rs",
-        "crates/sunrise-gameplay/src", "crates/sunrise-gameplay/src/game.rs",
-        "crates/sunrise-mod-api-gen", "crates/sunrise-mod-api-gen/internals.txt",
+        "crates/sunset-client/src/entry.rs", "crates/sunset-gameplay-common/src/game.rs", "crates/sunset-client/src/lib.rs",
+        "crates/sunset-gameplay/src", "crates/sunset-gameplay/src/game.rs",
+        "crates/sunset-mod-api-gen", "crates/sunset-mod-api-gen/internals.txt",
     },
 }
 
@@ -221,7 +221,7 @@ class Workspace:
         for package in metadata["packages"]:
             for target in package["targets"]:
                 source = relative(target["src_path"])
-                # sunrise-client-lib builds sunrise-client's files: all of that package's folder counts.
+                # sunset-client-lib builds sunset-client's files: all of that package's folder counts.
                 folder = max((d for d in home.values() if under(source, d)), key=len, default=None)
                 self.dirs[package["name"]].add(folder or posixpath.dirname(source))
         self.home = home
@@ -237,7 +237,7 @@ class Workspace:
         packages = {package["name"]: package for package in metadata["packages"]}
         self.mod_api_gen_inputs = {relative(os.path.join(root, "Cargo.toml"))}
         self.mod_api_gen_inputs.update(relative(package["manifest_path"]) for package in metadata["packages"])
-        pending = ["sunrise-mod-api", "sunrise-mod-vocab", "sunrise-core", "sunrise-mod-runtime"]
+        pending = ["sunset-mod-api", "sunset-mod-vocab", "sunset-core", "sunset-mod-runtime"]
         indexed = set()
         while pending:
             name = pending.pop()
@@ -262,10 +262,10 @@ class Workspace:
         table = READERS if table is None else table
         readers = {name for name, paths in table.items()
                    if name in self.dirs and any(under(path, p) for p in paths)}
-        if dynamic and "sunrise-mod-api-gen" in self.dirs and any(
+        if dynamic and "sunset-mod-api-gen" in self.dirs and any(
             under(path, p) for p in self.mod_api_gen_inputs
         ):
-            readers.add("sunrise-mod-api-gen")
+            readers.add("sunset-mod-api-gen")
         return readers
 
     def scope(self, paths):

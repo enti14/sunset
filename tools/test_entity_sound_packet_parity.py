@@ -46,11 +46,11 @@ def main():
     report.unlink(missing_ok=True)
     paths = ['tools/test_entity_sound_packet_parity.py', 'tools/oracle_harness.py', 'tools/lab.py',
              'tools/test_rust_parity.py', 'tools/integration_env.py', 'Cargo.toml', 'Cargo.lock',
-             'crates/sunrise-client-render/src/audio.rs', 'crates/sunrise-sim/src/lan/containers.rs',
-             'crates/sunrise-protocol/src/packets/play.rs', 'crates/sunrise-protocol/src/packets/mod.rs',
-             'crates/sunrise-client/examples/probe/main.rs',
-             'crates/sunrise-client/examples/probe/entity_sound_packet_fixture.rs',
-             'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaEntitySoundPacketOracle.java']
+             'crates/sunset-client-render/src/audio.rs', 'crates/sunset-sim/src/lan/containers.rs',
+             'crates/sunset-protocol/src/packets/play.rs', 'crates/sunset-protocol/src/packets/mod.rs',
+             'crates/sunset-client/examples/probe/main.rs',
+             'crates/sunset-client/examples/probe/entity_sound_packet_fixture.rs',
+             'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaEntitySoundPacketOracle.java']
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
     inputs = build / 'inputs.jsonl'
@@ -65,7 +65,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='entity-packet-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.sunriselab.parity.VanillaEntitySoundPacketOracle', inputs, build / 'client.txt'],
+                      'dev.sunsetlab.parity.VanillaEntitySoundPacketOracle', inputs, build / 'client.txt'],
                      build, 'client', env=env)
         h.run_logged([*probe, inputs, build / 'rust.txt'], build, 'rust', env=env)
     matched = h.compare(build / 'client.txt', build / 'rust.txt', len(cases))

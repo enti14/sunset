@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Discord Rich Presence",
+  "sunset.extras.discord_presence.tooltip": "Menampilkan 'Playing Sunset' di profil Discord Anda saat Discord berjalan: menu, pemain tunggal atau multiplayer, dimensi, dan durasi bermain. Tidak pernah menampilkan nama dunia atau alamat server."
+}

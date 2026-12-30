@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Discord のリッチなプレゼンス",
+  "sunset.extras.discord_presence.tooltip": "Discord の実行中に、Discord プロフィールに Playing Sunset が表示されます: メニュー、シングル プレーヤーまたはマルチプレーヤー、ディメンション、および再生時間が表示されます。決して世界の名前やサーバーのアドレスではありません。"
+}

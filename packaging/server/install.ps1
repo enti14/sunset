@@ -1,20 +1,20 @@
-# Installs sunrise-server (docs/server.md) on Windows: by default the current Sunrise Nightly (GitHub's latest release
+# Installs sunset-server (docs/server.md) on Windows: by default the current Sunset Nightly (GitHub's latest release
 # while there is none), or the release -Version names, downloaded from GitHub Releases and checked against the release's
-# signed SHA256SUMS (docs/release-flow.md, "Signed checksums") by sunrise-verify, a small program this script
+# signed SHA256SUMS (docs/release-flow.md, "Signed checksums") by sunset-verify, a small program this script
 # downloads and checks against the SHA-256 pinned below before it runs it. A download that can't be verified is not
 # installed.
 #
 #   irm https://raw.githubusercontent.com/sunrise-org/sunrise/main/packaging/server/install.ps1 | iex
-#   & ([scriptblock]::Create((irm .../install.ps1))) -Version 26.3-0.1.0 -Dir D:\Sunrise
+#   & ([scriptblock]::Create((irm .../install.ps1))) -Version 26.3-0.1.0 -Dir D:\Sunset
 #
-# A stable release's tag (26.3-0.1.0) puts the server on that stable line, which `sunrise-server update` then follows.
+# A stable release's tag (26.3-0.1.0) puts the server on that stable line, which `sunset-server update` then follows.
 #
 # Releases go to <Dir>\releases\<version>, <Dir>\current points at the one in use, and <Dir>\bin (added to
-# your PATH) holds sunrise-server.cmd and sunrise-prepare.cmd. The game files you prepare from your own
+# your PATH) holds sunset-server.cmd and sunset-prepare.cmd. The game files you prepare from your own
 # Minecraft stay in <Dir>\game-files across updates. Nothing of Mojang's is downloaded. No admin rights.
 param(
     [string]$Version = "latest",
-    [string]$Dir = (Join-Path $env:LOCALAPPDATA "Sunrise"),
+    [string]$Dir = (Join-Path $env:LOCALAPPDATA "Sunset"),
     # For CI fixtures only (never in the docs): GitHub's own SHA-256 is all that is checked.
     [switch]$InsecureChecksumOnly
 )
@@ -22,7 +22,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 $Repo = "sunrise-org/sunrise"
-# sunrise-verify, the release checker the install pins: its SHA-256 per platform,
+# sunset-verify, the release checker the install pins: its SHA-256 per platform,
 # from release verifier@$VerifierVersion. "unpinned" until the first verifier release exists.
 # >>> verifier pin (tools/ci/pin_verifier.py rewrites this block; do not edit it by hand)
 $VerifierVersion = '1.0.0'
@@ -38,8 +38,8 @@ $VerifierSha256 = @{
 $Architecture = $env:PROCESSOR_ARCHITEW6432
 if (-not $Architecture) { $Architecture = $env:PROCESSOR_ARCHITECTURE }
 switch ($Architecture) {
-    "AMD64" { $Platform = "windows-x64"; $Asset = "sunrise-windows-x64.zip" }
-    default { throw "No Sunrise release for Windows on $Architecture yet: build it from source (docs/server.md)" }
+    "AMD64" { $Platform = "windows-x64"; $Asset = "sunset-windows-x64.zip" }
+    default { throw "No Sunset release for Windows on $Architecture yet: build it from source (docs/server.md)" }
 }
 
 function Get-Release([string]$Path) {
@@ -55,14 +55,14 @@ $RawTag = $Tag
 if ($Tag -ceq "dev" -or $Tag.StartsWith("dev-")) {
     throw "$Tag is a Dev build, made to test main: servers don't install it. Install the Nightly (the default) or a stable release (-Version <tag>)."
 }
-# A Nightly installs under its date and commit, as `sunrise-server update` names it:
+# A Nightly installs under its date and commit, as `sunset-server update` names it:
 # "Nightly 2026-10-28 <middle dot> 0c02067" is nightly-2026-10-28-0c02067 ([char]0xB7: this file stays ASCII).
 # Its signature is checked for exactly that version, so the title must name it (as
-# sunrise_release_sign::build_title_version reads it, strictly).
+# sunset_release_sign::build_title_version reads it, strictly).
 $Nightly = $null
 if ($Tag -eq "nightly" -or $Tag.StartsWith("nightly-")) {
     if ($Release.name -cnotmatch "^Nightly (\d{4}-\d{2}-\d{2}) $([char]0xB7) ([0-9a-f]{7,40})$") {
-        throw "This Nightly's title doesn't name its date and commit as Sunrise signs them, so it can't be checked: not installed"
+        throw "This Nightly's title doesn't name its date and commit as Sunset signs them, so it can't be checked: not installed"
     }
     $Nightly = "nightly-$($Matches[1])-$($Matches[2])"
     $Tag = $Nightly
@@ -72,7 +72,7 @@ if (-not $Item) { throw "Release $Tag has no $Asset" }
 $Digest = $null
 if ($Item.digest -and $Item.digest.StartsWith("sha256:")) { $Digest = $Item.digest.Substring(7) }
 
-$Tmp = Join-Path ([IO.Path]::GetTempPath()) ("sunrise-install-" + [Guid]::NewGuid())
+$Tmp = Join-Path ([IO.Path]::GetTempPath()) ("sunset-install-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 try {
     # A Nightly is checked against SHA256SUMS.v2.sig, signed for its own version (nightly-<date>-<commit>, from its
@@ -85,7 +85,7 @@ try {
     if ($InsecureChecksumOnly) {
         Write-Warning "-InsecureChecksumOnly: the release signature is NOT checked, only the SHA-256 GitHub publishes for the download. Anyone who can change the release can change that too. This is for test fixtures, not for servers."
         if (-not $Digest) { throw "Release $Tag publishes no SHA-256 for $Asset" }
-        Write-Host "Downloading Sunrise $Tag ($Asset)..."
+        Write-Host "Downloading Sunset $Tag ($Asset)..."
         Invoke-WebRequest -Uri $Item.browser_download_url -OutFile $Zip
         $Got = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
         if ($Got -ne $Digest.ToLowerInvariant()) {
@@ -97,18 +97,18 @@ try {
         $Pin = $VerifierSha256[$Platform]
         $VerifierFrom = $VerifierVersion
         if (-not $VerifierFrom -or $VerifierFrom -eq "unpinned") {
-            throw "This script has no pinned sunrise-verify yet, so it can't check the release signature: not installed. Use the install.ps1 from Sunrise's main branch."
+            throw "This script has no pinned sunset-verify yet, so it can't check the release signature: not installed. Use the install.ps1 from Sunset's main branch."
         }
-        if (-not $Pin -or $Pin -eq "unpinned") { throw "There is no sunrise-verify for $Platform (the signature check needs it): not installed" }
-        $Verifier = Join-Path $Tmp "sunrise-verify.exe"
+        if (-not $Pin -or $Pin -eq "unpinned") { throw "There is no sunset-verify for $Platform (the signature check needs it): not installed" }
+        $Verifier = Join-Path $Tmp "sunset-verify.exe"
         try {
-            Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$Repo/releases/download/verifier%40$VerifierFrom/sunrise-verify-$Platform.exe" -OutFile $Verifier
+            Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$Repo/releases/download/verifier%40$VerifierFrom/sunset-verify-$Platform.exe" -OutFile $Verifier
         } catch {
-            throw "Could not download sunrise-verify $VerifierFrom for $Platform (needed to check the release signature): not installed"
+            throw "Could not download sunset-verify $VerifierFrom for $Platform (needed to check the release signature): not installed"
         }
         $Got = (Get-FileHash -Algorithm SHA256 $Verifier).Hash.ToLowerInvariant()
         if ($Got -ne $Pin.ToLowerInvariant()) {
-            throw "sunrise-verify for $Platform isn't the pinned build (got $Got, expected $Pin): not installed. The download may have been tampered with; please report it on Discord or GitHub."
+            throw "sunset-verify for $Platform isn't the pinned build (got $Got, expected $Pin): not installed. The download may have been tampered with; please report it on Discord or GitHub."
         }
 
         $SumsItem = $Release.assets | Where-Object { $_.name -eq "SHA256SUMS" } | Select-Object -First 1
@@ -124,9 +124,9 @@ try {
             Invoke-WebRequest -UseBasicParsing -Uri $SumsItem.browser_download_url -OutFile (Join-Path $Files "SHA256SUMS")
             Invoke-WebRequest -UseBasicParsing -Uri $SigItem.browser_download_url -OutFile (Join-Path $Files $SigFile)
         } catch { throw "Could not download SHA256SUMS and ${SigFile}: not installed" }
-        Write-Host "Downloading Sunrise $Tag ($Asset)..."
+        Write-Host "Downloading Sunset $Tag ($Asset)..."
         try { Invoke-WebRequest -Uri $Item.browser_download_url -OutFile $Zip } catch { throw "Could not download ${Asset}: not installed" }
-        # The same check the launcher and `sunrise-server update` make, with the keys built into the verifier. Only an
+        # The same check the launcher and `sunset-server update` make, with the keys built into the verifier. Only an
         # exit code of 0 from this very run passes: the code from any earlier program is cleared first, and a verifier
         # that fails to start leaves none.
         $global:LASTEXITCODE = $null
@@ -136,22 +136,22 @@ try {
             $Said = (& $Verifier verify --tag $SigTag --signature $SigFile --only $Asset $Files 2>&1 | Out-String).Trim()
             $Code = $global:LASTEXITCODE
         } catch {
-            $Said = "sunrise-verify could not run: $($_.Exception.Message)"
+            $Said = "sunset-verify could not run: $($_.Exception.Message)"
         } finally {
             $ErrorActionPreference = "Stop"
         }
         if ($Code -isnot [int] -or $Code -ne 0) {
             throw "The release check failed ($SigFile for $SigTag), so $Tag was not installed: $Said. The download may have been tampered with; please report it on Discord or GitHub."
         }
-        Write-Host "Release signature OK (Sunrise release key)."
+        Write-Host "Release signature OK (Sunset release key)."
     }
     $Unpacked = Join-Path $Tmp "x"
     Expand-Archive -Path $Zip -DestinationPath $Unpacked
-    $Server = Get-ChildItem -Path $Unpacked -Recurse -Filter "sunrise-server.exe" | Select-Object -First 1
-    if (-not $Server) { throw "$Asset holds no sunrise-server.exe (a release from before it existed?)" }
+    $Server = Get-ChildItem -Path $Unpacked -Recurse -Filter "sunset-server.exe" | Select-Object -First 1
+    if (-not $Server) { throw "$Asset holds no sunset-server.exe (a release from before it existed?)" }
 
     $Releases = Join-Path $Dir "releases"
-    $GameFiles = Join-Path $Dir "game-files\sunrise-client"
+    $GameFiles = Join-Path $Dir "game-files\sunset-client"
     $Bin = Join-Path $Dir "bin"
     New-Item -ItemType Directory -Force -Path $Releases, $GameFiles, $Bin | Out-Null
     $Target = Join-Path $Releases $Tag
@@ -161,11 +161,11 @@ try {
     # admin rights, unlike symbolic links.
     $Local = Join-Path $Target ".local"
     New-Item -ItemType Directory -Force -Path $Local | Out-Null
-    New-Item -ItemType Junction -Path (Join-Path $Local "sunrise-client") -Target $GameFiles | Out-Null
+    New-Item -ItemType Junction -Path (Join-Path $Local "sunset-client") -Target $GameFiles | Out-Null
     $Current = Join-Path $Dir "current"
     if (Test-Path $Current) { (Get-Item $Current).Delete() }
     New-Item -ItemType Junction -Path $Current -Target $Target | Out-Null
-    foreach ($Tool in "sunrise-server", "sunrise-prepare") {
+    foreach ($Tool in "sunset-server", "sunset-prepare") {
         Set-Content -Path (Join-Path $Bin "$Tool.cmd") -Encoding ASCII -Value "@`"$Current\$Tool.exe`" %*"
     }
     $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -173,8 +173,8 @@ try {
         [Environment]::SetEnvironmentVariable("Path", ($UserPath.TrimEnd(";") + ";" + $Bin).TrimStart(";"), "User")
         Write-Host "Added $Bin to your PATH: open a new terminal to use it."
     }
-    Write-Host "Installed Sunrise $Tag in $Target."
-    Write-Host "Then set up a server: mkdir my-server; cd my-server; sunrise-server init"
+    Write-Host "Installed Sunset $Tag in $Target."
+    Write-Host "Then set up a server: mkdir my-server; cd my-server; sunset-server init"
 } finally {
     Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 }

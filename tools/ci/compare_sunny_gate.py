@@ -1,4 +1,4 @@
-"""Compare signed Sunny CI receipts with a verified Sunrise GitHub Actions attempt."""
+"""Compare signed Sunny CI receipts with a verified Sunset GitHub Actions attempt."""
 
 import argparse
 import hashlib
@@ -51,7 +51,7 @@ def digest(dispatch, base, harnesses):
     require(set(dispatch) == set(DISPATCH_FIELDS), "unexpected dispatch fields")
     dispatch = {key: dispatch[key] for key in DISPATCH_FIELDS}
     require(dispatch["repo"] == REPO and dispatch["target"] == TARGET and dispatch["trusted_main"] is False,
-            "expected the Sunrise PR gate policy")
+            "expected the Sunset PR gate policy")
     require(hex_id(dispatch["policy_ref"], 40) and all(hex_id(dispatch[key], 64)
             for key in ("toolchain_digest", "inputs_digest")), "dispatch pins must be filled")
     require(tuple(check["name"] for check in dispatch["checks"]) == CHECKS, "unexpected dispatch jobs")

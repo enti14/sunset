@@ -17,35 +17,35 @@ from tools import lab, test_rust_parity as base
 
 def child_env(scratch, resources=None):
     env = dict(os.environ)
-    env.pop("SUNRISE_TEST_RESOURCES", None)
-    for key, child in [("SUNRISE_HOME", "home"), ("SUNRISE_LAUNCHER_HOME", "launcher"),
+    env.pop("SUNSET_TEST_RESOURCES", None)
+    for key, child in [("SUNSET_HOME", "home"), ("SUNSET_LAUNCHER_HOME", "launcher"),
                        ("XDG_DATA_HOME", "xdg-data"), ("XDG_CONFIG_HOME", "xdg-config"),
-                       ("SUNRISE_LAUNCHER_TRASH", "trash"),
-                       ("SUNRISE_LAUNCHER_CLIPBOARD", "clipboard"),
-                       ("SUNRISE_LAUNCHER_DESKTOP", "desktop")]:
+                       ("SUNSET_LAUNCHER_TRASH", "trash"),
+                       ("SUNSET_LAUNCHER_CLIPBOARD", "clipboard"),
+                       ("SUNSET_LAUNCHER_DESKTOP", "desktop")]:
         env[key] = str(scratch / child)
     env = lab.game_env(env)
     if resources is not None:
-        env["SUNRISE_TEST_RESOURCES"] = str(resources)
+        env["SUNSET_TEST_RESOURCES"] = str(resources)
     return env
 
 
 def main():
-    resources = Path(os.environ.get("SUNRISE_TEST_RESOURCES", lab.RESOURCES)).resolve()
+    resources = Path(os.environ.get("SUNSET_TEST_RESOURCES", lab.RESOURCES)).resolve()
     if not (resources / "movement-properties.nbt").exists():
-        raise RuntimeError("Set SUNRISE_TEST_RESOURCES to prepared pinned resources")
+        raise RuntimeError("Set SUNSET_TEST_RESOURCES to prepared pinned resources")
     build = lab.LOCAL / "tnt-portal-state-parity"
     build.mkdir(parents=True, exist_ok=True)
     report = build / "report.json"
     report.unlink(missing_ok=True)
     sources = [Path(__file__), lab.ROOT / "research-lock.json", lab.ROOT / "Cargo.toml",
                lab.ROOT / "Cargo.lock", lab.ROOT / "tools/lab.py",
-               *sorted((lab.ROOT / "crates/sunrise-client/src").rglob("*.rs")),
-               *sorted((lab.ROOT / "crates/sunrise-client-render/src").rglob("*.rs"))]
+               *sorted((lab.ROOT / "crates/sunset-client/src").rglob("*.rs")),
+               *sorted((lab.ROOT / "crates/sunset-client-render/src").rglob("*.rs"))]
     hashes = base.source_hashes(sources)
     binary = lab.parity_fixtures()
     binary_hash = lab.digest(binary, "sha256")
-    with tempfile.TemporaryDirectory(prefix="sunrise-tnt-state-game-") as directory:
+    with tempfile.TemporaryDirectory(prefix="sunset-tnt-state-game-") as directory:
         scratch = Path(directory)
         with (build / "rust.log").open("w", encoding="utf-8") as log:
             subprocess.run([str(binary), "portal_transfer_", "--include-ignored", "--color", "never"],

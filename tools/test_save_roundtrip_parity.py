@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Save-format differential test: vanilla 26.3 world -> Sunrise -> vanilla.
+"""Save-format differential test: vanilla 26.3 world -> Sunset -> vanilla.
 
 1. A headless vanilla server (flat world, offline) is filled with one of every block
    entity type and many entity types (tools/save_roundtrip_scene.py), a bot player
    joins so a player file exists, and the world is saved (world V0).
-2. Sunrise opens a copy of V0 under a virtual screen, rewrites every resident chunk and
+2. Sunset opens a copy of V0 under a virtual screen, rewrites every resident chunk and
    entity section (`save-all`) and quits; this is world H.
 3. The NBT of V0 and H is compared: chunks (block states and biomes decoded, so palette
    order does not matter), block entities, entities, heightmaps, light, ticks, structure
@@ -15,12 +15,12 @@
    Other differences must be explained by IGNORED.
 4. The vanilla server loads H: its log must show no errors, upgrades or DataFixer
    activity, and `data get` of every block entity and entity must print the same
-   data as the server that loaded V0 (so vanilla reads Sunrise's files as it reads its own).
+   data as the server that loaded V0 (so vanilla reads Sunset's files as it reads its own).
 
   test_save_roundtrip_parity.py [--keep] [--bin-dir DIR] [--gen-only] [--skip-vanilla-load]
-                                [--vanilla DIR] [--sunrise DIR] (compare supplied saves with exact light)
+                                [--vanilla DIR] [--sunset DIR] (compare supplied saves with exact light)
 
-Run files stay under .local/save-roundtrip/run. On Linux the Sunrise client runs on the
+Run files stay under .local/save-roundtrip/run. On Linux the Sunset client runs on the
 virtual screen (`vscreen`), never on a real monitor, with a null ALSA device; on macOS it
 renders offscreen (`--offscreen`, no window) without audio, from the logged-in session.
 """
@@ -50,31 +50,31 @@ RESOURCES = lab.RESOURCES
 SERVER = lab.GAME / 'jars' / 'server.jar'
 RUN = LOCAL / 'save-roundtrip' / 'run'
 
-# Game rules Sunrise's player changes before saving: rule -> (vanilla's value, Sunrise's).
-# The new value must be in Sunrise's save, and nothing else may differ (#74).
-SUNRISE_RULES = {'max_entity_cramming': (24, 30)}
+# Game rules Sunset's player changes before saving: rule -> (vanilla's value, Sunset's).
+# The new value must be in Sunset's save, and nothing else may differ (#74).
+SUNSET_RULES = {'max_entity_cramming': (24, 30)}
 
 # Differences that do not change what vanilla reads: path pattern (list indices as [])
 # -> reason. Anything else is a failure.
 IGNORED = {
-    r'^chunk\.LastUpdate$': 'game time of the save (Sunrise saves at its own time)',
-    r'^chunk\.InhabitedTime$': 'ticks the chunk was loaded; differs by the time Sunrise ran',
+    r'^chunk\.LastUpdate$': 'game time of the save (Sunset saves at its own time)',
+    r'^chunk\.InhabitedTime$': 'ticks the chunk was loaded; differs by the time Sunset ran',
     r'^chunk\.isLightOn$': 'light is recomputed by vanilla when absent',
-    # Vanilla's server (view distance 4) leaves a border of proto chunks; Sunrise's
+    # Vanilla's server (view distance 4) leaves a border of proto chunks; Sunset's
     # render distance 6 may finish some, as vanilla does when it loads the world at
     # that distance. Their blocks are still compared; only what a full chunk saves
     # differently (no worldgen heightmaps, entities in entities/) is accepted.
     r'^chunk\.promoted\.(Status|Heightmaps\.(OCEAN_FLOOR_WG|WORLD_SURFACE_WG)|entities)$':
-        'a proto chunk vanilla left at its view distance, finished by Sunrise',
+        'a proto chunk vanilla left at its view distance, finished by Sunset',
     # Single player's server thread sends the chunks its player tracks (view distance 6
     # and its outer ring), as vanilla's integrated server does, so it finishes some that
     # vanilla's server (view distance 4) left before their terrain: those had no blocks,
     # light or heightmaps to compare yet.
     r'^chunk\.blank\.':
-        'a chunk vanilla left before its terrain (no blocks yet), finished by Sunrise',
+        'a chunk vanilla left before its terrain (no blocks yet), finished by Sunset',
     r'^chunk\.unlit\.':
-        'a chunk vanilla left before its light, finished (and lit) by Sunrise',
-    # Sunrise keeps simulating between loading and saving (it needs a few seconds of
+        'a chunk vanilla left before its light, finished (and lit) by Sunset',
+    # Sunset keeps simulating between loading and saving (it needs a few seconds of
     # chunk generation first), so counters and positions of live things move on.
     r'^chunk\.block_entities\.\(2, -60, 5\)\.(cooking_time_spent|lit_time_remaining|Items\[\]\.count)$':
         'the lit furnace keeps smelting',
@@ -113,7 +113,7 @@ BENIGN = re.compile(r'(Unpacking |OFFLINE/INSECURE|online-mode|authenticate user
 # ---------------------------------------------------------------- vanilla server
 
 class Vanilla:
-    def __init__(self, directory, port=None, world='world', extra=None, *, sunrise_binary=None):
+    def __init__(self, directory, port=None, world='world', extra=None, *, sunset_binary=None):
         port = port or lab.free_port()
         directory.mkdir(parents=True, exist_ok=True)
         (directory / 'eula.txt').write_text('eula=true\n')
@@ -128,11 +128,11 @@ class Vanilla:
         props.update(extra or {})
         (directory / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
         self.port = port
-        command = ([str(sunrise_binary), '--resources', str(RESOURCES), '--dedicated', '--nogui']
-                   if sunrise_binary else ['java', '-Xmx2G', '-jar', str(SERVER), '--nogui'])
+        command = ([str(sunset_binary), '--resources', str(RESOURCES), '--dedicated', '--nogui']
+                   if sunset_binary else ['java', '-Xmx2G', '-jar', str(SERVER), '--nogui'])
         self.process = subprocess.Popen(command, cwd=directory, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                        env=lab.game_env() if sunrise_binary else None)
+                                        env=lab.game_env() if sunset_binary else None)
         self.lines = []
         self.queue = queue.Queue()
         self.counter = 0
@@ -265,9 +265,9 @@ def normalize_scoreboard(data):
     return data
 
 
-def build_world(directory, *, fixed_spawn=False, sunrise_binary=None):
+def build_world(directory, *, fixed_spawn=False, sunset_binary=None):
     """Fill a fresh world; return failed scene commands and suspicious log lines."""
-    server = Vanilla(directory, sunrise_binary=sunrise_binary)
+    server = Vanilla(directory, sunset_binary=sunset_binary)
     failed = []
     # A bot joins so the player file exists and the chunks around spawn are loaded.
     server.run('forceload add 0 0 63 63')
@@ -299,7 +299,7 @@ def build_world(directory, *, fixed_spawn=False, sunrise_binary=None):
         if command_failed(out):
             failed.append((command, out))
     # A scoreboard with every kind of saved field (scoreboard.dat). No criteria that
-    # Sunrise's own player (not the bot) would update while it runs.
+    # Sunset's own player (not the bot) would update while it runs.
     for command in SCOREBOARD:
         out = server.run(command.replace('{uuid0}', entity_uuid_text(0)))
         if command_failed(out):
@@ -381,7 +381,7 @@ def entity_uuid_text(i):
     return f'{u(UUID_BASE)}-{u(0)[:4]}-{u(0)[4:]}-{u(0)[:4]}-{u(0)[4:]}{u(i)}'
 
 
-# ---------------------------------------------------------------- Sunrise
+# ---------------------------------------------------------------- Sunset
 
 def vscreen_env():
     text = subprocess.run(['vscreen', 'env'], capture_output=True, text=True, check=True).stdout
@@ -392,13 +392,13 @@ def vscreen_env():
     return env
 
 
-def sunrise_resave(source, destination, bin_dir):
+def sunset_resave(source, destination, bin_dir):
     shutil.rmtree(destination, ignore_errors=True)
     saves = destination / 'saves'
     saves.mkdir(parents=True)
     shutil.copytree(source, saves / 'world')
     socket = Path(tempfile.mkdtemp(prefix='hzrt')) / 'control.sock'  # sockets need short paths
-    ctl = [str(bin_dir / 'sunrise-ctl'), '--socket', str(socket)]
+    ctl = [str(bin_dir / 'sunset-ctl'), '--socket', str(socket)]
     extra = []
     # Offscreen on macOS, and on a Linux without vscreen (never a window on a real monitor).
     if sys.platform == 'darwin' or not shutil.which('vscreen'):
@@ -415,15 +415,15 @@ def sunrise_resave(source, destination, bin_dir):
         cwd=destination, env=env, capture_output=True, text=True)
     print(launch.stdout.strip())
     if launch.returncode:
-        sys.exit('sunrise failed to launch: ' + launch.stdout + launch.stderr)
+        sys.exit('sunset failed to launch: ' + launch.stdout + launch.stderr)
     steps = [['wait-ready', '240']]
-    steps += [['command', f'gamerule {rule} {new}'] for rule, (_, new) in SUNRISE_RULES.items()]
+    steps += [['command', f'gamerule {rule} {new}'] for rule, (_, new) in SUNSET_RULES.items()]
     steps += [['save-all'], ['quit']]
     for step in steps:
         result = subprocess.run(ctl + step, cwd=destination, env=env, capture_output=True, text=True)
         print(' '.join(step), '->', result.stdout.strip() or result.stderr.strip())
         if step[0] != 'quit' and result.returncode:
-            sys.exit('sunrise-ctl failed: ' + result.stdout)
+            sys.exit('sunset-ctl failed: ' + result.stdout)
     time.sleep(3)
     return saves / 'world'
 
@@ -535,28 +535,28 @@ EMPTY_SECTION = dict.fromkeys(('blocks', 'biomes', 'BlockLight', 'SkyLight'))
 DARK_PAD = {'empty', 'packed-zero'}
 
 
-def compare_chunks(vanilla, sunrise, report, *, lower_sky_observations=None):
-    vanilla_pads, sunrise_pads = lower_sky_observations or ({}, {})
-    for key in sorted(set(vanilla) | set(sunrise)):
-        if key not in sunrise:
-            report.append((f'chunk {key}', 'present', 'missing from Sunrise'))
+def compare_chunks(vanilla, sunset, report, *, lower_sky_observations=None):
+    vanilla_pads, sunset_pads = lower_sky_observations or ({}, {})
+    for key in sorted(set(vanilla) | set(sunset)):
+        if key not in sunset:
+            report.append((f'chunk {key}', 'present', 'missing from Sunset'))
             continue
         if key not in vanilla:
             report.append((f'chunk {key}', 'missing from vanilla', 'present'))
             continue
         va, vs = normalize_chunk(vanilla[key])
-        ha, hs = normalize_chunk(sunrise[key])
+        ha, hs = normalize_chunk(sunset[key])
         out = []
         diff(va, ha, 'chunk', out)
         vanilla_full = va.get('Status') == 'minecraft:full'
-        sunrise_full = ha.get('Status') == 'minecraft:full'
-        promoted = not vanilla_full and sunrise_full
+        sunset_full = ha.get('Status') == 'minecraft:full'
+        promoted = not vanilla_full and sunset_full
         if promoted:
             rule = re.compile(r'^chunk\.(Status|Heightmaps\.\w+_WG|entities)$')
             out = [(path.replace('chunk.', 'chunk.promoted.', 1) if rule.match(path) else path, p, q)
                    for path, p, q in out]
         ys = set(vs) | set(hs)
-        if vanilla_full or sunrise_full:
+        if vanilla_full or sunset_full:
             ys.update(range(LOWER_PAD + 1, UPPER_PAD))
         for y in sorted(ys):
             a, b = vs.get(y, EMPTY_SECTION), hs.get(y, EMPTY_SECTION)
@@ -565,7 +565,7 @@ def compare_chunks(vanilla, sunrise, report, *, lower_sky_observations=None):
             for tag, field in (('block_states', 'blocks'), ('biomes', 'biomes')):
                 present = [section[field] is not None for section in (a, b)]
                 required = [(in_range and full) or (tag == 'block_states' and y in sections)
-                            for full, sections in ((vanilla_full, vs), (sunrise_full, hs))]
+                            for full, sections in ((vanilla_full, vs), (sunset_full, hs))]
                 if (is_pad and any(present)) or (not is_pad and any(r and not p for p, r in zip(present, required))):
                     # Terrain layout errors remain errors even on a promoted chunk.
                     report.append((f'chunk.sections.{tag}[{y}] @{key}',
@@ -586,9 +586,9 @@ def compare_chunks(vanilla, sunrise, report, *, lower_sky_observations=None):
                     continue
                 # A queued array in the save need not be visible to light reads. Only
                 # a dark layer actually received from each reopened save proves equivalence.
-                if (y == LOWER_PAD and light == 'SkyLight' and vanilla_full and sunrise_full
+                if (y == LOWER_PAD and light == 'SkyLight' and vanilla_full and sunset_full
                         and ((p is None and q == PACKED_ZERO) or (q is None and p == PACKED_ZERO))
-                        and vanilla_pads.get(key) in DARK_PAD and sunrise_pads.get(key) in DARK_PAD):
+                        and vanilla_pads.get(key) in DARK_PAD and sunset_pads.get(key) in DARK_PAD):
                     continue
                 out.append((f'chunk.sections.{light}[{y}]', None if p is None else 'present',
                             None if q is None else 'present'))
@@ -597,7 +597,7 @@ def compare_chunks(vanilla, sunrise, report, *, lower_sky_observations=None):
             blank = re.compile(r'^chunk\.(Heightmaps|sections)\.')
             out = [(path.replace('chunk.', 'chunk.blank.', 1) if blank.match(path) else path, p, q)
                    for path, p, q in out]
-        # Before its light step a chunk saves no light; Sunrise lights what it finishes.
+        # Before its light step a chunk saves no light; Sunset lights what it finishes.
         elif promoted and va.get('Status') not in LIT_STATUSES:
             unlit = re.compile(r'^chunk\.sections\.(SkyLight|BlockLight)\[')
             out = [(path.replace('chunk.', 'chunk.unlit.', 1) if unlit.match(path) else path, p, q)
@@ -613,7 +613,7 @@ def chunk_of(entity):
     return int(x // 16), int(z // 16)
 
 
-def compare_entities(vanilla, sunrise, report, chunks=None):
+def compare_entities(vanilla, sunset, report, chunks=None):
     def collect(regions):
         out = {}
         for key, root in regions.items():
@@ -621,23 +621,23 @@ def compare_entities(vanilla, sunrise, report, chunks=None):
                 uuid = tuple(e['UUID'][1]) if 'UUID' in e else None
                 out[uuid] = e
         return out
-    a, b = collect(vanilla), collect(sunrise)
+    a, b = collect(vanilla), collect(sunset)
     # Vanilla drops a lead whose holder it cannot find, which would leave nothing to compare.
     leads = sum('leash' in e for e in a.values())
     if leads != scene.LEADS:
         report.append(('vanilla kept leads in the scene', scene.LEADS, leads))
-    # Entities Sunrise adds in the chunks vanilla never generated (chunk-generation
+    # Entities Sunset adds in the chunks vanilla never generated (chunk-generation
     # spawns) are not part of the scene; anywhere else they are a difference.
     vanilla_chunks = {chunk_of(e) for e in a.values()} | set(chunks or ())
     extra = [u for u in b if u not in a and not (u and u[0] == UUID_BASE)
              and chunk_of(b[u]) not in vanilla_chunks]
     if extra:
-        print(f'  note: Sunrise saved {len(extra)} entities in chunks vanilla never generated')
+        print(f'  note: Sunset saved {len(extra)} entities in chunks vanilla never generated')
     for uuid in extra:
         del b[uuid]
     for uuid in sorted(set(a) | set(b), key=str):
         if uuid not in b:
-            report.append((f'entity {uuid} {a[uuid].get("id")}', 'present', 'missing from Sunrise'))
+            report.append((f'entity {uuid} {a[uuid].get("id")}', 'present', 'missing from Sunset'))
         elif uuid not in a:
             report.append((f'entity {uuid} {b[uuid].get("id")}', 'missing from vanilla', 'present'))
         else:
@@ -666,7 +666,7 @@ def dimension(world):
     return d if d.is_dir() else world
 
 
-def compare_cold_pads(vanilla, sunrise):
+def compare_cold_pads(vanilla, sunset):
     def full_pads(world):
         pads = {}
         for key, raw in load_regions(dimension(world) / 'region').items():
@@ -677,7 +677,7 @@ def compare_cold_pads(vanilla, sunrise):
                              if section['Y'][1] in (LOWER_PAD, UPPER_PAD)}
         return pads
 
-    a, b = full_pads(vanilla), full_pads(sunrise)
+    a, b = full_pads(vanilla), full_pads(sunset)
     if not a or a.keys() != b.keys():
         print('cold generation: FULL columns differ or are missing', sorted(a.keys() - b.keys()),
               sorted(b.keys() - a.keys()))
@@ -692,9 +692,9 @@ def compare_cold_pads(vanilla, sunrise):
     return failures
 
 
-def compare_worlds(vanilla, sunrise, *, lower_sky_observations=None):
+def compare_worlds(vanilla, sunset, *, lower_sky_observations=None):
     report = []
-    va, ha = dimension(vanilla), dimension(sunrise)
+    va, ha = dimension(vanilla), dimension(sunset)
     vanilla_chunks = load_regions(va / 'region')
     compare_chunks(vanilla_chunks, load_regions(ha / 'region'), report, lower_sky_observations=lower_sky_observations)
     chunks = {(k[1], k[2]) for k in vanilla_chunks}
@@ -702,20 +702,20 @@ def compare_worlds(vanilla, sunrise, *, lower_sky_observations=None):
     for rel in ['level.dat'] + sorted(
             p.relative_to(vanilla).as_posix() for pattern in ('data/**/*.dat', 'players/**/*.dat')
             for p in vanilla.glob(pattern)):
-        a, b = vanilla / rel, sunrise / rel
+        a, b = vanilla / rel, sunset / rel
         if not b.exists():
-            report.append((rel, 'present', 'missing from Sunrise'))
+            report.append((rel, 'present', 'missing from Sunset'))
         elif a.exists():
             va, hb = anvil_dump.read_dat(str(a)), anvil_dump.read_dat(str(b))
             if rel.endswith('scoreboard.dat'):
                 va, hb = normalize_scoreboard(va), normalize_scoreboard(hb)
             compare_dat(rel, va, hb, report)
-    for rule, (old, new) in SUNRISE_RULES.items():
+    for rule, (old, new) in SUNSET_RULES.items():
         changed = (f'data/minecraft/game_rules.dat.data.minecraft:{rule}', old, new)
         if changed in report:
             report.remove(changed)
         else:
-            report.append((changed[0], f'{new} set in Sunrise', 'not saved'))
+            report.append((changed[0], f'{new} set in Sunset', 'not saved'))
     return report
 
 
@@ -735,7 +735,7 @@ def summarize(report):
             continue
         failures += len(items)
         path, a, b = items[0]
-        print(f'  DIFF     {pattern}  x{len(items)}\n           e.g. {path}\n           vanilla {short(a)}\n           sunrise {short(b)}')
+        print(f'  DIFF     {pattern}  x{len(items)}\n           e.g. {path}\n           vanilla {short(a)}\n           sunset {short(b)}')
     return failures
 
 
@@ -744,9 +744,9 @@ def summarize(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--keep', action='store_true')
-    parser.add_argument('--bin-dir', help='prebuilt sunrise-client and sunrise-ctl (default: build them with the fast profile)')
+    parser.add_argument('--bin-dir', help='prebuilt sunset-client and sunset-ctl (default: build them with the fast profile)')
     parser.add_argument('--vanilla', help='an existing vanilla world folder (skips generation)')
-    parser.add_argument('--sunrise', help='an existing Sunrise-saved world folder (skips the Sunrise run)')
+    parser.add_argument('--sunset', help='an existing Sunset-saved world folder (skips the Sunset run)')
     parser.add_argument('--skip-vanilla-load', action='store_true')
     parser.add_argument('--gen-only', action='store_true', help='stop after building the vanilla world')
     args = parser.parse_args()
@@ -765,29 +765,29 @@ def main():
             print('vanilla log:', line)
     if args.gen_only:
         return
-    if args.sunrise:
-        h = Path(args.sunrise)
+    if args.sunset:
+        h = Path(args.sunset)
     else:
         bin_dir = Path(args.bin_dir).resolve() if args.bin_dir else None
         if bin_dir is None:
-            subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunrise-game', '-p', 'sunrise-client-lib', '--bins', *lab.VANILLA_GAME], cwd=ROOT, check=True)
+            subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunset-game', '-p', 'sunset-client-lib', '--bins', *lab.VANILLA_GAME], cwd=ROOT, check=True)
             bin_dir = ROOT / os.environ.get('CARGO_TARGET_DIR', 'target') / 'fast'
-        h = sunrise_resave(v0, RUN / 'h', bin_dir)
+        h = sunset_resave(v0, RUN / 'h', bin_dir)
         if not args.vanilla:
-            cold_vanilla, cold_sunrise = RUN / 'cold-vanilla', RUN / 'cold-sunrise'
-            for directory, binary in ((cold_vanilla, None), (cold_sunrise, bin_dir / 'sunrise-client')):
+            cold_vanilla, cold_sunset = RUN / 'cold-vanilla', RUN / 'cold-sunset'
+            for directory, binary in ((cold_vanilla, None), (cold_sunset, bin_dir / 'sunset-client')):
                 shutil.rmtree(directory, ignore_errors=True)
-                failed, problems = build_world(directory, fixed_spawn=True, sunrise_binary=binary)
+                failed, problems = build_world(directory, fixed_spawn=True, sunset_binary=binary)
                 failures['cold scene commands'] += len(failed)
                 failures['cold server log lines'] += len(problems)
                 for command, out in failed:
                     print('cold scene command failed:', command[:100], out[:2])
                 for line in problems:
                     print('cold server log:', line)
-            failures['cold sky pad differences'] += compare_cold_pads(cold_vanilla / 'world', cold_sunrise / 'world')
+            failures['cold sky pad differences'] += compare_cold_pads(cold_vanilla / 'world', cold_sunset / 'world')
     observations = None
     if not args.skip_vanilla_load:
-        observe = lower_sky_observer() if not args.sunrise else None
+        observe = lower_sky_observer() if not args.sunset else None
         shutil.rmtree(RUN / 'v1', ignore_errors=True)
         shutil.copytree(h, RUN / 'v1' / 'world')
         views1, problems1, pads1 = view_of_world(RUN / 'v1', observe)
@@ -800,13 +800,13 @@ def main():
         seen0 = {untimed.sub('', line) for line in problems0}
         for line in problems1:
             if untimed.sub('', line) not in seen0:
-                print('vanilla log (Sunrise save):', line)
-                failures['vanilla log lines on the Sunrise save'] += 1
+                print('vanilla log (Sunset save):', line)
+                failures['vanilla log lines on the Sunset save'] += 1
         volatile = re.compile(r'(cooking_time_spent|lit_time_remaining|ticks_since_song_started|Age|BrewTime|'
                               r'ticks_in_hive|triggered|state_updating_resumes_at|LastExecution|last_vibration_frequency|warning_level): -?[0-9]+[a-zA-Z]?')
         # A lit campfire keeps cooking while each server runs before `data get`: its
         # progress counters advance by however many ticks that took (stage 3 checks
-        # that Sunrise saves them exactly as loaded).
+        # that Sunset saves them exactly as loaded).
         volatile2 = re.compile(r'(RecipesUsed: \{[^}]*\}|listener: \{.*\}(?=, x)|CookingTimes: \[I;[^\]]*\])')
         # The lit furnace keeps smelting while each game runs: its slots move on.
         volatile_items = re.compile(r'Items: \[[^\]]*\]')
@@ -814,9 +814,9 @@ def main():
             if label.startswith('entity'):
                 # Entity data moves with the simulation: only require vanilla to load it.
                 if 'falling_block' in label:
-                    continue  # lands in Sunrise (known gap above)
+                    continue  # lands in Sunset (known gap above)
                 if 'No entity was found' in views1.get(label, '') and 'No entity was found' not in views0[label]:
-                    print(f'VANILLA cannot find {label} in the Sunrise save')
+                    print(f'VANILLA cannot find {label} in the Sunset save')
                     failures['entities vanilla cannot find'] += 1
                 continue
             def stable(text):

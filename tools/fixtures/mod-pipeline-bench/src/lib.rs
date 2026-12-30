@@ -2,7 +2,7 @@
 //! half of them textured, and draws [`QUADS_PER_LAYER`] quads through them across four depth
 //! layers in `submit_custom_geometry`, every frame, in front of the camera. The driver writes the
 //! GLSL core shaders (`assets/pipeline_bench/shaders/core/pNN.{vsh,fsh}`) when it stages the mod,
-//! and the benchmark's game (`crates/sunrise-mod-host/examples/mod_pipeline_bench.rs`) links it.
+//! and the benchmark's game (`crates/sunset-mod-host/examples/mod_pipeline_bench.rs`) links it.
 use mod_api::{
     ClientHost, ClientReloadHost, ClientResourcesReloadedEvent, ClientSetupContext,
     ClientSetupEvent, Hooks, Identifier, PipelineBlend, PipelineQuad, PipelineTexture,
@@ -50,7 +50,7 @@ impl Bench {
     }
 }
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Bench {
     fn register_render_pipelines(
         &self,

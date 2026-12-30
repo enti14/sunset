@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Mouse Tweaks",
+  "sunset_inventory.category.sorting": "Boutons de tri",
+  "sunset_inventory.setting.mouse_tweaks": "Mouse Tweaks",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Glisser avec le clic droit en place un par case, glisser avec le clic gauche rassemble l'objet tenu, Maj + glisser avec le clic gauche déplace chaque case.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Déplacer à la molette",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Vers le bas, envoie un objet de la case de l'autre côté ; vers le haut, en ramène un.",
+  "sunset_inventory.setting.sort": "Boutons de tri",
+  "sunset_inventory.setting.sort.tooltip": "Trie l'inventaire, les coffres, les tonneaux, les coffres de l'Ender et les boîtes de Shulker selon l'ordre des onglets du mode créatif, en fusionnant les piles.",
+  "sunset_inventory.setting.sort_key": "Touche de tri",
+  "sunset_inventory.setting.sort_key.tooltip": "Trie la zone sous le curseur. Cliquez, puis appuyez sur une touche ; Échap retire l'assignation."
+}

@@ -85,7 +85,7 @@ class PortLedgerRustParseTests(unittest.TestCase):
             rust = root / "crates/example/src/lib.rs"
             rust.parent.mkdir(parents=True)
             rust.write_text("impl Game {\n"
-                            "    #[sunrise_loop(name = \"block_entities.tick\", side = \"server\")]\n"
+                            "    #[sunset_loop(name = \"block_entities.tick\", side = \"server\")]\n"
                             "    pub(super) fn tick_block_entities(&mut self) {}\n"
                             "}\n", encoding="utf-8")
             with mock.patch.object(port_ledger, "ROOT", root):

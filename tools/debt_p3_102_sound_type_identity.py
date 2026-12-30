@@ -5,10 +5,10 @@ import re
 
 root = Path(__file__).resolve().parents[1]
 files = [
-    ('sunrise-client/src/menu.rs', 'mod_api::', 1),
-    ('sunrise-client/src/mobs/spawn_rules.rs', 'mod_api::', 1),
-    ('sunrise-items/src/blocks.rs', 'sunrise_mod_vocab::', 2),
-    ('sunrise-mod-api/src/parts/blocks_fixtures/sound_type_game_thread.rs', 'crate::', 2),
+    ('sunset-client/src/menu.rs', 'mod_api::', 1),
+    ('sunset-client/src/mobs/spawn_rules.rs', 'mod_api::', 1),
+    ('sunset-items/src/blocks.rs', 'sunset_mod_vocab::', 2),
+    ('sunset-mod-api/src/parts/blocks_fixtures/sound_type_game_thread.rs', 'crate::', 2),
 ]
 
 edits = []

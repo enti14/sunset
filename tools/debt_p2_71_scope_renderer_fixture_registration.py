@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import textwrap
 
-RENDER = Path(__file__).resolve().parents[1] / "crates/sunrise-client-render/src"
+RENDER = Path(__file__).resolve().parents[1] / "crates/sunset-client-render/src"
 
 
 def scope_registration(source, indent, fixture, factory, count, drop_first):

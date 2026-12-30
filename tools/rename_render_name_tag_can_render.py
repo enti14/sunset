@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SELF = Path(__file__).resolve()
 MOVES = [
-    "crates/sunrise-mod-vocab/src/hooks/render_name_tag.rs",
-    "crates/sunrise-client/src/game/native_hooks/render_name_tag.rs",
+    "crates/sunset-mod-vocab/src/hooks/render_name_tag.rs",
+    "crates/sunset-client/src/game/native_hooks/render_name_tag.rs",
 ]
 for old in MOVES:
     subprocess.run(
@@ -25,7 +25,7 @@ tracked = subprocess.run(
 ).stdout.split()
 for name in tracked:
     path = ROOT / name
-    if path.resolve() == SELF or name.startswith("crates/sunrise-mod-vocab/changes/"):
+    if path.resolve() == SELF or name.startswith("crates/sunset-mod-vocab/changes/"):
         continue
     old = path.read_text()
     new = re.sub(r"render_name_tag(?![a-z0-9_])", "render_name_tag_can_render", old)

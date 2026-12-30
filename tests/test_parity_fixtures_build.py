@@ -24,7 +24,7 @@ class ParityFixturesBuildTests(unittest.TestCase):
         env = mock.patch.dict(os.environ, CARGO_TARGET_DIR=str(self.target))
         env.start()
         self.addCleanup(env.stop)
-        self.uplifted = self.target / 'debug' / 'sunrise-parity-fixtures'
+        self.uplifted = self.target / 'debug' / 'sunset-parity-fixtures'
         self.uplifted.parent.mkdir()
 
     def cargo(self, *others):
@@ -33,15 +33,15 @@ class ParityFixturesBuildTests(unittest.TestCase):
             features = command[command.index('--features') + 1]
             self.uplifted.unlink(missing_ok=True)
             self.uplifted.write_text(features)
-            rows = [*others, artifact('sunrise-parity-fixtures', self.uplifted),
+            rows = [*others, artifact('sunset-parity-fixtures', self.uplifted),
                     json.dumps(dict(reason='build-finished', success=True))]
             return subprocess.CompletedProcess(command, 0, stdout='\n'.join(rows))
         return run
 
     def test_only_the_fixtures_executable_is_taken(self):
-        others = ['', artifact('sunrise-client', self.target / 'sunrise-client'),
+        others = ['', artifact('sunset-client', self.target / 'sunset-client'),
                   artifact('build-script-build', self.target / 'build-script'),
-                  json.dumps(dict(reason='compiler-artifact', executable=None, target=dict(name='sunrise_client')))]
+                  json.dumps(dict(reason='compiler-artifact', executable=None, target=dict(name='sunset_client')))]
         with mock.patch.object(lab.subprocess, 'run', side_effect=self.cargo(*others)):
             self.assertEqual(lab.parity_fixtures().read_text(), 'fixtures,client')
 
@@ -55,23 +55,23 @@ class ParityFixturesBuildTests(unittest.TestCase):
             self.assertEqual(first.read_text(), 'fixtures,client')
         self.assertEqual(cargo.call_count, 1)
         command = cargo.call_args.args[0]
-        self.assertEqual(command[command.index('-p') + 1], 'sunrise-parity-fixtures')
-        self.assertEqual(command[command.index('--bin') + 1], 'sunrise-parity-fixtures')
+        self.assertEqual(command[command.index('-p') + 1], 'sunset-parity-fixtures')
+        self.assertEqual(command[command.index('--bin') + 1], 'sunset-parity-fixtures')
         self.assertNotIn('test', command[:2])
 
     def test_no_executable_or_several_is_refused(self):
-        for rows in ([artifact('sunrise-client', '/t/sunrise-client')],
-                     [artifact('sunrise-parity-fixtures', '/t/a'), artifact('sunrise-parity-fixtures', '/t/b')]):
+        for rows in ([artifact('sunset-client', '/t/sunset-client')],
+                     [artifact('sunset-parity-fixtures', '/t/a'), artifact('sunset-parity-fixtures', '/t/b')]):
             built = subprocess.CompletedProcess([], 0, stdout='\n'.join(rows))
             with self.subTest(rows=rows), mock.patch.object(lab.subprocess, 'run', return_value=built):
-                with self.assertRaisesRegex(RuntimeError, 'sunrise-parity-fixtures executables'):
+                with self.assertRaisesRegex(RuntimeError, 'sunset-parity-fixtures executables'):
                     lab.parity_fixtures()
             self.assertIsNone(lab._PARITY_FIXTURES)
 
 
 class ParityFixturesManifestTests(unittest.TestCase):
     def test_the_package_follows_the_clients_manifest(self):
-        # The optional client variant forwards sunrise-client's defaults.
+        # The optional client variant forwards sunset-client's defaults.
         from tools.ci import parity_fixtures_manifest
         self.assertEqual(parity_fixtures_manifest.main(['--check']), 0)
 
@@ -82,7 +82,7 @@ class ParityFixturesManifestTests(unittest.TestCase):
         [binary] = fixtures['bin']
         self.assertEqual(binary['path'], 'src/main.rs')
         self.assertEqual(binary['required-features'], ['fixtures'])
-        gameplay_deps = {'sunrise-client', 'sunrise-client-gameplay', 'sunrise-gameplay', 'sunrise-gameplay-common'}
+        gameplay_deps = {'sunset-client', 'sunset-client-gameplay', 'sunset-gameplay', 'sunset-gameplay-common'}
         dependencies = fixtures['dependencies']
         self.assertEqual(set(dependencies), gameplay_deps | {'mod_platform'})
         for name, entry in dependencies.items():
@@ -90,18 +90,18 @@ class ParityFixturesManifestTests(unittest.TestCase):
                 self.assertIs(entry['optional'], True)
                 if name in gameplay_deps:
                     self.assertIs(entry['default-features'], False)
-        self.assertEqual(dependencies['mod_platform']['package'], 'sunrise-mod-api')
+        self.assertEqual(dependencies['mod_platform']['package'], 'sunset-mod-api')
         self.assertEqual(dependencies['mod_platform']['features'], ['engine-test-platform'])
         self.assertEqual(
             set(fixtures['features']['fixtures']),
-            {'dep:mod_platform', 'dep:sunrise-gameplay-common', 'dep:sunrise-gameplay',
-             'sunrise-gameplay-common/parity-fixtures', 'sunrise-gameplay/parity-fixtures'},
+            {'dep:mod_platform', 'dep:sunset-gameplay-common', 'dep:sunset-gameplay',
+             'sunset-gameplay-common/parity-fixtures', 'sunset-gameplay/parity-fixtures'},
         )
         # The client's fixtures build as the vanilla game does: sound, no extras.
         self.assertEqual(set(fixtures['features']['client']),
-                         {'fixtures', 'dep:sunrise-client-gameplay', 'dep:sunrise-client',
-                          'sunrise-client-gameplay/parity-fixtures', 'sunrise-client/parity-fixtures',
-                          'sunrise-client/audio'})
+                         {'fixtures', 'dep:sunset-client-gameplay', 'dep:sunset-client',
+                          'sunset-client-gameplay/parity-fixtures', 'sunset-client/parity-fixtures',
+                          'sunset-client/audio'})
         self.assertNotIn('default', fixtures['features'])
 
 

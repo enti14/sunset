@@ -2,7 +2,7 @@
 """Migrate the internal equipment draw tuple and final atlas binding for p3-27."""
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src"
+root = Path(__file__).resolve().parents[1] / "crates/sunset-client/src"
 draw_tuple = "(&Part, [f32; 4], u32, u32, bool)"
 for name, replacements in {
     "mobs/render.rs": [

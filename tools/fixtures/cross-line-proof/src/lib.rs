@@ -8,9 +8,9 @@ use mod_api::{
     ReloadContext, TagsUpdatedEvent,
 };
 
-/// The block of `data/cross_line_proof/sunrise/block/ticker.json`, which the part is attached to.
+/// The block of `data/cross_line_proof/sunset/block/ticker.json`, which the part is attached to.
 const TICKER: &str = "cross_line_proof:ticker";
-/// The item of `data/cross_line_proof/sunrise/item/token.json`.
+/// The item of `data/cross_line_proof/sunset/item/token.json`.
 const TOKEN: &str = "cross_line_proof:token";
 /// The recipe of `data/cross_line_proof/recipe/token.json`, which crafts [`TOKEN`].
 const RECIPE: &str = "cross_line_proof:token";
@@ -18,7 +18,7 @@ const RECIPE: &str = "cross_line_proof:token";
 /// The native part: the block's random tick.
 struct Ticker;
 
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl BlockPart for Ticker {
     fn random_tick(
         &self,
@@ -33,7 +33,7 @@ impl BlockPart for Ticker {
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Mod {
     /// Attach the part to the block the mod's content declares. A game that lacks the block refuses
     /// the start, naming this mod.

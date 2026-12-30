@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Every tools/port_map/ row that names a Sunrise function still finds it.
+"""Every tools/port_map/ row that names a Sunset function still finds it.
 
 `python3 tools/port_ledger.py where Class.method` is where a parity fix starts (AGENTS.md), and it answers
-with the rows of `tools/port_map/*.tsv`. A `port` or `inline` row's third column names the Sunrise function
+with the rows of `tools/port_map/*.tsv`. A `port` or `inline` row's third column names the Sunset function
 that ports the method, as `path::owner::fn`. Nothing read that column, so a refactor that moved a function
 and left its row behind turned the ledger's answer into a file that no longer holds it.
 
@@ -10,7 +10,7 @@ A row resolves when its file declares the function with a body (`fn name`, whate
 is what the ledger indexes; a `use` that re-exports the name from another module is not a definition there,
 and neither is a call or a mention in a comment or a string. `tools/ci/port_map_known_stale.txt` lists the rows
 that do not resolve today, one `map file<TAB>vanilla name<TAB>path::owner::fn` per line, and it only shrinks
-(as `crates/sunrise-mod-api-gen/unwinding-methods.txt` does): a row that does not resolve and is not listed
+(as `crates/sunset-mod-api-gen/unwinding-methods.txt` does): a row that does not resolve and is not listed
 fails, a listed row that resolves now (or whose row is gone) fails until its line is deleted, and a line added
 since `--base` fails. A row's path is part of its key, so repointing one row into another dead path is a new
 row, and fails.

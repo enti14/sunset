@@ -12,7 +12,7 @@
 Picking from a diff stays with tools/parity.py --changed (harnesses) and tools/ci/test_scope.py (crates): `run`
 from a diff also tests the crates of the paths no area claims, as test_scope.py picks them. An area names a set of
 tests, adds the daily and LAN tests nothing picks from a diff, and is how to ask for "the explosion tests". `--daily`
-needs the prepared data (SUNRISE_TEST_RESOURCES), as the daily run does. `--lan` builds and starts two games (tools/lan_e2e.py); the
+needs the prepared data (SUNSET_TEST_RESOURCES), as the daily run does. `--lan` builds and starts two games (tools/lan_e2e.py); the
 network area holds every LAN check. An opt-in LAN check (LAN_OPT_IN) runs only on a game built for it: `--lan-bin-dir DIR`.
 """
 
@@ -235,7 +235,7 @@ def main(argv=None):
         source.add_argument("--changed-files", metavar="FILE", help="the areas these paths (one per line) touch")
         command.add_argument("--daily", action="store_true", help="also the area's daily tests (needs prepared data)")
         command.add_argument("--lan", action="store_true", help="also the area's LAN checks (starts two games)")
-    commands.choices["run"].add_argument("--lan-bin-dir", metavar="DIR", help="prebuilt sunrise-client and sunrise-ctl "
+    commands.choices["run"].add_argument("--lan-bin-dir", metavar="DIR", help="prebuilt sunset-client and sunset-ctl "
                                          "for lan_e2e.py, built for the opt-in LAN checks, which run only on them")
     coverage = commands.add_parser("coverage")
     coverage.add_argument("--files", action="store_true", help="list each tracked file no area claims")

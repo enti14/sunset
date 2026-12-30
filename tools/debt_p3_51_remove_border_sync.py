@@ -3,7 +3,7 @@
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src"
+ROOT = Path(__file__).resolve().parents[1] / "crates/sunset-client/src"
 
 
 def remove(file: str, blocks: list[tuple[str, int]]) -> None:
@@ -25,7 +25,7 @@ remove("game/network/lan/mod.rs", [
 remove("game/world/levels.rs", [
     (", and what its players were\n"
      "    /// last told of it (`LanHost::border_sent`)", 1),
-    ("    border_sent: Option<sunrise_client::lan::border::Sent>,\n", 1),
+    ("    border_sent: Option<sunset_client::lan::border::Sent>,\n", 1),
     ("\n            border_sent: None,", 1),
     ("            std::mem::swap(&mut h.border_sent, &mut p.border_sent);\n", 1),
 ])

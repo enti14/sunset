@@ -2,7 +2,7 @@
 //! triggers" for the choices). Only the pad's official modes: Nielk1's notes warn the others may
 //! leave the firmware.
 use crate::gamepad::{Button, PadSettings, TriggerFeel, TriggerIntensity};
-use sunrise_dualsense::{TRIGGER_OFF, TriggerEffect, trigger};
+use sunset_dualsense::{TRIGGER_OFF, TriggerEffect, trigger};
 
 /// The effect, for a trigger that presses its action at `threshold` (0..1) of its travel,
 /// scaled by `intensity` (PS5-style Off / Weak / Medium / Strong).

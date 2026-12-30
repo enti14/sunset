@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-CLIENT = Path("crates/sunrise-client")
+CLIENT = Path("crates/sunset-client")
 HUB = CLIENT / "src/lan/hub.rs"
 
 

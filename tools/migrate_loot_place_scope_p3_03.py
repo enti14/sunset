@@ -15,8 +15,8 @@ def edit(path, old, new, count=1):
     file.write_text(after)
 
 
-world = "sunrise-world/src/"
-items = "sunrise-items/src/"
+world = "sunset-world/src/"
+items = "sunset-items/src/"
 for file, count in [("loot.rs", 2), ("loot/fill.rs", 1), ("loot_query.rs", 3)]:
     edit(world + file, r"^( +)query: query::current_query\(\),$",
          r"\g<0>\n\1place: current_native_loot_place(),", count)
@@ -24,13 +24,13 @@ edit(world + "loot.rs", r"^    query: std::rc::Rc<query::LootQuery>,$",
      r"\g<0>\n    place: Option<Arc<LootPlace>>,")
 edit(world + "loot_query.rs", r"^            place: current_native_loot_place\(\),\n        }$",
      "            place: self.place.clone(),\n        }")
-for file, query, count in [("items.rs", "sunrise_world::loot::query::", 7),
+for file, query, count in [("items.rs", "sunset_world::loot::query::", 7),
                            ("loot_query_tests.rs", "query::", 1)]:
     edit(items + file, rf"^( +)query: {query}current_query\(\),$",
-         r"\g<0>\n\1place: sunrise_world::loot::current_native_loot_place(),", count)
-edit(items + "items.rs", r"^    query: std::rc::Rc<sunrise_world::loot::query::LootQuery>,$",
-     r"\g<0>\n    place: Option<Arc<sunrise_world::loot::LootPlace>>,")
+         r"\g<0>\n\1place: sunset_world::loot::current_native_loot_place(),", count)
+edit(items + "items.rs", r"^    query: std::rc::Rc<sunset_world::loot::query::LootQuery>,$",
+     r"\g<0>\n    place: Option<Arc<sunset_world::loot::LootPlace>>,")
 edit(items + "loot_query.rs", r"^            query: context.query.clone\(\),$",
      r"\g<0>\n            place: context.place.clone(),")
-edit(items + "loot_query.rs", r"^            place: sunrise_world::loot::current_native_loot_place\(\),$",
+edit(items + "loot_query.rs", r"^            place: sunset_world::loot::current_native_loot_place\(\),$",
      "            place: self.place.clone(),")

@@ -4,7 +4,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODDING = ROOT / "crates/sunrise-client/src/game/modding"
+MODDING = ROOT / "crates/sunset-client/src/game/modding"
 
 
 def migrate(path, replacements):
@@ -74,7 +74,7 @@ def main():
         ('game.level_raids(level), None',
          'collect_visit(|visit| level.visit_raids(game, visit)), Err(LevelReadError::Unavailable)', 1),
     ])
-    migrate(ROOT / "crates/sunrise-mod-api-gen/unwinding-methods.txt", [
+    migrate(ROOT / "crates/sunset-mod-api-gen/unwinding-methods.txt", [
         (f"{name}\n", "", 1)
         for name in (
             "level_saved_data::level_raids",

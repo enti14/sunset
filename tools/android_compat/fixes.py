@@ -1,7 +1,7 @@
-"""Compiler-guided fixes for mods made for Starling 0.9.0's (Horizon's) mod API, on Sunrise's.
+"""Compiler-guided fixes for mods made for Sunset 0.9.0's (Horizon's) mod API, on Sunset's.
 
-`horizon_compat` and autoport give a Horizon mod the names and hooks Sunrise dropped. What they can't reach is a
-method of Sunrise's own types whose value changed shape: `block.id(host)` was the id and is `Option<&str>` now, a
+`horizon_compat` and autoport give a Horizon mod the names and hooks Sunset dropped. What they can't reach is a
+method of Sunset's own types whose value changed shape: `block.id(host)` was the id and is `Option<&str>` now, a
 position that was lent by reference is a value. The compiler says exactly where each one is, with the type it
 expected and the one it found, so the fix is chosen by that pair, never by the mod:
 
@@ -60,7 +60,7 @@ TYPE_RULES = {
     ("(Text, u32)", "&String"): lambda e: f"(mod_api::Text::literal({_paren(_strip_ref(e))}.clone()), u32::MAX)",
     ("&[String]", "&EntityTags<'_>"):
         lambda e: f"&{_paren(_strip_ref(e))}.iter_utf16().map(String::from_utf16_lossy).collect::<Vec<String>>()",
-    # A text read made owned (starling_owned) where a borrowed one is read.
+    # A text read made owned (sunset_owned) where a borrowed one is read.
     ("Option<&str>", "Option<String>"): lambda e: f"{_paren(e)}.as_deref()",
     ("&str", "Option<String>"): lambda e: f"{_paren(e)}.as_deref().unwrap_or_default()",
     ("Option<&str>", "&Option<String>"): lambda e: f"{_paren(_strip_ref(e))}.as_deref()",
@@ -70,7 +70,7 @@ TYPE_RULES = {
     ("&ItemStack", "&(usize, ItemStack)"): lambda e: f"&{_paren(_strip_ref(e))}.1",
     ("&ItemStack", "&&(usize, ItemStack)"): lambda e: f"&{_paren(_strip_ref(e))}.1",
     ("Result<i32, _>", "i32"): lambda e: f"Ok({e})",
-    # Sunrise's `insert` / `extract` say when a handler answered more than asked; Horizon's moved nothing then.
+    # Sunset's `insert` / `extract` say when a handler answered more than asked; Horizon's moved nothing then.
     ("u32", "Result<u32, Overanswered>"): lambda e: f"{_paren(e)}.unwrap_or(0)",
     ("u32", "Result<u32, mod_api::Overanswered>"): lambda e: f"{_paren(e)}.unwrap_or(0)",
     ("[i32; 3]", "&[i32; 3]"): lambda e: f"*{_paren(e)}",
@@ -82,32 +82,32 @@ TYPE_RULES = {
     ("i32", "EntityId"): lambda e: f"{_paren(e)}.wire()",
 }
 
-# Fields Horizon's types had that Sunrise's compute (starling_compat.rs): (type, field) -> the call that reads it.
+# Fields Horizon's types had that Sunset's compute (horizon_compat.rs): (type, field) -> the call that reads it.
 FIELD_CALLS = {
-    ("RespawnData", "pos"): "starling_respawn_pos()",
+    ("RespawnData", "pos"): "sunset_respawn_pos()",
 }
 
-# Names starling_compat.rs gives every file of an adopted mod: an import of them from `mod_api` that no longer
+# Names horizon_compat.rs gives every file of an adopted mod: an import of them from `mod_api` that no longer
 # resolves is dropped, and the prelude's glob supplies them.
 PRELUDE = {"move_resources", "MovementInputEvent"}
 
 # Shapes by pattern, after the exact pairs: (expected, found) regexes -> rule.
 SHAPE_RULES = [
-    # A write Horizon answered with whether it took, Sunrise with why it didn't.
+    # A write Horizon answered with whether it took, Sunset with why it didn't.
     ((r"bool", r"Result<\(\), [\w:]+>"), lambda e: f"{_paren(e)}.is_ok()"),
-    # A value Horizon handed plain that Sunrise may refuse: the old value or the type's default.
+    # A value Horizon handed plain that Sunset may refuse: the old value or the type's default.
     ((r"String|i32|u32|i64|u64|f32|f64|usize", r"Result<_, _>|Result<\w+, [\w:]+>"),
      lambda e: f"{_paren(e)}.unwrap_or_default()"),
 ]
 
-# Reads whose text Sunrise lends from the host (Horizon's handed a String): made owned where the host is wanted
+# Reads whose text Sunset lends from the host (Horizon's handed a String): made owned where the host is wanted
 # mutably while the text is alive (E0502).
 TEXT_READS = {b"id", b"name", b"display_name", b"dimension", b"key", b"custom_name", b"translation_key"}
 
-# Methods Sunrise renamed whose old arity tells them apart: name -> (arguments of the old call, new name).
+# Methods Sunset renamed whose old arity tells them apart: name -> (arguments of the old call, new name).
 RENAMED_BY_ARITY = {"insert": (5, "insert_at"), "extract": (5, "extract_at")}
 
-# A method the old type had and Sunrise's value doesn't need: `x.unwrap_or(d)` on what is no longer an Option.
+# A method the old type had and Sunset's value doesn't need: `x.unwrap_or(d)` on what is no longer an Option.
 GONE_OPTION_METHODS = {"unwrap_or", "unwrap_or_default", "unwrap_or_else", "unwrap", "as_deref", "copied", "cloned"}
 PLAIN = re.compile(r"(?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|usize|isize|String|&str|\[i32; 3\])")
 
@@ -163,8 +163,8 @@ def _shorthand(source: bytes, start: int, end: int) -> bool:
     return False
 
 
-# Sunrise's methods that took a new argument, for a mod written before: (method, the new argument's type) -> the
-# value that keeps the old behaviour, as the change's record says (crates/sunrise-mod-vocab/changes/*.toml).
+# Sunset's methods that took a new argument, for a mod written before: (method, the new argument's type) -> the
+# value that keeps the old behaviour, as the change's record says (crates/sunset-mod-vocab/changes/*.toml).
 NEW_ARGUMENTS = {
     # mipmapped-dynamic-textures: "Pass 1 as mip_levels to create_dynamic_texture and 0 as mip_level to
     # update_dynamic_texture_region."
@@ -177,19 +177,19 @@ NEW_ARGUMENTS = {
     # level-roll-loot-luck-8284: "Add a last argument to every roll_loot call: 0.0 means no luck".
     ("roll_loot", "f32"): "0.0",
 }
-# Sunrise's methods whose new argument also changed what they return: the old call takes the old shape from
-# `sunrise_compat` (tools/android_compat/sunrise_compat.rs), as (method, new argument's type) -> (the trait's
+# Sunset's methods whose new argument also changed what they return: the old call takes the old shape from
+# `sunset_compat` (tools/android_compat/sunset_compat.rs), as (method, new argument's type) -> (the trait's
 # method, the trait).
 OLD_SHAPES = {
     # level-clip-collision-context: `CollisionContext::Empty`, and the old `Option<ClipHit>`.
     ("clip", "CollisionContext"): ("clip_as_before", "ClipAsBefore"),
 }
-# Sunrise's methods that lost an argument the old call gives (E0061, "takes 0 arguments but 1"): (method,
+# Sunset's methods that lost an argument the old call gives (E0061, "takes 0 arguments but 1"): (method,
 # arguments now, arguments then) -> (the trait's method, the trait).
 FEWER_ARGUMENTS = {
     ("level", 0, 1): ("level_before", "LevelBefore"),
 }
-# Methods Sunrise removed (E0599): (type, method) -> (the trait's method, the trait, whether the old call gave no
+# Methods Sunset removed (E0599): (type, method) -> (the trait's method, the trait, whether the old call gave no
 # host and the new one takes it: `host_near` finds the one in reach).
 GONE_METHODS = {
     # player-record-and-body-handles: "Replace player.entity() with player.body(host)?.entity()".
@@ -197,7 +197,7 @@ GONE_METHODS = {
     # in-place-and-in-transaction-refusals-removed.
     ("LevelRef", "in_place"): ("in_place_before", "InPlaceBefore", False),
 }
-# Fields Sunrise's structs gained, in a literal written before (E0063): (struct, field) -> what keeps the old
+# Fields Sunset's structs gained, in a literal written before (E0063): (struct, field) -> what keeps the old
 # behaviour, as the change's record says.
 NEW_FIELDS = {
     # "empty keeps the top-level `Items`".
@@ -205,7 +205,7 @@ NEW_FIELDS = {
     # placement-player-rotation-7562: "add `rotation: None` when you construct a player source".
     ("PlacementSource", "rotation"): "None",
 }
-# Methods Sunrise renamed with the same arguments (E0599): (type, method) -> the new name.
+# Methods Sunset renamed with the same arguments (E0599): (type, method) -> the new name.
 RENAMED = {
     # movement-writes: "Rename velocity -> delta_movement and set_velocity -> set_delta_movement on EntityRef".
     ("EntityRef", "velocity"): "delta_movement",
@@ -218,7 +218,7 @@ NUMBER_METHODS = {"to_be_bytes", "to_le_bytes", "to_ne_bytes", "to_string", "wra
 # ignores the host").
 HOST_PREDICATES = {"extract_first", "find_extractable_resource", "move_first", "move_first_stacking",
                    "move_resources", "move_resources_stacking"}
-SUNRISE_COMPAT = Path(__file__).with_name("sunrise_compat.rs")
+SUNSET_COMPAT = Path(__file__).with_name("sunset_compat.rs")
 
 
 def _missing_argument(diag: dict) -> str:
@@ -384,7 +384,7 @@ def codec_field(source: bytes, start: int) -> tuple[str, int, int] | None:
 
 
 def codec_value(name: str, value: str) -> str | None:
-    """An `AttachmentCodec`'s function as Sunrise's takes it (attachment-codecs-5085): the context after the value,
+    """An `AttachmentCodec`'s function as Sunset's takes it (attachment-codecs-5085): the context after the value,
     and `encode` answering `Some` compound (Horizon's always wrote one)."""
     if not value.startswith("|"):
         return (f"|value, _| {value}(value).map(Some)" if name == "encode" else f"|saved, _| {value}(saved)")
@@ -494,11 +494,11 @@ def fixes(diagnostics: list[dict], folder: Path, root: Path) -> list[tuple[Path,
         else:
             edits.append((path, start, end, method))
         edits.append((path, len(text_of(path)), len(text_of(path)),
-                      f"\n#[allow(unused_imports)]\nuse crate::sunrise_compat::{trait} as _;\n"))
-        if not (lib.parent / "sunrise_compat.rs").exists():
-            (lib.parent / "sunrise_compat.rs").write_bytes(SUNRISE_COMPAT.read_bytes())
-        if b"mod sunrise_compat;" not in text_of(lib):
-            edits.append((lib, len(text_of(lib)), len(text_of(lib)), "\n#[doc(hidden)]\nmod sunrise_compat;\n"))
+                      f"\n#[allow(unused_imports)]\nuse crate::sunset_compat::{trait} as _;\n"))
+        if not (lib.parent / "sunset_compat.rs").exists():
+            (lib.parent / "sunset_compat.rs").write_bytes(SUNSET_COMPAT.read_bytes())
+        if b"mod sunset_compat;" not in text_of(lib):
+            edits.append((lib, len(text_of(lib)), len(text_of(lib)), "\n#[doc(hidden)]\nmod sunset_compat;\n"))
         shaped.append((path, span["byte_start"]))
 
     for diag in diagnostics:
@@ -576,13 +576,13 @@ def fixes(diagnostics: list[dict], folder: Path, root: Path) -> list[tuple[Path,
             if dot >= 0 and stop > 0 and not source[dot + 1:start].strip():
                 edits.append((path, dot, stop, ""))
         elif code == "E0631" and re.fullmatch(r"[\w:]+", expr):
-            # `.map(str::to_owned)` over Sunrise's `RegistryName` (which derefs to `str`): the function on its text.
+            # `.map(str::to_owned)` over Sunset's `RegistryName` (which derefs to `str`): the function on its text.
             note = " ".join(c["message"] for c in diag.get("children", [])) + diag["message"]
             if re.search(r"expected function signature `fn\((?:[\w:]+::)?RegistryName\) -> _`", note) \
                     and "found function signature `fn(&str) -> _`" in note:
                 edits.append((path, start, end, f"|name| {expr}(&name)"))
         elif code == "E0061" and "expected `Text`, found `(Text, u32)`" in json.dumps(diag):
-            # A tooltip's `lines.push((text, colour))`: Sunrise's takes the two as arguments.
+            # A tooltip's `lines.push((text, colour))`: Sunset's takes the two as arguments.
             arg = next((s for c in diag.get("children", []) for s in c.get("spans", [])
                         if _inside(s, folder, root) == path and source[s["byte_start"]:s["byte_start"] + 1] == b"("), None)
             if arg:
@@ -602,19 +602,19 @@ def fixes(diagnostics: list[dict], folder: Path, root: Path) -> list[tuple[Path,
                     found = lent_first(source, read + len(b"entity_before("))
                     if found:
                         statement, begin, stop = found
-                        kept = f"starling_read_{begin}"
+                        kept = f"sunset_read_{begin}"
                         value = source[begin:stop].decode("utf-8", "replace").rstrip()
                         edits.append((path, begin, stop, kept))
                         edits.append((path, statement, statement, f"let {kept} = {value};\n"))
                     continue
-                # The host lent to a text read (`x.id(host)`, `player.name(host)`): Sunrise's text borrows the
-                # host where Horizon's was owned, so the read is made owned right there (starling_owned).
+                # The host lent to a text read (`x.id(host)`, `player.name(host)`): Sunset's text borrows the
+                # host where Horizon's was owned, so the read is made owned right there (sunset_owned).
                 open_at = source.rfind(b"(", 0, borrowed["byte_start"])
                 call = re.search(rb"\.(\w+)\s*$", source[:open_at]) if open_at >= 0 else None
                 if call and call.group(1) in TEXT_READS and not source[open_at + 1:borrowed["byte_start"]].strip(b" &*"):
                     close = _close(source, open_at)
-                    if close > 0 and not source[close:].startswith(b".starling_owned()"):
-                        edits.append((path, close, close, ".starling_owned()"))
+                    if close > 0 and not source[close:].startswith(b".sunset_owned()"):
+                        edits.append((path, close, close, ".sunset_owned()"))
                         continue
                 line_end = source.find(b";", borrowed["byte_end"])
                 stmt_start = source.rfind(b"let ", 0, borrowed["byte_start"])
@@ -631,7 +631,7 @@ def fixes(diagnostics: list[dict], folder: Path, root: Path) -> list[tuple[Path,
                     edits.append((path, s["byte_start"], s["byte_end"], re.sub(r"/\* [^*]+ \*/", value, new)))
                     break
         elif code in ("E0061", "E0050"):
-            # Horizon's per-index `insert(host, tx, index, resource, amount)` is Sunrise's `insert_at` (its
+            # Horizon's per-index `insert(host, tx, index, resource, amount)` is Sunset's `insert_at` (its
             # `insert` is the old `insert_any`): a call with the old arity, or a handler's method with the old
             # parameters, takes the new name.
             if code == "E0061":
@@ -654,7 +654,7 @@ def fixes(diagnostics: list[dict], folder: Path, root: Path) -> list[tuple[Path,
             if m and m.group(1) in PRELUDE:
                 if expr.startswith("mod_api::"):
                     # `use mod_api::name;`: the prelude's copy, by its own path.
-                    edits.append((path, start, end, f"crate::starling_compat::{m.group(1)}"))
+                    edits.append((path, start, end, f"crate::horizon_compat::{m.group(1)}"))
                 elif expr == m.group(1):
                     # One name of a `use mod_api::{..}` list: out, with the comma after it (or before it).
                     after = len(source[end:]) - len(source[end:].lstrip())
@@ -667,7 +667,7 @@ def fixes(diagnostics: list[dict], folder: Path, root: Path) -> list[tuple[Path,
                         else:
                             edits.append((path, start, end, "self as _"))
         elif code == "E0659":
-            # `Name` is ambiguous between two glob imports, `mod_api::*` and one of the mod's own: Sunrise's API
+            # `Name` is ambiguous between two glob imports, `mod_api::*` and one of the mod's own: Sunset's API
             # grew a name the mod already had. The mod was written before, so it meant its own, and an explicit
             # import of it beside its glob settles the module. Nothing when neither or both globs are mod_api's.
             m = re.search(r"`(\w+)` is ambiguous", diag["message"])

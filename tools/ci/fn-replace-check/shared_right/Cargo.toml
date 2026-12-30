@@ -5,5 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
+sunset-mod-api = { path = ".sunset/sdk/api/crates/sunset-mod-api" }
 itoa = "1"

@@ -2,9 +2,9 @@
 """Compare item tooltip display visibility, styled names, and tooltip_style sprites with vanilla 26.3.
 
 Also records the 26.3 tooltip_style sprite witness and meta.json into
-.local/witness/<version>/tooltip_display/ and runs the sunrise-client
+.local/witness/<version>/tooltip_display/ and runs the sunset-client
 render_tooltip_texture witness fixture against it through
-SUNRISE_TOOLTIP_STYLE_SPRITES_WITNESS."""
+SUNSET_TOOLTIP_STYLE_SPRITES_WITNESS."""
 import argparse
 import json
 import os
@@ -110,7 +110,7 @@ def write_style_witness(lock, jars, oracle_path, input_path, client_out, output_
         'harness': 'tools/test_tooltip_display_parity.py',
         'command': 'python3 tools/test_tooltip_display_parity.py',
         'oracle': oracle_rel,
-        'witness_env': 'SUNRISE_TOOLTIP_STYLE_SPRITES_WITNESS',
+        'witness_env': 'SUNSET_TOOLTIP_STYLE_SPRITES_WITNESS',
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
             'client.jar': lab.digest(jars['client'], 'sha256'),
@@ -148,7 +148,7 @@ def main():
     parser.add_argument('--record', nargs='?', const='default', default=None,
                         help='Record tooltip_style sprite witness JSON using Java only (defaults to .local/witness/<version>/tooltip_display/tooltip_style_sprites.json)')
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     if args.record_only or args.record is not None:
         dest = None if args.record in (None, 'default') else Path(args.record)
@@ -158,22 +158,22 @@ def main():
         'tooltip-display-parity', 'VanillaTooltipDisplayOracle', 'tooltip_display_fixture', cases,
         'Tooltip visibility, styled custom-name inheritance, and 26.3 tooltip_style sprite selection',
         sources=[
-            lab.ROOT / 'crates/sunrise-client-gameplay/src/game/blocks/stations.rs',
-            lab.ROOT / 'crates/sunrise-client/src/item_tooltip.rs',
-            lab.ROOT / 'crates/sunrise-client-render/src/ui.rs',
-            lab.ROOT / 'crates/sunrise-items/src/item_data.rs',
+            lab.ROOT / 'crates/sunset-client-gameplay/src/game/blocks/stations.rs',
+            lab.ROOT / 'crates/sunset-client/src/item_tooltip.rs',
+            lab.ROOT / 'crates/sunset-client-render/src/ui.rs',
+            lab.ROOT / 'crates/sunset-items/src/item_data.rs',
         ],
         expected_lines=12 + len(STYLE_CASES))
     lock, jars, _ = base.verify_artifacts()
     build = lab.LOCAL / 'tooltip-display-parity'
-    oracle_path = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaTooltipDisplayOracle.java'
+    oracle_path = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaTooltipDisplayOracle.java'
     witness = write_style_witness(lock, jars, oracle_path, build / 'cases.txt', build / 'client.txt')
-    with tempfile.TemporaryDirectory(prefix='sunrise-tooltip-style-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-tooltip-style-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_TOOLTIP_STYLE_SPRITES_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_TOOLTIP_STYLE_SPRITES_WITNESS'] = str(witness.resolve())
         binary = lab.parity_fixtures()
         log = build / 'style-witness-test.log'
         with log.open('w', encoding='utf-8') as stream:

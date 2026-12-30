@@ -1,15 +1,15 @@
-//! Starling's `ndk-context`, in place of the crates.io one (`[patch.crates-io]` in the workspace's
+//! Sunset's `ndk-context`, in place of the crates.io one (`[patch.crates-io]` in the workspace's
 //! Cargo.toml), with the same API: the Android `JavaVM` and an `android.content.Context` global
 //! ref, set once at the start (android-activity calls [`initialize_android_context`]) and read by
 //! whatever talks to Android through JNI (cpal and oboe for audio, among others).
 //!
 //! Why it is ours: a native mod is a library of its own, with its own copy of this crate, which
 //! nothing at the start sets. A mod using cpal then panicked with "android context was not
-//! initialized" the first time it opened the microphone or the speaker (Earshot on Starling
+//! initialized" the first time it opened the microphone or the speaker (Earshot on Sunset
 //! Preview 6, #general 01/12; in 0.9.0 the mods were compiled into the game and shared its copy).
 //! The mods build inside the game's workspace, so they get this crate too, and with it
-//! [`starling_ndk_context_adopt`]: the game calls it in each mod library it loads, handing over
-//! the context it has (`sunrise-mod-host`'s `native_libraries`).
+//! [`sunset_ndk_context_adopt`]: the game calls it in each mod library it loads, handing over
+//! the context it has (`sunset-mod-host`'s `native_libraries`).
 use std::ffi::c_void;
 use std::sync::Mutex;
 
@@ -55,7 +55,7 @@ pub fn android_context() -> AndroidContext {
     try_android_context().expect("android context was not initialized")
 }
 
-/// Starling's: the context this copy was given, if it was.
+/// Sunset's: the context this copy was given, if it was.
 pub fn try_android_context() -> Option<AndroidContext> {
     current().map(|p| AndroidContext {
         java_vm: p.java_vm,
@@ -98,7 +98,7 @@ pub unsafe fn release_android_context() {
     assert!(previous.is_some(), "android context was not initialized");
 }
 
-/// Starling's: hands this copy the game's context, unless it has one (the game's own copy, which
+/// Sunset's: hands this copy the game's context, unless it has one (the game's own copy, which
 /// android-activity set). Returns whether it took it. Called by the game in every native mod library
 /// it loads, before the mod's code runs; a C symbol so the game finds it in the library.
 ///
@@ -106,7 +106,7 @@ pub unsafe fn release_android_context() {
 ///
 /// As [`initialize_android_context`].
 #[no_mangle]
-pub unsafe extern "C" fn starling_ndk_context_adopt(
+pub unsafe extern "C" fn sunset_ndk_context_adopt(
     java_vm: *mut c_void,
     context_jobject: *mut c_void,
 ) -> bool {
@@ -138,10 +138,10 @@ mod tests {
         assert!(try_android_context().is_none());
         assert!(std::panic::catch_unwind(android_context).is_err());
         unsafe {
-            assert!(!starling_ndk_context_adopt(std::ptr::null_mut(), ctx));
-            assert!(starling_ndk_context_adopt(vm, ctx));
+            assert!(!sunset_ndk_context_adopt(std::ptr::null_mut(), ctx));
+            assert!(sunset_ndk_context_adopt(vm, ctx));
             // Already set: a second adoption changes nothing.
-            assert!(!starling_ndk_context_adopt(0x3000 as *mut c_void, ctx));
+            assert!(!sunset_ndk_context_adopt(0x3000 as *mut c_void, ctx));
         }
         let got = android_context();
         assert_eq!((got.vm(), got.context()), (vm, ctx));

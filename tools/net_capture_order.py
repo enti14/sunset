@@ -57,7 +57,7 @@ class Packet:
 
 
 def velocity_end(data, start):
-    # LpVec3 in crates/sunrise-protocol/src/buf.rs uses a zero marker or six bytes plus optional scale.
+    # LpVec3 in crates/sunset-protocol/src/buf.rs uses a zero marker or six bytes plus optional scale.
     if data[start] == 0:
         return start + 1
     end = start + 6

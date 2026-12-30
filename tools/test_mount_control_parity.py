@@ -20,7 +20,7 @@ from tools.integration_env import game_environment
 def main():
     work = Path(tempfile.mkdtemp(prefix="mount-control-", dir=lab.LOCAL))
     env = game_environment(os.environ, work)
-    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dsunrise.mountControlReference=true"
+    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dsunset.mountControlReference=true"
     subprocess.run([sys.executable, str(lab.ROOT / "tools/test_command_exec_parity.py"),
                     "--only", "scoreboard", "--reference-only", "--work-dir", str(work)],
                    cwd=lab.ROOT, env=env, check=True)
@@ -29,8 +29,8 @@ def main():
     if (len(rows) != 32 or sum(r["controlled"] for r in rows) != 4
             or sum(not r["server_simulates"] for r in rows) != 4):
         raise SystemExit("vanilla mount-control fixture did not cover 32 cases / four controllers")
-    env["SUNRISE_MOUNT_CONTROL_REFERENCE"] = str(reference)
-    env["SUNRISE_TEST_RESOURCES"] = os.environ.get("SUNRISE_TEST_RESOURCES", str(lab.RESOURCES))
+    env["SUNSET_MOUNT_CONTROL_REFERENCE"] = str(reference)
+    env["SUNSET_TEST_RESOURCES"] = os.environ.get("SUNSET_TEST_RESOURCES", str(lab.RESOURCES))
     subprocess.run([lab.parity_fixtures(),
                     "cut_layout::game::client_side::remote_vehicles::tests::steering_mount_control_matches_vanilla",
                     "--exact", "--ignored"], cwd=lab.ROOT, env=env, check=True)

@@ -8,8 +8,8 @@ from pathlib import Path
 from textwrap import indent
 
 ROOT = Path(__file__).resolve().parents[1]
-VOCAB = ROOT / "crates/sunrise-mod-vocab/src"
-GAME = ROOT / "crates/sunrise-client/src/game"
+VOCAB = ROOT / "crates/sunset-mod-vocab/src"
+GAME = ROOT / "crates/sunset-client/src/game"
 
 
 def main():
@@ -83,7 +83,7 @@ def main():
         """/// [`DimensionSettings`] that apply, plus the type's id.
 #[derive(Clone, Debug, PartialEq)]
 // exhaustive: the game builds it with a literal; mods only read it
-#[derive(sunrise_mod_api_macros::Wire)]
+#[derive(sunset_mod_api_macros::Wire)]
 pub struct LevelDimensionType {
     /// The dimension type's id (`minecraft:the_nether`, or a mod's or pack's).
     pub id: String,
@@ -155,7 +155,7 @@ pub struct LevelDimensionType<'a> {
 /// its pixels. The markers (players, banners, frames) are not part of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 // exhaustive: the game builds it with a literal; mods only read it
-#[derive(sunrise_mod_api_macros::Wire)]
+#[derive(sunset_mod_api_macros::Wire)]
 pub struct MapState {
 """,
         """/// A map's saved data (`MapItemSavedData`) as it stands: where it is, how far it reaches and
@@ -229,7 +229,7 @@ pub struct MapState<'a> {
     }
 """,
     )
-    unwinding = ROOT / "crates/sunrise-mod-api-gen/unwinding-methods.txt"
+    unwinding = ROOT / "crates/sunset-mod-api-gen/unwinding-methods.txt"
     replace(unwinding, "level_saved_data::level_map_data\n", "")
     replace(unwinding, "level_saved_data::level_set_respawn_data\n", "level_saved_data::level_set_respawn_data\nlevel_saved_data::level_visit_map_data\n")
 

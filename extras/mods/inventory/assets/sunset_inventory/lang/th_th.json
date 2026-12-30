@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "การควบคุมการปรับแต่งเมาส์",
+  "sunset_inventory.category.sorting": "ปุ่มเรียงลำดับ",
+  "sunset_inventory.setting.mouse_tweaks": "การควบคุมการปรับแต่งเมาส์",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "ลากขวาวางหนึ่งรายการต่อช่อง การลากซ้ายรวบรวมรายการที่ค้างไว้ Shift + ลากซ้ายจะย้ายทุกช่อง",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "ล้อเลื่อนจะย้ายรายการต่างๆ",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "ลงส่งรายการหนึ่งของช่องไปอีกด้านหนึ่ง ขึ้นนำรายการหนึ่งกลับมา",
+  "sunset_inventory.setting.sort": "ปุ่มเรียงลำดับ",
+  "sunset_inventory.setting.sort.tooltip": "จัดเรียงสินค้าคงคลัง หีบ บาร์เรล หีบเอนเดอร์ และกล่อง shulker ตามลำดับแท็บสร้างสรรค์ การรวมสแต็ค",
+  "sunset_inventory.setting.sort_key": "คีย์การเรียงลำดับ",
+  "sunset_inventory.setting.sort_key.tooltip": "จัดเรียงส่วนที่อยู่ใต้เคอร์เซอร์ คลิก จากนั้นกดปุ่ม หลบหนีปลดมันออก"
+}

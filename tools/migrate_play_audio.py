@@ -4,7 +4,7 @@ methods of `game/native_hooks/play_sound.rs`, which fire `play_sound` and play a
 import pathlib
 import re
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "crates/sunrise-client/src"
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "crates/sunset-client/src"
 CALL = re.compile(r"\b(self|game|g)\.audio\s*\.\s*(play(?:_[a-z_]+)?)\(")
 
 

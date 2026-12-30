@@ -6,8 +6,8 @@ from pathlib import Path
 
 def main() -> None:
     crates = Path(__file__).resolve().parents[1] / "crates"
-    border = crates / "sunrise-border/src"
-    client = crates / "sunrise-client"
+    border = crates / "sunset-border/src"
+    client = crates / "sunset-client"
     game = client / "src/game"
     updates: dict[Path, str] = {}
 
@@ -21,10 +21,10 @@ def main() -> None:
     worldborder = border / "worldborder.rs"
     replace(
         worldborder,
-        "use sunrise_core::geometry::border::BorderGeometry;\n"
-        "pub use sunrise_core::geometry::border::BorderStatus;\n",
-        "pub use sunrise_core::geometry::border::BorderStatus;\n"
-        "use sunrise_core::geometry::border::{BorderError, BorderGeometry};\n",
+        "use sunset_core::geometry::border::BorderGeometry;\n"
+        "pub use sunset_core::geometry::border::BorderStatus;\n",
+        "pub use sunset_core::geometry::border::BorderStatus;\n"
+        "use sunset_core::geometry::border::{BorderError, BorderGeometry};\n",
     )
     replace(
         worldborder,
@@ -213,7 +213,7 @@ def main() -> None:
         let Some(host) = self.lan.as_mut() else {
             return;
         };
-        let now = sunrise_client::lan::border::Sent::of(&self.border);
+        let now = sunset_client::lan::border::Sent::of(&self.border);
         if let Some(sent) = host.border_sent.replace(now) {
             for packet in sent.changes(&self.border) {
                 // PlayerList$1: only the players of the border's own level.

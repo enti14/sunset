@@ -1,6 +1,6 @@
 # Installing and using mods
 
-Mods are off until you install and turn them on. A fresh Sunrise install has no mods folder and plays exactly
+Mods are off until you install and turn them on. A fresh Sunset install has no mods folder and plays exactly
 like vanilla 26.3.
 
 ## Installing a mod
@@ -9,8 +9,8 @@ Install a mod from the launcher's **Mods** page, or copy its file by hand into t
 
 | Mod | Goes in | What happens next |
 | --- | --- | --- |
-| Content mod (`.smod`, or a folder holding `sunrise-mod.toml`) | `sunrise-mods/` | Read when the game starts |
-| Native mod (`.smod` with Rust source) | `sunrise-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
+| Content mod (`.smod`, or a folder holding `sunset-mod.toml`) | `sunset-mods/` | Read when the game starts |
+| Native mod (`.smod` with Rust source) | `sunset-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
 
 The **Discover** tab of the launcher's **Mods** page lists the registry's signed, reviewed releases for the profile named in
 **Showing mods for**, on every channel. A mod shows only when the registry lists a release that fits that
@@ -27,16 +27,16 @@ repository. A switch shows what will change, including any saved worlds at risk,
 Cancel leaves the profile as it was. A switch that would break another installed mod that depends on this one
 is refused before anything downloads.
 
-Fabric and NeoForge jars do not run in Sunrise: they target Minecraft's Java runtime, which Sunrise does not have.
+Fabric and NeoForge jars do not run in Sunset: they target Minecraft's Java runtime, which Sunset does not have.
 The data and assets inside a jar can be carried over; see
 [Porting Java modpacks](https://github.com/sunrise-org/sunrise/blob/main/docs/modpacks.md).
 
 ## Signed, reviewed releases
 
-A mod released to the [Sunrise mod registry](https://github.com/sunrise-org/sunrise-mods) comes with these checks:
+A mod released to the [Sunset mod registry](https://github.com/sunrise-org/sunrise-mods) comes with these checks:
 
 - **Signed by where it was built.** Each release file carries a GitHub artifact attestation. It records the mod's
-  GitHub repository, by its permanent numeric ID, and Sunrise's shared release workflow, which built the file from a
+  GitHub repository, by its permanent numeric ID, and Sunset's shared release workflow, which built the file from a
   tagged commit of that repository. Authors hold no signing keys, so the signature proves which repository a file
   came from. It says nothing about the person behind it. That repository is the mod's publisher, and only a reviewed
   change to the registry can move a mod to another one.
@@ -57,15 +57,15 @@ the repository IDs when both have the same name). **Keep current version** is th
 only if you choose **Accept new publisher**.
 
 To check a downloaded release yourself, keep its `.sigstore.json` file beside it and run
-[`cargo sunrise-mod check <file.smod>`](../reference/sdk/05-commands.md#check-a-released-package). This
+[`cargo sunset-mod check <file.smod>`](../reference/sdk/05-commands.md#check-a-released-package). This
 reports the repository and workflow that signed the file, without running any of its code.
 
 ## Turning mods on
 
 A newly installed mod is off.
 
-- A mod installed from the launcher's **Mods** page turns on there, or with `sunrise-launcher mods enable <project>`.
-- A mod you copied in by hand turns on with a line `mod.<id>:true` in `sunrise-mods.txt`, beside `options.txt`.
+- A mod installed from the launcher's **Mods** page turns on there, or with `sunset-launcher mods enable <project>`.
+- A mod you copied in by hand turns on with a line `mod.<id>:true` in `sunset-mods.txt`, beside `options.txt`.
 
 A mod turned on or off this way takes effect the next time the game starts.
 
@@ -77,7 +77,7 @@ Benchmarks (`--benchmark`) never load mods.
 
 ## The Mods screen
 
-**Options > Mods** lists Minecraft first (and Sunrise, in the official game with its Sunrise layer on), then each
+**Options > Mods** lists Minecraft first (and Sunset, in the official game with its Sunset layer on), then each
 installed mod with its icon, name and version. Once a package is installed, the title screen also carries a
 full-width **Mods** button below Minecraft Realms, and it goes away again when the last package leaves. Search
 the list and sort it A–Z or Z–A. Select a mod to read its
@@ -87,15 +87,15 @@ id, version, license, authors, credits and description:
 - **Config** opens the settings page of a mod that registers settings.
 - A mod that is installed but off says so. A mod that could not load shows the reason in red.
 
-The screen has no on/off switch; `sunrise-mods.txt` decides which mods run.
+The screen has no on/off switch; `sunset-mods.txt` decides which mods run.
 
 ## Making a mod
 
 [Install the mod tool](../start/install-tool.md), then follow [Your first native mod](../start/first-mod.md) or
 [Your first content mod](../start/first-content-mod.md).
 
-## Sunrise's own mods
+## Sunset's own mods
 
-Sunrise's official mods are native mods, each in its own repository under
+Sunset's official mods are native mods, each in its own repository under
 [sunrise-org](https://github.com/sunrise-org). The registry every mod is listed in is
 [sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods).

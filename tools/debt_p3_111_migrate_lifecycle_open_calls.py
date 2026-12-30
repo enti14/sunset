@@ -11,7 +11,7 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 paths = subprocess.check_output(
-    ["git", "ls-files", "-z", "crates/sunrise-client/src/game"], cwd=root
+    ["git", "ls-files", "-z", "crates/sunset-client/src/game"], cwd=root
 ).decode().split("\0")
 server = re.compile(
     r"(\.begin_open\()((?:mod_api::)?Authority::(?:IntegratedServer|DedicatedServer))\)"

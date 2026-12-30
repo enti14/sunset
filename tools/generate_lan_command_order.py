@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate crates/sunrise-sim/src/lan/command_order.rs: the order of the
+"""Generate crates/sunset-sim/src/lan/command_order.rs: the order of the
 children of every node of vanilla's command tree (Commands constructed with
 CommandSelection.ALL), which the tree sent to players keeps. Brigadier keeps
 children in registration order; the data generator's commands report, which
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base
 
-OUT = lab.ROOT / 'crates/sunrise-sim/src/lan/command_order.rs'
+OUT = lab.ROOT / 'crates/sunset-sim/src/lan/command_order.rs'
 
 
 def main():
@@ -29,12 +29,12 @@ def main():
     build = lab.LOCAL / 'lan-command-order'
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandParseOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandParseOracle.java'
     path = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-cp', path,
                     '-d', str(classes), str(oracle)], check=True)
     subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + path,
-                    'dev.sunriselab.parity.VanillaCommandParseOracle', 'tree', str(build), 'ALL'],
+                    'dev.sunsetlab.parity.VanillaCommandParseOracle', 'tree', str(build), 'ALL'],
                    check=True, cwd=build, stdout=subprocess.DEVNULL)
     tree = json.loads((build / 'tree.json').read_text())
     rows = []

@@ -26,18 +26,18 @@ def main():
     build = lab.LOCAL / 'structure-entity-order'
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
-    source = ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity' / (ORACLE + '.java')
+    source = ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity' / (ORACLE + '.java')
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     h.run_logged(h.javac_test_command(lock['minecraft']['java_major'], dependencies, classes, source),
                  build, 'compile-java')
-    resources = Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
-    env = lab.game_env(SUNRISE_TEST_RESOURCES=resources)
+    resources = Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)).resolve(strict=True)
+    env = lab.game_env(SUNSET_TEST_RESOURCES=resources)
     with tempfile.TemporaryDirectory(dir=build) as scratch:
         vanilla = Path(scratch) / 'vanilla.json'
         with (build / 'vanilla.log').open('w', encoding='utf-8') as log:
             subprocess.run(['java', '-Xmx2g', '-Djava.awt.headless=true', '-Duser.home=' + scratch,
                             '-cp', str(classes) + os.pathsep + dependencies,
-                            'dev.sunriselab.parity.' + ORACLE, scratch, vanilla],
+                            'dev.sunsetlab.parity.' + ORACLE, scratch, vanilla],
                            cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT,
                            timeout=180, check=True)
         expected = json.loads(vanilla.read_text(encoding='utf-8'))
@@ -47,7 +47,7 @@ def main():
                 for row in (build / 'rust.log').read_text(encoding='utf-8').splitlines()
                 if 'structure-order: ' in row]
     if expected != {'captured': EXPECTED, 'placed': EXPECTED} or actual != expected:
-        raise AssertionError(f'vanilla={expected!r}, sunrise={actual!r}, literal={EXPECTED!r}')
+        raise AssertionError(f'vanilla={expected!r}, sunset={actual!r}, literal={EXPECTED!r}')
     print(f'{len(EXPECTED)} live structure roots match vanilla in capture and placement ID order')
 
 

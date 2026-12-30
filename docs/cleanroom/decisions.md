@@ -10,19 +10,19 @@ the full list.
 
 - **Open point:** spec rev 1, 5.2, line 692 gives "player-space position of one rendered lightning bolt, w = 1; zero
   if none", without saying which bolt when several are drawn. It is not one of section 9's open questions.
-- **Decision:** the last bolt in Sunrise's draw list: the frame's bolts (`bolt_instances`), which are the ones within
+- **Decision:** the last bolt in Sunset's draw list: the frame's bolts (`bolt_instances`), which are the ones within
   vanilla's draw distance (`LightningBolt.shouldRenderAtSqrDistance`; `LightningBoltRenderer.affectedByCulling` is
   false), in the order the game keeps them (a bolt added later goes last). Its offset from the frame's `cameraPosition`
   (player space, spec line 607), subtracted in double precision by the same function that places the bolt's geometry
   (`gfx::lightning::offset`); zeros when the list is empty.
-- **Reason:** the spec asks for one rendered bolt, and the draw list is what Sunrise renders, so the uniform and the
+- **Reason:** the spec asks for one rendered bolt, and the draw list is what Sunset renders, so the uniform and the
   drawn geometry agree. The order bolts are submitted in doesn't decide whose pixels end up on screen last, so this is
   not a claim about which flash the player sees last; the uniform only follows the existing list. Which bolts are
   visible and how they sort is separate rendering work. A bolt never moves, so its render position is where it
   struck.
 - **Tests:** `gfx::pack_uniforms::lightning_bolt_test::the_last_bolt_in_the_draw_list_reaches_the_pack_in_player_space`
-  (`sunrise-client-render`) and the daily `game::lightning_bolt_uniform_tests::a_summoned_bolt_reaches_the_pack_in_player_space`
-  (`sunrise-client`).
+  (`sunset-client-render`) and the daily `game::lightning_bolt_uniform_tests::a_summoned_bolt_reaches_the_pack_in_player_space`
+  (`sunset-client`).
 
 ## D-2: which player booleans programs read, from which vanilla method, and their type
 
@@ -62,10 +62,10 @@ the full list.
 - **Tests:** `gfx::pack_uniforms::initial_history_tests::custom_uniforms_read_every_player_boolean`,
   `gfx::pack_uniforms::initial_history_tests::programs_read_only_six_player_booleans` and
   `gfx::pack_post::player_boolean_tests::compute_and_quad_programs_read_only_the_listed_player_booleans`
-  (`sunrise-client-render`); the daily `game::server_side::shader_packs_server::player_status_tests::pack_status_follows_the_player`,
+  (`sunset-client-render`); the daily `game::server_side::shader_packs_server::player_status_tests::pack_status_follows_the_player`,
   `game::server_side::shader_packs_server::player_status_tests::pack_status_leaves_queued_effects_alone`,
   `game::client_side::shader_packs::player_status_tests::pack_status_on_a_server_follows_what_it_sent` and
-  `game::client_side::shader_packs::player_status_tests::pack_status_starts_over_with_a_new_local_player` (`sunrise-client`).
+  `game::client_side::shader_packs::player_status_tests::pack_status_starts_over_with_a_new_local_player` (`sunset-client`).
 
 ## D-3: an image whose format qualifier differs from its buffer's format
 
@@ -78,18 +78,18 @@ the full list.
 - **Decision:** a 16-bit normalized qualifier (`rgba16`, `rg16`, `r16` and their `_snorm` forms) on the 16-bit float
   format of the same channels (`RGBA16F`, `RG16F`, `R16F`), which is the same size per texel, binds the texture's
   float format, and the program gets a note naming it, the image, the qualifier and the format bound. The same holds
-  for the float format Sunrise makes of a 16-bit unorm or snorm buffer on a device without 16-bit normalized
+  for the float format Sunset makes of a 16-bit unorm or snorm buffer on a device without 16-bit normalized
   formats. Every other differing pair is refused, with the note naming the program, the image, the qualifier and
   the texture's format: another size per texel (`rgba8` on `RGBA16F`), other channels, an integer qualifier on a
   float or normalized texture or the reverse, unorm against snorm, and a float qualifier on a normalized texture.
-  The `r11f_g11f_b10f` qualifier on Sunrise's `RGBA16F` stand-in for an `R11F_G11F_B10F` buffer or image keeps its
+  The `r11f_g11f_b10f` qualifier on Sunset's `RGBA16F` stand-in for an `R11F_G11F_B10F` buffer or image keeps its
   earlier rule, which is the same in kind, and now gets the same note.
 - **Semantics:** a rebound image is accessed as the texture's values, with the conversion of the texture's format,
   not the qualifier's. A store of 2.0 through `layout(rgba16)` stays 2.0 in an `RGBA16F` buffer, and a store of 0.5
   reads back as 0.5. So the same program can store differently by device: over an `RGBA16` buffer that the device
   holds as `RGBA16` (with `TEXTURE_FORMAT_16BIT_NORM`), the qualifier matches, and the store of 2.0 is clamped to 1.0;
-  over the `RGBA16F` that Sunrise makes of that buffer without the feature, it stays 2.0. The note says when this
-  happens. Sunrise does not reinterpret the texture's bits as the qualifier's format; doing so would leave the
+  over the `RGBA16F` that Sunset makes of that buffer without the feature, it stays 2.0. The note says when this
+  happens. Sunset does not reinterpret the texture's bits as the qualifier's format; doing so would leave the
   unorm16 bits of 0.5 (0x8000), which a half float reads as -0.0.
 - **Reason:** the spec leaves the pair open, and wgpu binds a storage texture only in its own format, with the shader
   declaring that same format; so the program can keep its image only in the texture's format. The buffer's format is
@@ -99,18 +99,18 @@ the full list.
   precision or channel count.
 - **Tests:** `pack_post::tests::only_16_bit_normalized_qualifiers_bind_their_float_texture`,
   `pack_post::tests::a_rebound_image_declares_its_textures_format_alone` and
-  `pack_post::tests::a_rebound_image_is_noted_and_an_exact_one_is_not` (`sunrise-render-shaderpack`); the daily
+  `pack_post::tests::a_rebound_image_is_noted_and_an_exact_one_is_not` (`sunset-render-shaderpack`); the daily
   `gfx::pack_post::normalized_image_tests::an_rgba16_image_of_a_float_buffer_keeps_the_floats_stored`,
   `gfx::pack_post::normalized_image_tests::an_rgba16_snorm_image_of_a_float_buffer_keeps_the_floats_a_quad_program_stores`,
   `gfx::pack_post::normalized_image_tests::an_rgba16f_image_of_a_float_buffer_binds_without_a_note` and
   `gfx::pack_post::normalized_image_tests::an_rgba8_image_of_a_float_buffer_still_refuses_its_program`
-  (`sunrise-client-render`).
+  (`sunset-client-render`).
 
 ## D-4: native terrain quads of block entities, entities and the hand under a pack
 
 - **Open point:** spec rev 1, 2.3 (line 294) gives `gbuffers_block` "block entities, sign text" and `gbuffers_entities`
   "entities", and 6.1.4 sends a program's outputs to the buffers its `RENDERTARGETS`/`DRAWBUFFERS` list names.
-  Sunrise's mods can draw, inside a block entity's or an entity's run, terrain-sheet geometry that Sunrise draws
+  Sunset's mods can draw, inside a block entity's or an entity's run, terrain-sheet geometry that Sunset draws
   natively from its sprite arrays: still fluids and terrain models (`FLUID_OVERLAY`, `TERRAIN_MODEL_*_OVERLAY`; a
   block entity's renderer, a mod's model copies, a mod's entity renderer or layer, and a mod's `render_hand` listener
   in the first-person hand all draw through the same context). The spec has no such geometry, so it does not say which
@@ -124,35 +124,35 @@ the full list.
   terrain clamps them. Its `normals` and `specular` read the stand-ins a program reads with no map bound: these
   programs read those maps as the shared atlas's paged maps, whose pages say nothing of the block atlas. A run's
   translucent quads, wherever they lie in it, are one draw after its other quads, far to near by the distance and tie
-  order Sunrise's own draw sorts them with (`QuadSort`); separate runs stay separate draws, in the order they came.
+  order Sunset's own draw sorts them with (`QuadSort`); separate runs stay separate draws, in the order they came.
   The pack's shadow program draws what the run's program draws and its shadow pass casts (an entity's translucent
   parts cast nothing, as its other translucent parts). A quad whose sprite the block atlas lacks (a layer past the
   atlas's table, or a fluid layer below 0, NaN or infinite), a pack without the run's program (even one with a shadow
-  program: nothing casts the quad then, as before), or one without a block atlas leaves the quad to Sunrise.
+  program: nothing casts the quad then, as before), or one without a block atlas leaves the quad to Sunset.
   - In the first-person hand, `gbuffers_hand` draws them as the hand's other geometry, and the translucent kinds
     `gbuffers_hand_water` (or its fallback) after deferred, with the hand's other translucent quads; each hand run's
     translucent ones together after its other translucent quads, far to near as above. They sample the block atlas
-    with the same stand-in maps. Sunrise draws nothing of a hand that a pack's `gbuffers_hand` draws, so a quad the
+    with the same stand-in maps. Sunset draws nothing of a hand that a pack's `gbuffers_hand` draws, so a quad the
     block atlas lacks (or every one of them, without a block atlas) is not drawn there: its UVs and layer mean
     nothing in the shared atlas either.
 - **Reason:** 2.3's programs for block entities and entities are the only ones the spec ties to this geometry, and
   6.1.4 then puts it in the buffers the pack's `final` reads; drawn natively, it reached only `colortex0`. The block
   atlas already holds every terrain sprite, as the pack's terrain reads them, so no texture is copied; the renderer
   has no table from a terrain sprite layer to its place in the shared atlas. Paged-map reads of the block atlas's UVs
-  would return another texture's material. Sunrise's own draw sorts these translucent kinds on upload, across every
+  would return another texture's material. Sunset's own draw sorts these translucent kinds on upload, across every
   run; the pack's draws sort each run, since one draw carries one `blockEntityId` or `entityId`. In the hand, 2.3
   (lines 301 and 304) gives `gbuffers_hand` "the hand and opaque held objects" and `gbuffers_hand_water` "translucent
   held objects", drawn after deferred.
 - **Tests:** `pack_entities::material_route_tests::native_terrain_quads_take_the_runs_program_where_the_block_atlas_holds_them`
-  and `pack_entities::material_route_tests::the_block_atlas_places_native_terrain_quads` (`sunrise-render-shaderpack`);
+  and `pack_entities::material_route_tests::the_block_atlas_places_native_terrain_quads` (`sunset-render-shaderpack`);
   the daily `pack_entities::gpu_span_tests::native_terrain_quads_draw_in_the_pack_programs_from_the_block_atlas`,
   `pack_entities::gpu_span_tests::a_runs_translucent_native_quads_draw_once_far_to_near` and
   `pack_entities::gpu_span_tests::an_entitys_native_terrain_quads_draw_in_the_entity_programs`
-  (`sunrise-render-shaderpack`), and `pack_block_entity_runs` and
-  `gfx::pack_post::block_atlas_group_tests::a_resize_drops_the_portal_and_block_atlas_groups` (`sunrise-client-render`);
+  (`sunset-render-shaderpack`), and `pack_block_entity_runs` and
+  `gfx::pack_post::block_atlas_group_tests::a_resize_drops_the_portal_and_block_atlas_groups` (`sunset-client-render`);
   for the hand, `pack_hand::tests::native_terrain_quads_take_the_block_atlas` and
-  `pack_hand::tests::without_a_block_atlas_native_terrain_quads_are_not_drawn` (`sunrise-render-shaderpack`) and the
-  daily `pack_hand_terrain_quads` (`sunrise-client-render`).
+  `pack_hand::tests::without_a_block_atlas_native_terrain_quads_are_not_drawn` (`sunset-render-shaderpack`) and the
+  daily `pack_hand_terrain_quads` (`sunset-client-render`).
 
 ## D-5: which faces a `layer.*` rule moves, and what wins
 
@@ -181,15 +181,15 @@ the full list.
   the face's sprite are the game's own choices of a layer, which the pack's rule replaces. The fluid has a layer of its
   own, the fluid's, which no rule names.
 - **Tests:** `block_ids::tests::layer_rules_move_named_states_and_tags` and `block_ids::tests::layer_rule_precedence`
-  (`sunrise-shaders`); the daily `mesher::layer_override_tests::translucent_moves_only_the_named_state`,
+  (`sunset-shaders`); the daily `mesher::layer_override_tests::translucent_moves_only_the_named_state`,
   `mesher::layer_override_tests::cutout_clears_the_opaque_bit_of_the_named_state_only`,
   `mesher::layer_override_tests::rules_win_over_the_sprite_and_the_options` and
   `mesher::layer_override_tests::no_moved_state_meshes_to_the_byte`, and
-  `mesher::quarter_tests::a_tile_over_a_moved_face_takes_its_layer` (`sunrise-client-render`);
+  `mesher::quarter_tests::a_tile_over_a_moved_face_takes_its_layer` (`sunset-client-render`);
   `game::pack_layers::tests::states_get_their_rules_layer_by_id`,
   `game::pack_layers::tests::full_opaque_cubes_keep_their_layer_with_a_note` and the daily
   `game::pack_layer_frame_tests::layer_rules_move_states_between_the_packs_terrain_programs` and
-  `game::pack_layer_frame_tests::layer_rules_move_states_between_the_packs_shadow_programs` (`sunrise-client`).
+  `game::pack_layer_frame_tests::layer_rules_move_states_between_the_packs_shadow_programs` (`sunset-client`).
 
 ## D-6: a sampler whose class differs from its image's format
 
@@ -198,7 +198,7 @@ the full list.
   sampler's class differs from the image's format (`usampler2D` over an image whose format is `R32F`), and it is not
   one of section 9's open questions. wgpu makes a pipeline only when a sampled texture's class matches the
   shader's, so such a program failed at pipeline creation with wgpu's error (#5223).
-- **Decision:** the program is refused by Sunrise's own check before its pipeline is made, with a note naming the
+- **Decision:** the program is refused by Sunset's own check before its pipeline is made, with a note naming the
   program, the sampler's type and name, the image and the texture's format. This holds for every pair of classes
   that differ: an integer sampler over a float or normalized image, a float sampler over an integer image, and a
   signed sampler over an unsigned image or the reverse. The rest of the pack keeps loading.
@@ -209,7 +209,7 @@ the full list.
   hiding the fault instead of naming it. The refusal skips no program that ran before: such a program never got a
   pipeline.
 - **Tests:** `pack_post::tests::a_sampler_of_another_class_than_its_image_refuses_the_program`
-  (`sunrise-render-shaderpack`).
+  (`sunset-render-shaderpack`).
 
 ## D-7: which feature flags get `IRIS_FEATURE_<flag>`, and which reads see it
 
@@ -221,11 +221,11 @@ the full list.
   and may itself test the macros. Until 2026-11-26 OQ-2 in the [README](README.md) kept every `IRIS_FEATURE_*` undefined;
   it was rewritten on [#6054](https://github.com/sunrise-org/sunrise/issues/6054).
 - **Decision:**
-  - `IRIS_FEATURE_<NAME>` is defined, as `1`, for each flag Sunrise supports (`FEATURES` in
-    `crates/sunrise-shaders/src/macros.rs`) that the pack lists in `iris.features.optional` or in
+  - `IRIS_FEATURE_<NAME>` is defined, as `1`, for each flag Sunset supports (`FEATURES` in
+    `crates/sunset-shaders/src/macros.rs`) that the pack lists in `iris.features.optional` or in
     `iris.features.required`. A flag matches in any case, and the macro takes the name as `FEATURES` writes it
-    (`ssbo` listed gives `IRIS_FEATURE_SSBO`, not `IRIS_FEATURE_ssbo`). A flag Sunrise lacks, and a flag the pack
-    doesn't list, stay undefined. A required flag Sunrise lacks keeps its note, and the pack still loads, as before.
+    (`ssbo` listed gives `IRIS_FEATURE_SSBO`, not `IRIS_FEATURE_ssbo`). A flag Sunset lacks, and a flag the pack
+    doesn't list, stay undefined. A required flag Sunset lacks keeps its note, and the pack still loads, as before.
   - *Added 2026-11-28 ([#6921](https://github.com/sunrise-org/sunrise/issues/6921)):* `PER_BUFFER_BLENDING` is
     supported only on a device that draws colour targets differing in blend (wgpu's
     `DownlevelFlags::INDEPENDENT_BLEND`; `Macros::set_per_buffer_blending`). There it is answered as the flags of
@@ -236,7 +236,7 @@ the full list.
     The Shader Options page, on the title screen as in game, reads with the renderer's macros where a renderer
     exists, and with the standard set alone before one is made. Once a renderer on another device is installed (a
     device recovery, any newly opened device), a pack refused before is tried again.
-  - A supported flag Sunrise can't keep on every draw it may take loads without a note but gets no macro:
+  - A supported flag Sunset can't keep on every draw it may take loads without a note but gets no macro:
     `BLOCK_EMISSION_ATTRIBUTE` (`UNANSWERED` in `macros.rs`). Terrain drawn from its vertex attributes alone (when
     neither the arena's pages nor the normal stream fit the pack's vertex stage) has no source block, so
     `at_midBlock.w` is `0` there and a pack's emission branch would lose every block's light. Keeping the flag
@@ -256,11 +256,11 @@ the full list.
     refuses `GL_` names (`PackBinding::validate_syntax`). Before this change such a define was accepted and reached
     the pack; with the read above dropping every `IRIS_FEATURE_*` before it settles the answers, it would be lost
     without a word, so registration names it instead. This is a compatibility change for mods
-    (`crates/sunrise-mod-vocab/changes/shader-pack-iris-feature-defines-6054.md`).
+    (`crates/sunset-mod-vocab/changes/shader-pack-iris-feature-defines-6054.md`).
   - What is decided by the lists after the read (the eight shadow colour buffers of `HIGHER_SHADOWCOLOR`) takes the
     lists of the first read, the ones the answers came from, even where the second read would hide or change them.
     They keep their place in the file's order among the other entries.
-  - `IRIS_FEATURE_*` names are Sunrise's answers alone: a pack's line declaring such a name is not an option. It is
+  - `IRIS_FEATURE_*` names are Sunset's answers alone: a pack's line declaring such a name is not an option. It is
     not listed among the pack's options, not defined for its property files, doesn't count as on in
     `program.<name>.enabled`, and a saved choice never rewrites it (a commented-out `//#define` stays commented out).
   - The pack's own uncommented directives are read as written. In a program, a `#define` or `#undef` of such a name
@@ -269,7 +269,7 @@ the full list.
     with no `#include`, by each of the two reads: there a `#define` or `#undef` applies from its line to the end of
     the file, to the conditionals (`#if`, `#ifdef`, `#elif`) and to the macros that read expands in the lines after
     it (custom `uniform.*` / `variable.*` lines, and `size.buffer.*` / `image.*` values). So a `#define` lets the
-    first read reach a list behind it, and an `#undef` hides Sunrise's answer from those later lines, not from the
+    first read reach a list behind it, and an `#undef` hides Sunset's answer from those later lines, not from the
     programs nor from the id files. The values the load expands again with its own macros (`size.buffer.*`,
     `image.*`, `program.<name>.enabled`) are expanded with the answers, as with every other macro of the load, so an
     `#undef` earlier in the file doesn't hide the answer there.
@@ -283,8 +283,8 @@ the full list.
   matched in any case already (the notes), and the macro needs one spelling for every program to agree on. Reading the
   lists before any answer exists makes the answer independent of the answer itself, so a list guarded by a feature
   macro has one result.
-- **Tests:** `options::tests::listed_features_sunrise_has_are_defined_for_properties_programs_and_id_files`,
-  `options::tests::a_pack_that_lists_no_feature_sunrise_has_gets_none`,
+- **Tests:** `options::tests::listed_features_sunset_has_are_defined_for_properties_programs_and_id_files`,
+  `options::tests::a_pack_that_lists_no_feature_sunset_has_gets_none`,
   `options::tests::flag_lists_are_settled_before_the_answers_are_defined`,
   `options::tests::properties_are_read_with_the_options_then_define_the_features`,
   `options::tests::the_settled_lists_decide_the_shadow_colour_buffers`,
@@ -297,15 +297,15 @@ the full list.
   `options::tests::an_undef_in_shaders_properties_hides_the_answer_from_conditionals_only`,
   `options::tests::a_reused_macro_set_carries_no_answer_to_the_next_pack`,
   `options::tests::block_emission_is_supported_but_not_answered`,
-  `post::tests::non_terrain_programs_read_the_fade_as_minus_one`, `post::tests::sunrises_test_pack_loads`, and
+  `post::tests::non_terrain_programs_read_the_fade_as_minus_one`, `post::tests::sunsets_test_pack_loads`, and
   in `tests/it`
   `reversed_culling_feature::requested_reversed_culling_loads_and_packs_take_the_path_it_guards` and
-  `terrain_fade::fade_feature_negotiation_ignores_case_and_defines_the_written_macro` (`sunrise-shaders`);
+  `terrain_fade::fade_feature_negotiation_ignores_case_and_defines_the_written_macro` (`sunset-shaders`);
   `game::client_side::shader_packs::native_pack_tests::the_hdr_read_and_the_options_page_see_the_features_the_pack_lists`,
   `game::client_side::shader_packs::native_pack_tests::the_loads_id_files_see_the_features_the_pack_lists`; the refusal by
   `client::render_pipeline::tests::pack_binding_syntax_rejects_bad_identifiers_and_multiline_defines`
-  (`sunrise-mod-vocab`)
-  (`sunrise-client-gameplay`); `profiles_behind_answered_feature_flags_are_dumped` (`sunrise-render-shaderpack`, `spirv_dump`).
+  (`sunset-mod-vocab`)
+  (`sunset-client-gameplay`); `profiles_behind_answered_feature_flags_are_dumped` (`sunset-render-shaderpack`, `spirv_dump`).
 
 ## D-8: which packs get `IS_IRIS` and `IRIS_VERSION`, and when
 
@@ -316,9 +316,9 @@ the full list.
   [#6054](https://github.com/sunrise-org/sunrise/issues/6054) (PR B), which reads the two as what a pack uses them
   for: choosing the path it wrote for Iris.
 - **Decision** (2026-11-26, the shader lead on #6054):
-  - Each pack has a Sunrise switch, Iris compatibility, with Auto (the default), On and Off, on Sunrise Settings ›
+  - Each pack has a Sunset switch, Iris compatibility, with Auto (the default), On and Off, on Sunset Settings ›
     Shaders under the picked pack's row. It is kept by the pack's name in `shaderpacks/` (the installed path), in
-    `sunrise-graphics.txt` (`shaderPackIrisCompat:<on|off>:<name>`), apart from the pack's options and profiles: a
+    `sunset-graphics.txt` (`shaderPackIrisCompat:<on|off>:<name>`), apart from the pack's options and profiles: a
     pack replaced under the same name keeps it, and choosing Auto again forgets it.
   - While it is on, the pack gets `IS_IRIS` as `1` and `IRIS_VERSION` as `11103`, for its programs and its
     `shaders.properties` (`Macros::set_identity`). Off, and on Auto for a pack that doesn't ask, neither is defined.
@@ -362,23 +362,23 @@ the full list.
   - Where it applies, the pack's row says it runs with Iris compatibility, and the load logs a line saying so and why
     (the switch, or the file and line where the pack asks). No toast.
   - A mod's pack binding may not define `IS_IRIS` or `IRIS_VERSION`: registration refuses it, as it refuses `GL_` and
-    `IRIS_FEATURE_*` names (`crates/sunrise-mod-vocab/changes/shader-pack-iris-identity-defines-6054.md`).
+    `IRIS_FEATURE_*` names (`crates/sunset-mod-vocab/changes/shader-pack-iris-identity-defines-6054.md`).
 - **Reason:** a pack that tests the names asks which path to take; one that never tests them gets nothing, so its
   output can't change. The player decides last, per pack, where the answer would be wrong for that pack.
-- **Tests:** `identity::tests::*` and `post::tests::program_stages_are_the_stages_the_loader_reads` (`sunrise-shaders`:
+- **Tests:** `identity::tests::*` and `post::tests::program_stages_are_the_stages_the_loader_reads` (`sunset-shaders`:
   what asks, which files are read, options and features, the answer reaching `shaders.properties` and the programs),
-  `condition::tests::the_names_a_condition_looks_up_are_noted` (`sunrise-glsl`);
+  `condition::tests::the_names_a_condition_looks_up_are_noted` (`sunset-glsl`);
   `game::client_side::shader_packs::native_pack_tests::iris_compatibility_follows_the_switch_for_the_options_page_and_the_hdr_read`,
   `…::a_load_from_other_inputs_than_the_picks_is_dropped`,
   `…::a_pack_replaced_under_its_name_with_another_answer_loads_again`,
   `…::a_pack_without_a_fingerprint_is_scanned_every_time`, `…::the_frame_never_runs_a_cold_identity_scan`,
   `…::a_refusal_under_one_switch_is_tried_again_under_another` and
-  `native_shaders::tests::outcomes_and_refusals_survive_renderer_resets` (`sunrise-client-gameplay`);
+  `native_shaders::tests::outcomes_and_refusals_survive_renderer_resets` (`sunset-client-gameplay`);
   `graphics::tests::iris_compatibility_is_kept_by_pack_name`,
   `shader_ui::tests::the_picked_pack_has_an_iris_compatibility_switch_beside_its_row` and the daily
-  `pack_terrain_ids::a_stale_pack_build_is_never_installed` (`sunrise-client-render`);
+  `pack_terrain_ids::a_stale_pack_build_is_never_installed` (`sunset-client-render`);
   `client::render_pipeline::tests::pack_binding_syntax_rejects_bad_identifiers_and_multiline_defines`
-  (`sunrise-mod-vocab`).
+  (`sunset-mod-vocab`).
 
 ## D-9: which tags `%<tag>` id entries read, and when
 
@@ -404,13 +404,13 @@ the full list.
   server's current ones, so a pack's ids follow a `/reload` in single player too. The precedence is D-5's, the one
   4.1 states.
 - **Tests:** `block_ids::tests::tag_words_give_their_members_ids` and `block_ids::tests::plain_names_take_tags`
-  (`sunrise-shaders`); `game::client_side::shader_packs::terrain_source_tests::terrain_ids_reach_a_tags_members` and
+  (`sunset-shaders`); `game::client_side::shader_packs::terrain_source_tests::terrain_ids_reach_a_tags_members` and
   `game::client_side::shader_packs::terrain_source_tests::pack_ids_follow_the_worlds_tags`
-  (`sunrise-client-gameplay`); the daily
+  (`sunset-client-gameplay`); the daily
   `cut_layout::game::pack_tag_id_frame_tests::a_tags_id_reaches_the_terrain_and_follows_the_tags`,
   `cut_layout::game::pack_tag_id_frame_tests::a_tags_id_reaches_the_terrain_through_the_normal_stream` and
   `cut_layout::game::client_side::remote_tags::tests::a_shader_packs_tag_ids_follow_the_servers_tags`
-  (`sunrise-client`).
+  (`sunset-client`).
 
 ## D-10: what `indirect.<pass>` names, and what a key or counts that can't run do
 
@@ -435,8 +435,8 @@ the full list.
   per-pixel default dispatch the pack never asked for. Multiples of 4: the counts are `uint`s, and wgpu takes an
   indirect dispatch only at a 4-byte aligned offset. A key naming no shader gets no note because a folder is loaded
   on its own: the key may name another dimension folder's shader.
-- **Tests:** `post::indirect_tests` (`sunrise-shaders`) and the daily
-  `gfx::pack_post::indirect_dispatch_tests` (`sunrise-client-render`).
+- **Tests:** `post::indirect_tests` (`sunset-shaders`) and the daily
+  `gfx::pack_post::indirect_dispatch_tests` (`sunset-client-render`).
 
 ## D-12: which boss event `bossBattle` gives
 
@@ -468,11 +468,11 @@ the full list.
   ambiguous; nothing a client receives tells them apart. A custom bar is skipped while a boss bar is shown, so a
   server's standing custom bar does not hide a fight from the pack; between two boss bars the first shown wins, as
   it is the top one on screen.
-- **Tests:** `boss_overlay::tests::boss_battle_*` (`sunrise-client-lib`: each kind, none, the fields one by one,
+- **Tests:** `boss_overlay::tests::boss_battle_*` (`sunset-client-lib`: each kind, none, the fields one by one,
   names, the raid's titles and ordinary red notched bars, ordinals past the enum, several bars, removal, style and
   flag updates), `pack_uniforms::boss_battle_test::*`
-  (`sunrise-render-shaderpack`: the value and its type, in programs and in custom uniforms) and the daily
-  `game::client_side::boss_battle_tests::boss_battle_follows_the_servers_boss_bars` (`sunrise-client-gameplay`: packets to the frame's
+  (`sunset-render-shaderpack`: the value and its type, in programs and in custom uniforms) and the daily
+  `game::client_side::boss_battle_tests::boss_battle_follows_the_servers_boss_bars` (`sunset-client-gameplay`: packets to the frame's
   inputs).
 
 ## D-13: `blend.*` on composite-style and setup programs where the observation stops
@@ -488,7 +488,7 @@ the full list.
     and four valid factors blend that output. The suffix is resolved by the colortex names (`config::buffer_index`:
     `colortexN` and the aliases `gcolor`...`gaux4`), and the index it gives selects the shadow buffer the program
     writes, so `blend.shadowcomp.colortex0` blends shadowcolor0, while `blend.shadowcomp.shadowcolor0` names no
-    buffer and is ignored. This is Sunrise's behaviour as it stands, not a format rule.
+    buffer and is ignored. This is Sunset's behaviour as it stands, not a format rule.
   - `final`: the loader reads `blend.final` and drops its per-buffer lines, but `final` writes the screen target
     without blending, so neither has an effect.
   - `setup`: compute only, no colour outputs; `blend.*` has no effect.
@@ -504,10 +504,10 @@ the full list.
   the documented rule where the loader's existing paths give it: the shadowcomp loader never set a program blend,
   `final` draws to the window, and setup has no attachments. Invalid values fall back to the documented default
   rather than failing the pack.
-- **Tests:** `post::tests::composite_programs_blend_as_their_program_says` (`sunrise-shaders`: program factors on
+- **Tests:** `post::tests::composite_programs_blend_as_their_program_says` (`sunset-shaders`: program factors on
   deferred and composite, `off` on composite2, per-buffer lines dropped on composite and composite1),
-  `post::buffer_blend_tests::buffer_blends_use_colortex_numbers_and_preserve_explicit_off` (`sunrise-shaders`:
+  `post::buffer_blend_tests::buffer_blends_use_colortex_numbers_and_preserve_explicit_off` (`sunset-shaders`:
   per-buffer suffixes resolve to colortex numbers, `off` kept) and the daily GPU test
-  `pack_post::tests::a_composite_program_blends_onto_its_buffer` (`sunrise-render-shaderpack`: a quantized pixel close to the recorded 0.625, not that value exactly).
+  `pack_post::tests::a_composite_program_blends_onto_its_buffer` (`sunset-render-shaderpack`: a quantized pixel close to the recorded 0.625, not that value exactly).
   No test holds yet the shadowcomp per-buffer blend, `final` without blending, invalid values in a composite
   program, or the blendable-format gate.

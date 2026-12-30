@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Mechanically move one file-backed client test module to the `it` target.
 
-Run from the Sunrise repository root, for example:
+Run from the Sunset repository root, for example:
 
     python3 tools/move_client_test_module.py \
-      --source crates/sunrise-client/src/cut_layout/game/modding/native_item_places.rs \
-      --declaration-file crates/sunrise-client/src/cut_layout/game/server_side.rs \
+      --source crates/sunset-client/src/cut_layout/game/modding/native_item_places.rs \
+      --declaration-file crates/sunset-client/src/cut_layout/game/server_side.rs \
       --module-path cut_layout::game::server_side::native_item_places \
-      --integration-main crates/sunrise-client/tests/it/main.rs \
+      --integration-main crates/sunset-client/tests/it/main.rs \
       --policy-dir tools/ci/ignored-tests
 
 The operation validates every input before changing files. It moves the source,
@@ -162,7 +162,7 @@ def _rewrite_policy(policy_dir: Path, module_path: str) -> tuple[dict[Path, str]
         for line in original.splitlines(keepends=True):
             body = line.rstrip("\r\n")
             fields = list(POLICY_FIELDS.finditer(body))
-            if len(fields) < 2 or fields[0].group() != "sunrise-client":
+            if len(fields) < 2 or fields[0].group() != "sunset-client":
                 rewritten_lines.append(line)
                 continue
             test_name = fields[1].group()
@@ -274,14 +274,14 @@ def extract(
     policy_dir = _inside(root, Path(policy_dir_arg), "policy directory", strict=True)
 
     source_relative = source.relative_to(root)
-    if source_relative.parts[:3] != ("crates", "sunrise-client", "src") or not source.is_file():
-        raise ExtractionError("--source must be a regular file under crates/sunrise-client/src")
+    if source_relative.parts[:3] != ("crates", "sunset-client", "src") or not source.is_file():
+        raise ExtractionError("--source must be a regular file under crates/sunset-client/src")
     if not declaration_file.is_file() or not integration_main.is_file() or not policy_dir.is_dir():
         raise ExtractionError("declaration file, integration main, and policy directory must exist")
     if source.stem != segments[-1]:
         raise ExtractionError(f"source filename {source.name} does not match module-path leaf {segments[-1]}")
 
-    destination = root / "crates" / "sunrise-client" / "tests" / "it" / Path(*segments).with_suffix(".rs")
+    destination = root / "crates" / "sunset-client" / "tests" / "it" / Path(*segments).with_suffix(".rs")
     _inside(root, destination, "destination", strict=False)
     if destination.exists() or destination.is_symlink():
         raise ExtractionError(f"destination already exists: {destination}")
@@ -293,7 +293,7 @@ def extract(
     if main_text != integration_main.read_text(encoding="utf-8"):
         updates[integration_main] = main_text
 
-    it_root = root / "crates" / "sunrise-client" / "tests" / "it"
+    it_root = root / "crates" / "sunset-client" / "tests" / "it"
     for index in range(len(segments) - 1):
         wrapper = it_root / Path(*segments[: index + 1]).with_suffix(".rs")
         _inside(root, wrapper, "module wrapper", strict=False)
@@ -309,10 +309,10 @@ def extract(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", required=True, help="file under crates/sunrise-client/src")
+    parser.add_argument("--source", required=True, help="file under crates/sunset-client/src")
     parser.add_argument("--declaration-file", required=True, help="Rust file containing the exact #[path] declaration")
     parser.add_argument("--module-path", required=True, help="full Rust module path, separated by `::`")
-    parser.add_argument("--integration-main", required=True, help="sunrise-client integration-test main.rs")
+    parser.add_argument("--integration-main", required=True, help="sunset-client integration-test main.rs")
     parser.add_argument("--policy-dir", required=True, help="directory containing daily ignored-test policy rows")
     args = parser.parse_args(argv)
     try:

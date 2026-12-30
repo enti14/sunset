@@ -303,7 +303,7 @@ def gib(size):
 
 def stopped_text(entry):
     """Why one run of a shard did not complete (ignored_tests.py's report: names and numbers only), as one sentence:
-    "`sunrise-client#1of2` killed by signal 9 (SIGKILL), out of memory (1 kill); memory peak 32.0 GiB of 32.0 GiB;
+    "`sunset-client#1of2` killed by signal 9 (SIGKILL), out of memory (1 kill); memory peak 32.0 GiB of 32.0 GiB;
     after 70 min; still running: `a::b`". Unknown fields are left out, never guessed."""
     shard = entry.get("shard")
     name = f"`{shard}`" if isinstance(shard, str) and SHARD_NAME.fullmatch(shard) else "a run"
@@ -533,7 +533,7 @@ def previous_run(commit, call, git):
 
 def package_folders(package):
     """The source folders a change to `package` lands in: its own, and a folder whose sources it also builds
-    (sunrise-client-lib builds crates/sunrise-client's: ignored_shards.SHARED_SOURCES)."""
+    (sunset-client-lib builds crates/sunset-client's: ignored_shards.SHARED_SOURCES)."""
     members = ignored_shards.workspace_members()
     folders = {members[package][0]} if package in members else set()
     folders |= {members[crate][0] for crate, packages in ignored_shards.SHARED_SOURCES.items()

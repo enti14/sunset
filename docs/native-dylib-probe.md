@@ -66,7 +66,7 @@ actual linked image imports, not a universal state census.
 
 CI runs the probe on the Linux and Windows GNU client legs of
 `.github/workflows/prebuilt-game-build.yml`, against each leg's own SDK before
-packing. Linux also checks the starter against the API source alone on the host. The macOS leg builds one native mod through the shipped route, `cargo sunrise-mod native-build`
+packing. Linux also checks the starter against the API source alone on the host. The macOS leg builds one native mod through the shipped route, `cargo sunset-mod native-build`
 (`tools/ci/native_build_route.py`), so a library linked with the game executable's link policy fails there: `ld` accepts a
 stack size only for a main executable. If the SDK for the commit is already published, the workflow skips
 the build and its checks.

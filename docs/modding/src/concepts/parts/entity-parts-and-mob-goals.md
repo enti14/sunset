@@ -81,7 +81,7 @@ mob's two selectors beside the species' own, with the same priorities, flag lock
 
 ```rust,ignore
 struct ZombieGoals;
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl EntityPart for ZombieGoals {
     fn register_goals(
         &self,

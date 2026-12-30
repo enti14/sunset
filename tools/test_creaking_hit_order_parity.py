@@ -30,7 +30,7 @@ def main():
     classes.mkdir()
     lock, jars, libraries = base.verify_artifacts()
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    src = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+    src = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
     oracle_harness.run_logged(
         oracle_harness.javac_test_command(lock['minecraft']['java_major'], cp, classes,
                                          src / 'VanillaCommandExecOracle.java',
@@ -64,7 +64,7 @@ def main():
     java, rust = run / 'java.json', run / 'rust.json'
     oracle_harness.java_run(run, classes, cp, 'VanillaCommandExecOracle',
                             [run / 'world', script, java, '1'], 'java',
-                            jvm=['-Dsunrise.parity.flat=true', '-Dsunrise.loadedFixture=true'])
+                            jvm=['-Dsunset.parity.flat=true', '-Dsunset.loadedFixture=true'])
     arrow_expected, borrowed_expected = map(json.loads, java.read_text().splitlines())
     if [row['animation'] for row in arrow_expected] != [8, 7]:
         raise AssertionError('vanilla did not hit the Creaking and run its next tick')
@@ -75,13 +75,13 @@ def main():
         print('creaking_hit_order: vanilla reference captured')
         return
     env = game_environment(os.environ, run)
-    env.update(SUNRISE_TEST_RESOURCES=str(lab.RESOURCES.resolve()), SUNRISE_CREAKING_HIT_ORDER_OUTPUT=str(rust))
+    env.update(SUNSET_TEST_RESOURCES=str(lab.RESOURCES.resolve()), SUNSET_CREAKING_HIT_ORDER_OUTPUT=str(rust))
     oracle_harness.run_tests([lab.parity_fixtures(), LIVE_TEST,
                                '--ignored', '--exact'], run, 'rust', env=env)
     if json.loads(rust.read_text()) != arrow_expected:
         raise AssertionError('Creaking arrow hit and next tick differ from vanilla')
     borrowed_result = run / 'rust-borrowed.json'
-    env.update(SUNRISE_BORROWED_CREAKING_CASE='expiry', SUNRISE_CREAKING_BORROWED_OUTPUT=str(borrowed_result))
+    env.update(SUNSET_BORROWED_CREAKING_CASE='expiry', SUNSET_CREAKING_BORROWED_OUTPUT=str(borrowed_result))
     oracle_harness.run_tests([lab.parity_fixtures(), BORROWED_TEST,
                                '--ignored', '--exact'], run, 'rust-borrowed', env=env)
     if json.loads(borrowed_result.read_text()) != borrowed_expected:

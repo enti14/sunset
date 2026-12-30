@@ -5,10 +5,10 @@ whenever a nonempty saved list exists, changed or unchanged. An empty saved list
 absent and fires nothing; newly added mods and `minecraft` are excluded. It fires once per open.
 
 A world records its code mods in `level.dat`'s `fml.LoadingModList` and its content mods in
-`sunrise.ContentModList`, beside the namespaces of the mod block states registered when it was
-saved (`sunrise.BlockNamespaces`) and the game commit that last saved it
-(`sunrise.LastSavedCommit`). Saves record only nonempty lists: an empty code, content or
-namespace list is omitted, and a commit marker alone does not create the `sunrise` compound.
+`sunset.ContentModList`, beside the namespaces of the mod block states registered when it was
+saved (`sunset.BlockNamespaces`) and the game commit that last saved it
+(`sunset.LastSavedCommit`). Saves record only nonempty lists: an empty code, content or
+namespace list is omitted, and a commit marker alone does not create the `sunset` compound.
 
 ## When a saved mod is missing
 

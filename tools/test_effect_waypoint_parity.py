@@ -79,7 +79,7 @@ def main():
     playerdata = world / 'players' / 'data'
     playerdata.mkdir(parents=True, exist_ok=True)
     classpath = java[java.index('-cp') + 1]
-    source = locator.lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/WaypointEffectSave.java'
+    source = locator.lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/WaypointEffectSave.java'
 
     def write_save(case):
         with (build / f'write-{case}-fixture.log').open('w') as log:
@@ -110,7 +110,7 @@ def main():
         ('step=same-tick-refresh', 'track'),
     ]
     assert [tuple(line.split()[1:3]) for line in reference] == expected, reference
-    actual, native_promoted = run('sunrise', native)
+    actual, native_promoted = run('sunset', native)
     write_save('pumpkin')
 
     def run_join(label, server):
@@ -132,12 +132,12 @@ def main():
         ('step=saved-head-clear', 'track'),
         ('step=saved-head-restore', 'untrack'),
     ], vanilla_join
-    sunrise_join = run_join('sunrise', native)
-    passed = native_promoted and actual == reference and sunrise_join == vanilla_join
+    sunset_join = run_join('sunset', native)
+    passed = native_promoted and actual == reference and sunset_join == vanilla_join
     locator.lab.write_json(build / 'report.json', {'minecraft': lock['minecraft']['version'],
                            'pass': passed, 'promotion': native_promoted,
-                           'vanilla_packets': reference, 'sunrise_packets': actual,
-                           'vanilla_join': vanilla_join, 'sunrise_join': sunrise_join})
+                           'vanilla_packets': reference, 'sunset_packets': actual,
+                           'vanilla_join': vanilla_join, 'sunset_join': sunset_join})
     print(f'Effect waypoint packets: {"PASS" if passed else "FAIL"} — {build / "report.json"}')
     return int(not passed)
 

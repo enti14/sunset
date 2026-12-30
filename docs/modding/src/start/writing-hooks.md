@@ -5,9 +5,9 @@ This page gives the rules that shape follows.
 
 ## The crate
 
-- `sunrise-mod.toml` is the only source of the mod's id and version. Cargo's package name and version are not
+- `sunset-mod.toml` is the only source of the mod's id and version. Cargo's package name and version are not
   the mod's identity.
-- `Cargo.toml` depends on `sunrise-mod-api` (lib name `mod_api`), never on the game's own crates. Other
+- `Cargo.toml` depends on `sunset-mod-api` (lib name `mod_api`), never on the game's own crates. Other
   dependencies follow [The mod's crate](../how-to/native-mods/01-the-mods-crate.md).
 - `src/lib.rs` holds the one marked `impl Hooks`, at the crate root.
 
@@ -19,14 +19,14 @@ use mod_api::{self, Hooks};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Mod {
     // The hooks this mod needs.
 }
 ```
 
 - The mod type implements `Default`; the game makes one value of it per mod.
-- `#[mod_api::sunrise_mod]` generates the mod's `hooks()` factory and subscribes the mod to exactly the methods
+- `#[mod_api::sunset_mod]` generates the mod's `hooks()` factory and subscribes the mod to exactly the methods
   written in the block. Do not write a factory yourself.
 - The marked impl must be at the crate root. If the build reports "cannot find function `hooks`", the marked
   impl is in a submodule.
@@ -70,23 +70,23 @@ server host. Not every hook has one: for example, a registration hook gets a
 registration context instead of access to a live world. See
 [Load phases and access](../concepts/load-phases.md) for when services are available.
 
-From your mod project, run [`cargo sunrise-mod hooks <query>`](../reference/sdk/05-commands.md)
+From your mod project, run [`cargo sunset-mod hooks <query>`](../reference/sdk/05-commands.md)
 to find matching hook names in the pinned SDK, for example:
 
 <!-- quickstart-test: in first-mod/greeter -->
 ```sh
-cargo sunrise-mod hooks player_tick_post
+cargo sunset-mod hooks player_tick_post
 ```
 
-The command fetches nothing: it reads the SDK that `new` or `cargo sunrise-mod check` already fetched
+The command fetches nothing: it reads the SDK that `new` or `cargo sunset-mod check` already fetched
 and verified, and tells you to run `check` when there is none. The search prints names and short
 descriptions, not Rust signatures. For the exact signature, go to the matching
 method on `mod_api::Hooks` in your editor, using the pinned SDK under
-[`.sunrise/sdk/api/`](../reference/sdk/03-in-a-project.md#sunrisesdk).
+[`.sunset/sdk/api/`](../reference/sdk/03-in-a-project.md#sunsetsdk).
 For a scoped hook, look at the relevant Part trait instead.
 
 The engine declares the parameters of each hook in vocabulary types in
-`crates/sunrise-mod-vocab/src/hooks/`. The listener method and event come from that declaration.
+`crates/sunset-mod-vocab/src/hooks/`. The listener method and event come from that declaration.
 When adding a hook to the engine, give its game function the generated `fire::<Name>Call`
 carrier rather than copying the parameter list. See [Adding a hook](https://github.com/sunrise-org/sunrise/blob/main/docs/mod-api/adding-a-hook.md).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Item use must precede a later move, on real vanilla and Sunrise servers.
+"""Item use must precede a later move, on real vanilla and Sunset servers.
 
 A vanilla-codec client writes UseItem, ClientTickEnd, MovePlayerPosRot and
 ClientTickEnd together. The wind charge must originate at the old position
@@ -61,35 +61,35 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/KnockbackClient.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/KnockbackClient.java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
-                    '-sourcepath', lab.ROOT / 'mods/sunrise/src/test/java', '-cp', dependencies,
+                    '-sourcepath', lab.ROOT / 'mods/sunset/src/test/java', '-cp', dependencies,
                     '-d', classes, oracle], cwd=lab.ROOT, check=True, capture_output=True)
-    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME],
+    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME],
                    cwd=lab.ROOT, check=True, capture_output=True)
     import json
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     vanilla_server = ['java', '-Xmx2g', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    sunrise_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    sunset_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies,
-              'dev.sunriselab.parity.KnockbackClient']
+              'dev.sunsetlab.parity.KnockbackClient']
     net.PLAYERS = ('Alice',)
     net.PROPERTIES['allow-flight'] = 'true'  # the scripted client holds its airborne position
     net.SETUP = ['cmd Alice gamerule spawn_mobs false']
     scenarios = cases()
     world = net.generate_world(vanilla_server, build)
     native = net.run_side('vanilla', vanilla_server, client, build, world, scenarios)
-    rust = net.run_side('sunrise', sunrise_server, client, build, world, scenarios)
+    rust = net.run_side('sunset', sunset_server, client, build, world, scenarios)
     expected = {case: ['Alice wind source x=0 vx=0'] for case in scenarios}
     actual_native, actual_rust = shown(native, scenarios), shown(rust, scenarios)
     assert actual_native == expected, f'vanilla did not exercise the old source: {actual_native}'
     assert any('step=gliding gliding true' in line for line in native), 'vanilla never started gliding'
-    assert any('step=gliding gliding true' in line for line in rust), 'Sunrise never started gliding'
+    assert any('step=gliding gliding true' in line for line in rust), 'Sunset never started gliding'
     assert actual_rust == expected, f'item use overtaken by a move: {actual_rust}'
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], cases=len(scenarios),
-                               scope=__doc__, output_sha256=lab.digest(build / 'sunrise.txt', 'sha256')))
+                               scope=__doc__, output_sha256=lab.digest(build / 'sunset.txt', 'sha256')))
     print(f'item use order: {len(scenarios)} cases match vanilla')
 
 

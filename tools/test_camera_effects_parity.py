@@ -7,9 +7,9 @@ ClientPacketListener) adding, updating and removing blindness, night vision and 
 blended, each counted down through zero), ticks run by vanilla's own ClientLevel.tickEntities in a running and a
 frozen level, and this client's player mounting and leaving the entity. After each
 step the oracle reads the values at each partial tick. It writes the witness and meta.json into
-.local/witness/<version>/camera_effects/, then runs the sunrise-client fixture
+.local/witness/<version>/camera_effects/, then runs the sunset-client fixture
 cut_layout::game::remote::camera_view_tests::the_camera_entitys_effects_match_vanilla_frame_by_frame against it
-(SUNRISE_CAMERA_EFFECTS_WITNESS), which replays every step through Sunrise's packet handlers and entity tick and
+(SUNSET_CAMERA_EFFECTS_WITNESS), which replays every step through Sunset's packet handlers and entity tick and
 compares each frame's float bits exactly.
 
   test_camera_effects_parity.py [--resources DIR] [--record-only]
@@ -30,7 +30,7 @@ from tools import lab, oracle_harness as harness, test_rust_parity as base, test
 
 ORACLE = 'VanillaCameraEffectsOracle'
 TEST = 'cut_layout::game::remote::camera_view_tests::the_camera_entitys_effects_match_vanilla_frame_by_frame'
-WITNESS_ENV = 'SUNRISE_CAMERA_EFFECTS_WITNESS'
+WITNESS_ENV = 'SUNSET_CAMERA_EFFECTS_WITNESS'
 
 BLINDNESS, NIGHT_VISION, DARKNESS = 'minecraft:blindness', 'minecraft:night_vision', 'minecraft:darkness'
 # ClientboundUpdateMobEffectPacket's flags: ambient 1, visible 2, show icon 4, blend 8.
@@ -151,7 +151,7 @@ def record(lock, jars, libraries, build):
         client_jar_sha256=lab.digest(jars['client'], 'sha256'),
         java_version=java,
         command='python3 tools/test_camera_effects_parity.py',
-        oracle=f'mods/sunrise/src/test/java/dev/sunriselab/parity/{ORACLE}.java',
+        oracle=f'mods/sunset/src/test/java/dev/sunsetlab/parity/{ORACLE}.java',
         inputs_sha256={'oracle': lab.digest(oracle_path, 'sha256'), 'corpus': lab.digest(inputs, 'sha256')},
         outputs={witness.name: lab.digest(witness, 'sha256')},
     ))
@@ -161,7 +161,7 @@ def record(lock, jars, libraries, build):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record-only', action='store_true', help='record the vanilla witness and skip the Rust side')
     args = parser.parse_args()
     lock, jars, _ = base.verify_artifacts()
@@ -172,11 +172,11 @@ def main():
     if args.record_only:
         print(f'wrote {witness} ({cases} cases)')
         return
-    with tempfile.TemporaryDirectory(prefix='sunrise-camera-effects-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-camera-effects-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
         env[WITNESS_ENV] = str(witness.resolve())
         log = build / 'rust-fixture.log'
         with log.open('w', encoding='utf-8') as out:

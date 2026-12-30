@@ -43,12 +43,12 @@ def pinned_version():
 
 VERSION = pinned_version()
 # The pinned version's imported jars, libraries and sources (tools/lab.py prepare), and the resources
-# sunrise-prepare made from them.
+# sunset-prepare made from them.
 GAME = LOCAL / "minecraft" / VERSION
-RESOURCES = LOCAL / "sunrise-client" / VERSION
-# The vanilla game, as the parity harnesses build and test it: none of Sunrise's extras (vanilla 26.3 has none),
+RESOURCES = LOCAL / "sunset-client" / VERSION
+# The vanilla game, as the parity harnesses build and test it: none of Sunset's extras (vanilla 26.3 has none),
 # sound kept. This is the one place the vanilla build is defined (docs/parity-workflow.md): a harness's cargo command
-# for sunrise-game or sunrise-client, whose default features carry the extras, and the parity fixtures
+# for sunset-game or sunset-client, whose default features carry the extras, and the parity fixtures
 # (parity_fixtures) all take these features. A harness that tests an Extra builds into extras_target().
 VANILLA_FEATURES = "audio"
 VANILLA_GAME = ["--no-default-features", "--features", VANILLA_FEATURES]
@@ -70,7 +70,7 @@ _PARITY_FIXTURES = None
 
 
 def parity_fixtures():
-    """The `sunrise-parity-fixtures` program (crates/sunrise-parity-fixtures): the gameplay crates' and sunrise-client's
+    """The `sunset-parity-fixtures` program (crates/sunset-parity-fixtures): the gameplay crates' and sunset-client's
     parity fixtures (game/parity_fixtures.rs), run with libtest's command line and report, built without the lib's
     other tests, whose one rustc a parity runner cannot hold (#4896). It holds the server and client gameplay's
     fixtures, the client built as the vanilla game (VANILLA_FEATURES: no extras). Built in the test profile, as the
@@ -81,20 +81,20 @@ def parity_fixtures():
     this build, taken under a lock that covers the build, so another build never changes it."""
     global _PARITY_FIXTURES
     if _PARITY_FIXTURES is None:
-        command = ['cargo', 'build', '--locked', '--profile', 'test', '-p', 'sunrise-parity-fixtures',
-                   '--features', 'fixtures,client', '--bin', 'sunrise-parity-fixtures',
+        command = ['cargo', 'build', '--locked', '--profile', 'test', '-p', 'sunset-parity-fixtures',
+                   '--features', 'fixtures,client', '--bin', 'sunset-parity-fixtures',
                    '--message-format=json-render-diagnostics']
         cargo_target().mkdir(parents=True, exist_ok=True)
-        with open(cargo_target() / 'sunrise-parity-fixtures.lock', 'a') as lock:
+        with open(cargo_target() / 'sunset-parity-fixtures.lock', 'a') as lock:
             file_lock.lock(lock)
             built = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, text=True, check=True)
             executables = [row['executable'] for row in map(json.loads, filter(None, built.stdout.splitlines()))
                            if row.get('reason') == 'compiler-artifact' and row.get('executable')
-                           and row['target']['name'] == 'sunrise-parity-fixtures']
+                           and row['target']['name'] == 'sunset-parity-fixtures']
             if len(executables) != 1:
-                raise RuntimeError(f'cargo reported {len(executables)} sunrise-parity-fixtures executables')
+                raise RuntimeError(f'cargo reported {len(executables)} sunset-parity-fixtures executables')
             executable = Path(executables[0])
-            own = executable.with_name('sunrise-parity-fixtures-client' + executable.suffix)
+            own = executable.with_name('sunset-parity-fixtures-client' + executable.suffix)
             own.unlink(missing_ok=True)
             os.link(executables[0], own)
         _PARITY_FIXTURES = own
@@ -102,7 +102,7 @@ def parity_fixtures():
 
 
 def extras_target():
-    """The target folder of builds with Sunrise's extras (the game with its default features, or the official game),
+    """The target folder of builds with Sunset's extras (the game with its default features, or the official game),
     for the harnesses that test an Extra: one of its own under cargo_target(), so such a build never replaces the
     vanilla programs the other harnesses run from the shared folder (docs/parity-workflow.md)."""
     return cargo_target() / "extras"
@@ -152,20 +152,20 @@ def _remove_scratch_dirs():
 
 
 def game_env(base=None, **extra):
-    """The environment for every run of the game, the launcher or sunrise-ctl from a tool or a harness: no audio,
+    """The environment for every run of the game, the launcher or sunset-ctl from a tool or a harness: no audio,
     fresh scratch folders for the game's home (logs, saves, options), the launcher's home and the XDG folders,
-    so a run never writes into a real player's folders (the game falls back to them when SUNRISE_HOME is unset).
+    so a run never writes into a real player's folders (the game falls back to them when SUNSET_HOME is unset).
     A folder the caller already has in `base` (default os.environ) or passes in `extra` is kept. The scratch folders
     are removed when this process exits."""
     env = dict(os.environ if base is None else base)
     env.update({key: str(value) for key, value in extra.items()})
-    env["SUNRISE_NO_AUDIO"] = "1"
-    env["SUNRISE_LAUNCHER_NO_SELF_UPDATE"] = "1"
+    env["SUNSET_NO_AUDIO"] = "1"
+    env["SUNSET_LAUNCHER_NO_SELF_UPDATE"] = "1"
     # Local fixtures use real TCP, but need no inbound access from other machines.
-    # Network/discovery suites can explicitly set SUNRISE_TEST_LOOPBACK=0.
-    env.setdefault("SUNRISE_TEST_LOOPBACK", "1")
-    for key, prefix in (("SUNRISE_HOME", "sunrise-home-"), ("SUNRISE_LAUNCHER_HOME", "sunrise-launcher-home-"),
-                        ("XDG_DATA_HOME", "sunrise-xdg-data-"), ("XDG_CONFIG_HOME", "sunrise-xdg-config-")):
+    # Network/discovery suites can explicitly set SUNSET_TEST_LOOPBACK=0.
+    env.setdefault("SUNSET_TEST_LOOPBACK", "1")
+    for key, prefix in (("SUNSET_HOME", "sunset-home-"), ("SUNSET_LAUNCHER_HOME", "sunset-launcher-home-"),
+                        ("XDG_DATA_HOME", "sunset-xdg-data-"), ("XDG_CONFIG_HOME", "sunset-xdg-config-")):
         if not env.get(key):
             env[key] = _scratch_dir(prefix)
     return env
@@ -206,7 +206,7 @@ def free_port():
     claimed is skipped. The lock is tools/file_lock.py's; the folder is per user (the uid, or the user name where
     the OS has no uid)."""
     user = os.getuid() if hasattr(os, "getuid") else getpass.getuser()
-    locks = Path(tempfile.gettempdir()) / f"sunrise-harness-ports-{user}"
+    locks = Path(tempfile.gettempdir()) / f"sunset-harness-ports-{user}"
     locks.mkdir(exist_ok=True)
     for _ in range(100):
         with socket.socket() as s:
@@ -356,7 +356,7 @@ def download(url, destination, checksum, algorithm="sha1"):
     try:
         with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as stream:
             temporary = Path(stream.name)
-            request = urllib.request.Request(url, headers={"User-Agent": "sunrise/0.1"})
+            request = urllib.request.Request(url, headers={"User-Agent": "sunset/0.1"})
             with urllib.request.urlopen(request, timeout=120) as response:
                 shutil.copyfileobj(response, stream)
         actual = digest(temporary, algorithm)
@@ -369,18 +369,18 @@ def download(url, destination, checksum, algorithm="sha1"):
     return destination
 
 
-LAUNCHER_HINT = ("Sunrise does not download the game: install Minecraft Java Edition with the official "
+LAUNCHER_HINT = ("Sunset does not download the game: install Minecraft Java Edition with the official "
                  "launcher, play {version} once, then rerun. If the launcher uses another game directory, "
-                 "pass --minecraft-dir or set SUNRISE_MINECRAFT_DIR.")
-SERVER_HINT = ("Sunrise does not download the game: download the {version} server jar yourself (minecraft.net/download/server "
+                 "pass --minecraft-dir or set SUNSET_MINECRAFT_DIR.")
+SERVER_HINT = ("Sunset does not download the game: download the {version} server jar yourself (minecraft.net/download/server "
                "while {version} is the current release, otherwise the downloads.server.url in your launcher's "
-               "versions/{version}/{version}.json), then pass --server-jar PATH or set SUNRISE_SERVER_JAR.")
+               "versions/{version}/{version}.json), then pass --server-jar PATH or set SUNSET_SERVER_JAR.")
 
 
 def minecraft_dir(override=None):
     """The official launcher's game directory, which holds the user's own copy of the game."""
-    if override or os.environ.get("SUNRISE_MINECRAFT_DIR"):
-        return Path(override or os.environ["SUNRISE_MINECRAFT_DIR"]).expanduser()
+    if override or os.environ.get("SUNSET_MINECRAFT_DIR"):
+        return Path(override or os.environ["SUNSET_MINECRAFT_DIR"]).expanduser()
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / "minecraft"
     if sys.platform == "win32":
@@ -469,7 +469,7 @@ def import_manifest(lock, directory, minecraft=None):
         checksum = digest(source, "sha1")
         if pinned_content_differs(game, manifest):
             raise ValueError(f"{source} is a {version} version file whose libraries or Java version differ from the "
-                             f"pinned ones (sha1 {checksum}). Update Sunrise, or report it if this is the latest "
+                             f"pinned ones (sha1 {checksum}). Update Sunset, or report it if this is the latest "
                              f"release.")
         if not (destination.exists() and digest(destination, "sha1") == checksum):
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -497,7 +497,7 @@ def import_server(lock, directory, server_jar=None):
     version = lock["minecraft"]["version"]
     destination = directory / "jars" / "server.jar"
     checksum = lock["minecraft"]["server_sha1"]
-    source = server_jar or os.environ.get("SUNRISE_SERVER_JAR")
+    source = server_jar or os.environ.get("SUNSET_SERVER_JAR")
     hint = SERVER_HINT.format(version=version)
     if source is None:
         if destination.exists() and digest(destination, "sha1") == checksum:

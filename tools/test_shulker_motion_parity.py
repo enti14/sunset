@@ -4,8 +4,8 @@
 Runs VanillaCommandExecOracle (via tools/test_command_exec_parity.py --record-shulker-motion)
 on the `shulker motion and yaw` group, writing shulker_motion.json and meta.json under
 .local/witness/<version>/shulker_motion/ (gitignored). Unless --record / --record-only is
-given, runs the two shulker motion witness tests in sunrise-sim against that witness
-through SUNRISE_SHULKER_MOTION_WITNESS.
+given, runs the two shulker motion witness tests in sunset-sim against that witness
+through SUNSET_SHULKER_MOTION_WITNESS.
 
   test_shulker_motion_parity.py [--prepare] [--record] [--work-dir DIR] [--resources DIR]
 """
@@ -34,7 +34,7 @@ def main():
     parser.add_argument('--work-dir', type=Path, default=None,
                         help='scratch directory for the oracle run (default: .local/shulker-motion-parity)')
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     lock, _ = lab.config()
@@ -63,13 +63,13 @@ def main():
         print(f'Recorded shulker motion witness into {witness_dir}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-shulker-motion-parity-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-shulker-motion-parity-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_SHULKER_MOTION_WITNESS'] = str(witness_path.resolve())
-        binary = oracle_harness.lib_test_binary(build, 'sunrise-sim', env)
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_SHULKER_MOTION_WITNESS'] = str(witness_path.resolve())
+        binary = oracle_harness.lib_test_binary(build, 'sunset-sim', env)
         oracle_harness.run_tests([binary, '--ignored', '--exact', *TESTS], build, 'rust-tests', timeout=3600,
                                   cwd=scratch, env=env)
 

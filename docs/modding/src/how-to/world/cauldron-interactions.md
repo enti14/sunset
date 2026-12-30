@@ -202,7 +202,7 @@ grouping storage mutations (such as `ItemPlace::exchange` with
 
 ## Client prediction
 
-Sunrise clients use the server's published registration keys to identify a
+Sunset clients use the server's published registration keys to identify a
 custom cauldron click, even when the handler is installed only on the server.
 They do not invoke `Interaction::interact`, predict its writes, or send a
 speculative item-use packet, even if the client's block-use phase was skipped.

@@ -55,7 +55,7 @@ class CheckMods(unittest.TestCase):
         self.assertTrue(answer["packages"]["alpha.smod"]["ok"])
 
     def test_an_error_in_the_games_crates_fails_every_mod(self):
-        answer = self.answers(error("path+file:///s/crates/sunrise-mod-api#0.1.0", "cannot find type"))
+        answer = self.answers(error("path+file:///s/crates/sunset-mod-api#0.1.0", "cannot find type"))
         self.assertFalse(answer["game"]["ok"])
         self.assertFalse(any(row["ok"] for row in answer["packages"].values()))
 
@@ -84,12 +84,12 @@ class EntryAllowed(unittest.TestCase):
 
 class TestModules(unittest.TestCase):
     def test_the_games_test_modules_are_left_out_of_a_patch_crate(self):
-        for path in ("sunrise_client::game::native_hooks::level_tick_tests", "sunrise_gameplay::incoming_tests"):
+        for path in ("sunset_client::game::native_hooks::level_tick_tests", "sunset_gameplay::incoming_tests"):
             self.assertTrue(sdk.TEST_MODULE.fullmatch(f"    pub use ::{path};\n"), path)
 
     def test_the_game_test_framework_stays(self):
-        for path in ("sunrise_gameplay::game::server_side::game_tests",
-                     "sunrise_gameplay::game::native_hooks::register_game_tests"):
+        for path in ("sunset_gameplay::game::server_side::game_tests",
+                     "sunset_gameplay::game::native_hooks::register_game_tests"):
             self.assertIsNone(sdk.TEST_MODULE.fullmatch(f"    pub use ::{path};\n"), path)
 
 

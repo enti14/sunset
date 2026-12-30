@@ -1,9 +1,9 @@
-"""Runs tests/install_sh_signature.sh: packaging/server/install.sh installs only a release sunrise-verify checked.
+"""Runs tests/install_sh_signature.sh: packaging/server/install.sh installs only a release sunset-verify checked.
 
 PURPOSE: keep install.sh's signature check and its refusals from regressing (docs/release-flow.md, "Signed checksums").
-REFS: tests/install_sh_signature.sh, tools/ci/sign_release.sh, tests/it/install.rs in sunrise-release-sign (the daily
-run builds sunrise-verify with its test-key feature and sets SUNRISE_VERIFY_TEST_BIN).
-Skips quietly on Windows, without bash or OpenSSL 3, and without SUNRISE_VERIFY_TEST_BIN: a by-hand run needs a built
+REFS: tests/install_sh_signature.sh, tools/ci/sign_release.sh, tests/it/install.rs in sunset-release-sign (the daily
+run builds sunset-verify with its test-key feature and sets SUNSET_VERIFY_TEST_BIN).
+Skips quietly on Windows, without bash or OpenSSL 3, and without SUNSET_VERIFY_TEST_BIN: a by-hand run needs a built
 verifier. Headless, no network.
 """
 
@@ -21,7 +21,7 @@ class InstallShSignature(unittest.TestCase):
     # System32's WSL one (#5383), which can't see the host's paths.
     @unittest.skipIf(os.name == "nt", "install.sh is for Linux and macOS")
     @unittest.skipUnless(shutil.which("bash") and shutil.which("openssl"), "bash and openssl needed")
-    @unittest.skipUnless(os.environ.get("SUNRISE_VERIFY_TEST_BIN"), "SUNRISE_VERIFY_TEST_BIN (the daily run sets it) needed")
+    @unittest.skipUnless(os.environ.get("SUNSET_VERIFY_TEST_BIN"), "SUNSET_VERIFY_TEST_BIN (the daily run sets it) needed")
     def test_signature_cases(self):
         run = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True, timeout=300)
         if run.returncode == 77:

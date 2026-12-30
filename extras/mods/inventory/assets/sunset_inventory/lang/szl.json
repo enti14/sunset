@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Kōntrole zmiany mysze",
+  "sunset_inventory.category.sorting": "Knopki zortowanio",
+  "sunset_inventory.setting.mouse_tweaks": "Kōntrole zmiany mysze",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Prawo przeciōngniyńcie umiyszczo jedyn na gniazdo, lewe przeciōngniyńcie grōmadzi utrzimany przedmiot, Shift + lewe przeciōngniyńcie poruszo kożdy gniazd.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Koło zwolynio przenosi przedmioty",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Down wysyło jedyn przedmiot ôd slotu na drugo zajta, up prziwodzi jedyn nazod.",
+  "sunset_inventory.setting.sort": "Knopki zortowanio",
+  "sunset_inventory.setting.sort.tooltip": "Sortuje inwentarz, skrzynie, sufy, skrzynie ender i shulker boxy w twōrczym porzōndku kart, łōnczōnc stosy.",
+  "sunset_inventory.setting.sort_key": "Klucz zortowanio",
+  "sunset_inventory.setting.sort_key.tooltip": "Sortuje czynść pod kursorym. Kliknij, a potym nacisnij klawisz; Escape rozwiōnzuje go."
+}

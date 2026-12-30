@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Mouse Tweaks kontroloj",
+  "sunset_inventory.category.sorting": "Ordigi butonojn",
+  "sunset_inventory.setting.mouse_tweaks": "Mouse Tweaks kontroloj",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Dekstre-tiri lokas po unu por fendeto, maldekstre-treni kolektas la tenitan objekton, Shift + maldekstra-tiri movas ĉiun fendon.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Rulumrado movas erojn",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Suben sendas unu objekton de la fendo al la alia flanko, supren alportas unu reen.",
+  "sunset_inventory.setting.sort": "Ordigi butonojn",
+  "sunset_inventory.setting.sort.tooltip": "Ordigas la inventaron, kestojn, barelojn, ender-kestojn kaj ŝulker-skatolojn en krea klapeta ordo, kunfandante stakojn.",
+  "sunset_inventory.setting.sort_key": "Ordiga klavo",
+  "sunset_inventory.setting.sort_key.tooltip": "Ordigas la parton sub la kursoro. Klaku, tiam premu klavon; Eskapo malligas ĝin."
+}

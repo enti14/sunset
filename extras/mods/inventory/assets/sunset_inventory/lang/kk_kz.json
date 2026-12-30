@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Тінтуірді Tweaks басқару элементтері",
+  "sunset_inventory.category.sorting": "Сұрыптау түймелері",
+  "sunset_inventory.setting.mouse_tweaks": "Тінтуірді Tweaks басқару элементтері",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Оң жақ тінтуірді жылжыту әр ұяшыққа бір орынға қояды, солға апару ұстап тұрған элементті жинайды, Shift + солға апару әр ұяшыққа жылжытады.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Айналдыру дөңгелегі элементтерді жылжытады",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Төмен ұяның бір элементін екінші жағына жібереді, жоғары біреуін кері әкеледі.",
+  "sunset_inventory.setting.sort": "Сұрыптау түймелері",
+  "sunset_inventory.setting.sort.tooltip": "Түгендеу қорын, сандықтарды, бөшкелерді, қорапшаларды және шулкер қораптарын креативті қойынды ретімен сұрыптайды, жинақтарды біріктіреді.",
+  "sunset_inventory.setting.sort_key": "Сұрыптау кілті",
+  "sunset_inventory.setting.sort_key.tooltip": "Курсор астындағы бөлікті сұрыптайды. басыңыз, содан кейін пернені басыңыз; Escape оны босатады."
+}

@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLIENT = ROOT / "crates/sunrise-client/src"
-STREAMING = ROOT / "crates/sunrise-client-render/src/streaming.rs"
+CLIENT = ROOT / "crates/sunset-client/src"
+STREAMING = ROOT / "crates/sunset-client-render/src/streaming.rs"
 OBSERVERS = (
     "native_full_chunk_snapshots",
     "native_late_full_chunk_snapshot",
@@ -29,7 +29,7 @@ def main():
         CLIENT / "game/modding/native_chunk_save.rs": remove_ranges(
             CLIENT / "game/modding/native_chunk_save.rs",
             [
-                ("use sunrise_client::chunk::Chunk;", "\nimpl Game<'_> {"),
+                ("use sunset_client::chunk::Chunk;", "\nimpl Game<'_> {"),
                 ("    /// Observe the exact full-chunk", "    /// Chunks whose subscribed save"),
             ],
         ),

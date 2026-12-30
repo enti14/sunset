@@ -4,7 +4,7 @@
     python3 tools/pad_menu_e2e.py                 # every case
     python3 tools/pad_menu_e2e.py --only release
 
-Each case starts its own isolated game through sunrise-ctl (fresh scratch homes from `lab.game_env`) and drives
+Each case starts its own isolated game through sunset-ctl (fresh scratch homes from `lab.game_env`) and drives
 it with the virtual pad, reading what `pad status` reports: the focused widget and the screen's targets.
 
 Cases:
@@ -53,15 +53,15 @@ Cases:
 - nintendo_letters: a Nintendo pad going by its letters shows the letter of the button that acts on the title's
   declared buttons (Options is X, Quit Game's B), and by places Y and A, and the guide's Jump is A or B; the guide
   and a connected pad's notice are shot in both modes.
-- extras_shell: Sunrise Extras on the settings shell: the D-pad walks its rows and scrolls through the hidden ones, past
+- extras_shell: Sunset Extras on the settings shell: the D-pad walks its rows and scrolls through the hidden ones, past
   a greyed row, the right stick scrolls it, A changes and saves a toggle, the strip follows the row, B leaves.
 - graphics_shell: the Graphics screen on the settings shell: the D-pad goes from its Quality page into the rows, A
   turns Fog off and saves it, X presses the Undo that appears, which puts it back, and B leaves.
 - shell_choice_step: on Graphics, Left and Right on a focused choice (Preset) step it back and on, from the D-pad
   and the arrow keys alike, and the focus stays; up and down leave the row, and LB goes to the page list.
-- sunrise_bumpers: at GUI scale 4, where Sunrise Settings' page list scrolls, RB walks every page in order (those out of
+- sunset_bumpers: at GUI scale 4, where Sunset Settings' page list scrolls, RB walks every page in order (those out of
   view too) and wraps, and LB walks back; skipped in a window where every page fits.
-- shader_screens: Sunrise Settings' Shaders page lists a pack of more screens than a page list has rows for; Undo
+- shader_screens: Sunset Settings' Shaders page lists a pack of more screens than a page list has rows for; Undo
   shows once it is picked; on its Shader Options the screens collapse into one `‹ Name ›` strip, RB walks every one
   and round, and LB undoes an RB.
 - extras_shell_edges: on Gameplay, across from the search field lands on the first row;
@@ -71,8 +71,8 @@ Cases:
 - osk_sign_done: on a sign Done (Menu) closes the sign with what was typed, as its Done button.
 - osk_chat_suggestions: over chat with the keyboard open, RT fills in the selected command suggestion (Tab) and the
   right stick picks another first (Up and Down), without closing the keyboard.
-Needs built fast binaries (`cargo build --profile fast -p sunrise-game -p sunrise-client-lib --bins`)
-and prepared resources in .local/sunrise-client/26.3. A case that can't run in this window (sunrise_bumpers where every
+Needs built fast binaries (`cargo build --profile fast -p sunset-game -p sunset-client-lib --bins`)
+and prepared resources in .local/sunset-client/26.3. A case that can't run in this window (sunset_bumpers where every
 page fits) prints `skip` with the reason and counts as skipped. Exit status 0 when no case fails and at least one ran,
 1 when one fails, 2 when every case was skipped.
 - radial_commit: holding the opener shows the overlay and pauses nothing; the stick selects; releasing runs the action once.
@@ -145,11 +145,11 @@ class Game:
     def __init__(self, args, name, world=False, seed=None, env=None, extra=()):
         self.args = args
         self.home = Path(tempfile.mkdtemp(prefix=f'pad-menu-{name}-'))
-        homes = {key: self.home / key for key in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME',
+        homes = {key: self.home / key for key in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME',
                                                     'XDG_CONFIG_HOME')}
         for folder in homes.values():
             folder.mkdir()
-        self.game_home = homes['SUNRISE_HOME']
+        self.game_home = homes['SUNSET_HOME']
         # A first launch shows the accessibility onboarding before the title.
         (self.game_home / 'options.txt').write_text('onboardAccessibility:false\n')
         if seed:
@@ -169,8 +169,8 @@ class Game:
         width, height = self.ctl('ui')['gui_size']
         if abs(width / height - WINDOW_ASPECT) > WINDOW_ASPECT_SLACK:
             print(f'warning: the window is {width:g}x{height:g} GUI pixels, not 16:9: cases that scroll may fail '
-                  '(sunrise_bumpers skips when every page fits at this GUI size). On a tiling compositor, float the '
-                  "app id 'sunrise'.", file=sys.stderr, flush=True)
+                  '(sunset_bumpers skips when every page fits at this GUI size). On a tiling compositor, float the '
+                  "app id 'sunset'.", file=sys.stderr, flush=True)
 
     def restart(self):
         """Quit and start again on the same files."""
@@ -597,7 +597,7 @@ def settings_pages(args, name):
 @title_case
 def actions_follow_screen(game, check, single, options, quit_game):
     # X, then B before Options may have been drawn: B leaves Options either way, never the title's Quit Game.
-    # Whether a frame gets between them is up to sunrise-ctl's round trip; `widgets`' own test is exact.
+    # Whether a frame gets between them is up to sunset-ctl's round trip; `widgets`' own test is exact.
     for attempt in range(5):
         game.ctl('pad', 'west', 'tap')
         game.ctl('pad', 'east', 'tap')
@@ -1205,9 +1205,9 @@ def crosshair_station_rows(args, name):
     return check.failures
 
 
-def open_sunrise_settings(game):
-    """Sunrise Settings, which opens on its graphics pages' first."""
-    game.ctl('options', 'sunrise')
+def open_sunset_settings(game):
+    """Sunset Settings, which opens on its graphics pages' first."""
+    game.ctl('options', 'sunset')
     time.sleep(SETTLE)
     game.wait_targets()
 
@@ -1231,7 +1231,7 @@ def options_case(button):
                     game.press_through('west', click=button)
                 else:
                     game.press_through('west')
-                    open_sunrise_settings(game)
+                    open_sunset_settings(game)
                 body(game, check)
             finally:
                 game.quit()
@@ -1260,7 +1260,7 @@ def stick_under_keyboard(game, check):
 
 @options_case(None)
 def stick_leaves_sidebar(game, check):
-    # Sunrise Settings' graphics pages: Video Settings... is vanilla's page.
+    # Sunset Settings' graphics pages: Video Settings... is vanilla's page.
     game.pad('down')
     game.wait_targets()
     game.focus_on('advanced')
@@ -1390,7 +1390,7 @@ def stick_steps_once(args, name):
 
 @options_case(None)
 def gui_scale_keeps_focus(game, check):
-    # Sunrise Settings' General page: the first press lands the focus, and right takes it into the rows.
+    # Sunset Settings' General page: the first press lands the focus, and right takes it into the rows.
     game.pad('down')
     game.pad('right')
     game.focus_on('gui-scale')
@@ -1464,7 +1464,7 @@ VIBRATION_ABOUT = 'Rumble when something happens to you.'
 
 
 def controller_saved(game):
-    path = game.game_home / 'config' / 'sunrise-controller.txt'
+    path = game.game_home / 'config' / 'sunset-controller.txt'
     return path.read_text() if path.exists() else ''
 
 
@@ -1643,7 +1643,7 @@ def controller_settings_keys(args, name):
 
 OPTIONS_PAGES = ('main', 'video', 'sound', 'controls', 'keybinds', 'controller', 'controller-binds', 'controller-radial', 'mouse', 'chat',
                  'accessibility', 'language', 'font', 'packs', 'mods', 'shader-packs', 'graphics', 'graphics-advanced',
-                 'graphics-hdr', 'extras', 'credits', 'sunrise', 'agent')
+                 'graphics-hdr', 'extras', 'credits', 'sunset', 'agent')
 # Screens allowed to draw no target, and why. The pad falls back to the crosshair on these.
 TARGETS_WAIT = 5
 
@@ -1674,7 +1674,7 @@ def ring_on(game, rect):
 
 
 def extras_saved(game):
-    path = game.game_home / 'sunrise-extras.txt'
+    path = game.game_home / 'sunset-extras.txt'
     return path.read_text() if path.exists() else ''
 
 
@@ -1733,7 +1733,7 @@ def extras_shell(args, name):
         game.pad('south')
         label = game.focused_label()
         check(label and label.endswith('On'), f'A left {PREGEN} as {label}')
-        check('pregen:true' in extras_saved(game), 'the toggle was not saved to sunrise-extras.txt')
+        check('pregen:true' in extras_saved(game), 'the toggle was not saved to sunset-extras.txt')
         check('Apply' not in declared(game), f'Extras has no Undo, yet a change declared {declared(game)}')
         shot(game, 'extras-toggled')
 
@@ -1747,13 +1747,13 @@ def extras_shell(args, name):
 
 
 FOG = 'Fog'
-# Sunrise Settings' pages, in their order.
-SUNRISE_PAGES = ('General', 'Quality', 'Performance', 'Shaders', 'Resource Pack Options', 'Advanced', 'HDR', 'Gameplay',
+# Sunset Settings' pages, in their order.
+SUNSET_PAGES = ('General', 'Quality', 'Performance', 'Shaders', 'Resource Pack Options', 'Advanced', 'HDR', 'Gameplay',
                  'Tools', 'Extras')
 
 
 def graphics_saved(game):
-    path = game.game_home / 'sunrise-graphics.txt'
+    path = game.game_home / 'sunset-graphics.txt'
     return path.read_text() if path.exists() else ''
 
 
@@ -1768,7 +1768,7 @@ def graphics_shell(args, name):
         check(declared(game).get('Done') is True, f'Graphics declares {declared(game)}')
         check('Apply' not in declared(game), f'Undo shows with nothing changed: {declared(game)}')
         # Down the page list from the search field to Quality, which opens it, and right into its rows.
-        for _ in range(len(SUNRISE_PAGES)):
+        for _ in range(len(SUNSET_PAGES)):
             game.pad('down')
             if game.focused_label() == 'Quality':
                 break
@@ -1784,7 +1784,7 @@ def graphics_shell(args, name):
         game.pad('south')
         label = game.focused_label() or ''
         check(label.endswith('Off'), f'A left {FOG} as {label}')
-        check('fog:false' in graphics_saved(game), 'Fog off was not saved to sunrise-graphics.txt')
+        check('fog:false' in graphics_saved(game), 'Fog off was not saved to sunset-graphics.txt')
         check(declared(game).get('Apply') is True, f'Undo did not appear: {declared(game)}')
         game.pad('west')
         check(label_of(game, FOG) and label_of(game, FOG)['label'].endswith('On'), f'X did not undo: {labels(game)}')
@@ -1797,11 +1797,11 @@ def graphics_shell(args, name):
     return check.failures
 
 
-PRESET = 'Sunrise Preset'
+PRESET = 'Sunset Preset'
 
 
 def shell_choice_step(args, name):
-    # In a world: the arrow keys go through `sunrise-ctl key`, which needs one.
+    # In a world: the arrow keys go through `sunset-ctl key`, which needs one.
     game = Game(args, name, world=True)
     check = Check()
     try:
@@ -1925,30 +1925,30 @@ def open_tab(game):
     return next((w.get('label') for w in game.widgets() if tuple(w['bounds']) in lit), None)
 
 
-def sunrise_bumpers(args, name):
-    """At a GUI scale big enough that Sunrise Settings' page list scrolls, RB walks every page in order, those out
+def sunset_bumpers(args, name):
+    """At a GUI scale big enough that Sunset Settings' page list scrolls, RB walks every page in order, those out
     of view too, and wraps; LB walks back."""
     game = Game(args, name)
     check = Check()
     try:
         game.ctl('options-set', 'guiScale', '4')
         game.press_through('west')
-        game.ctl('options', 'sunrise')
+        game.ctl('options', 'sunset')
         time.sleep(SETTLE)
         game.wait_targets()
-        ids = {page: page.lower().replace(' ', '-') for page in SUNRISE_PAGES}
-        shown = [page for page in SUNRISE_PAGES if any(w['id'] == ids[page] for w in game.widgets())]
+        ids = {page: page.lower().replace(' ', '-') for page in SUNSET_PAGES}
+        shown = [page for page in SUNSET_PAGES if any(w['id'] == ids[page] for w in game.widgets())]
         # The scale is held to what the window fits (vanilla's), so the GUI size the window ends up with decides
         # whether the list scrolls: where every page fits at that size (a tall window) there is nothing to walk,
         # and the case skips.
-        if len(shown) == len(SUNRISE_PAGES):
+        if len(shown) == len(SUNSET_PAGES):
             raise Skipped(f'every page fits at {game.ctl("ui")["gui_size"]} GUI px: the list never scrolls in this '
                           f'window')
-        check(open_tab(game) == SUNRISE_PAGES[0], f'it opened on {open_tab(game)}')
-        for bumper, order in (('rb', SUNRISE_PAGES[1:] + SUNRISE_PAGES[:1]),
-                              ('lb', tuple(reversed(SUNRISE_PAGES)))):
+        check(open_tab(game) == SUNSET_PAGES[0], f'it opened on {open_tab(game)}')
+        for bumper, order in (('rb', SUNSET_PAGES[1:] + SUNSET_PAGES[:1]),
+                              ('lb', tuple(reversed(SUNSET_PAGES)))):
             walked = []
-            for _ in SUNRISE_PAGES:
+            for _ in SUNSET_PAGES:
                 game.pad(bumper)
                 time.sleep(SETTLE)
                 walked.append(open_tab(game))
@@ -1963,7 +1963,7 @@ def shader_screens(args, name):
     check = Check()
     try:
         game.press_through('west')
-        # Sunrise Settings' Shaders page, which lists the packs.
+        # Sunset Settings' Shaders page, which lists the packs.
         game.ctl('options', 'shader-packs')
         time.sleep(SETTLE)
         game.wait_targets()
@@ -2168,7 +2168,7 @@ def every_screen_has_targets(game, check, single, options, quit_game):
         for _ in range(4):
             if quit_game in game.rects():
                 break
-            # Not the Escape key: sunrise-ctl's needs a world open.
+            # Not the Escape key: sunset-ctl's needs a world open.
             game.pad('east')
             time.sleep(SETTLE)
         else:
@@ -3128,7 +3128,7 @@ craft_release_press = craft_release(lambda game: game.ctl('pad', 'rb', 'tap'))
 
 
 def craft_option_on(game_home):
-    (game_home / 'sunrise-controller.txt').write_text('craftOnServers:true\n')
+    (game_home / 'sunset-controller.txt').write_text('craftOnServers:true\n')
 
 
 def taps_with_lt(game, taps):
@@ -3247,7 +3247,7 @@ def craft_dedicated(args, name):
 
 def seed_controller(text):
     def seed(game_home):
-        (game_home / 'sunrise-controller.txt').write_text(text)
+        (game_home / 'sunset-controller.txt').write_text(text)
     return seed
 
 
@@ -3264,7 +3264,7 @@ def glyph_art(args, name):
                 glyph = shown.get(button)
                 check(glyph is not None, f'{style}: no {button} glyph in {shown}')
                 if glyph:
-                    sprite = art and f'sunrise:gui/controller/{art}'
+                    sprite = art and f'sunset:gui/controller/{art}'
                     check(glyph['sprite'] == sprite, f"{style} {button}: {glyph['sprite']}, not {sprite}")
                     x, y, w, h = glyph['rect']
                     bx, by, bw, bh = widget
@@ -3311,7 +3311,7 @@ def nintendo_letters(args, name):
             for part, label in (('West', west), ('East', east)):
                 glyph = shown.get(part) or {}
                 check(glyph.get('label') == label, f'{mode} {part}: {glyph.get("label")}, not {label}')
-                sprite = f'sunrise:gui/controller/nx_{label.lower()}'
+                sprite = f'sunset:gui/controller/nx_{label.lower()}'
                 check(glyph.get('sprite') == sprite, f'{mode} {part}: {glyph.get("sprite")}, not {sprite}')
             shot(game, f'nintendo_{mode}_title')
         finally:
@@ -3368,7 +3368,7 @@ def guide(game):
     """Each column of the gameplay guide as last drawn, as (button, caption without its prefix)."""
     time.sleep(SETTLE)
     shown = game.ctl('pad', 'status')['guide']
-    return tuple([(r['button'], r['caption'].replace('sunrise.controller.guide.', '')) for r in shown[side]]
+    return tuple([(r['button'], r['caption'].replace('sunset.controller.guide.', '')) for r in shown[side]]
                  for side in ('left', 'right'))
 
 
@@ -3840,8 +3840,8 @@ def radial_precedence(game, check):
 
 # Three saved pages, the third the player's own.
 RADIAL_SEED = ('bindLayout:2\n'
-               'radial_0_name:sunrise.radial.page.general\nradial_0_slots:key.advancements,,key.command,,key.socialInteractions,,,\n'
-               'radial_1_name:sunrise.radial.page.camera\nradial_1_slots:key.screenshot,,key.toggleGui,,key.smoothCamera,,,\n'
+               'radial_0_name:sunset.radial.page.general\nradial_0_slots:key.advancements,,key.command,,key.socialInteractions,,,\n'
+               'radial_1_name:sunset.radial.page.camera\nradial_1_slots:key.screenshot,,key.toggleGui,,key.smoothCamera,,,\n'
                'radial_2_label:Mine\nradial_2_slots:key.chat,,,,,,,\n')
 # The opener's row, D-pad Right as the Bindings page names it, and LB once bound to it.
 OPENER_ROW = 'Opener: \u2192'
@@ -3858,9 +3858,9 @@ def pad_to(game, label, way, tries=30):
 
 
 def radial_editor(args, name):
-    game = Game(args, name, world=True, seed=lambda home: (home / 'sunrise-controller.txt').write_text(RADIAL_SEED))
+    game = Game(args, name, world=True, seed=lambda home: (home / 'sunset-controller.txt').write_text(RADIAL_SEED))
     check = Check()
-    saved = lambda: (game.game_home / 'config' / 'sunrise-controller.txt').read_text()
+    saved = lambda: (game.game_home / 'config' / 'sunset-controller.txt').read_text()
     pages = lambda: radial(game)['pages']
     enabled = lambda label: next((w.get('enabled') for w in game.widgets() if w.get('label') == label), None)
     try:
@@ -4002,7 +4002,7 @@ def radial_editor(args, name):
 def radial_held_sneak(args, name):
     def seed(home):
         # Sneak held on its stick click, not toggled: what the menu must not let go of.
-        (home / 'sunrise-controller.txt').write_text('toggleSneak:false\nbindLayout:1\n')
+        (home / 'sunset-controller.txt').write_text('toggleSneak:false\nbindLayout:1\n')
     game = Game(args, name, world=True, seed=seed)
     check = Check()
     sneaking = lambda: 'ShiftLeft' in game.ctl('status')['keys']
@@ -4045,7 +4045,7 @@ def radial_held_sneak(args, name):
 def radial_focus_background(args, name):
     def seed(home):
         # The pad keeps playing without the window's focus: the menu still ends with it.
-        (home / 'sunrise-controller.txt').write_text('playInBackground:true\nbindLayout:2\n')
+        (home / 'sunset-controller.txt').write_text('playInBackground:true\nbindLayout:2\n')
     game = Game(args, name, world=True, seed=seed)
     check = Check()
     try:
@@ -4073,8 +4073,8 @@ def radial_focus_background(args, name):
 def radial_unavailable(args, name):
     def seed(home):
         # One page: Quick Actions up, Commands right.
-        (home / 'sunrise-controller.txt').write_text(
-            'bindLayout:2\nradial_0_name:sunrise.radial.page.general\nradial_0_slots:key.quickActions,,key.command,,,,,\n')
+        (home / 'sunset-controller.txt').write_text(
+            'bindLayout:2\nradial_0_name:sunset.radial.page.general\nradial_0_slots:key.quickActions,,key.command,,,,,\n')
     game = Game(args, name, world=True, seed=seed)
     check = Check()
     try:
@@ -4108,7 +4108,7 @@ def radial_unavailable(args, name):
 
 def radial_old_file(args, name):
     def seed(home):
-        (home / 'sunrise-controller.txt').write_text('vibration:false\n')
+        (home / 'sunset-controller.txt').write_text('vibration:false\n')
     game = Game(args, name, world=True, seed=seed)
     check = Check()
     try:
@@ -4129,7 +4129,7 @@ def seeded_radial(text, env=None):
     def wrap(body):
         def case(args, name):
             game = Game(args, name, world=True, env=env,
-                        seed=lambda home: (home / 'sunrise-controller.txt').write_text(text))
+                        seed=lambda home: (home / 'sunset-controller.txt').write_text(text))
             check = Check()
             try:
                 game.ctl('pad', 'focus', 'true')
@@ -4142,7 +4142,7 @@ def seeded_radial(text, env=None):
     return wrap
 
 
-@seeded_radial('bindLayout:2\nradial_0_name:sunrise.radial.page.general\nradial_0_slots:key.inventory,,,,,,,\n')
+@seeded_radial('bindLayout:2\nradial_0_name:sunset.radial.page.general\nradial_0_slots:key.inventory,,,,,,,\n')
 def radial_commit_screen(game, check):
     hold_opener(game)
     aim(game, 0, 1)
@@ -4366,7 +4366,7 @@ def radial_either_takeover(game, check):
 def radial_stick_back(args, name):
     """Selects With stepped from Left (Y opening it) back to Right: D-pad Right opens it again. Right and Left
     step the row, as every shell choice."""
-    seed = lambda home: (home / 'sunrise-controller.txt').write_text(
+    seed = lambda home: (home / 'sunset-controller.txt').write_text(
         'bindLayout:2\nradialStick:left\nbind_pad.radial:north\n')
     game = Game(args, name, world=True, seed=seed)
     check = Check()
@@ -4444,7 +4444,7 @@ def radial_status_rows(args, name):
     return check.failures
 
 # One page: Hide HUD up, Commands right, the rest empty.
-HIDE_HUD_SEED = ('bindLayout:2\nradial_0_name:sunrise.radial.page.general\n'
+HIDE_HUD_SEED = ('bindLayout:2\nradial_0_name:sunset.radial.page.general\n'
                  'radial_0_slots:key.toggleGui,,key.command,,,,,\n')
 
 
@@ -4718,7 +4718,7 @@ CASES = {'idle_a': idle_a, 'idle_b': idle_b, 'idle_x': idle_x, 'release': releas
          'extras_shell': extras_shell,
          'extras_shell_edges': extras_shell_edges,
          'graphics_shell': graphics_shell,
-         'shell_choice_step': shell_choice_step, 'sunrise_bumpers': sunrise_bumpers,
+         'shell_choice_step': shell_choice_step, 'sunset_bumpers': sunset_bumpers,
          'shader_screens': shader_screens,
          'pack_card_options': pack_card_options,
          'pack_options': pack_options,
@@ -4772,9 +4772,9 @@ CASES = {'idle_a': idle_a, 'idle_b': idle_b, 'idle_x': idle_x, 'release': releas
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--game', type=Path, default=lab.cargo_target() / f'fast/sunrise-official{EXE}')
-    parser.add_argument('--ctl', type=Path, default=lab.cargo_target() / f'fast/sunrise-ctl{EXE}')
-    parser.add_argument('--resources', type=Path, default=ROOT / '.local/sunrise-client/26.3')
+    parser.add_argument('--game', type=Path, default=lab.cargo_target() / f'fast/sunset-official{EXE}')
+    parser.add_argument('--ctl', type=Path, default=lab.cargo_target() / f'fast/sunset-ctl{EXE}')
+    parser.add_argument('--resources', type=Path, default=ROOT / '.local/sunset-client/26.3')
     parser.add_argument('--only', nargs='*', choices=sorted(CASES), help='run only these cases')
     parser.add_argument('--shots', type=Path, help='keep screenshots in this folder')
     parser.add_argument('--jobs', type=int, default=1, help='cases at once; each has its own game and home')

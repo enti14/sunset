@@ -89,7 +89,7 @@ class ParityTmpfsScriptTests(unittest.TestCase):
         local.mkdir()
         (local / "minecraft").mkdir()
         (local / "minecraft" / "jar").write_text("vanilla")
-        (local / "sunrise-client").symlink_to(shared / "client")
+        (local / "sunset-client").symlink_to(shared / "client")
         (local / "parity-target").mkdir()
         (local / "witness").mkdir()
         (local / "witness" / "w.json").write_text("{}")
@@ -106,9 +106,9 @@ class ParityTmpfsScriptTests(unittest.TestCase):
         tmpfs = Path(os.readlink(local))
         self.assertEqual(tmpfs.parent, self.base)
         self.assertEqual(len(tmpfs.name), 12)
-        for name in ("minecraft", "sunrise-client", "parity-target", "parity-runner", "witness"):
+        for name in ("minecraft", "sunset-client", "parity-target", "parity-runner", "witness"):
             self.assertTrue((local / name).exists(), name)
-            self.assertEqual((local / name).resolve().parent, disk.resolve() if name != "sunrise-client"
+            self.assertEqual((local / name).resolve().parent, disk.resolve() if name != "sunset-client"
                              else (self.temp / "shared").resolve(), name)
         self.assertEqual((local / "minecraft" / "jar").read_text(), "vanilla")
         self.assertFalse((local / "old-scratch").exists())
@@ -136,7 +136,7 @@ class ParityTmpfsScriptTests(unittest.TestCase):
         self.assertTrue((local / "minecraft" / "jar").is_file())
         self.assertTrue((local / "witness" / "w.json").is_file())
         self.assertTrue((local / "parity-target" / "built").is_file())
-        self.assertTrue((local / "sunrise-client" / "marker").is_file())
+        self.assertTrue((local / "sunset-client" / "marker").is_file())
 
         off = self.run_script("off")
         self.assertEqual(off.returncode, 0, off.stderr)

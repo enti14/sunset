@@ -27,8 +27,8 @@ pub(crate) const RADIAL_RUNS_KEPT: usize = 16;
 pub(crate) const UI_CLICK_VOLUME: f32 = 0.25;
 
 /// The hub's reasons a slot can't run (language keys).
-const WHY_QUICK_ACTIONS: &str = "sunrise.radial.why.quick_actions";
-const WHY_SOCIAL: &str = "sunrise.radial.why.social";
+const WHY_QUICK_ACTIONS: &str = "sunset.radial.why.quick_actions";
+const WHY_SOCIAL: &str = "sunset.radial.why.social";
 
 /// What the radial menu ran: how many actions in all, and the last few, last one last.
 #[derive(Default)]
@@ -282,7 +282,7 @@ impl RadialRuntime {
         if let Some((page, slot)) = self.said.poll(at, now) {
             let slot = settings.radial.page(page).slot(slot);
             let caption = radial_overlay::slot_caption(host, slot)
-                .unwrap_or_else(|| canvas_kit::tr(host, "sunrise.radial.empty"));
+                .unwrap_or_else(|| canvas_kit::tr(host, "sunset.radial.empty"));
             let _ = host.narrate(&Text::literal(caption), Narration::Now);
         }
     }

@@ -195,7 +195,7 @@ class AuthorizeTests(unittest.TestCase):
                 self.assertFalse(train.authorized(kind, "false", ref, REPO, DISPATCH), (ref, kind))
         for dry in ("true", "", "False", "FALSE", "0", "no"):
             self.assertFalse(train.authorized("stable", dry, RELEASE, REPO, DISPATCH), dry)
-        for repository in ("Sunrise-Org/sunrise", "someone/sunrise", ""):
+        for repository in ("Sunset-Org/sunset", "someone/sunset", ""):
             self.assertFalse(train.authorized("stable", "false", RELEASE, repository, DISPATCH), repository)
         for event in ("push", "pull_request", "pull_request_target", "schedule", "issue_comment", "WORKFLOW_DISPATCH"):
             self.assertFalse(train.authorized("stable", "false", RELEASE, REPO, event), event)
@@ -336,7 +336,7 @@ class DailyEvidenceTests(unittest.TestCase):
             self.assertEqual(self.passed((run, daily_jobs(run, sha))), run["html_url"])
         for change in ({"title": f"daily {sha} (dry run)"}, {"branch": "Main"}, {"branch": "topic"},
                        {"branch": "dev/26.3"}, {"event": "push"}, {"path": ".github/workflows/other.yml"},
-                       {"repository": "someone/sunrise"}):
+                       {"repository": "someone/sunset"}):
             run = daily_run(2, sha, **change)
             with self.subTest(change=change):
                 self.assertEqual(self.passed((run, daily_jobs(run, sha))), "")
@@ -365,14 +365,14 @@ class DailyEvidenceTests(unittest.TestCase):
         sdk, = run["referenced_workflows"]
         wrong = sdk | {"ref": "refs/tags/main"}
         self.git("tag", "main", tip)
-        for change in ({"head_repository": None}, {"head_repository": {"full_name": "someone/sunrise"}},
+        for change in ({"head_repository": None}, {"head_repository": {"full_name": "someone/sunset"}},
                        {"head_sha": None}, {"head_sha": 42}, {"head_sha": tip[:9]}, {"head_sha": tip.upper()},
                        {"referenced_workflows": None}, {"referenced_workflows": []},
                        {"referenced_workflows": [wrong]}, {"referenced_workflows": [sdk, wrong]},
                        {"referenced_workflows": [sdk | {"ref": RELEASE}]},
                        {"referenced_workflows": [sdk | {"sha": older}]},
                        {"referenced_workflows": [sdk | {"path": sdk["path"].replace(tip, older)}]},
-                       {"referenced_workflows": [sdk | {"path": sdk["path"].replace(REPO, "someone/sunrise")}]}):
+                       {"referenced_workflows": [sdk | {"path": sdk["path"].replace(REPO, "someone/sunset")}]}):
             with self.subTest(change=change):
                 bad = run | change
                 with mock.patch.object(train, "gh_json", side_effect=daily_runs((bad, daily_jobs(bad, sha)))) as api:

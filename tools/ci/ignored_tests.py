@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Run every library test, ignored or not, with the prepared vanilla data, against a list of known failures.
 
-Usage: ignored_tests.py SHARD...  (SUNRISE_TEST_RESOURCES points at the prepared 26.3 data)
+Usage: ignored_tests.py SHARD...  (SUNSET_TEST_RESOURCES points at the prepared 26.3 data)
        ignored_tests.py --needs VARIABLE (--one-process-each | --list) [--jobs N]
 
 A SHARD is a package, or one leg of it written `PACKAGE#NofM` (tools/ci/ignored_shards.py splits the biggest
 package so one process does not hold every test's memory). A leg runs the tests whose name hashes to its
 number, so every test runs in exactly one leg, and only judges the list's entries for those same tests.
-An unqualified sunrise-client-lib runs two such selections consecutively on the same runner, releasing
+An unqualified sunset-client-lib runs two such selections consecutively on the same runner, releasing
 retained fixture memory between processes without adding a matrix job.
 
 Each package's library tests run with `--include-ignored`: the #[ignore]d ones that need the data, and the
@@ -39,7 +39,7 @@ package's own workspace (`--locked`).
 (`--list` prints those commands instead), and fails unless every run reports exactly one test passed: a
 renamed test would otherwise match nothing and pass. Every test runs, then the step fails if any did.
 `--daily-tests PACKAGE TARGET` prints the tests one target's daily rows list, one per line (the Windows daily job
-runs sunrise-mod-package's with `-- --ignored --exact`).
+runs sunset-mod-package's with `-- --ignored --exact`).
 `--windows-rows` prints every `windows` daily row as `PACKAGE TARGET TEST`, one per line. With `--run`, it runs
 those rows by exact name, one Cargo process per row (windows-runtime-leases.yml). No Linux leg runs or expects them.
 `--report FILE` also writes the run's verdict as JSON for the daily run's summary (tools/ci/daily_summary.py): each
@@ -102,7 +102,7 @@ CHILD_OUTPUT_START = re.compile(r"^---- (.+) child output ----$")
 CHILD_OUTPUT_END = re.compile(r"^---- (.+) child output end ----$")
 SUMMARY = re.compile(r"^test result: \S+\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured;")
 # Cargo's line as a test executable starts: `Running unittests src/lib.rs (…)`, `Running tests/x.rs (…)`, or a
-# target whose source lives in another package's folder (`Running ../sunrise-client/tests/lan_bot.rs (…)`).
+# target whose source lives in another package's folder (`Running ../sunset-client/tests/lan_bot.rs (…)`).
 TARGET = re.compile(r"^\s+Running (?:unittests )?\S+ \(")
 COUNT = re.compile(r"^running (\d+) tests?$")
 PANIC = re.compile(r"^thread '([^']+)'.* panicked at (.+):$")
@@ -116,7 +116,7 @@ ABORTS = (
     (re.compile(r"^memory allocation of \d+ bytes failed$"), "a failed memory allocation"),
 )
 # Packages whose integration tests (`tests/*.rs`) run too, beside their library tests.
-INTEGRATION_TESTS = {"sunrise-client"}
+INTEGRATION_TESTS = {"sunset-client"}
 LEG = re.compile(r"^(?P<package>[^#]+)#(?P<number>\d+)of(?P<count>\d+)$")
 LISTED = re.compile(r"^(\S+): test$")
 # A daily row's TARGET: the library, or one binary or integration test (cargo's --bin NAME, --test NAME).
@@ -402,7 +402,7 @@ def parse_shard(shard):
     return found["package"], number, count
 
 
-# Each sunrise-client half runs its tests as this many test processes, one after another: one process for all of a
+# Each sunset-client half runs its tests as this many test processes, one after another: one process for all of a
 # half's ~2,700 tests grew past the runner's 32 GiB (the dry-run daily 44022251929 killed both halves; on ovh-rise5
 # the test process alone went from 1.6 to 6.3 GiB over its first 465 tests). A fresh process per batch starts empty.
 CLIENT_BATCHES = 4
@@ -1166,7 +1166,7 @@ def listed_result_records(line, expected, max_name_length):
 # own variant of the shared crates, and the leg outlasted its 60 minutes (#1619).
 WORKSPACE_TEST_BUILD = ["cargo", "test", "--profile", "test", "--workspace", "--lib", "--bins", "--tests", "--no-run"]
 # The client-lib rows build at opt-level 3 (run()), which the workspace build does not.
-OWN_BUILD = {"sunrise-client-lib"}
+OWN_BUILD = {"sunset-client-lib"}
 # Each test thread's stack (RUST_MIN_STACK), the one the parity harnesses give the same game fixtures.
 TEST_THREAD_STACK = 16 * 1024 * 1024
 
@@ -1176,7 +1176,7 @@ def built_test_binaries():
     it didn't build (a compile error) is left out: that package's rows build and report through `cargo test`."""
     env = dict(os.environ)
     # verify's compile lock: the two largest lib tests never compile at once.
-    env["SUNRISE_TEST_RUSTC_WRAPPER"] = env.get("RUSTC_WRAPPER", "")
+    env["SUNSET_TEST_RUSTC_WRAPPER"] = env.get("RUSTC_WRAPPER", "")
     env["RUSTC_WRAPPER"] = str(ROOT / "tools/ci/test-compile-lock.sh")
     env.setdefault("RUNNER_TEMP", tempfile.gettempdir())
     started = time.monotonic()
@@ -1265,23 +1265,23 @@ def run_leg(package, skip, number=None, count=None, only=None, binaries=None, fe
     started = time.monotonic()
     kills_before = cgroup_memory()["oom_kills"]
     # Resource-backed fixtures need a fresh home, not the runner user's game files.
-    with tempfile.TemporaryDirectory(prefix="sunrise-ignored-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="sunset-ignored-") as scratch:
         homes = {}
-        for key in ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        for key in ("SUNSET_HOME", "SUNSET_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
             home = Path(scratch) / key.lower()
             home.mkdir()
             homes[key] = home
-        for key in ("SUNRISE_LAUNCHER_TRASH", "SUNRISE_LAUNCHER_CLIPBOARD", "SUNRISE_LAUNCHER_DESKTOP"):
+        for key in ("SUNSET_LAUNCHER_TRASH", "SUNSET_LAUNCHER_CLIPBOARD", "SUNSET_LAUNCHER_DESKTOP"):
             homes[key] = Path(scratch) / key.lower()
         env = lab.game_env(**homes)
         # Some fixtures hold a server Game by value on a libtest thread and need more than its default stack.
         env["RUST_MIN_STACK"] = str(TEST_THREAD_STACK)
-        if package == "sunrise-client-lib":
+        if package == "sunset-client-lib":
             # Worldgen must meet its real-time deadlines without disabling test assertions.
             env["CARGO_PROFILE_TEST_OPT_LEVEL"] = "3"
         # --no-fail-fast: a target with accepted known failures must not stop the targets after it.
         # Owner-approved stopgap; #2944 removes this when the legs run under 15 minutes.
-        client_half = package == "sunrise-client" and count in (2, 2 * CLIENT_BATCHES)
+        client_half = package == "sunset-client" and count in (2, 2 * CLIENT_BATCHES)
         shard_features = ignored_shards.FEATURES.get(package, [])
         command = ["cargo", "test", "-p", package, *(["--features", ",".join(shard_features)] if shard_features else []),
                    "--lib", *(["--bins", "--tests"] if package in INTEGRATION_TESTS else []), "--no-fail-fast"]
@@ -1313,9 +1313,9 @@ def run_leg(package, skip, number=None, count=None, only=None, binaries=None, fe
                 compile_diagnostics(built.stdout)
                 return stopped("what the tests need could not be built", started, kills_before)
         expected = set()
-        timing = os.environ.get("SUNRISE_DATA_LEG_TIMING") == "1"
+        timing = os.environ.get("SUNSET_DATA_LEG_TIMING") == "1"
         phase = f"{package}#{number}of{count}" if number is not None else package
-        batch = f"sunrise-client#{number}of{count}" if timing and client_half and number is not None else None
+        batch = f"sunset-client#{number}of{count}" if timing and client_half and number is not None else None
         if timing:
             print(f"data-leg phase={phase} compile-list-start utc={time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)
         compile_started = time.monotonic()
@@ -1347,7 +1347,7 @@ def run_leg(package, skip, number=None, count=None, only=None, binaries=None, fe
         threads = min(8 if client_half else 4, int(os.environ.get("CI_CPUS", "8")))
         selection = ["--ignored", "--exact", f"--test-threads={threads}", *only[1]] if only else \
             ["--include-ignored", "--exact", f"--test-threads={threads}", *skips]
-        env["SUNRISE_GPU_TESTS_REQUIRE_ADAPTER"] = "1"
+        env["SUNSET_GPU_TESTS_REQUIRE_ADAPTER"] = "1"
         if binaries:
             process = run_binaries(package, {target: binaries[target] for target in only[0]}, selection, env)
         else:
@@ -1549,8 +1549,8 @@ def main(shards, report=None):
         selection
         for shard in shards
         for selection in (
-            ("sunrise-client-lib#1of2", "sunrise-client-lib#2of2")
-            if shard == "sunrise-client-lib" else
+            ("sunset-client-lib#1of2", "sunset-client-lib#2of2")
+            if shard == "sunset-client-lib" else
             [f"{shard}:{package}" for package in sorted(ignored_shards.NO_EXTRAS)]
             if shard == ignored_shards.NO_EXTRAS_LEG else
             [f"{shard}:{package}" for package in sorted({package for package, _ in groups})
@@ -1566,12 +1566,12 @@ def main(shards, report=None):
             "shard": shard, "in_progress": True, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}]))
         daily_group = shard.split(":", 1)[0] in grouped_legs
         if daily_group and shard.split(":", 1)[0] == ignored_shards.NO_EXTRAS_LEG:
-            # Built apart, without `sunrise-extras`: the workspace's test executables have it.
+            # Built apart, without `sunset-extras`: the workspace's test executables have it.
             _, package = shard.split(":", 1)
             features, by_target = ignored_shards.NO_EXTRAS[package]
             targets = sorted(by_target)
             expected_daily = [test for target in targets for test in by_target[target]]
-            print(f"{package} {', '.join(targets)} without sunrise-extras: {len(expected_daily)} daily tests", flush=True)
+            print(f"{package} {', '.join(targets)} without sunset-extras: {len(expected_daily)} daily tests", flush=True)
             runs = [lambda: run(package, [], only=(targets, expected_daily), features=features)]
         elif daily_group:
             _, package = shard.split(":", 1)
@@ -1598,7 +1598,7 @@ def main(shards, report=None):
                     skip.append(test)
             # --include-ignored would otherwise run daily rows excluded on this runner.
             skip += [row.test for row in skipped_daily if row.package == package and in_leg(row.test, number, count)]
-            if package == "sunrise-client" and count == 2:
+            if package == "sunset-client" and count == 2:
                 # Half `number` of 2 is legs number, number + 2, ... of 2 * CLIENT_BATCHES (in_leg's crc32 modulo).
                 runs = [lambda sub=number + 2 * batch: run(package, skip, sub, 2 * CLIENT_BATCHES)
                         for batch in range(CLIENT_BATCHES)]

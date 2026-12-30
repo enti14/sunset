@@ -1,0 +1,19 @@
+[package]
+name = "sunset-entity-data"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The entity fields a save codec and the mob simulation both read, and the living state damage writes"
+
+[dependencies]
+sunset-core = { path = "../sunset-core" }
+sunset-game-data = { path = "../sunset-game-data" }
+sunset-world = { path = "../sunset-world" }
+mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab" }
+
+[features]
+test-support = []
+
+[lints]
+workspace = true

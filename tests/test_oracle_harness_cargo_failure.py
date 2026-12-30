@@ -32,13 +32,13 @@ class CargoFailure(unittest.TestCase):
             message('warning', 'warning: unused import'),
             message('error', 'error[E0308]: mismatched types\n --> src/game.rs:1:1\n'),
             *(f'   Compiling crate{n}' for n in range(40)),
-            'error: could not compile `sunrise-client` (lib test) due to 1 previous error',
+            'error: could not compile `sunset-client` (lib test) due to 1 previous error',
             json.dumps({'reason': 'build-finished', 'success': False}),
         ]) + '\n'
         said = self.run_failing(['cargo', 'test', '--no-run', '--message-format=json'], log)
         self.assertIn('error[E0308]: mismatched types\n --> src/game.rs:1:1', said)
         self.assertNotIn('unused import', said)
-        self.assertIn('could not compile `sunrise-client`', said)
+        self.assertIn('could not compile `sunset-client`', said)
         # Only the last 30 lines of cargo's own text.
         self.assertNotIn('Compiling crate10\n', said)
         self.assertIn('Compiling crate39', said)

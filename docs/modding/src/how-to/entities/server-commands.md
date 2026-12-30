@@ -46,7 +46,7 @@ if the tree is rebuilt, the server must parse the command again before it can ru
 
 When accepted usages execute at the same node, each later accepted registration
 overwrites that node's executor (matching Brigadier's `CommandNode.addChild`, which
-replaces `child.command`) together with Sunrise's paired execution permission level
+replaces `child.command`) together with Sunset's paired execution permission level
 for that node. A usage with optional arguments also executes where those
 arguments begin, so `status` and `status [player:player]` overlap at `status`. By
 contrast, a public `status detail` allows traversal through `status`, but does not
@@ -61,7 +61,7 @@ are reached only by who may use `/time`, and a world without cheats refuses them
 `/time`. A usage that executes at a vanilla node, such as `Command::new("seed")`, replaces
 vanilla's executor there, as the later registration does in Brigadier. A mod argument cannot share
 the place of a vanilla node of the same name, nor a mod literal a vanilla argument's: such a usage
-is left out, with the reason in the log. Sunrise's own `/modprofile` and `/pregen` are never
+is left out, with the reason in the log. Sunset's own `/modprofile` and `/pregen` are never
 merged into.
 
 Literal words use lowercase letters, digits, `_` and `-`. Only the first word may
@@ -318,7 +318,7 @@ impl CommandArgumentType for Machine {
     }
 }
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         r.register_command_argument("machine", Machine);
@@ -571,7 +571,7 @@ unrelated registrations. Handle the result in `Hooks::register`, for example wit
 `base()` is called only when the logical server builds its command registry; the same
 snapshot goes to clients.
 
-The server sends token metadata alongside each command tree to connected Sunrise clients,
+The server sends token metadata alongside each command tree to connected Sunset clients,
 including the single-player window. Their command parser and completion use the server's
 names, tooltip keys, base limits and sort order, even without the server's mod installed
 locally. Network framing follows vanilla's `STRING_UTF8` (32,767 UTF-16 code units) and
@@ -580,7 +580,7 @@ locally. Network framing follows vanilla's `STRING_UTF8` (32,767 UTF-16 code uni
 earlier valid tokens are still sent. The payload's revision is 1; an unsupported revision
 disables token metadata for that connection with one log line. This replaces the previous
 server's inventory at connection startup. Vanilla clients do not receive this
-Sunrise-specific metadata and can still send commands containing the token without local
+Sunset-specific metadata and can still send commands containing the token without local
 completion.
 
 ## Client commands

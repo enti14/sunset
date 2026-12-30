@@ -32,11 +32,11 @@ class Install(unittest.TestCase):
             game.write_bytes(b'benchmark executable')
             copy = Path(hot_paths.install(game, root, 10))
             self.assertEqual(copy.read_bytes(), game.read_bytes())
-            packages = root / 'sunrise-native-mods'
+            packages = root / 'sunset-native-mods'
             self.assertEqual({p.name for p in packages.iterdir()},
                              {'hot_paths_listener', *(f'hot_paths_fanout_{i}' for i in range(10))})
             for package in packages.iterdir():
-                manifest = tomllib.loads((package / 'sunrise-mod.toml').read_text())
+                manifest = tomllib.loads((package / 'sunset-mod.toml').read_text())
                 cargo = tomllib.loads((package / 'Cargo.toml').read_text())['package']
                 self.assertEqual(manifest['id'], package.name)
                 self.assertEqual(cargo['name'], package.name)
@@ -50,7 +50,7 @@ class Measure(unittest.TestCase):
         def benchmark(command, *, cwd, env, **kwargs):
             self.assertIsNone(kwargs.get('preexec_fn'), command)
             self.assertFalse(any(arg.startswith('--main-stacksize') for arg in command), command)
-            Path(env['SUNRISE_HOT_PATHS']).write_text('{"name":"tick","operations":1}\n')
+            Path(env['SUNSET_HOT_PATHS']).write_text('{"name":"tick","operations":1}\n')
             if command[0] == 'valgrind':
                 (cwd / 'callgrind.out').write_text('desc: Trigger: Client Request: tick\ntotals: 7\n')
             return SimpleNamespace(returncode=0)
@@ -59,7 +59,7 @@ class Measure(unittest.TestCase):
               patch.object(hot_paths, 'scratch_env', side_effect=lambda _, **env: env),
               patch.object(hot_paths.subprocess, 'run', side_effect=benchmark)):
             root = Path(directory)
-            game = root / 'sunrise-client'
+            game = root / 'sunset-client'
             expected = {'tick': {'name': 'tick', 'operations': 1}}
             self.assertEqual(hot_paths.run_game(game, root, root / 'direct', 'none', ''), expected)
             self.assertEqual(hot_paths.callgrind('valgrind', game, root, root / 'counted', 'none', ''),
@@ -89,7 +89,7 @@ class Measure(unittest.TestCase):
             for only, expected in ((None, {f'mod.hook.fanout.entity_tick.{n}' for n in (10, 100, 1000)}),
                                    (explicit, {explicit})):
                 args.only = only
-                with (patch.dict('os.environ', SUNRISE_HOT_PATHS_ONLY=inherited),
+                with (patch.dict('os.environ', SUNSET_HOT_PATHS_ONLY=inherited),
                       patch.object(hot_paths, 'install', return_value=game),
                       patch.object(hot_paths, 'run_game', run_game), patch.object(hot_paths, 'callgrind', callgrind),
                       patch.object(hot_paths.shutil, 'which', return_value='valgrind'),

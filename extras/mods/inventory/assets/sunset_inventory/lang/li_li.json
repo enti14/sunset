@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Moes Tweaks controles",
+  "sunset_inventory.category.sorting": "Sorteerknoppe",
+  "sunset_inventory.setting.mouse_tweaks": "Moes Tweaks controles",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Rechs-sleep plaots ein per slot, links-sleep verzamelt ‘t vasgehawwe item, Shift + links-sleep beweeg eder slot.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Scrollwiel verplaots items",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Down stuurt ein item vaan de slot nao de aandere kant, up bringk ein trök.",
+  "sunset_inventory.setting.sort": "Sorteerknoppe",
+  "sunset_inventory.setting.sort.tooltip": "Sorteert de veurraod, kiste, vate, enderkiste en shulkerbokse in creatieve tabvolgorde, boebij stapels samevoge.",
+  "sunset_inventory.setting.sort_key": "Sorteersleutel",
+  "sunset_inventory.setting.sort_key.tooltip": "Sorteert ‘t oonderdeil oonder de cursor. Klik en druk daan op un toets; Escape maak ‘t los."
+}

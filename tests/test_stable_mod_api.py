@@ -18,7 +18,7 @@ OLD, HEAD = "a" * 40, "b" * 40
 
 
 def digest(text):
-    """sunrise-mod-surface's digest: the first 128 bits of SHA-256, in hex."""
+    """sunset-mod-surface's digest: the first 128 bits of SHA-256, in hex."""
     return hashlib.sha256(text.encode()).hexdigest()[:32]
 
 
@@ -85,11 +85,11 @@ def sdk_assets(sha, surface, content_api, functions, *, function_header=None):
     return assets
 
 
-TOOL = "/judge/sunrise-stage"
+TOOL = "/judge/sunset-stage"
 
 
 def signed_release_file(tag, *names):
-    """A published stable release's signed sunrise-release.json, naming the commit its tag names now."""
+    """A published stable release's signed sunset-release.json, naming the commit its tag names now."""
     return {nightly.RELEASE_FILE: json.dumps({"commit": nightly.train.origin_tags()[tag]}).encode()}
 
 
@@ -106,7 +106,7 @@ class StableModApiTests(unittest.TestCase):
                                             side_effect=lambda sha, into: self.unpacked.append((sha, into.name))))
 
     def judge(self, parent_tree, candidate_tree, verdict="identical", calls=None, read_as="identical"):
-        """subprocess.run as the parent's sunrise-stage answers: it exports each tree's surface, diffs the two
+        """subprocess.run as the parent's sunset-stage answers: it exports each tree's surface, diffs the two
         (`verdict`), and diffs its candidate export with the signed surface (`read_as`)."""
         def run(args, *, cwd=None, env=None, check=False, capture_output=False, text=False):
             self.assertEqual(args[0], TOOL, "only the parent's own tool runs")
@@ -234,7 +234,7 @@ class StableModApiTests(unittest.TestCase):
             for patch in common:
                 stack.enter_context(patch)
             stack.enter_context(mock.patch.object(nightly.subprocess, "run", side_effect=unreadable))
-            with self.assertRaisesRegex(SystemExit, f"sunrise-stage cannot export candidate {HEAD}: unknown key"):
+            with self.assertRaisesRegex(SystemExit, f"sunset-stage cannot export candidate {HEAD}: unknown key"):
                 nightly.stable_mod_api(HEAD, tag, self.notes)
 
     def test_the_signed_surface_is_judged_by_the_parents_reader_against_its_export(self):
@@ -671,7 +671,7 @@ class JudgeBuildTests(unittest.TestCase):
             self.assertEqual(args[0][args[0].index("--target-dir") + 1], str(work / "judge-target"))
             self.assertFalse({"CARGO_TARGET_DIR", "RUSTC_WRAPPER", "GH_TOKEN", "GITHUB_ENV", "GITHUB_PATH"}
                              & kwargs["env"].keys(), "nothing a later step reads can be written")
-            self.assertEqual(tool, str(work / "judge-target" / "debug" / "sunrise-stage"))
+            self.assertEqual(tool, str(work / "judge-target" / "debug" / "sunset-stage"))
             # The tree is a plain extraction: the checkout gains no worktree.
             repo = work / "repo"
             repo.mkdir()

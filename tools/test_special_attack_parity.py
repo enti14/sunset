@@ -60,23 +60,23 @@ def cases():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--test-binary', type=Path,
-                        help='A previously built sunrise-parity-fixtures binary; otherwise built automatically')
+                        help='A previously built sunset-parity-fixtures binary; otherwise built automatically')
     parser.add_argument('--work', type=Path, default=lab.LOCAL / 'special-attack-parity')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     source_paths = [lab.ROOT / path for path in (
-        'crates/sunrise-gameplay-common/src/game.rs',
-        'crates/sunrise-gameplay/src/game/entities/melee.rs',
-        'crates/sunrise-gameplay/src/game/items/special_attacks.rs',
-        'crates/sunrise-gameplay/src/game/entities/armor_stands.rs',
-        'crates/sunrise-gameplay/src/game/entities/boats/mod.rs',
-        'crates/sunrise-gameplay-common/src/game/entities/minecarts.rs',
-        'crates/sunrise-gameplay/src/game/mobs/dragon.rs',
-        'crates/sunrise-gameplay/src/game/items/special_attack_fixture.rs',
-        'crates/sunrise-gameplay/src/game/interface/dispense_fixture.rs',
-        'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaDispenserOracle.java',
+        'crates/sunset-gameplay-common/src/game.rs',
+        'crates/sunset-gameplay/src/game/entities/melee.rs',
+        'crates/sunset-gameplay/src/game/items/special_attacks.rs',
+        'crates/sunset-gameplay/src/game/entities/armor_stands.rs',
+        'crates/sunset-gameplay/src/game/entities/boats/mod.rs',
+        'crates/sunset-gameplay-common/src/game/entities/minecarts.rs',
+        'crates/sunset-gameplay/src/game/mobs/dragon.rs',
+        'crates/sunset-gameplay/src/game/items/special_attack_fixture.rs',
+        'crates/sunset-gameplay/src/game/interface/dispense_fixture.rs',
+        'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaDispenserOracle.java',
         'tools/test_special_attack_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     work = args.work.resolve()
@@ -94,21 +94,21 @@ def main():
     input_path.write_text(''.join(json.dumps(case) + '\n' for case in fixtures), encoding='utf-8')
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / 'mods/sunrise/src/test/java'
+    sources = lab.ROOT / 'mods/sunset/src/test/java'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     with tempfile.TemporaryDirectory(prefix='special-attack-') as scratch:
         subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                         '-sourcepath', str(sources), '-cp', dependencies, '-d', str(classes),
-                        str(sources / 'dev/sunriselab/parity/VanillaDispenserOracle.java')],
+                        str(sources / 'dev/sunsetlab/parity/VanillaDispenserOracle.java')],
                        cwd=scratch, check=True)
         subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                        'dev.sunriselab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
+                        'dev.sunsetlab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
                         str(input_path), str(work / 'native.txt')], cwd=scratch, check=True)
         subprocess.run(
             [str(binary), 'cut_layout::game::server_side::special_attack_fixture::tests::special_attack_cases_without_world_startup',
              '--exact', '--ignored', '--test-threads=1'], cwd=scratch,
-            env=lab.game_env(SUNRISE_TEST_RESOURCES=str(args.resources.resolve()),
-                             SUNRISE_SPECIAL_ATTACK_CASES=f'{input_path},{work / "rust.txt"}'),
+            env=lab.game_env(SUNSET_TEST_RESOURCES=str(args.resources.resolve()),
+                             SUNSET_SPECIAL_ATTACK_CASES=f'{input_path},{work / "rust.txt"}'),
             check=True, timeout=180)
     def scoped(path):
         rows = path.read_text(encoding='utf-8').splitlines()

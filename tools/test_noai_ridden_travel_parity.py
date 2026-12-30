@@ -3,7 +3,7 @@
 
 Compiles and runs VanillaNoAiRiddenTravelOracle on a real headless flat 26.3 ServerLevel,
 writing the witness TSV and meta.json into .local/witness/<version>/noai_ridden_travel/,
-then runs Sunrise's bit-exact witness test against it via SUNRISE_NOAI_RIDDEN_TRAVEL_WITNESS.
+then runs Sunset's bit-exact witness test against it via SUNSET_NOAI_RIDDEN_TRAVEL_WITNESS.
 Use --record (or --record-only) to record the witness into .local without running Cargo.
 """
 import argparse
@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, oracle_harness as harness, test_rust_parity as base
 
-ORACLE = lab.ROOT / "mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaNoAiRiddenTravelOracle.java"
+ORACLE = lab.ROOT / "mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaNoAiRiddenTravelOracle.java"
 TEST = "mobs::ai::noai_ridden_tests::a_ridden_noai_donkey_travels_and_turns_with_its_rider"
-WITNESS_ENV = "SUNRISE_NOAI_RIDDEN_TRAVEL_WITNESS"
+WITNESS_ENV = "SUNSET_NOAI_RIDDEN_TRAVEL_WITNESS"
 
 
 def java_version_string():
@@ -46,7 +46,7 @@ def record(build, lock, jars, libraries):
     # own temp directory, leaving witness as the sole tracked output for tools/parity_shim.py.
     oracle_cmd = [
         "java", "-Xmx2g", "-Djava.awt.headless=true", "-cp", str(classes) + os.pathsep + cp,
-        "dev.sunriselab.parity.VanillaNoAiRiddenTravelOracle", witness,
+        "dev.sunsetlab.parity.VanillaNoAiRiddenTravelOracle", witness,
     ]
     harness.run_logged(oracle_cmd, build, "vanilla")
     if not witness.is_file():
@@ -96,7 +96,7 @@ def main():
     )
     parser.add_argument(
         "--resources", type=Path,
-        default=Path(os.environ.get("SUNRISE_TEST_RESOURCES", lab.RESOURCES)),
+        default=Path(os.environ.get("SUNSET_TEST_RESOURCES", lab.RESOURCES)),
     )
     args = parser.parse_args()
     if args.prepare:
@@ -114,10 +114,10 @@ def main():
         lab.ROOT / "tools/test_rust_parity.py",
         lab.ROOT / "Cargo.toml",
         lab.ROOT / "Cargo.lock",
-        lab.ROOT / "crates/sunrise-sim/src/mobs/ai.rs",
-        lab.ROOT / "crates/sunrise-sim/src/mobs/equine.rs",
-        lab.ROOT / "crates/sunrise-sim/src/mobs/living.rs",
-        lab.ROOT / "crates/sunrise-sim/src/mobs/living/travel.rs",
+        lab.ROOT / "crates/sunset-sim/src/mobs/ai.rs",
+        lab.ROOT / "crates/sunset-sim/src/mobs/equine.rs",
+        lab.ROOT / "crates/sunset-sim/src/mobs/living.rs",
+        lab.ROOT / "crates/sunset-sim/src/mobs/living/travel.rs",
     ]
     hashes = base.source_hashes(sources)
     witness, row_count = record(build, lock, jars, libraries)
@@ -128,16 +128,16 @@ def main():
     resources = args.resources.resolve()
     if not (resources / "entity-types.json").is_file():
         raise SystemExit("prepared resources required; pass --resources PATH")
-    with tempfile.TemporaryDirectory(prefix="sunrise-noai-ridden-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="sunset-noai-ridden-") as scratch:
         env = lab.game_env(
-            SUNRISE_HOME=scratch,
-            SUNRISE_TEST_RESOURCES=str(resources),
+            SUNSET_HOME=scratch,
+            SUNSET_TEST_RESOURCES=str(resources),
             **{WITNESS_ENV: str(witness.resolve())},
         )
         env.setdefault("CARGO_BUILD_JOBS", "1")
         env.setdefault("RUST_TEST_THREADS", "2")
         harness.run_tests(
-            ["cargo", "test", "--locked", "-p", "sunrise-sim", "--lib", TEST, "--", "--exact", "--ignored"],
+            ["cargo", "test", "--locked", "-p", "sunset-sim", "--lib", TEST, "--", "--exact", "--ignored"],
             build,
             "rust",
             env=env,

@@ -31,7 +31,7 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaGatewayCooldownOracle.java'
+    source = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaGatewayCooldownOracle.java'
     reference = build / 'reference.json'
     dependency_path = os.pathsep.join(map(str, [jars['server'], *libraries]))
     def run(command, name, env=None):
@@ -41,7 +41,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
          '-cp', dependency_path, '-d', classes, source], 'compile-java')
     run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependency_path,
-         'dev.sunriselab.parity.VanillaGatewayCooldownOracle', reference], 'java')
+         'dev.sunsetlab.parity.VanillaGatewayCooldownOracle', reference], 'java')
     observed = json.loads(reference.read_text())
     if len(observed['contact']) != 5 or any(len(row) != 4 for row in observed['contact']):
         raise SystemExit('actual vanilla reference shape failed')
@@ -49,13 +49,13 @@ def main():
     if args.reference_only:
         return
     inherited = dict(os.environ)
-    for key in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         inherited.pop(key, None)
-    env = lab.game_env(inherited, SUNRISE_TELEMETRY_URL="off", SUNRISE_PORTAL_REFERENCE=reference.resolve(),
-                       SUNRISE_PORTAL_REPORT=(build / 'native.json').resolve(),
-                       SUNRISE_TEST_RESOURCES=args.resources.resolve(strict=True))
+    env = lab.game_env(inherited, SUNSET_TELEMETRY_URL="off", SUNSET_PORTAL_REFERENCE=reference.resolve(),
+                       SUNSET_PORTAL_REPORT=(build / 'native.json').resolve(),
+                       SUNSET_TEST_RESOURCES=args.resources.resolve(strict=True))
     executables = [lab.parity_fixtures()]
-    with tempfile.TemporaryDirectory(prefix='sunrise-portal-cooldown-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-portal-cooldown-') as scratch:
         with (build / 'native.log').open('w', encoding='utf-8') as log:
             subprocess.run([executables[0], TEST, '--ignored', '--exact', '--nocapture'],
                            cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)

@@ -6,7 +6,7 @@ pub mod explosion_resistance {
     pub struct Reinforced;
 
     // ANCHOR: explosion_resistance
-    #[mod_api::sunrise_part]
+    #[mod_api::sunset_part]
     impl BlockPart for Reinforced {
         fn explosion_resistance(
             &self,

@@ -9,7 +9,7 @@ This script reads source text only (no build) and fails on:
    that does not define the one item it is named after (its own impls and `use` lines may sit beside it); a name with
    a file in both folders; and a `shared.rs` that defines stand-ins in `mod stubs` (only `use` lines stay there) or
    has a `mod api` again.
-2. A type named in a generated dispatch signature (`crates/sunrise-mod-vocab/src/hooks/*.rs`) that no
+2. A type named in a generated dispatch signature (`crates/sunset-mod-vocab/src/hooks/*.rs`) that no
    dispatch-test fixture defines or re-exports. Raw render hooks do not generate dispatch, and `#[engine]`
    parameters are not part of the listener signature.
 
@@ -35,9 +35,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = "crates/sunrise-mod-api-gen/dispatch-tests/src/fixtures"
+FIXTURES = "crates/sunset-mod-api-gen/dispatch-tests/src/fixtures"
 FOLDERS = ("stubs", "api")
-HOOKS = "crates/sunrise-mod-vocab/src/hooks"
+HOOKS = "crates/sunset-mod-vocab/src/hooks"
 # Names a hook signature may use without a fixture: the prelude, std and generic placeholders the generator keeps.
 STD = {"Option", "Some", "None", "Vec", "String", "Box", "Result", "Ok", "Err", "Arc", "Rc", "Self", "HashMap",
        "BTreeMap", "HashSet", "BTreeSet", "Cow", "Duration", "Path", "PhantomData", "Fn", "FnMut", "FnOnce", "Send",

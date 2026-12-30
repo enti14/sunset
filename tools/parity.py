@@ -77,7 +77,7 @@ PROFILE = {
     # Probes built in the dev profile keep its overflow checks and debug
     # assertions, but run optimised.
     "CARGO_PROFILE_DEV_OPT_LEVEL": "3",
-    # The sunrise-client lib test, which many harnesses build, outgrew a 16 GiB parity runner with line-table
+    # The sunset-client lib test, which many harnesses build, outgrew a 16 GiB parity runner with line-table
     # debuginfo. Parity needs no debuginfo; .github/workflows/parity.yml's warm-up sets the same, so these builds
     # reuse it.
     "CARGO_PROFILE_TEST_DEBUG": "false",
@@ -94,7 +94,7 @@ def default_shared_dir():
     whose inputs match one that passed elsewhere doesn't run again, plus shared templates and cached worlds."""
     if os.environ.get("PARITY_SHARED"):
         return Path(os.environ["PARITY_SHARED"])
-    return Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "sunrise-parity" / "shared"
+    return Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache")) / "sunset-parity" / "shared"
 
 
 SHARED = default_shared_dir()
@@ -106,7 +106,7 @@ FIXTURE_RECORD_VERSION = 1
 # another version is no pass to reuse and selects its harness, so a pass recorded before goes stale once.
 RECORD_VERSION = 2
 FIXTURE_ROOTS = "tools/ci/parity-fixture-roots.json"
-FIXTURE_BINARY = "sunrise-parity-fixtures"
+FIXTURE_BINARY = "sunset-parity-fixtures"
 FIXTURE_VARIANTS = {f"{FIXTURE_BINARY}-client": "client"}
 
 FAILURE_TAILS, FAILURE_TAIL_LINES = 10, 30  # the summary prints the end of the first failures' logs
@@ -436,8 +436,8 @@ def impl_targets(header, text, workspace):
 def narrow_rust_sources(sources, scope):
     """Drop the workspace Rust sources a harness's declared PARITY_RUST_SCOPE proves it can't reach.
 
-    The scope lists source prefixes (crates/sunrise-core/src/nbt.rs,
-    crates/sunrise-world/src/datafix/). It applies only if it is closed: no
+    The scope lists source prefixes (crates/sunset-core/src/nbt.rs,
+    crates/sunset-world/src/datafix/). It applies only if it is closed: no
     file in it names a module, crate item or macro outside it (crate::,
     super::, other workspace crates), declares a module it doesn't cover, or
     includes source; and no file outside it implements anything for a type
@@ -531,7 +531,7 @@ PROBE_SOURCE = re.compile(r"/examples/probe/(?:(support)/)?(\w+)\.rs$")
 # Each crate's probe example (crates/<crate>/examples/probe) and its target name. Until 2026-10-24 they were all
 # `probe`, and Cargo copies every crate's examples into one <profile>/examples/: a harness could run the binary
 # another harness had just copied there.
-PROBE_TARGETS = {"sunrise-client": "client_probe", "sunrise-protocol": "protocol_probe", "sunrise-world": "world_probe"}
+PROBE_TARGETS = {"sunset-client": "client_probe", "sunset-protocol": "protocol_probe", "sunset-world": "world_probe"}
 OLD_PROBE_SOURCE = re.compile(r"crates/([\w-]+)/examples/probe[/.]")
 
 
@@ -720,7 +720,7 @@ def libtest_crates(packages):
     """The workspace crates a lib test run of packages compiles, and the dep-info files rustc wrote for them. Cargo
     runs the test binary itself, out of the trace's sight, and a crate's dep-info (`deps/<crate>-*.d`) names that
     crate's own files only, so this is conservative: the packages, the crate folder each one's `[lib] path` points
-    into (sunrise-client-lib's sources sit in sunrise-client's), the crates whose Rust sources their dep-info names,
+    into (sunset-client-lib's sources sit in sunset-client's), the crates whose Rust sources their dep-info names,
     and every workspace crate they link (path dependencies, transitively). A package with no dep-info is said out
     loud, once a run: its sources then come from its manifest alone."""
     infos, named = [], set(packages)
@@ -779,7 +779,7 @@ def java_first_path():
 
 
 def run_environment(reuse_oracles=False):
-    environment = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYTHONDONTWRITEBYTECODE="1", SUNRISE_NO_AUDIO="1", **PROFILE)
+    environment = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYTHONDONTWRITEBYTECODE="1", SUNSET_NO_AUDIO="1", **PROFILE)
     environment.pop("CARGO_BUILD_JOBS", None)
     environment["PATH"] = java_first_path()
     # tools/parity_shim.py stands in for java and javac and replays unchanged oracle runs. Not on Windows: a
@@ -901,10 +901,10 @@ def selected_builds(artifacts, packages=None):
             continue
         owner = (packages or {}).get((kind, name))
         selected = [value for flag, value in zip(selection, selection[1:]) if flag == "-p"]
-        if not name and kind in ("bins", "examples") and "sunrise-client" in selected \
-                and "sunrise-client-lib" in (packages or {}).values():
+        if not name and kind in ("bins", "examples") and "sunset-client" in selected \
+                and "sunset-client-lib" in (packages or {}).values():
             # Broad records predate the client package split too.
-            owner = "sunrise-client-lib"
+            owner = "sunset-client-lib"
         if owner and selected and owner not in selected:
             # A recorded target may have moved packages; retain its feature flags and old selections.
             selection = [*selection, "-p", owner]
@@ -913,7 +913,7 @@ def selected_builds(artifacts, packages=None):
 
 # lab.extras_target() in a harness, whose CARGO_TARGET_DIR is TARGET (run_environment).
 EXTRAS_TARGET = TARGET / "extras"
-GAME_PACKAGES = {"sunrise-game", "sunrise-official"}
+GAME_PACKAGES = {"sunset-game", "sunset-official"}
 
 
 def unrepeatable_build(selection):
@@ -1159,12 +1159,12 @@ class LocalExecutor:
         trace.unlink(missing_ok=True)
         log = (STATE_DIR / "logs" / f"{name}.log").open("w")
         environment = run_environment(reuse)
-        # A game the harness starts logs into SUNRISE_HOME, which is a real player's folder when it is unset
+        # A game the harness starts logs into SUNSET_HOME, which is a real player's folder when it is unset
         # (lab.game_env keeps this one).
         game_home = STATE_DIR / "game-home" / name
         shutil.rmtree(game_home, ignore_errors=True)
         game_home.mkdir(parents=True)
-        environment.setdefault("SUNRISE_HOME", str(game_home))
+        environment.setdefault("SUNSET_HOME", str(game_home))
         environment["PARITY_SHIM_OUTPUTS"] = str(outputs_listing(name, fresh=True))
         environment["PARITY_SHIM_REPLAYS"] = str(replays_listing(name, fresh=True))
         environment.pop("PARITY_SHARD", None)
@@ -1697,7 +1697,7 @@ def trace_main(output, script, arguments):
 SHARED_INPUTS = {"research-lock.json", "Cargo.lock"}
 # Manifest sections that say what a crate is and where its targets are, not what it builds with.
 MANIFEST_SECTION_KEPT = re.compile(r"\[\[?(?:package|lib|bin|example|test|bench|lints|badges)\b[^\]]*\]\]?$")
-WORKSPACE_CRATE = r"(sunrise[\w-]*|cargo-sunrise-mod|xtask)"
+WORKSPACE_CRATE = r"(sunset[\w-]*|cargo-sunset-mod|xtask)"
 # A workspace crate named as a dependency (by path, or from the workspace's own table) without choosing its features,
 # or listed as a member.
 WORKSPACE_LINE = re.compile(WORKSPACE_CRATE + r'\s*=\s*(?:\{(?![^}]*\bfeatures\b)[^}]*\b(?:path|workspace)\s*=[^}]*\}|true)'
@@ -1815,7 +1815,7 @@ def canonical_dependency_path(path: str) -> str:
 
 def changed_harnesses(found, records, ref):
     """Harnesses new or changed since the merge base of HEAD and ref: their script, or a dependency of theirs that is
-    an oracle (Java under mods/sunrise/src/test) or a probe (a crate's example or binary), changed or was added."""
+    an oracle (Java under mods/sunset/src/test) or a probe (a crate's example or binary), changed or was added."""
     changed = changed_files(ref)
     if changed is None:
         print(f"note: no merge base with {ref}; the flake check repeats nothing", flush=True)
@@ -1824,7 +1824,7 @@ def changed_harnesses(found, records, ref):
     for name, script in found.items():
         dependencies = map(canonical_dependency_path, records.get(name, {}).get("dependencies", []))
         specific = [path.split(KEEP)[0] for path in dependencies
-                    if path.startswith("mods/sunrise/src/test/") or "/examples/" in path or "/src/bin/" in path]
+                    if path.startswith("mods/sunset/src/test/") or "/examples/" in path or "/src/bin/" in path]
         if Path(script).relative_to(ROOT).as_posix() in changed or any(path in changed for path in specific):
             found_changed.add(name)
     return found_changed
@@ -1918,7 +1918,7 @@ def affected_harnesses(found, records, changed, reach=True, base=None):
 
 def platform_skips(config, host=None):
     """Harnesses tools/parity_hosts.json marks as giving different results on this platform, and those this host's
-    entry excludes (playsunrise's CI runner runs its own pull request jobs here, not only workers sent to it):
+    entry excludes (playsunset's CI runner runs its own pull request jobs here, not only workers sent to it):
     {name: reason}."""
     skips = {} if sys.platform == "linux" else dict(config.get("linux_only", {}))
     skips.update(config.get("hosts", {}).get(HOST if host is None else host, {}).get("exclude", {}))
@@ -1928,7 +1928,7 @@ def platform_skips(config, host=None):
 def solo_harnesses(config):
     """Harnesses tools/parity_hosts.json's "solo" lists ({name: reason}: those driving game windows, whose frames
     are drawn on the CPU on Linux runners) run alone on a machine with SOLO_CPUS CPUs or fewer for this process
-    (playsunrise's runner has 4): beside other harnesses there they lose ticks between control requests. The set,
+    (playsunset's runner has 4): beside other harnesses there they lose ticks between control requests. The set,
     or an empty one on a bigger machine. PARITY_SOLO=1 or 0 forces it on or off."""
     forced = os.environ.get("PARITY_SOLO")
     cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1

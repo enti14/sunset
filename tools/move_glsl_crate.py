@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move the core-shader GLSL translator out of sunrise-client-render into its own crate, sunrise-glsl.
+"""Move the core-shader GLSL translator out of sunset-client-render into its own crate, sunset-glsl.
 
 Run once from the repository root. It only moves files and wires the new crate into the workspace;
 the hand-written commits after it give the crate its inputs and the vanilla layer its wrapper.
@@ -10,8 +10,8 @@ import re
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-RENDER = "crates/sunrise-client-render/src"
-GLSL = "crates/sunrise-glsl"
+RENDER = "crates/sunset-client-render/src"
+GLSL = "crates/sunset-glsl"
 
 MOVES = [
     (f"{RENDER}/core_shader.rs", f"{GLSL}/src/lib.rs"),
@@ -22,7 +22,7 @@ MOVES = [
 ]
 
 MANIFEST = """[package]
-name = "sunrise-glsl"
+name = "sunset-glsl"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -50,14 +50,14 @@ def main() -> None:
 
     workspace = ROOT / "Cargo.toml"
     text = workspace.read_text()
-    text = text.replace('    "crates/sunrise-shaders",\n', '    "crates/sunrise-glsl",\n    "crates/sunrise-shaders",\n', 1)
+    text = text.replace('    "crates/sunset-shaders",\n', '    "crates/sunset-glsl",\n    "crates/sunset-shaders",\n', 1)
     workspace.write_text(text)
 
-    render = ROOT / "crates/sunrise-client-render/Cargo.toml"
+    render = ROOT / "crates/sunset-client-render/Cargo.toml"
     text = render.read_text()
     text = text.replace(
-        'sunrise-shaders = { path = "../sunrise-shaders" }\n',
-        'sunrise-glsl = { path = "../sunrise-glsl" }\nsunrise-shaders = { path = "../sunrise-shaders" }\n',
+        'sunset-shaders = { path = "../sunset-shaders" }\n',
+        'sunset-glsl = { path = "../sunset-glsl" }\nsunset-shaders = { path = "../sunset-shaders" }\n',
         1,
     )
     render.write_text(text)
@@ -69,10 +69,10 @@ def main() -> None:
 
     layers = ROOT / "tools/layers.json"
     text = layers.read_text()
-    text = re.sub(r'(\n(\s*)"sunrise-core": "engine",\n)', r'\1\2"sunrise-glsl": "engine",\n', text, count=1)
+    text = re.sub(r'(\n(\s*)"sunset-core": "engine",\n)', r'\1\2"sunset-glsl": "engine",\n', text, count=1)
     layers.write_text(text)
 
-    git("add", "Cargo.toml", "crates/sunrise-client-render/Cargo.toml", f"{GLSL}/Cargo.toml", "tools/layers.json", f"{GLSL}/src/lib.rs")
+    git("add", "Cargo.toml", "crates/sunset-client-render/Cargo.toml", f"{GLSL}/Cargo.toml", "tools/layers.json", f"{GLSL}/src/lib.rs")
 
 
 if __name__ == "__main__":

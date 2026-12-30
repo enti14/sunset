@@ -141,13 +141,13 @@ class ReleaseLineIssueTests(unittest.TestCase):
         for mc in ("26.3", "26.4"):
             with self.subTest(mc=mc):
                 ref = f"refs/heads/release/{mc}"
-                red = [daily.job("shards / ignored-tests-shards (sunrise-world)", "failure", ["Run"])] + daily.GREEN_JOBS[2:]
+                red = [daily.job("shards / ignored-tests-shards (sunset-world)", "failure", ["Run"])] + daily.GREEN_JOBS[2:]
                 results = dict(daily.LEGS, shards={"result": "failure"})
-                main_issue = {"number": 5, "title": "Daily: sunrise-world a::b", "body": ""}
+                main_issue = {"number": 5, "title": "Daily: sunset-world a::b", "body": ""}
                 api = daily.Api(red, issues=[main_issue])
                 self.run_summary(api, [daily.shard_report([daily.failure("a::b")])], ref=ref, results=results)
                 created = [body["title"] for method, path, body in api.writes if method == "POST" and path == "issues"]
-                self.assertEqual(created, [f"Daily (release/{mc}): sunrise-world a::b"])
+                self.assertEqual(created, [f"Daily (release/{mc}): sunset-world a::b"])
                 api = daily.Api(daily.GREEN_JOBS, issues=[main_issue])
                 self.run_summary(api, ref=ref)
                 self.assertEqual(api.writes, [])

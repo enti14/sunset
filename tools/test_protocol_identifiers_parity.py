@@ -43,12 +43,12 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL / 'protocol-identifiers-parity'
     build.mkdir(parents=True, exist_ok=True)
-    paths = ['crates/sunrise-protocol/src/buf.rs',
-             'crates/sunrise-protocol/src/packets/configuration.rs',
-             'crates/sunrise-protocol/src/packets/play.rs',
-             'crates/sunrise-protocol/examples/protocol_identifiers_probe.rs',
-             'crates/sunrise-protocol/tests/identifier_codec.rs',
-             'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaProtocolIdentifierOracle.java',
+    paths = ['crates/sunset-protocol/src/buf.rs',
+             'crates/sunset-protocol/src/packets/configuration.rs',
+             'crates/sunset-protocol/src/packets/play.rs',
+             'crates/sunset-protocol/examples/protocol_identifiers_probe.rs',
+             'crates/sunset-protocol/tests/identifier_codec.rs',
+             'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaProtocolIdentifierOracle.java',
              'tools/test_protocol_identifiers_parity.py']
     sources = [lab.ROOT / path for path in paths]
     hashes = base.source_hashes(sources)
@@ -60,7 +60,7 @@ def main():
         {'client': jars['server']}, libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaProtocolIdentifierOracle',
                [inputs, build / 'java.txt'], 'java')
-    h.run_logged(['cargo', 'build', '--locked', '-p', 'sunrise-protocol',
+    h.run_logged(['cargo', 'build', '--locked', '-p', 'sunset-protocol',
                   '--example', 'protocol_identifiers_probe'], build, 'compile-rust',
                  env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     binary = lab.cargo_target() / 'debug/examples' / (

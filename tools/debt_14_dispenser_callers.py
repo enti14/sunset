@@ -4,7 +4,7 @@
 from pathlib import Path
 
 
-GAME = Path("crates/sunrise-client/src/game")
+GAME = Path("crates/sunset-client/src/game")
 sources = {}
 
 

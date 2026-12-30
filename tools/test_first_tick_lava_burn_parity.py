@@ -4,7 +4,7 @@
 Records the vanilla 26.3 witness and meta.json into .local/witness/<version>/first_tick_lava_burn/
 through VanillaCommandExecOracle (reused via tools/parity_shim.py when run under tools/parity.py),
 then runs mobs::ai::burn_and_rose_tests::a_mob_loaded_in_lava_burns_on_its_first_tick in
-sunrise-sim against that file via SUNRISE_FIRST_TICK_LAVA_BURN_WITNESS.
+sunset-sim against that file via SUNSET_FIRST_TICK_LAVA_BURN_WITNESS.
 """
 import argparse
 import os
@@ -28,7 +28,7 @@ def main():
     parser.add_argument('--work-dir', type=Path, help='scratch directory for the Java oracle run')
     parser.add_argument(
         '--resources', type=Path,
-        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)),
+        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)),
     )
     args = parser.parse_args()
     build = args.work_dir.resolve() if args.work_dir else lab.LOCAL / 'first-tick-lava-burn-parity'
@@ -43,10 +43,10 @@ def main():
         return
     env = lab.game_env(
         os.environ,
-        SUNRISE_FIRST_TICK_LAVA_BURN_WITNESS=str(witness.resolve()),
-        SUNRISE_TEST_RESOURCES=str(args.resources.resolve()),
+        SUNSET_FIRST_TICK_LAVA_BURN_WITNESS=str(witness.resolve()),
+        SUNSET_TEST_RESOURCES=str(args.resources.resolve()),
     )
-    oracle_harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', '--', '--ignored', '--exact', TEST],
+    oracle_harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', '--', '--ignored', '--exact', TEST],
                               build, 'first-tick-lava-burn-test', timeout=3600, env=env)
     print(f'First-tick lava burn parity passed ({TEST} against {witness})')
 

@@ -1,17 +1,17 @@
 //! Repository tasks, run with `cargo run -p xtask -- TASK`.
 //!
-//! `package BINARY OUTDIR`: a playable Sunrise folder with the game binary, sunrise-ctl,
-//! sunrise-prepare, sunrise-server and sunrise-port-pack (built beside it: cargo build --release -p sunrise-game -p sunrise-client-lib
-//! --bins -p sunrise-prepare -p sunrise-server -p sunrise-port-pack), the exporters sunrise-prepare compiles, its sources (the launcher compares
+//! `package BINARY OUTDIR`: a playable Sunset folder with the game binary, sunset-ctl,
+//! sunset-prepare, sunset-server and sunset-port-pack (built beside it: cargo build --release -p sunset-game -p sunset-client-lib
+//! --bins -p sunset-prepare -p sunset-server -p sunset-port-pack), the exporters sunset-prepare compiles, its sources (the launcher compares
 //! them to its own), and PLAY.txt. It holds none of Minecraft's files: players prepare those
 //! from their own copy. .github/workflows/release.yml makes the release folders with it.
 //!
-//! `tokens`: writes `crates/sunrise-theme/tokens.css`, the design tokens of `crates/sunrise-theme` as CSS
-//! custom properties (a sunrise-theme test fails when the file is out of date).
+//! `tokens`: writes `crates/sunset-theme/tokens.css`, the design tokens of `crates/sunset-theme` as CSS
+//! custom properties (a sunset-theme test fails when the file is out of date).
 //!
 //! `icons`: renders the icon masters in `docs/media/brand` (with `rsvg-convert`, from librsvg)
-//! into every size the platforms and the website use, and packs `packaging/icons/sunrise.ico`
-//! and `sunrise.icns`. `docs/media/brand/README.md` lists what goes where.
+//! into every size the platforms and the website use, and packs `packaging/icons/sunset.ico`
+//! and `sunset.icns`. `docs/media/brand/README.md` lists what goes where.
 //!
 //! `mixins-tool release | patch SOURCE | identity TARGET`: what
 //! `.github/workflows/prebuilt-mixins-tool.yml` needs to build the horizon-mixins tool the launcher
@@ -22,10 +22,10 @@
 //! `sdk-index DIST COMMIT DATE [--nightly NAME] [--previous BUILD DIFF]`: writes `DIST/sdk.json`,
 //! the mod SDK's index, over the release assets in DIST (`tools/prebuilt_game.py index` calls it),
 //! then reads it back and checks every asset against it. `--previous` names the SDK published
-//! before this one and DIFF the `sunrise-stage surface-diff --json` of its surface against this
+//! before this one and DIFF the `sunset-stage surface-diff --json` of its surface against this
 //! one's, which fill the index's surface comparison.
-//! `perf-wasm`: builds `crates/sunrise-perf` for `wasm32-unknown-unknown` with the `wasm` feature
-//! and writes `target/perf-wasm/{sunrise_perf.wasm,sunrise_perf.js}`, which horizon-rust/horizon-site imports into
+//! `perf-wasm`: builds `crates/sunset-perf` for `wasm32-unknown-unknown` with the `wasm` feature
+//! and writes `target/perf-wasm/{sunset_perf.wasm,sunset_perf.js}`, which horizon-rust/horizon-site imports into
 //! its static assets (docs/perf-platform.md §7.1).
 
 mod mod_api;
@@ -39,15 +39,15 @@ const USAGE: &str = "usage: cargo run -p xtask -- package [--no-game] BINARY OUT
 /// What the release folder takes from the repository at HEAD, as `git archive` writes it.
 const ARCHIVED: [&str; 6] = [
     "tools",
-    "mods/sunrise/src/test/java",
-    "crates/sunrise-prepare",
+    "mods/sunset/src/test/java",
+    "crates/sunset-prepare",
     "research-lock.json",
     "LICENSE",
     "LICENSES/MIT-Horizon.txt",
 ];
 
 // The release's companion programs and exporters come from the SDK's required inputs
-// (`sunrise_mod_package::sdk::inputs`): routes `package` and `package-server`. With `--no-game` the folder is
+// (`sunset_mod_package::sdk::inputs`): routes `package` and `package-server`. With `--no-game` the folder is
 // everything but the game program (the SDK's `programs` slice, beside the dylib game): BINARY or ENGINE then
 // names where the game program would be, the folder its companion programs are in.
 
@@ -82,18 +82,18 @@ fn main() -> ExitCode {
         [task] if task == "tokens" => tokens(),
         [task] if task == "icons" => icons(),
         [task, what] if task == "mixins-tool" && what == "release" => {
-            use sunrise_mod_package::mixins_tool::{REV, release_tag};
+            use sunset_mod_package::mixins_tool::{REV, release_tag};
             println!("tag={}\nrev={REV}", release_tag());
-            println!("source={}/{REV}", sunrise_addresses::HORIZON_MIXINS_SOURCE);
+            println!("source={}/{REV}", sunset_addresses::HORIZON_MIXINS_SOURCE);
             Ok(())
         }
         [task, what, source] if task == "mixins-tool" && what == "patch" => {
-            use sunrise_mod_package::mixins_tool::{PATCH, PATCH_NAME, apply};
+            use sunset_mod_package::mixins_tool::{PATCH, PATCH_NAME, apply};
             apply(Path::new(source), PATCH)
                 .map_err(|why| format!("{PATCH_NAME} does not apply to {source}: {why}"))
         }
         [task, what, target] if task == "mixins-tool" && what == "identity" => {
-            print!("{}", sunrise_mod_package::mixins_tool::identity(target));
+            print!("{}", sunset_mod_package::mixins_tool::identity(target));
             Ok(())
         }
         [task] if task == "perf-wasm" => perf_wasm(),
@@ -114,7 +114,7 @@ fn main() -> ExitCode {
 fn repo_root() -> Result<PathBuf, String> {
     let here = std::env::current_dir().map_err(|e| format!("current directory: {e}"))?;
     checkout_above(&here)
-        .ok_or_else(|| format!("{}: not inside a Sunrise checkout", here.display()))
+        .ok_or_else(|| format!("{}: not inside a Sunset checkout", here.display()))
 }
 
 fn checkout_above(start: &Path) -> Option<PathBuf> {
@@ -149,7 +149,7 @@ fn perf_wasm() -> Result<(), String> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let status = Command::new(&cargo)
         .current_dir(repo)
-        // The cdylib is asked for here, not in sunrise-perf's manifest: a cdylib's file name carries no hash, so every
+        // The cdylib is asked for here, not in sunset-perf's manifest: a cdylib's file name carries no hash, so every
         // native build of the crate would write the same file and rebuild it, and all above it, whenever two builds
         // in one target folder resolve it differently. LTO stays off, as it was while the manifest also asked for an
         // rlib (Cargo skips LTO for such a crate): the page's wasm keeps its size.
@@ -160,7 +160,7 @@ fn perf_wasm() -> Result<(), String> {
             "profile.release.lto=false",
             "--lib",
             "-p",
-            "sunrise-perf",
+            "sunset-perf",
             "--features",
             "wasm",
             "--target",
@@ -178,29 +178,29 @@ fn perf_wasm() -> Result<(), String> {
     }
     let target =
         std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| repo.join("target"), PathBuf::from);
-    let wasm = target.join("wasm32-unknown-unknown/release/sunrise_perf.wasm");
-    let script = repo.join("crates/sunrise-perf/web/sunrise_perf.js");
+    let wasm = target.join("wasm32-unknown-unknown/release/sunset_perf.wasm");
+    let script = repo.join("crates/sunset-perf/web/sunset_perf.js");
     let out = target.join("perf-wasm");
     fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
-    fs::copy(&wasm, out.join("sunrise_perf.wasm"))
+    fs::copy(&wasm, out.join("sunset_perf.wasm"))
         .map_err(|e| format!("{}: {e}", wasm.display()))?;
-    fs::copy(&script, out.join("sunrise_perf.js"))
+    fs::copy(&script, out.join("sunset_perf.js"))
         .map_err(|e| format!("{}: {e}", script.display()))?;
-    let size = fs::metadata(out.join("sunrise_perf.wasm"))
+    let size = fs::metadata(out.join("sunset_perf.wasm"))
         .map(|m| m.len())
         .unwrap_or(0);
     println!(
-        "wrote {} ({} KiB) and sunrise_perf.js",
-        out.join("sunrise_perf.wasm").display(),
+        "wrote {} ({} KiB) and sunset_perf.js",
+        out.join("sunset_perf.wasm").display(),
         size / 1024
     );
     Ok(())
 }
 
 fn tokens() -> Result<(), String> {
-    let path = repo_root()?.join("crates/sunrise-theme/tokens.css");
-    fs::write(&path, sunrise_theme::css()).map_err(|e| format!("{}: {e}", path.display()))?;
-    println!("wrote crates/sunrise-theme/tokens.css");
+    let path = repo_root()?.join("crates/sunset-theme/tokens.css");
+    fs::write(&path, sunset_theme::css()).map_err(|e| format!("{}: {e}", path.display()))?;
+    println!("wrote crates/sunset-theme/tokens.css");
     Ok(())
 }
 
@@ -290,31 +290,31 @@ fn icons() -> Result<(), String> {
     for size in HICOLOR {
         let png = render(&square, (size, size))?;
         write(
-            &packaging.join(format!("hicolor/{size}x{size}/apps/sunrise.png")),
+            &packaging.join(format!("hicolor/{size}x{size}/apps/sunset.png")),
             &png,
         )?;
     }
     write(
-        &packaging.join("hicolor/scalable/apps/sunrise.svg"),
+        &packaging.join("hicolor/scalable/apps/sunset.svg"),
         &fs::read(&square).map_err(|e| format!("{}: {e}", square.display()))?,
     )?;
     let images = ICO
         .iter()
         .map(|&s| render(&square, (s, s)).map(|png| (s, png)))
         .collect::<Result<Vec<_>, _>>()?;
-    write(&packaging.join("sunrise.ico"), &ico(&images))?;
+    write(&packaging.join("sunset.ico"), &ico(&images))?;
     let macos = brand.join("icon-macos.svg");
     let entries = ICNS
         .iter()
         .map(|&(kind, s)| render(&macos, (s, s)).map(|png| (kind, png)))
         .collect::<Result<Vec<_>, _>>()?;
-    write(&packaging.join("sunrise.icns"), &icns(&entries))?;
+    write(&packaging.join("sunset.icns"), &icns(&entries))?;
     // The window icon the game and the launcher set at run time (X11 and Windows title bars).
     write(
-        &repo.join("crates/sunrise-theme/icons/sunrise-64.png"),
+        &repo.join("crates/sunset-theme/icons/sunset-64.png"),
         &render(&square, (64, 64))?,
     )?;
-    // Avatars, and the website's icons (sunrise-site copies docs/media/brand/web/ into its public/).
+    // Avatars, and the website's icons (sunset-site copies docs/media/brand/web/ into its public/).
     let avatar = brand.join("avatar.svg");
     for (svg, size, out) in [
         (
@@ -338,7 +338,7 @@ fn icons() -> Result<(), String> {
 }
 
 fn sdk_index(dist: &Path, commit: &str, date: &str, options: &[String]) -> Result<(), String> {
-    use sunrise_mod_package::sdk::{Build, GAME, INDEX, Index};
+    use sunset_mod_package::sdk::{Build, GAME, INDEX, Index};
     let (mut nightly, mut previous) = (None, None);
     let mut rest = options;
     loop {
@@ -388,7 +388,7 @@ fn package(binary: &Path, out: &Path, game: bool) -> Result<(), String> {
     let repo = new_folder(out)?;
     if game {
         copy_into(binary, out)?;
-        copy_builtins(&repo, out, sunrise_mod_package::manifest::Side::Client)?;
+        copy_builtins(&repo, out, sunset_mod_package::manifest::Side::Client)?;
     }
     copy_runtime("package", binary, out)?;
     copy_exporters(&repo.join("exporters"), &out.join("exporters"))?;
@@ -396,14 +396,14 @@ fn package(binary: &Path, out: &Path, game: bool) -> Result<(), String> {
     copy(&play, &out.join("PLAY.txt"))
 }
 
-/// `package-server ENGINE OUTDIR`: a server folder: docs/server.md's server build as sunrise-engine, sunrise-prepare, sunrise-server and the sources.
+/// `package-server ENGINE OUTDIR`: a server folder: docs/server.md's server build as sunset-engine, sunset-prepare, sunset-server and the sources.
 fn package_server(engine: &Path, out: &Path, game: bool) -> Result<(), String> {
     preflight("package-server", engine)?;
     let repo = new_folder(out)?;
     copy_exporters(&repo.join("exporters"), &out.join("exporters"))?;
     if game {
-        copy(engine, &out.join(program_name(engine, "sunrise-engine")))?;
-        copy_builtins(&repo, out, sunrise_mod_package::manifest::Side::Server)?;
+        copy(engine, &out.join(program_name(engine, "sunset-engine")))?;
+        copy_builtins(&repo, out, sunset_mod_package::manifest::Side::Server)?;
     }
     copy_runtime("package-server", engine, out)
 }
@@ -411,7 +411,7 @@ fn package_server(engine: &Path, out: &Path, game: bool) -> Result<(), String> {
 const BUILTIN_MODS_SRC: &str = "extras";
 
 fn stage_builtins(side: &str, out: &Path, source: Option<&Path>) -> Result<(), String> {
-    use sunrise_mod_package::manifest::Side;
+    use sunset_mod_package::manifest::Side;
     let installation_side = match side {
         "client" => Side::Client,
         "server" => Side::Server,
@@ -431,12 +431,12 @@ fn stage_builtins(side: &str, out: &Path, source: Option<&Path>) -> Result<(), S
     Ok(())
 }
 
-/// Validate and copy built-in mod package folders into `out/sunrise-native-mods/<id>/` for
+/// Validate and copy built-in mod package folders into `out/sunset-native-mods/<id>/` for
 /// `installation_side`, refusing any `side = "client"` built-in that declares registry entries.
 fn copy_builtins(
     repo: &Path,
     out: &Path,
-    installation_side: sunrise_mod_package::manifest::Side,
+    installation_side: sunset_mod_package::manifest::Side,
 ) -> Result<(), String> {
     copy_builtins_from(&repo.join(BUILTIN_MODS_SRC), out, installation_side).map(|_| ())
 }
@@ -468,19 +468,19 @@ fn collect_relative_files(root: &Path, dir: &Path, out: &mut Vec<String>) -> Res
     Ok(())
 }
 
-/// Package entries copied from `extras/{mods,libraries}/<name>/` into `sunrise-native-mods/<id>/`,
+/// Package entries copied from `extras/{mods,libraries}/<name>/` into `sunset-native-mods/<id>/`,
 /// leaving the Rust crate sources (`Cargo.toml`, `src/`, `tests/`, `target/`) behind.
-const BUILTIN_PACKAGE_FILES: [&str; 2] = ["sunrise-mod.toml", "pack.png"];
+const BUILTIN_PACKAGE_FILES: [&str; 2] = ["sunset-mod.toml", "pack.png"];
 const BUILTIN_PACKAGE_DIRS: [&str; 2] = ["assets", "data"];
 const EXTRAS_SUBDIRS: [(&str, bool); 2] = [("mods", false), ("libraries", true)];
 
 fn copy_builtins_from(
     source_root: &Path,
     out: &Path,
-    installation_side: sunrise_mod_package::manifest::Side,
+    installation_side: sunset_mod_package::manifest::Side,
 ) -> Result<Vec<String>, String> {
     use std::collections::HashSet;
-    use sunrise_mod_package::{Content, Manifest, Package, manifest::Side, mod_list::NATIVE_DIR};
+    use sunset_mod_package::{Content, Manifest, Package, manifest::Side, mod_list::NATIVE_DIR};
 
     if !source_root.is_dir() {
         return Ok(Vec::new());
@@ -497,7 +497,7 @@ fn copy_builtins_from(
             .map_err(|e| format!("{}: {e}", group.display()))?
             .into_iter()
             .map(|entry| entry.path())
-            .filter(|path| path.is_dir() && path.join("sunrise-mod.toml").is_file())
+            .filter(|path| path.is_dir() && path.join("sunset-mod.toml").is_file())
             .collect();
         entries.sort();
         for path in entries {
@@ -507,20 +507,20 @@ fn copy_builtins_from(
     let mut seen_ids = HashSet::new();
     let mut copied = Vec::new();
     for (dir, require_library) in dirs {
-        let manifest_path = dir.join("sunrise-mod.toml");
+        let manifest_path = dir.join("sunset-mod.toml");
         let manifest_text = fs::read_to_string(&manifest_path)
             .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
         let manifest =
             Manifest::parse(&manifest_text).map_err(|e| format!("{}: {e}", dir.display()))?;
         if !manifest.builtin {
             return Err(format!(
-                "{}: expected builtin = true in sunrise-mod.toml",
+                "{}: expected builtin = true in sunset-mod.toml",
                 dir.display()
             ));
         }
         if require_library && !manifest.library {
             return Err(format!(
-                "{}: crate in extras/libraries/ must declare library = true in sunrise-mod.toml",
+                "{}: crate in extras/libraries/ must declare library = true in sunset-mod.toml",
                 dir.display()
             ));
         }
@@ -585,7 +585,7 @@ fn copy_builtins_from(
 /// Every required input of `route` (the SDK's one list) is there before anything is emptied,
 /// built or copied; the refusal names all the missing ones.
 fn preflight(route: &str, program: &Path) -> Result<(), String> {
-    sunrise_mod_package::sdk::inputs()
+    sunset_mod_package::sdk::inputs()
         .check(route, program, &repo_root()?)
         .map_err(|refusal| refusal.to_string())
 }
@@ -633,7 +633,7 @@ fn program_name(program: &Path, name: &str) -> String {
 
 /// Copies the files `route` needs beside `program` (its companion programs) into `out`.
 fn copy_runtime(route: &str, program: &Path, out: &Path) -> Result<(), String> {
-    let inputs = sunrise_mod_package::sdk::inputs();
+    let inputs = sunset_mod_package::sdk::inputs();
     let route = inputs.route(route).map_err(|e| e.to_string())?;
     for path in route.program_files(program) {
         copy_into(&path, out)?;
@@ -819,11 +819,11 @@ mod tests {
         for checkout in [&one, &two] {
             fs::create_dir_all(checkout.join("xtask")).unwrap();
             fs::write(checkout.join("xtask/Cargo.toml"), "").unwrap();
-            fs::create_dir_all(checkout.join("crates/sunrise-client/src")).unwrap();
+            fs::create_dir_all(checkout.join("crates/sunset-client/src")).unwrap();
         }
         assert_eq!(checkout_above(&one), Some(one.clone()));
         assert_eq!(
-            checkout_above(&two.join("crates/sunrise-client/src")),
+            checkout_above(&two.join("crates/sunset-client/src")),
             Some(two.clone())
         );
         assert_eq!(checkout_above(&base), None);
@@ -875,19 +875,19 @@ mod tests {
         let bin = base.join("bin");
         fs::create_dir_all(&bin).unwrap();
         for name in [
-            "sunrise-client",
-            "sunrise-ctl",
-            "sunrise-server",
-            "sunrise-port-pack",
+            "sunset-client",
+            "sunset-ctl",
+            "sunset-server",
+            "sunset-port-pack",
         ] {
             fs::write(bin.join(name), b"").unwrap();
         }
         let out = base.join("out");
         fs::create_dir_all(&out).unwrap();
         fs::write(out.join("kept"), b"").unwrap();
-        let error = package(&bin.join("sunrise-client"), &out, true).unwrap_err();
-        assert!(error.contains("sunrise-prepare"), "{error}");
-        assert!(!error.contains("sunrise-ctl,"), "{error}");
+        let error = package(&bin.join("sunset-client"), &out, true).unwrap_err();
+        assert!(error.contains("sunset-prepare"), "{error}");
+        assert!(!error.contains("sunset-ctl,"), "{error}");
         assert!(
             out.join("kept").is_file(),
             "the packager ran before the check"
@@ -909,31 +909,31 @@ mod tests {
 
     #[test]
     fn copy_builtins_stages_by_side_and_refuses_client_registry_content() {
-        use sunrise_mod_package::manifest::Side;
+        use sunset_mod_package::manifest::Side;
         let scratch = std::env::temp_dir().join(format!("xtask-builtins-{}", std::process::id()));
         let _ = fs::remove_dir_all(&scratch);
         let src = scratch.join("extras");
         // Missing `side` uses Rust's Side::default() (Client). Folder name can differ from manifest id,
-        // and Rust crate files beside `sunrise-mod.toml` are not staged into the package.
+        // and Rust crate files beside `sunset-mod.toml` are not staged into the package.
         let probe = src.join("mods/probe");
-        fs::create_dir_all(probe.join("assets/sunrise_probe/lang")).unwrap();
+        fs::create_dir_all(probe.join("assets/sunset_probe/lang")).unwrap();
         fs::create_dir_all(probe.join("src")).unwrap();
         fs::write(probe.join("Cargo.toml"), "[package]\nname = 'probe'\n").unwrap();
         fs::write(probe.join("src/lib.rs"), "").unwrap();
         fs::write(
-            probe.join("sunrise-mod.toml"),
-            "id='sunrise_probe'\nname='Probe'\nversion='0.1.0'\nbuiltin=true\n",
+            probe.join("sunset-mod.toml"),
+            "id='sunset_probe'\nname='Probe'\nversion='0.1.0'\nbuiltin=true\n",
         )
         .unwrap();
-        fs::write(probe.join("assets/sunrise_probe/lang/en_us.json"), "{}").unwrap();
-        // A directory without `sunrise-mod.toml` is ignored.
+        fs::write(probe.join("assets/sunset_probe/lang/en_us.json"), "{}").unwrap();
+        // A directory without `sunset-mod.toml` is ignored.
         fs::create_dir_all(src.join("mods/notes")).unwrap();
         // A `side = "both"` library in `extras/libraries/` stages on both client and server.
         let shared = src.join("libraries/shared");
         fs::create_dir_all(&shared).unwrap();
         fs::write(
-            shared.join("sunrise-mod.toml"),
-            "id='sunrise_shared'\nname='Shared'\nversion='0.1.0'\nside='both'\nbuiltin=true\nlibrary=true\n",
+            shared.join("sunset-mod.toml"),
+            "id='sunset_shared'\nname='Shared'\nversion='0.1.0'\nside='both'\nbuiltin=true\nlibrary=true\n",
         )
         .unwrap();
         // A `side = "server"` built-in stages on both client (for single-player integrated server)
@@ -941,8 +941,8 @@ mod tests {
         let srv = src.join("mods/pregen_probe");
         fs::create_dir_all(&srv).unwrap();
         fs::write(
-            srv.join("sunrise-mod.toml"),
-            "id='sunrise_pregen_probe'\nname='Pregen'\nversion='0.1.0'\nside='server'\nbuiltin=true\n",
+            srv.join("sunset-mod.toml"),
+            "id='sunset_pregen_probe'\nname='Pregen'\nversion='0.1.0'\nside='server'\nbuiltin=true\n",
         )
         .unwrap();
 
@@ -951,10 +951,10 @@ mod tests {
         assert_eq!(
             client_files,
             [
-                "sunrise-native-mods/sunrise_pregen_probe/sunrise-mod.toml",
-                "sunrise-native-mods/sunrise_probe/assets/sunrise_probe/lang/en_us.json",
-                "sunrise-native-mods/sunrise_probe/sunrise-mod.toml",
-                "sunrise-native-mods/sunrise_shared/sunrise-mod.toml",
+                "sunset-native-mods/sunset_pregen_probe/sunset-mod.toml",
+                "sunset-native-mods/sunset_probe/assets/sunset_probe/lang/en_us.json",
+                "sunset-native-mods/sunset_probe/sunset-mod.toml",
+                "sunset-native-mods/sunset_shared/sunset-mod.toml",
             ]
         );
         let server_out = scratch.join("server");
@@ -962,30 +962,30 @@ mod tests {
         assert_eq!(
             server_files,
             [
-                "sunrise-native-mods/sunrise_pregen_probe/sunrise-mod.toml",
-                "sunrise-native-mods/sunrise_shared/sunrise-mod.toml",
+                "sunset-native-mods/sunset_pregen_probe/sunset-mod.toml",
+                "sunset-native-mods/sunset_shared/sunset-mod.toml",
             ]
         );
         assert!(
             !server_out
-                .join("sunrise-native-mods/sunrise_probe")
+                .join("sunset-native-mods/sunset_probe")
                 .exists()
         );
         // A crate in `extras/libraries/` without `library = true` is refused.
         let bad_lib = src.join("libraries/bad_lib");
         fs::create_dir_all(&bad_lib).unwrap();
         fs::write(
-            bad_lib.join("sunrise-mod.toml"),
+            bad_lib.join("sunset-mod.toml"),
             "id='bad_lib'\nname='Bad'\nversion='0.1.0'\nbuiltin=true\n",
         )
         .unwrap();
         let lib_err = copy_builtins_from(&src, &client_out, Side::Client).unwrap_err();
         assert!(lib_err.contains("library = true"), "{lib_err}");
         fs::remove_dir_all(&bad_lib).unwrap();
-        // Adding registry content under data/<id>/sunrise/ to a client built-in fails packaging.
-        fs::create_dir_all(probe.join("data/sunrise_probe/sunrise/block")).unwrap();
+        // Adding registry content under data/<id>/sunset/ to a client built-in fails packaging.
+        fs::create_dir_all(probe.join("data/sunset_probe/sunset/block")).unwrap();
         fs::write(
-            probe.join("data/sunrise_probe/sunrise/block/bad.json"),
+            probe.join("data/sunset_probe/sunset/block/bad.json"),
             r#"{"template":"minecraft:stone"}"#,
         )
         .unwrap();

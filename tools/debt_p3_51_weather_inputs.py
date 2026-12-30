@@ -6,8 +6,8 @@ from pathlib import Path
 
 def main() -> None:
     crates = Path(__file__).resolve().parents[1] / "crates"
-    vocab = crates / "sunrise-mod-vocab/src"
-    game = crates / "sunrise-client/src/game"
+    vocab = crates / "sunset-mod-vocab/src"
+    game = crates / "sunset-client/src/game"
     edits = {
         vocab / "hooks/weather_change.rs": [
             (

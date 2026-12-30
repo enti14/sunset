@@ -123,16 +123,16 @@ def main():
     build.mkdir(exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    resources = lab.LOCAL / 'sunrise-client' / lock['minecraft']['version']
+    resources = lab.LOCAL / 'sunset-client' / lock['minecraft']['version']
     resources_before = client.resource_fingerprint(resources)
     oracle = 'VanillaAutoJumpOracle'
-    parity = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+    parity = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
     sources = [Path(__file__).resolve(), lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/lab.py',
                parity / (oracle + '.java'), parity / 'VanillaSceneCollisionOracle.java',
                parity / 'VanillaRegistryCollisionScanOracle.java', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-client/examples/probe/auto_jump_probe.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/auto_jump.rs', lab.ROOT / 'crates/sunrise-sim/src/motion.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/motion/integrate.rs']
+               lab.ROOT / 'crates/sunset-client/examples/probe/auto_jump_probe.rs',
+               lab.ROOT / 'crates/sunset-sim/src/auto_jump.rs', lab.ROOT / 'crates/sunset-sim/src/motion.rs',
+               lab.ROOT / 'crates/sunset-sim/src/motion/integrate.rs']
     tested = base.source_hashes(sources)
     fixtures = list(cases(random.Random(0x4155544f)))
     inputs = build / 'cases.jsonl'

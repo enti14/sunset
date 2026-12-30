@@ -42,7 +42,7 @@ class SdkTablesTests(unittest.TestCase):
                     "types": [{"id": "type:world::Pos", "fields": [{"id": "type:world::Pos.x"},
                                                                    {"id": "type:world::Pos.y"}]}],
                     "others": others,
-                    "extension_tags": [{"registry": "block", "id": "sunrise:villager_secondary_poi/farmer", "doc": "Extra work blocks."}]}
+                    "extension_tags": [{"registry": "block", "id": "sunset:villager_secondary_poi/farmer", "doc": "Extra work blocks."}]}
         text = tables.surface(document)
         self.assertIn("| Public field or variant of a type | `type:<path>.<field or variant>` | 2 |", text)
         self.assertIn("| Hook: a moment the game tells mods about | `hook:<name>` | 1 |", text)

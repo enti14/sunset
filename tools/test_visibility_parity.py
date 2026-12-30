@@ -305,7 +305,7 @@ def record(lock, jars, libraries, build):
         client_jar_sha256=lab.digest(jars['client'], 'sha256'),
         java_version=java_ver,
         command='python3 tools/test_visibility_parity.py',
-        oracle=f'mods/sunrise/src/test/java/dev/sunriselab/parity/{ORACLE}.java',
+        oracle=f'mods/sunset/src/test/java/dev/sunsetlab/parity/{ORACLE}.java',
         inputs_sha256={
             'oracle': lab.digest(oracle_path, 'sha256'),
             'cases': lab.digest(cases_path, 'sha256'),
@@ -342,7 +342,7 @@ def main():
     log = run_logged(
         [
             'cargo', 'run', '--quiet', '--locked', '--profile', args.profile,
-            '-p', 'sunrise-client-lib', '--example', 'client_probe', '--',
+            '-p', 'sunset-client-lib', '--example', 'client_probe', '--',
             'visibility_fixture', witness.resolve(),
         ],
         build, 'visibility-probe',

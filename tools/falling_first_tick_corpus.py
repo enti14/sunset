@@ -5,7 +5,7 @@ on the next one, whatever joined after it. Each phase summons, between two froze
 `Time`), a falling block resting on the floor (it lands and places its block on its first tick), primed TNT (its `fuse`
 and `Pos`) and primed TNT with one tick of fuse left (gone after its first tick; `tnt_explodes` is off, so nothing
 explodes). The control phase summons nothing after them; the second phase summons an experience orb last. Vanilla's
-values are asserted exactly after each of the first two ticks, and Sunrise must print the same."""
+values are asserted exactly after each of the first two ticks, and Sunset must print the same."""
 import sys
 from pathlib import Path
 

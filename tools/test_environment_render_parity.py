@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Compare Sunrise's environment attributes with the vanilla 26.3 attribute system.
+"""Compare Sunset's environment attributes with the vanilla 26.3 attribute system.
 
 The Java oracle builds vanilla's `EnvironmentAttributeSystem` from the data pack
 (dimension attributes, one biome's attributes, the dimension timelines and the
 weather layers) and prints every visual/gameplay attribute for a grid of
 dimensions, world times, rain/thunder levels and biomes.
-`examples/probe/environment_fixture` samples the same cases through Sunrise's
-`Environment::sample` + `apply_weather`; every attribute Sunrise computes must
+`examples/probe/environment_fixture` samples the same cases through Sunset's
+`Environment::sample` + `apply_weather`; every attribute Sunset computes must
 agree with vanilla, bit for bit: both sides print binary32 values (Float.toString,
 Rust's `{:?}` of f32), compared on their bits.
 
@@ -46,7 +46,7 @@ def cases(resources):
 
 
 # The attributes `environment_fixture` prints, every one compared on every row; a vanilla attribute
-# outside this set is reported as not modeled, one Sunrise prints outside it fails.
+# outside this set is reported as not modeled, one Sunset prints outside it fails.
 MODELED = frozenset('minecraft:' + name for name in [
     'visual/sky_color', 'visual/fog_color', 'visual/cloud_color', 'visual/sunrise_sunset_color',
     'visual/sky_light_factor', 'visual/sky_light_color', 'visual/block_light_tint',
@@ -56,7 +56,7 @@ MODELED = frozenset('minecraft:' + name for name in [
 
 
 def compare_rows(vanilla, rust):
-    """({attribute: [(case, vanilla, Sunrise, distances or reason)]}, vanilla-only attributes)."""
+    """({attribute: [(case, vanilla, Sunset, distances or reason)]}, vanilla-only attributes)."""
     bad, unmodeled = {}, set()
     for v, r in zip(vanilla, rust):
         case = v.get('case')
@@ -69,7 +69,7 @@ def compare_rows(vanilla, rust):
                 continue
         for key in sorted(MODELED):
             if key not in v or key not in r:
-                side = 'vanilla' if key not in v else 'Sunrise'
+                side = 'vanilla' if key not in v else 'Sunset'
                 bad.setdefault(key, []).append((case, v.get(key), r.get(key), f'missing on the {side} side'))
                 continue
             expected, got = v[key], r[key]
@@ -94,7 +94,7 @@ def main():
     resources = lab.RESOURCES
     inputs = build / 'inputs.txt'; inputs.write_text('\n'.join(cases(resources)) + '\n')
     classes = build / 'classes'; classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaEnvironmentOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaEnvironmentOracle.java'
     deps = os.pathsep.join(map(str, libraries))
 
     def run(command, name):
@@ -102,11 +102,11 @@ def main():
             result = subprocess.run(list(map(str, command)), cwd=lab.ROOT, timeout=3600, stdout=log, stderr=subprocess.STDOUT)
         if result.returncode:
             print((build / (name + '.log')).read_text()[-4000:]); sys.exit(f'{name} failed')
-    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', lab.ROOT / 'mods/sunrise/src/test/java',
+    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', lab.ROOT / 'mods/sunset/src/test/java',
          '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
     run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-         'dev.sunriselab.parity.VanillaEnvironmentOracle', inputs, build / 'vanilla.jsonl'], 'vanilla')
-    run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'sunrise-client-lib', '--example', 'client_probe', '--',
+         'dev.sunsetlab.parity.VanillaEnvironmentOracle', inputs, build / 'vanilla.jsonl'], 'vanilla')
+    run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'sunset-client-lib', '--example', 'client_probe', '--',
          'environment_fixture', resources, inputs, build / 'rust.jsonl'], 'rust')
     vanilla = [lab.exact_json(l) for l in (build / 'vanilla.jsonl').read_text().splitlines()]
     rust = [lab.exact_json(l) for l in (build / 'rust.jsonl').read_text().splitlines()]
@@ -114,11 +114,11 @@ def main():
     bad, uncovered = compare_rows(vanilla, rust)
     print(f'{len(vanilla)} cases compared')
     for key, items in sorted(bad.items()):
-        print(f'MISMATCH {key}: {len(items)} cases (case, vanilla, Sunrise, distance per component), e.g.')
+        print(f'MISMATCH {key}: {len(items)} cases (case, vanilla, Sunset, distance per component), e.g.')
         for item in items[:3]:
             print(f'  {item}')
     if uncovered:
-        print('vanilla attributes Sunrise does not model:', ', '.join(sorted(uncovered)))
+        print('vanilla attributes Sunset does not model:', ', '.join(sorted(uncovered)))
     if bad:
         sys.exit(f'{len(bad)} attributes differ from vanilla')
     print('environment parity ok')

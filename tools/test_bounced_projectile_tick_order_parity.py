@@ -6,7 +6,7 @@ hurt bounces off (`AbstractArrow.onHitEntity`, `deflect(REVERSE)`) without ever 
 that flies on after earlier charges break a boat in the same tick also stays in its original slot. Both still tick
 before every entity that joined after them.
 
-A vanilla 26.3 dedicated server and Sunrise's each load a copy of one flat world vanilla generated first. Ticking is
+A vanilla 26.3 dedicated server and Sunset's each load a copy of one flat world vanilla generated first. Ticking is
 frozen. Four isolated lanes run together:
 - Arrow bounce (`arrow`, `c1`, `c2`): falling arrow bounces off `c1` on tick 1 and meets rising `c2` on tick 3.
 - Wind-charge continuation (`w6_main`, `a2_main`): 5 wind charges break an oak boat on tick 1; `w6_main` flies on and
@@ -18,8 +18,8 @@ frozen. Four isolated lanes run together:
 The vanilla 26.3 wind-charge continuation witness and its `meta.json` are written into
 `.local/witness/<version>/wind_charge_continuation_tick_order/` (gitignored). Normal runs compare the dedicated servers
 and then run `cut_layout::game::creatures::projectile_batch_tests::continuing_wind_charge_keeps_tick_order_and_skips_relaunch_in_batched_pass`
-via `lab.parity_fixtures()` with `SUNRISE_WIND_CONTINUATION_WITNESS` pointing at that witness. Pass `--record` (or
-`--record-wind-witness`) to record only the vanilla 26.3 witness without building Sunrise.
+via `lab.parity_fixtures()` with `SUNSET_WIND_CONTINUATION_WITNESS` pointing at that witness. Pass `--record` (or
+`--record-wind-witness`) to record only the vanilla 26.3 witness without building Sunset.
 """
 import argparse
 import os
@@ -76,16 +76,16 @@ NUMBER = re.compile(r'(-?[0-9][0-9.E-]*)d')
 
 
 def compile_client(lock, jars, libraries, build):
-    """Compile LocatorBarClient without building Sunrise (used by --record)."""
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/LocatorBarClient.java'
+    """Compile LocatorBarClient without building Sunset (used by --record)."""
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/LocatorBarClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir(parents=True, exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/sunrise/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/sunset/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    return ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.LocatorBarClient']
+    return ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.LocatorBarClient']
 
 
 def run(label, command, client_command, world, build, *, setup=SETUP, tags=TAGS, boats=BOAT_SPECS, ticks=TICKS):
@@ -275,19 +275,19 @@ def write_wind_witness(lock, jars, vanilla, command):
         '# Recorded by tools/test_bounced_projectile_tick_order_parity.py.',
     ]
     witness_file.write_text('\n'.join([*header, *rows]) + '\n', encoding='utf-8')
-    oracle_src = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/LocatorBarClient.java'
+    oracle_src = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/LocatorBarClient.java'
     harness_src = Path(__file__).resolve()
     lab.write_json(witness_dir / 'meta.json', {
         'game_version': version,
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_bounced_projectile_tick_order_parity.py',
-        'witness_env': 'SUNRISE_WIND_CONTINUATION_WITNESS',
+        'witness_env': 'SUNSET_WIND_CONTINUATION_WITNESS',
         'command': command,
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
             'server.jar': lab.digest(jars['server'], 'sha256'),
-            'mods/sunrise/src/test/java/dev/sunriselab/parity/LocatorBarClient.java': lab.digest(oracle_src, 'sha256'),
+            'mods/sunset/src/test/java/dev/sunsetlab/parity/LocatorBarClient.java': lab.digest(oracle_src, 'sha256'),
             'tools/test_bounced_projectile_tick_order_parity.py': lab.digest(harness_src, 'sha256'),
         },
         'outputs': {
@@ -301,12 +301,12 @@ def write_wind_witness(lock, jars, vanilla, command):
 
 
 def run_wind_batch_test(build, witness_file, resources):
-    with tempfile.TemporaryDirectory(prefix='sunrise-wind-continuation-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-wind-continuation-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(resources.resolve())
-        env['SUNRISE_WIND_CONTINUATION_WITNESS'] = str(witness_file.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(resources.resolve())
+        env['SUNSET_WIND_CONTINUATION_WITNESS'] = str(witness_file.resolve())
         binary = lab.parity_fixtures()
         log_path = build / 'wind-continuation-test.log'
         with log_path.open('w', encoding='utf-8') as log:
@@ -359,7 +359,7 @@ def main():
     parser.add_argument(
         '--resources',
         type=Path,
-        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)),
+        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)),
     )
     args = parser.parse_args()
     if args.prepare:
@@ -368,7 +368,7 @@ def main():
         record_wind_witness()
         return
     lock, jars, _libraries = base.verify_artifacts()
-    lock, build, vanilla_server, sunrise_server, client = locator.sides(NAME)
+    lock, build, vanilla_server, sunset_server, client = locator.sides(NAME)
     world = locator.generate_world(vanilla_server, build)
     vanilla = run('vanilla', vanilla_server, client, world, build)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
@@ -381,10 +381,10 @@ def main():
         vanilla,
         ['python3', 'tools/test_bounced_projectile_tick_order_parity.py'],
     )
-    sunrise = run('sunrise', sunrise_server, client, world, build)
-    (build / 'sunrise.txt').write_text('\n'.join(sunrise) + '\n', encoding='utf-8')
-    if vanilla != sunrise:
-        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, sunrise) if v != h]
+    sunset = run('sunset', sunset_server, client, world, build)
+    (build / 'sunset.txt').write_text('\n'.join(sunset) + '\n', encoding='utf-8')
+    if vanilla != sunset:
+        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, sunset) if v != h]
         raise AssertionError(f'{len(differ)} lines differ from vanilla:\n' + '\n'.join(differ[:20]))
     run_wind_batch_test(build, witness_file, args.resources)
     print(f'bounced projectile tick order: {len(vanilla)} lines identical, batched witness test passed against {witness_file}')

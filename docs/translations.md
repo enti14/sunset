@@ -1,7 +1,7 @@
 # Translations
 
-Sunrise's own text (its menus, settings and the launcher) is translated into about 85 languages. Vanilla's text
-comes from the player's own Minecraft install and is not translated here. Most of Sunrise's translations were
+Sunset's own text (its menus, settings and the launcher) is translated into about 85 languages. Vanilla's text
+comes from the player's own Minecraft install and is not translated here. Most of Sunset's translations were
 written by machine, and players reported some of them as wrong, so the project decided on 2026-11-09 that every
 machine-written string carries an **unreviewed** mark until a person who speaks the language has read it. Players see
 no difference: the mark lives in a file the game and the launcher never read.
@@ -10,9 +10,9 @@ no difference: the mark lives in a file the game and the launcher never read.
 
 | | Files | Keys | Read by |
 |---|---|---|---|
-| Game | `crates/sunrise-client/assets/sunrise/lang/<code>.json` (`fr_fr`, `de_de`...) | `sunrise.options.foo` style; `en_us.json` is the reference | `crates/sunrise-game-data/src/lang.rs` (`Text::tr`, `lang::get`); a missing key falls back to English |
-| A crate's own text | `crates/<name>/assets/lang/<code>.json`, the same shape | the crate's own keys, never one of the engine's | the same, once the crate registers them ([layers.md](layers.md#lang-files-sunrise_platformlang)) |
-| Launcher | `lang/<code>.json` in [sunrise-launcher](https://github.com/sunrise-org/sunrise-launcher) (`fr`, `de`, `pt-br`...) | the English sentence itself | `src/i18n.rs` there (`tr("…")`, `trf("… {arg} …")`) |
+| Game | `crates/sunset-client/assets/sunset/lang/<code>.json` (`fr_fr`, `de_de`...) | `sunset.options.foo` style; `en_us.json` is the reference | `crates/sunset-game-data/src/lang.rs` (`Text::tr`, `lang::get`); a missing key falls back to English |
+| A crate's own text | `crates/<name>/assets/lang/<code>.json`, the same shape | the crate's own keys, never one of the engine's | the same, once the crate registers them ([layers.md](layers.md#lang-files-sunset_platformlang)) |
+| Launcher | `lang/<code>.json` in [sunset-launcher](https://github.com/sunrise-org/sunrise-launcher) (`fr`, `de`, `pt-br`...) | the English sentence itself | `src/i18n.rs` there (`tr("…")`, `trf("… {arg} …")`) |
 | Review record | `tools/lang_review/game/<code>.json`, `tools/lang_review/<crate name>/<code>.json` | the same keys, with the text a person checked | `tools/lang_coverage.py` only |
 
 An entry is **reviewed** when the review record holds its key with exactly its present text. Anything else is
@@ -29,7 +29,7 @@ python3 tools/lang_coverage.py --json                      # the same, for a scr
 
 ## Reviewing a language
 
-Review happens in **#translations on Sunrise's Discord** ([discord.gg/playsunrise](https://discord.gg/playsunrise)).
+Review happens in **#translations on Sunset's Discord** ([discord.gg/playsunset](https://discord.gg/playsunset)).
 
 1. **Report a wrong string**: post the language, where you saw it (screen, setting, launcher page), the current text
    and the better text. Anyone can do this; you don't need GitHub.
@@ -40,7 +40,7 @@ Review happens in **#translations on Sunrise's Discord** ([discord.gg/playsunris
    the checked entries as reviewed:
 
    ```sh
-   python3 tools/lang_coverage.py --lang fr_fr --mark-reviewed sunrise.options.foo sunrise.options.bar
+   python3 tools/lang_coverage.py --lang fr_fr --mark-reviewed sunset.options.foo sunset.options.bar
    python3 tools/lang_coverage.py --lang fr_fr --mark-reviewed --keys-file checked.txt   # one key per line
    ```
 
@@ -55,7 +55,7 @@ or checked, and say in the pull request which language you speak.
 - **Only a person who speaks the language clears a mark.** Never run `--mark-reviewed` on machine-written text, and
   never on text an AI tool rewrote, even when it reads well. An agent marks only entries whose wording came from a
   person, such as a #translations report it turns into a pull request (quote the report in the pull request).
-- A new launcher string still needs an entry in every launcher lang file (`src/i18n/tests.rs` in sunrise-launcher checks it),
+- A new launcher string still needs an entry in every launcher lang file (`src/i18n/tests.rs` in sunset-launcher checks it),
   and a new game string falls back to English where a language lacks it. A machine translation is fine for both: it
   starts unreviewed by itself.
 - Keep placeholders as they are (`%s`, `%1$s` in the game, `{name}` in the launcher): `lang_coverage.py` reports a
@@ -66,7 +66,7 @@ or checked, and say in the pull request which language you speak.
 On 2026-11-09 every entry of every lang file was traced to the commit that last changed it (`git blame -M`). An entry
 counts as written by a person, and went into the record, only when that commit:
 
-- was not made under an agent's identity (`Ludovic Marie`, which his agents commit as, `Sunrise agent`, `Claude`,
+- was not made under an agent's identity (`Ludovic Marie`, which his agents commit as, `Sunset agent`, `Claude`,
   bots) and is not a merge,
 - has no AI co-author or AI mention in its message (Claude, Codex, GPT, Copilot, Cursor, Gemini, DeepSeek,
   opencode...),

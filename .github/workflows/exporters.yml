@@ -51,7 +51,7 @@ jobs:
         run: |
           if [[ -z "${DYNA_CI_BUILD:-}" ]]; then bash tools/ci/runner-env.sh; fi
         env:
-          SUNRISE_NO_SCCACHE: ${{ inputs.trusted && '1' || '' }}
+          SUNSET_NO_SCCACHE: ${{ inputs.trusted && '1' || '' }}
       # A self-hosted runner's persistent target: keep its source snapshot true, as every job building there does
       # (tools/ci/source_mtimes.py). The Nightly builds a commit that need not be main's head.
       - name: Restore unchanged source timestamps
@@ -60,7 +60,7 @@ jobs:
       - name: Private exporter inputs
         run: |
           if [[ -n "${DYNA_CI_BUILD:-}" ]]; then
-            SUNRISE_DYNA_CACHE=true SUNRISE_PREPARED_CACHE="$DYNA_CI_BUILD/vanilla" SUNRISE_SHARED_SOURCE=/cache/sunrise-local bash tools/ci/vanilla-data.sh
+            SUNSET_DYNA_CACHE=true SUNSET_PREPARED_CACHE="$DYNA_CI_BUILD/vanilla" SUNSET_SHARED_SOURCE=/cache/sunset-local bash tools/ci/vanilla-data.sh
           else
             bash tools/ci/vanilla-data.sh
           fi
@@ -70,8 +70,8 @@ jobs:
           set -euo pipefail
           # target/ is gone after the clean checkout, and vanilla-data.sh builds the preparer only when it
           # prepares afresh.
-          cargo build --release --locked -p sunrise-prepare
-          preparer="${CARGO_TARGET_DIR:-target}/release/sunrise-prepare"
+          cargo build --release --locked -p sunset-prepare
+          preparer="${CARGO_TARGET_DIR:-target}/release/sunset-prepare"
           # Compiled here, never taken from the runner's shared preparations: other game jobs
           # write those (vanilla-data.sh links .local/exporters to them).
           rm -rf .local/exporters
@@ -80,7 +80,7 @@ jobs:
           cp -R "$bundle/server" "$bundle/client" "$bundle/manifest.json" exporters/
           # Only our classes and their manifest leave this runner.
           stray=$(find exporters -type f ! -path exporters/manifest.json \
-            ! \( -name '*.class' \( -path 'exporters/server/dev/sunriselab/parity/*' -o -path 'exporters/client/dev/sunriselab/parity/*' \) \))
+            ! \( -name '*.class' \( -path 'exporters/server/dev/sunsetlab/parity/*' -o -path 'exporters/client/dev/sunsetlab/parity/*' \) \))
           [ -z "$stray" ] || { echo "::error::not one of our classes: $stray"; exit 1; }
           python3 tools/check_prepare_exporters.py --binary "$preparer"
       - uses: actions/upload-artifact@v7

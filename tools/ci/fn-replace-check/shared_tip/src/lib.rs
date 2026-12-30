@@ -6,7 +6,7 @@ use mod_api::{Hooks, ServerHost};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Mod {
     fn server_started(&self, _: &mut dyn ServerHost, _: &mut mod_api::ServerStartedEvent) {
         eprintln!(

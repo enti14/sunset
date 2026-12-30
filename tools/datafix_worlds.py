@@ -6,7 +6,7 @@ For each listed version, the official server jar (cached under
 gets a scene of block entities, entities and items in that version's own save
 format (tools/datafix_scene.py), and a bot player joins (with its inventory filled)
 so that player data exists. The saved world is kept in datafix/worlds/VERSION in the private writable root
-(default .local/datafix; override with SUNRISE_DATAFIX_ROOT).
+(default .local/datafix; override with SUNSET_DATAFIX_ROOT).
 
   datafix_worlds.py [--force] [VERSION...]      (default: every version below)
 """
@@ -73,8 +73,8 @@ STATE_GRID = {'1.13.2'}
 UUID_BASE = 0x6000
 SAVE_TIMEOUT = 600   # a cold save-all flush of the forceloaded scene can outlast the 60 s command wait (#4268)
 # The clientbound configuration packet id of select_known_packs, by protocol: 14 from 1.20.5 (766) to 26.2 (776); 26.3 (777)
-# puts post_effects before it, which makes it 15 (crates/sunrise-protocol/src/ids.rs). The older ids are those of the
-# per-version packet tables removed in 9dd33d4e1b2 (crates/sunrise-protocol/src/adapter/v*.rs, from the packets reports).
+# puts post_effects before it, which makes it 15 (crates/sunset-protocol/src/ids.rs). The older ids are those of the
+# per-version packet tables removed in 9dd33d4e1b2 (crates/sunset-protocol/src/adapter/v*.rs, from the packets reports).
 SELECT_KNOWN_PACKS_ID = {**dict.fromkeys(range(766, 777), 14), 777: 15}
 
 
@@ -97,7 +97,7 @@ def fetch(path, url, sha1, what):
 def version_meta(version):
     path = LOCAL / 'servers' / version / 'version.json'
     if not path.exists():   # fetch() renames a whole file into place, so a file that exists is never cut short
-        manifest_path = os.environ.get('SUNRISE_DATAFIX_MANIFEST')
+        manifest_path = os.environ.get('SUNSET_DATAFIX_MANIFEST')
         manifest = json.loads(Path(manifest_path).read_text()) if manifest_path else json.load(urllib.request.urlopen(MANIFEST))
         entry = next(v for v in manifest['versions'] if v['id'] == version)
         fetch(path, entry['url'], entry['sha1'], f'{version}: version metadata')

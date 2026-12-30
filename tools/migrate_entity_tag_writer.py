@@ -28,12 +28,12 @@ WRITERS = {
 
 
 def main():
-    root = Path("crates/sunrise-client/src/mobs")
+    root = Path("crates/sunset-client/src/mobs")
     for module, writers in WRITERS.items():
         path = root / f"{module}.rs"
         source = path.read_text()
         for name in writers:
-            signature = rf"(^\s*(?:pub )?fn {name}\([^{{]*?map: &mut )(?:sunrise_core::nbt::)?Compound\b"
+            signature = rf"(^\s*(?:pub )?fn {name}\([^{{]*?map: &mut )(?:sunset_core::nbt::)?Compound\b"
             source, count = re.subn(signature, r"\g<1>crate::entity_nbt::EntityTagWriter", source, flags=re.M)
             if count != 1:
                 raise SystemExit(f"{path}: expected one Compound argument in {name}; found {count}")

@@ -1,4 +1,4 @@
-//! Controller Settings screen (`ModScreen("sunrise_controllers")`) + Controls-page entry point.
+//! Controller Settings screen (`ModScreen("sunset_controllers")`) + Controls-page entry point.
 //!
 //! Covers all 4 sub-views on top of `ScreenWidgets` + `GuiCanvas`, rebuilt live in place:
 //! - `Main`: 2-column settings-shell layout — left sidebar (Search, General / Bindings / Device
@@ -57,7 +57,7 @@ impl Tab {
     }
 }
 
-/// Which view inside `ModScreen("sunrise_controllers")` is currently showing.
+/// Which view inside `ModScreen("sunset_controllers")` is currently showing.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) enum View {
     #[default]
@@ -132,29 +132,29 @@ pub(crate) enum PadOpt {
 impl PadOpt {
     pub(crate) fn caption_key(self) -> &'static str {
         match self {
-            PadOpt::Enabled => "sunrise.options.controller",
-            PadOpt::Vibration => "sunrise.options.vibration",
-            PadOpt::PlayInBackground => "sunrise.options.play_in_background",
-            PadOpt::AdaptiveTriggers => "sunrise.options.adaptive_triggers",
-            PadOpt::Lightbar => "sunrise.options.lightbar",
-            PadOpt::LookSensitivity => "sunrise.options.look_sensitivity",
-            PadOpt::PointerSpeed => "sunrise.options.pointer_speed",
-            PadOpt::ScrollSpeed => "sunrise.options.scroll_speed",
-            PadOpt::RepeatDelay => "sunrise.options.repeat_delay",
-            PadOpt::RepeatInterval => "sunrise.options.repeat_interval",
-            PadOpt::InvertX => "sunrise.options.invert_x",
-            PadOpt::InvertY => "sunrise.options.invert_y",
-            PadOpt::CraftOnServers => "sunrise.options.craft_on_servers",
-            PadOpt::ToggleSneak => "sunrise.options.sneak_button",
-            PadOpt::MoveDeadzone => "sunrise.options.move_deadzone",
-            PadOpt::LookDeadzone => "sunrise.options.look_deadzone",
-            PadOpt::TriggerThreshold => "sunrise.options.trigger_threshold",
-            PadOpt::Glyphs => "sunrise.options.button_glyphs",
-            PadOpt::NintendoButtons => "sunrise.options.nintendo_buttons",
-            PadOpt::Keyboard => "sunrise.options.on_screen_keyboard",
-            PadOpt::GameplayGuide => "sunrise.options.gameplay_guide",
-            PadOpt::RadialMode => "sunrise.options.radial_mode",
-            PadOpt::RadialStick => "sunrise.options.radial_stick",
+            PadOpt::Enabled => "sunset.options.controller",
+            PadOpt::Vibration => "sunset.options.vibration",
+            PadOpt::PlayInBackground => "sunset.options.play_in_background",
+            PadOpt::AdaptiveTriggers => "sunset.options.adaptive_triggers",
+            PadOpt::Lightbar => "sunset.options.lightbar",
+            PadOpt::LookSensitivity => "sunset.options.look_sensitivity",
+            PadOpt::PointerSpeed => "sunset.options.pointer_speed",
+            PadOpt::ScrollSpeed => "sunset.options.scroll_speed",
+            PadOpt::RepeatDelay => "sunset.options.repeat_delay",
+            PadOpt::RepeatInterval => "sunset.options.repeat_interval",
+            PadOpt::InvertX => "sunset.options.invert_x",
+            PadOpt::InvertY => "sunset.options.invert_y",
+            PadOpt::CraftOnServers => "sunset.options.craft_on_servers",
+            PadOpt::ToggleSneak => "sunset.options.sneak_button",
+            PadOpt::MoveDeadzone => "sunset.options.move_deadzone",
+            PadOpt::LookDeadzone => "sunset.options.look_deadzone",
+            PadOpt::TriggerThreshold => "sunset.options.trigger_threshold",
+            PadOpt::Glyphs => "sunset.options.button_glyphs",
+            PadOpt::NintendoButtons => "sunset.options.nintendo_buttons",
+            PadOpt::Keyboard => "sunset.options.on_screen_keyboard",
+            PadOpt::GameplayGuide => "sunset.options.gameplay_guide",
+            PadOpt::RadialMode => "sunset.options.radial_mode",
+            PadOpt::RadialStick => "sunset.options.radial_stick",
         }
     }
 
@@ -183,8 +183,8 @@ impl PadOpt {
                 "Lets LT + A craft on servers other than your own worlds. Some servers count it as a macro."
             }
             PadOpt::TriggerThreshold => "How far a trigger is pulled before it counts as pressed.",
-            PadOpt::RadialMode => "sunrise.options.radial_mode.about",
-            PadOpt::RadialStick => "sunrise.options.radial_stick.about",
+            PadOpt::RadialMode => "sunset.options.radial_mode.about",
+            PadOpt::RadialStick => "sunset.options.radial_stick.about",
             PadOpt::PointerSpeed => "How fast the stick moves the crosshair in inventories.",
             PadOpt::ScrollSpeed => "How fast the right stick scrolls a list.",
             PadOpt::RepeatDelay => "How long a held direction waits before it repeats.",
@@ -351,9 +351,9 @@ impl PadOpt {
             PadOpt::NintendoButtons => canvas_kit::tr(
                 host,
                 if s.nintendo_letters {
-                    "sunrise.options.nintendo_buttons.letter"
+                    "sunset.options.nintendo_buttons.letter"
                 } else {
-                    "sunrise.options.nintendo_buttons.position"
+                    "sunset.options.nintendo_buttons.position"
                 },
             ),
             PadOpt::Keyboard => canvas_kit::tr(host, s.keyboard.caption()),
@@ -369,9 +369,9 @@ impl PadOpt {
         format!("{name}: {val}")
     }
 
-    /// Starling: whether the page shows it here. A phone has no use for a DualSense's own output
-    /// (its pads rumble through Android, hardware/starling.rs), Steam's keyboard, or playing in
-    /// the background, where Android stops the game; Starling's controller page hid them too.
+    /// Sunset: whether the page shows it here. A phone has no use for a DualSense's own output
+    /// (its pads rumble through Android, hardware/sunset.rs), Steam's keyboard, or playing in
+    /// the background, where Android stops the game; Sunset's controller page hid them too.
     pub(crate) fn on_this_platform(self) -> bool {
         Self::on_a_phone(self) || !cfg!(target_os = "android")
     }
@@ -425,7 +425,7 @@ fn step_radial_slot(current: &Slot, back: bool) -> Slot {
     choices[(idx + dir).rem_euclid(choices.len() as isize) as usize].clone()
 }
 
-/// Persistent UI state for `ModScreen("sunrise_controllers")`.
+/// Persistent UI state for `ModScreen("sunset_controllers")`.
 #[derive(Default)]
 pub(crate) struct SettingsUi {
     pub(crate) view: View,
@@ -488,7 +488,7 @@ pub(crate) fn release_slider_edit() -> bool {
         .is_some_and(|mut sh| sh.ui.editing_slider.take().is_some())
 }
 
-/// Open `ModScreen("sunrise_controllers")` if not open, or rebuild it live in place if already open.
+/// Open `ModScreen("sunset_controllers")` if not open, or rebuild it live in place if already open.
 /// Caller MUST NOT hold `SHARED`.
 pub(crate) fn open_or_rebuild(host: &mut dyn ClientHost) {
     if host.mod_screen() == Some(MOD_ID) {
@@ -498,7 +498,7 @@ pub(crate) fn open_or_rebuild(host: &mut dyn ClientHost) {
     }
 }
 
-/// Rebuild `ModScreen("sunrise_controllers")` live if `needs_rebuild` is set.
+/// Rebuild `ModScreen("sunset_controllers")` live if `needs_rebuild` is set.
 /// Caller MUST NOT hold `SHARED`.
 pub(crate) fn rebuild_if_needed(host: &mut dyn ClientHost) {
     if host.mod_screen() != Some(MOD_ID) {
@@ -545,7 +545,7 @@ pub(crate) fn sync_description_live(host: &mut dyn ClientHost) {
     }
 }
 
-/// Rebuild all widgets on the currently open `ModScreen("sunrise_controllers")` in place.
+/// Rebuild all widgets on the currently open `ModScreen("sunset_controllers")` in place.
 /// Caller MUST NOT hold `SHARED`.
 pub(crate) fn rebuild_live(host: &mut dyn ClientHost, preserve_search: bool) {
     if host.mod_screen() != Some(MOD_ID) {
@@ -833,9 +833,9 @@ impl SettingsUi {
             }
             [cx + 4.0, footer_y, 150.0, 20.0]
         };
-        let label = Text::translate("sunrise.pages.open.controller", vec![]);
+        let label = Text::translate("sunset.pages.open.controller", vec![]);
         let tooltip =
-            WidgetTooltip::new(Text::translate("sunrise.pages.controller.tooltip", vec![]));
+            WidgetTooltip::new(Text::translate("sunset.pages.controller.tooltip", vec![]));
         let btn = ApiButton::new(btn_rect, label, |_, host| {
             if let Ok(mut st) = SHARED.lock() {
                 let snap = st.settings.clone();
@@ -847,7 +847,7 @@ impl SettingsUi {
         widgets.add_button(btn);
     }
 
-    /// Mount all widgets for `ModScreen("sunrise_controllers")` during `screen_init_post`.
+    /// Mount all widgets for `ModScreen("sunset_controllers")` during `screen_init_post`.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn init_mod_screen(
         &mut self,
@@ -913,29 +913,29 @@ impl SettingsUi {
                 canvas_kit::tr(host, "Every action back on its default button.")
             }
             Some(FocusKey::MainTab(tab)) => canvas_kit::tr(host, tab.about_key()),
-            Some(FocusKey::RadialSlot(_)) => canvas_kit::tr(host, "sunrise.radial.slot.about"),
-            Some(FocusKey::RadialRename) => canvas_kit::tr(host, "sunrise.radial.rename.about"),
-            Some(FocusKey::RadialNewPage) => canvas_kit::tr(host, "sunrise.radial.new_page.about"),
+            Some(FocusKey::RadialSlot(_)) => canvas_kit::tr(host, "sunset.radial.slot.about"),
+            Some(FocusKey::RadialRename) => canvas_kit::tr(host, "sunset.radial.rename.about"),
+            Some(FocusKey::RadialNewPage) => canvas_kit::tr(host, "sunset.radial.new_page.about"),
             Some(FocusKey::RadialDelete) => {
                 if settings.radial.len() <= 1 {
-                    canvas_kit::tr(host, "sunrise.radial.delete_page.last")
+                    canvas_kit::tr(host, "sunset.radial.delete_page.last")
                 } else {
-                    canvas_kit::tr(host, "sunrise.radial.delete_page.about")
+                    canvas_kit::tr(host, "sunset.radial.delete_page.about")
                 }
             }
             Some(FocusKey::RadialReset) => {
                 if settings.radial == Pages::default() {
-                    canvas_kit::tr(host, "sunrise.radial.reset.default")
+                    canvas_kit::tr(host, "sunset.radial.reset.default")
                 } else {
-                    canvas_kit::tr(host, "sunrise.radial.reset.about")
+                    canvas_kit::tr(host, "sunset.radial.reset.about")
                 }
             }
             Some(FocusKey::RadialOpener) => canvas_kit::tr(
                 host,
                 match settings.radial_stick {
-                    RadialStick::Right => "sunrise.radial.opener.about",
-                    RadialStick::Left => "sunrise.radial.opener.about.left",
-                    RadialStick::Either => "sunrise.radial.opener.about.either",
+                    RadialStick::Right => "sunset.radial.opener.about",
+                    RadialStick::Left => "sunset.radial.opener.about.left",
+                    RadialStick::Either => "sunset.radial.opener.about.either",
                 },
             ),
             _ => match self.view {
@@ -943,10 +943,10 @@ impl SettingsUi {
                 View::Radial => {
                     let count = settings.radial.len().to_string();
                     let cur = (self.radial_page + 1).to_string();
-                    canvas_kit::tr_args(host, "sunrise.radial.page_of", &[&cur, &count])
+                    canvas_kit::tr_args(host, "sunset.radial.page_of", &[&cur, &count])
                 }
-                View::RadialPick { .. } => canvas_kit::tr(host, "sunrise.radial.pick.about"),
-                View::RadialRename { .. } => canvas_kit::tr(host, "sunrise.radial.rename.about"),
+                View::RadialPick { .. } => canvas_kit::tr(host, "sunset.radial.pick.about"),
+                View::RadialRename { .. } => canvas_kit::tr(host, "sunset.radial.rename.about"),
             },
         }
     }
@@ -1064,7 +1064,7 @@ impl SettingsUi {
                 let mut row_items: Vec<MainRow> = Vec::new();
                 if !query.is_empty() {
                     for &opt in GENERAL_OPTS.iter().chain(DEVICE_OPTS.iter()) {
-                        // Starling: not what a phone has no use for.
+                        // Sunset: not what a phone has no use for.
                         if !opt.on_this_platform() {
                             continue;
                         }
@@ -1074,7 +1074,7 @@ impl SettingsUi {
                             row_items.push(MainRow::Opt(opt));
                         }
                     }
-                    let rad_label = canvas_kit::tr(host, "sunrise.pages.open.controller_radial");
+                    let rad_label = canvas_kit::tr(host, "sunset.pages.open.controller_radial");
                     let rad_about = canvas_kit::tr(
                         host,
                         "Named pages of eight actions, held open with a button.",
@@ -1093,7 +1093,7 @@ impl SettingsUi {
                 } else {
                     match self.tab {
                         Tab::General => {
-                            // Starling: not what a phone has no use for.
+                            // Sunset: not what a phone has no use for.
                             for &opt in GENERAL_OPTS.iter().filter(|o| o.on_this_platform()) {
                                 row_items.push(MainRow::Opt(opt));
                             }
@@ -1125,7 +1125,7 @@ impl SettingsUi {
                                 let line = format!("{}: {v}", canvas_kit::tr(host, k));
                                 row_items.push(MainRow::Info(line));
                             }
-                            // Starling: not what a phone has no use for.
+                            // Sunset: not what a phone has no use for.
                             for &opt in DEVICE_OPTS.iter().filter(|o| o.on_this_platform()) {
                                 row_items.push(MainRow::Opt(opt));
                             }
@@ -1203,7 +1203,7 @@ impl SettingsUi {
                             let rect = [pane_x, y, pane_w, 20.0];
                             let btn = ApiButton::new(
                                 rect,
-                                Text::translate("sunrise.pages.open.controller_radial", vec![]),
+                                Text::translate("sunset.pages.open.controller_radial", vec![]),
                                 |_, _| {
                                     if let Ok(mut st) = SHARED.lock() {
                                         st.ui.view = View::Radial;
@@ -1484,9 +1484,9 @@ impl SettingsUi {
                     let rect = [pane_x, y, pane_w, 20.0];
                     match *row {
                         RadialEditorRow::Slot(p, s) => {
-                            let dir = canvas_kit::tr(host, &format!("sunrise.radial.slot.{s}"));
+                            let dir = canvas_kit::tr(host, &format!("sunset.radial.slot.{s}"));
                             let cap = slot_caption(host, pages.page(p).slot(s))
-                                .unwrap_or_else(|| canvas_kit::tr(host, "sunrise.radial.empty"));
+                                .unwrap_or_else(|| canvas_kit::tr(host, "sunset.radial.empty"));
                             let btn = ApiButton::new(
                                 rect,
                                 Text::literal(format!("{dir}: {cap}")),
@@ -1523,7 +1523,7 @@ impl SettingsUi {
                             let current = page_label(host, pages.page(p));
                             let btn = ApiButton::new(
                                 rect,
-                                Text::translate("sunrise.radial.rename", vec![]),
+                                Text::translate("sunset.radial.rename", vec![]),
                                 move |_, _| {
                                     if let Ok(mut st) = SHARED.lock() {
                                         st.ui.view = View::RadialRename {
@@ -1585,7 +1585,7 @@ impl SettingsUi {
                             let can_del = pages.len() > 1;
                             let btn = ApiButton::new(
                                 rect,
-                                Text::translate("sunrise.radial.delete_page", vec![]),
+                                Text::translate("sunset.radial.delete_page", vec![]),
                                 move |_, _| {
                                     if let Ok(mut st) = SHARED.lock() {
                                         st.settings.radial.remove(p);
@@ -1619,7 +1619,7 @@ impl SettingsUi {
                             let not_default = *pages != Pages::default();
                             let btn = ApiButton::new(
                                 rect,
-                                Text::translate("sunrise.radial.reset", vec![]),
+                                Text::translate("sunset.radial.reset", vec![]),
                                 |_, _| {
                                     if let Ok(mut st) = SHARED.lock() {
                                         st.settings.radial = Pages::default();
@@ -1646,7 +1646,7 @@ impl SettingsUi {
                         }
                         RadialEditorRow::Opener => {
                             let action = gamepad::RADIAL;
-                            let name = canvas_kit::tr(host, "sunrise.radial.opener");
+                            let name = canvas_kit::tr(host, "sunset.radial.opener");
                             let bound = match Glyph::of(GlyphOf::Bound(action), settings, glyphs) {
                                 Some(g) => g.label().to_owned(),
                                 None => {
@@ -1798,9 +1798,9 @@ impl SettingsUi {
                     let y = pick_top + i as f32 * row_h;
                     let choice_slot: Slot = (*choice).into();
                     let mut name = slot_caption(host, &choice_slot)
-                        .unwrap_or_else(|| canvas_kit::tr(host, "sunrise.radial.empty"));
+                        .unwrap_or_else(|| canvas_kit::tr(host, "sunset.radial.empty"));
                     if *choice == current {
-                        let mark = canvas_kit::tr(host, "sunrise.radial.pick.current");
+                        let mark = canvas_kit::tr(host, "sunset.radial.pick.current");
                         name = format!("{name}: {mark}");
                     }
                     let chosen = *choice;
@@ -1970,7 +1970,7 @@ impl SettingsUi {
         settings.radial != *pages || settings.binding(gamepad::RADIAL) != *opener
     }
 
-    /// Handle mouse scroll over `ModScreen("sunrise_controllers")`.
+    /// Handle mouse scroll over `ModScreen("sunset_controllers")`.
     /// Caller MUST drop `SHARED` and call `rebuild_live(host, false)` when `true` is returned.
     pub(crate) fn on_scroll(&mut self, dy: f64) -> bool {
         let max_scroll = self.total_rows.saturating_sub(self.visible_rows);
@@ -1993,7 +1993,7 @@ impl SettingsUi {
         false
     }
 
-    /// Handle key press on `ModScreen("sunrise_controllers")`:
+    /// Handle key press on `ModScreen("sunset_controllers")`:
     /// - Escape cancels binding wait or leaves a sub-view;
     /// - Up/Down releases held slider and scrolls list rows at top/bottom edges;
     /// - Left/Right steps a held slider, a choice row, or a radial slot in place.
@@ -2228,10 +2228,10 @@ impl SettingsUi {
     ) {
         let [w, _] = canvas.size();
         let title_key = match self.view {
-            View::Main => "sunrise.pages.controller",
-            View::Radial => "sunrise.pages.controller_radial",
-            View::RadialPick { .. } => "sunrise.radial.pick_title",
-            View::RadialRename { .. } => "sunrise.radial.name_title",
+            View::Main => "sunset.pages.controller",
+            View::Radial => "sunset.pages.controller_radial",
+            View::RadialPick { .. } => "sunset.radial.pick_title",
+            View::RadialRename { .. } => "sunset.radial.name_title",
         };
         let title = canvas_kit::tr(host, title_key);
         let tw = canvas_kit::text_width(host, &title);
@@ -2319,18 +2319,18 @@ fn glyphs_name(host: &dyn ClientHost, style: GlyphStyle) -> String {
         host,
         match style {
             GlyphStyle::Auto => "Unknown",
-            GlyphStyle::Xbox => "sunrise.options.glyphs.xbox",
-            GlyphStyle::PlayStation => "sunrise.options.glyphs.playstation",
-            GlyphStyle::Nintendo => "sunrise.options.glyphs.nintendo",
+            GlyphStyle::Xbox => "sunset.options.glyphs.xbox",
+            GlyphStyle::PlayStation => "sunset.options.glyphs.playstation",
+            GlyphStyle::Nintendo => "sunset.options.glyphs.nintendo",
         },
     )
 }
 
 #[cfg(test)]
-mod starling_tests {
+mod sunset_tests {
     use super::*;
 
-    /// Starling: a phone's page leaves out what the phone has no use for, and nothing else.
+    /// Sunset: a phone's page leaves out what the phone has no use for, and nothing else.
     #[test]
     fn a_phone_leaves_out_the_dualsense_steam_and_background_options() {
         let left_out: Vec<PadOpt> = GENERAL_OPTS

@@ -16,8 +16,8 @@ DISPATCH = re.compile(r'\bdispatch_(?!workgroups\b)\w+\s*\(|\bwith_dispatch\s*\(
 # These helpers initialize before invoking user code or publishing registrations.
 READY = re.compile(r'\b(?:initialize|with_mods|install|install_parts|stick_part|install_counter|with_game|with_test_game|with_client_game)\s*\(')
 ISOLATED = {
-    'crates/sunrise-mod-api/tests/late_instrumentation.rs',
-    'crates/sunrise-mod-api/tests/uninstalled_dispatch.rs',
+    'crates/sunset-mod-api/tests/late_instrumentation.rs',
+    'crates/sunset-mod-api/tests/uninstalled_dispatch.rs',
 }
 
 
@@ -32,10 +32,10 @@ def test_bodies(source):
 
 def violations(root):
     failures = []
-    for crate in ('sunrise-mod-api', 'sunrise-mod-host',
-                  'sunrise-mod-render', 'sunrise-client',
-                  'sunrise-client-lib', 'sunrise-gameplay-common',
-                  'sunrise-gameplay', 'sunrise-client-gameplay'):
+    for crate in ('sunset-mod-api', 'sunset-mod-host',
+                  'sunset-mod-render', 'sunset-client',
+                  'sunset-client-lib', 'sunset-gameplay-common',
+                  'sunset-gameplay', 'sunset-client-gameplay'):
         for path in (root / 'crates' / crate).rglob('*.rs'):
             relative = path.relative_to(root).as_posix()
             source = path.read_text()
@@ -49,7 +49,7 @@ def violations(root):
             for name, body in bodies:
                 dispatch = DISPATCH.search(body)
                 # This fixture constructs a Game through with_game_at first.
-                game_fixture = relative == 'crates/sunrise-client/src/cut_layout/game/blocks/cauldron_interactions/tests.rs' and 'fixture(' in body
+                game_fixture = relative == 'crates/sunset-client/src/cut_layout/game/blocks/cauldron_interactions/tests.rs' and 'fixture(' in body
                 if dispatch and not game_fixture and not READY.search(body[:dispatch.start()]):
                     failures.append(f'{relative}:{name}: initialize before mod dispatch')
     return failures

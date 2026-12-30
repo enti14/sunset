@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "ماؤس ٹویکس کنٹرولز",
+  "sunset_inventory.category.sorting": "بٹن ترتیب دیں",
+  "sunset_inventory.setting.mouse_tweaks": "ماؤس ٹویکس کنٹرولز",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "رائٹ ڈریگ فی سلاٹ ایک رکھتا ہے، لیفٹ ڈریگ پکڑے گئے آئٹم کو اکٹھا کرتا ہے، Shift + لیفٹ ڈریگ ہر سلاٹ کو منتقل کرتا ہے۔",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "سکرول وہیل آئٹمز کو منتقل کرتا ہے",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "نیچے کرنے پر سلاٹ کا ایک آئٹم دوسری طرف جاتا ہے، اوپر کرنے پر واپس آتا ہے۔",
+  "sunset_inventory.setting.sort": "بٹن ترتیب دیں",
+  "sunset_inventory.setting.sort.tooltip": "تخلیقی ٹیب آرتیب میں انوینٹری، چیسٹ، بیرل، اینڈر چیسٹ اور شلکر باکس کو ترتیب دیتا ہے، سٹیکس کو ضم کرتا ہے۔",
+  "sunset_inventory.setting.sort_key": "ترتیب دینے کی کلید",
+  "sunset_inventory.setting.sort_key.tooltip": "کرسر کے نیچے والے حصے کو ترتیب دیتا ہے۔ کلک کریں، پھر کوئی کلید دبائیں؛ Escape اسے غیر مقفل کرتا ہے۔"
+}

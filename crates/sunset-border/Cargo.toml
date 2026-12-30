@@ -1,0 +1,13 @@
+[package]
+name = "sunset-border"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "World border representation and wall rendering calculation for Sunset"
+
+[dependencies]
+sunset-core = { path = "../sunset-core" }
+
+[lints]
+workspace = true

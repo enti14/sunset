@@ -6,7 +6,7 @@ pub use shared::Bend;
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for Mod {}
 
 /// Called by a helper: a helper may use its mod's crate.

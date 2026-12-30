@@ -32,12 +32,12 @@ PROBES = {
     "tree_feature_fixture": "tags fluid_tags",
 }
 CALLERS = {
-    "sunrise-level/src/assets.rs": "definitions",
-    "sunrise-client/src/animate_tick.rs": "definitions",
-    "sunrise-sim/src/mod_content_load_conditions_tests.rs": "tags",
-    "sunrise-sim/src/motion.rs": "definitions",
-    "sunrise-world/src/worldgen/tags.rs": "definitions " * 5,
-    **{f"sunrise-world/examples/probe/{stem}.rs": names for stem, names in PROBES.items()},
+    "sunset-level/src/assets.rs": "definitions",
+    "sunset-client/src/animate_tick.rs": "definitions",
+    "sunset-sim/src/mod_content_load_conditions_tests.rs": "tags",
+    "sunset-sim/src/motion.rs": "definitions",
+    "sunset-world/src/worldgen/tags.rs": "definitions " * 5,
+    **{f"sunset-world/examples/probe/{stem}.rs": names for stem, names in PROBES.items()},
 }
 
 

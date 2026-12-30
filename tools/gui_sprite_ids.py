@@ -10,12 +10,12 @@ import pathlib
 import re
 
 SKIP_FILES = {
-    "crates/sunrise-client-render/src/hud/gui_sprite.rs",
-    "crates/sunrise-client-render/src/hud/sprite_modifiers.rs",
-    "crates/sunrise-client-render/src/hud/menu_pictures.rs",
-    "crates/sunrise-client-render/src/atlas_sources.rs",
+    "crates/sunset-client-render/src/hud/gui_sprite.rs",
+    "crates/sunset-client-render/src/hud/sprite_modifiers.rs",
+    "crates/sunset-client-render/src/hud/menu_pictures.rs",
+    "crates/sunset-client-render/src/atlas_sources.rs",
 }
-SKIP_DIRS = ("crates/sunrise-client-render/src/hud/tests/",)
+SKIP_DIRS = ("crates/sunset-client-render/src/hud/tests/",)
 SKIP_LINE = re.compile(r"starts_with\(|strip_prefix\(|textures/|\.mcmeta")
 WHOLE = re.compile(r'"gui/sprites/')
 NAMESPACED = re.compile(r'"([a-z0-9_.-]+):gui/sprites/')

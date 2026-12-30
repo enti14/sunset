@@ -4,7 +4,7 @@
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src"
+ROOT = Path(__file__).resolve().parents[1] / "crates/sunset-client/src"
 
 
 def replace(source, old, new, count=1):

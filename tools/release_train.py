@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decides when Sunrise releases, names the release and writes its notes (.github/workflows/release.yml).
+"""Decides when Sunset releases, names the release and writes its notes (.github/workflows/release.yml).
 
     python3 tools/release_train.py decide --kind game [--head SHA] [--force]
     python3 tools/release_train.py decide --kind game --channel nightly|dev [--head SHA] \\
@@ -71,9 +71,9 @@ BATCH = 5
 DEBOUNCE = dt.timedelta(minutes=5)
 MAX_WAIT = dt.timedelta(hours=6)
 # Kept as typed in release titles, where the clauses after the first are lowercased.
-PROPER = {"Sunrise", "Sunrise's", "Minecraft", "Mojang", "Microsoft", "Java", "Xbox", "PlayStation", "Steam", "Windows",
+PROPER = {"Sunset", "Sunset's", "Minecraft", "Mojang", "Microsoft", "Java", "Xbox", "PlayStation", "Steam", "Windows",
           "Linux", "LAN", "Kira", "Discord", "Wayland", "Hyprland", "F3", "GUI", "UI"}
-EXPORTERS = "mods/sunrise/src/test/java/dev/sunriselab/parity/"
+EXPORTERS = "mods/sunset/src/test/java/dev/sunsetlab/parity/"
 # The release line (docs/versioning.md): MAJOR.MINOR. Without the file, releases keep the tags from before 0.2.
 LINE_FILE = ROOT / ".github" / "release-line.txt"
 SEMVER = r"(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
@@ -88,7 +88,7 @@ GAME_PATHS = ["crates/", "xtask/", "packaging/", "Cargo.toml", "Cargo.lock", "re
 # notes view and one-line summary skip (pulldown-cmark's HTML events), so launchers never tell players to get
 # themselves. The site's Releases page leaves it out too.
 # The same warning closes the notes, above the disclaimer, for whoever scrolls past the changes to the files.
-PLAYERS_FOOTER = ('<h1>Want to play? Download the <a href="https://playsunrise.net">Sunrise launcher</a>.</h1>'
+PLAYERS_FOOTER = ('<h1>Want to play? Download the <a href="https://sunset.nureinfach.net">Sunset launcher</a>.</h1>'
                   '<h1>Do NOT run the files below. They will not work on their own.</h1>')
 PLAYERS = (PLAYERS_FOOTER + '<p>The launcher installs this version and keeps it up to date. You need your own copy of '
            'Minecraft: Java Edition. The files below are what the launcher installs, and the dedicated server for '
@@ -124,9 +124,9 @@ def gh_json(*arguments):
 
 
 def exporters():
-    """The exporter and oracle sources sunrise-prepare compiles: those its sources name."""
+    """The exporter and oracle sources sunset-prepare compiles: those its sources name."""
     names = set()
-    for source in (ROOT / "crates" / "sunrise-prepare" / "src").glob("*.rs"):
+    for source in (ROOT / "crates" / "sunset-prepare" / "src").glob("*.rs"):
         names.update(re.findall(r'"([A-Z]\w+\.java)"', source.read_text()))
     return {EXPORTERS + name for name in names}
 
@@ -409,13 +409,13 @@ def line_intro(kind, version, previous):
         return None
     line = f"{found[0]}.{found[1]}"
     if previous and semver(previous, GAME_PREFIX):
-        return f"The first release of Sunrise {line}."
+        return f"The first release of Sunset {line}."
     before = (previous or "").removeprefix(GAME_PREFIX)
-    return (f"Sunrise is numbered from now on: this is Sunrise {line}.0" + (f", the release after {before}" if before else "")
+    return (f"Sunset is numbered from now on: this is Sunset {line}.0" + (f", the release after {before}" if before else "")
             + ". Releases used to be named after the day they came out; from now on they count up from "
             f"{line}.0, and the launcher's too. The launcher installs it by itself once it has updated itself. A server "
             "installed with install.sh that still says it is up to date takes it with "
-            f"`sunrise-server update --version {version}`.")
+            f"`sunset-server update --version {version}`.")
 
 
 def notes(kind, version, prs, issues, previous=None, repository="horizon-rust/horizon"):
@@ -423,7 +423,7 @@ def notes(kind, version, prs, issues, previous=None, repository="horizon-rust/ho
     shown = [pr for pr in prs if pr["paths"] and "skip-release" not in pr["labels"]]
     new = [pr for pr in shown if "feature" in pr["labels"]]
     fixed = [pr for pr in shown if "feature" not in pr["labels"]]
-    title = f"Sunrise {version.removeprefix(GAME_PREFIX)}" + (f": {summary(new, fixed)}" if shown else "")
+    title = f"Sunset {version.removeprefix(GAME_PREFIX)}" + (f": {summary(new, fixed)}" if shown else "")
     intro = line_intro(kind, version, previous)
     parts = [PLAYERS]
     if intro:
@@ -590,7 +590,7 @@ def origin_tags():
 MC_VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?"
 MC_VERSION_RE = re.compile(rf"^{MC_VERSION}$", re.ASCII)
 LEGACY_GAME_LINE = "26.3"
-VERSION_RS = "crates/sunrise-core/src/version.rs"
+VERSION_RS = "crates/sunset-core/src/version.rs"
 VERSION_ID_RE = re.compile(r'^pub const VERSION_ID: [^=]+= "([^"]+)";$', re.M)
 BRANCH_RE = re.compile(rf"^(dev|nightly|release)/({MC_VERSION})$", re.ASCII)
 REF_BRANCH_RE = re.compile(rf"^refs/heads/(dev|nightly|release)/({MC_VERSION})$", re.ASCII)
@@ -614,7 +614,7 @@ def _parse_version_id(source: str, where: str) -> str:
 
 
 def version_id(commit: str | None = None) -> str:
-    """Read and validate VERSION_ID from crates/sunrise-core/src/version.rs (at `commit`, working tree, or HEAD)."""
+    """Read and validate VERSION_ID from crates/sunset-core/src/version.rs (at `commit`, working tree, or HEAD)."""
     if commit is not None:
         return _parse_version_id(run("git", "show", f"{commit}:{VERSION_RS}"), f"{commit}:{VERSION_RS}")
     path = ROOT / VERSION_RS
@@ -1101,7 +1101,7 @@ def channel_head(channel, head=None, exception="", daily_run="", branch=None, *,
         raise SystemExit(f"::error::refused: {sha} is not on {check_branch}; a {channel} builds only a commit of {check_branch}")
     assert_commit_version(sha, actual)
     if channel == "dev" and '"dev-"' not in run(
-        "git", "show", f"{sha}:crates/sunrise-core/src/release.rs", check=False
+        "git", "show", f"{sha}:crates/sunset-core/src/release.rs", check=False
     ):
         raise SystemExit(f"::error::refused: {sha} predates Dev build support. "
                          "Choose a commit that recognizes the dev- version prefix.")
@@ -1176,12 +1176,12 @@ def dated_nightly_tag(date: str, *, target: str | None = None, versioned: bool |
 
 
 def build_version_label(channel: str, date: str, *, target: str | None = None, versioned: bool | None = None) -> str:
-    """SUNRISE_VERSION label (`<channel>-[<mc>-]<date>`)."""
+    """SUNSET_VERSION label (`<channel>-[<mc>-]<date>`)."""
     return f"{channel_tag(channel, target, versioned=versioned)}-{date}"
 
 
 def build_nightly_label(date: str, sha: str, *, target: str | None = None, versioned: bool | None = None) -> str:
-    """SUNRISE_NIGHTLY label (`[<mc> ]<date> <short>`)."""
+    """SUNSET_NIGHTLY label (`[<mc> ]<date> <short>`)."""
     actual, is_versioned = _effective_versioned(target, versioned)
     return f"{actual} {date} {sha[:7]}" if is_versioned else f"{date} {sha[:7]}"
 
@@ -1328,7 +1328,7 @@ def main():
     parser.add_argument("--date", default="", help="parse-release-tag: UTC date YYYY-MM-DD")
     parser.add_argument("--short", default="", help="parse-release-tag: 7-char short commit SHA")
     parser.add_argument("--commit", default="", help="parse-release-tag: 40-char commit SHA")
-    parser.add_argument("--version", default="", help="parse-release-tag: SUNRISE_VERSION input")
+    parser.add_argument("--version", default="", help="parse-release-tag: SUNSET_VERSION input")
     parser.add_argument("--force", action="store_true", help="release even without player-facing changes, before merges settle or while paused")
     parser.add_argument("--out", type=Path, help="notes: write title.txt and body.md here")
     parser.add_argument("--now", help="the time to decide at (ISO 8601; default now)")

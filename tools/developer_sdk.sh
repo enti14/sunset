@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build a client SDK for this computer and lay it out as a local release folder.
-# Run from the root of a Sunrise checkout: tools/developer_sdk.sh SDK_BASE
+# Run from the root of a Sunset checkout: tools/developer_sdk.sh SDK_BASE
 set -euo pipefail
 if [[ $# != 1 || -z ${1%/} ]]; then
   echo 'usage: tools/developer_sdk.sh SDK_BASE (a new folder)' >&2
@@ -42,11 +42,11 @@ git worktree add --quiet --detach "$snapshot" "$commit"
   fi
   python3 tools/prebuilt_game.py build "$work/prebuilt"
   python3 tools/prebuilt_game.py pack "$work/prebuilt" "$work/legs/sdk-leg-client" \
-    --stage-tool "$CARGO_TARGET_DIR/prebuilt/tools/release/sunrise-stage"
+    --stage-tool "$CARGO_TARGET_DIR/prebuilt/tools/release/sunset-stage"
   GITHUB_ENV="$work/key-env" tools/ci/assemble_sdk_folder.sh "$work/legs" "$work/sdk" "$commit"
 )
 IFS= read -r setting < "$work/key-env"
-printf '%s\n' "${setting#SUNRISE_SDK_TRUSTED_KEY=}" > "$work/sdk/developer-key.pub"
+printf '%s\n' "${setting#SUNSET_SDK_TRUSTED_KEY=}" > "$work/sdk/developer-key.pub"
 
 # Commands that default to `nightly` resolve this pointer, then verify the signed sdk-<commit> release.
 mkdir "$work/sdk/nightly"

@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Controis de axustes do rato",
+  "sunset_inventory.category.sorting": "Botóns de ordenación",
+  "sunset_inventory.setting.mouse_tweaks": "Controis de axustes do rato",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "O arrastre co botón dereito coloca un por slot, o arrastre coa esquerda recolle o elemento que se mantén, Maiús + arrastra coa esquerda move cada slot.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "A roda de desprazamento move os elementos",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Abaixo envía un elemento da ranura ao outro lado, arriba trae un de volta.",
+  "sunset_inventory.setting.sort": "Botóns de ordenación",
+  "sunset_inventory.setting.sort.tooltip": "Ordena o inventario, os cofres, os barrís, os cofres ender e as caixas de shulker en orde de pestanas creativas, fusionando pilas.",
+  "sunset_inventory.setting.sort_key": "Clave de ordenación",
+  "sunset_inventory.setting.sort_key.tooltip": "Ordena a parte debaixo do cursor. Fai clic e, a continuación, prema unha tecla; A fuga desata."
+}

@@ -5,7 +5,7 @@ use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Mod {
     /// The old coremod transformed the join method to run its own code after the
     /// player entered the world. The `player_logged_in` hook is that moment,

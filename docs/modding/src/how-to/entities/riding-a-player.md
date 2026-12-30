@@ -71,7 +71,7 @@ passengers stands; Create's seats and contraptions override it. A mod does the s
 declares, with an entity part's `rider_position`:
 
 ```rust,ignore
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl EntityPart for Seat {
     fn rider_position(
         &self,
@@ -85,7 +85,7 @@ impl EntityPart for Seat {
 }
 ```
 
-- **Where it is asked.** Where Sunrise seats a passenger of that vehicle (a mob, a general entity or a player),
+- **Where it is asked.** Where Sunset seats a passenger of that vehicle (a mob, a general entity or a player),
   on the server's tick and on a client's own simulation, once per tick as vanilla's `positionRider` is; a renderer
   interpolates between ticks. Both sides compute the answer, so a part that places a player needs its mod
   on both sides and answers from what both know that tick; the server keeps vanilla's movement checks and its

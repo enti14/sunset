@@ -93,10 +93,10 @@ def main():
             shutil.copyfile(reference / name, folder / name)
         scratch = folder / "rust"
         scratch.mkdir()
-        env = runner.lab.game_env(SUNRISE_PLAYER_NAME="Player",
-                                 SUNRISE_COMMAND_SCRIPT=folder / "script.jsonl",
-                                 SUNRISE_COMMAND_OUTPUT=folder / "rust.jsonl",
-                                 SUNRISE_API_DISCOVERY="http://127.0.0.1:9/")
+        env = runner.lab.game_env(SUNSET_PLAYER_NAME="Player",
+                                 SUNSET_COMMAND_SCRIPT=folder / "script.jsonl",
+                                 SUNSET_COMMAND_OUTPUT=folder / "rust.jsonl",
+                                 SUNSET_API_DISCOVERY="http://127.0.0.1:9/")
         with (folder / "rust.log").open("w") as log:
             result = runner.run_game([str(binary), "--resources", str(runner.lab.RESOURCES),
                                       "--world", "harness", "--seed", str(runner.SEED), "--radius", "4"],

@@ -18,46 +18,46 @@ ORIGINAL_JDK_TOOLS = {
     "tests/java/JfrFixture.java",
     "tests/java/GameFolderChecks.java",
     # Original differential-fuzz driver for java.lang.Math: calls only the public Math API on generated inputs (its
-    # "mthtable" case applies Mth's one-line sine-table formula, as crates/sunrise-core/src/geometry/trig.rs does).
+    # "mthtable" case applies Mth's one-line sine-table formula, as crates/sunset-core/src/geometry/trig.rs does).
     "tools/jmath_fuzz/JmathFuzz.java",
     # Original differential-fuzz driver for vanilla's math helpers: no game source; it calls the 26.3 jar's methods at
     # run time (public ones, and Entity's private getInputVector by reflection) from the player's own prepared jars.
     "tools/jmath_fuzz/VanillaMathFuzz.java",
-    # HISTORY-ONLY: the modified UTF-8 speed driver moved to mods/sunrise/src/test/java/dev/sunriselab/parity/.
+    # HISTORY-ONLY: the modified UTF-8 speed driver moved to mods/sunset/src/test/java/dev/sunsetlab/parity/.
     # Keep its old path allowed so --history/--pre-push accept its legitimate historical addition.
     "tools/modified_utf8_kit/java/Mutf8Bench.java",
     # HISTORY-ONLY: this original comparison driver is no longer in the current tree.
     # Keep its old path allowed so --history/--pre-push accept its legitimate historical addition.
     "tools/refactors/api-pr3/JsonNbtOracle.java",
 }
-# The Android app's own classes (packaging/android/build_apk.py), Sunrise's code like the above.
+# The Android app's own classes (packaging/android/build_apk.py), Sunset's code like the above.
 ORIGINAL_ANDROID = {
-    "packaging/android/java/io/github/juanluci/starling/StarlingActivity.java",
-    "packaging/android/java/io/github/juanluci/starling/DisplayPreferences.java",
-    "packaging/android/java/io/github/juanluci/starling/GameActivity.java",
-    "packaging/android/java/io/github/juanluci/starling/LauncherActivity.java",
-    "packaging/android/java/io/github/juanluci/starling/DiagnosticsActivity.java",
-    "packaging/android/java/io/github/juanluci/starling/StartupRecovery.java",
-    "packaging/android/java/io/github/juanluci/starling/TextMirror.java",
-    "packaging/android/java/io/github/juanluci/starling/UpdateProvider.java",
-    "packaging/android/java/io/github/juanluci/starling/NativeMods.java",
-    "packaging/android/java/io/github/juanluci/starling/WorkService.java",
-    "packaging/android/java/io/github/juanluci/starling/SunriseImport.java",
-    "packaging/android/java/io/github/juanluci/starling/GameFolder.java",
-    "packaging/android/java/io/github/juanluci/starling/GameFolderProvider.java",
-    # The same activity before the app was named Starling, in the history.
-    "packaging/android/java/dev/sunrise/android/SunriseActivity.java",
-    # The history's own names for that activity and for SunriseImport.java, from before the Sunrise rename (a push
+    "packaging/android/java/io/github/juanluci/sunset/SunsetActivity.java",
+    "packaging/android/java/io/github/juanluci/sunset/DisplayPreferences.java",
+    "packaging/android/java/io/github/juanluci/sunset/GameActivity.java",
+    "packaging/android/java/io/github/juanluci/sunset/LauncherActivity.java",
+    "packaging/android/java/io/github/juanluci/sunset/DiagnosticsActivity.java",
+    "packaging/android/java/io/github/juanluci/sunset/StartupRecovery.java",
+    "packaging/android/java/io/github/juanluci/sunset/TextMirror.java",
+    "packaging/android/java/io/github/juanluci/sunset/UpdateProvider.java",
+    "packaging/android/java/io/github/juanluci/sunset/NativeMods.java",
+    "packaging/android/java/io/github/juanluci/sunset/WorkService.java",
+    "packaging/android/java/io/github/juanluci/sunset/SunsetImport.java",
+    "packaging/android/java/io/github/juanluci/sunset/GameFolder.java",
+    "packaging/android/java/io/github/juanluci/sunset/GameFolderProvider.java",
+    # The same activity before the app was named Sunset, in the history.
+    "packaging/android/java/dev/sunset/android/SunsetActivity.java",
+    # The history's own names for that activity and for SunsetImport.java, from before the Sunset rename (a push
     # checks every commit of the branch, and those paths are in its history as written then).
     "packaging/android/java/dev/" + "horizon/android/" + "Horizon" + "Activity.java",
-    "packaging/android/java/io/github/juanluci/starling/" + "Horizon" + "Import.java",
+    "packaging/android/java/io/github/juanluci/sunset/" + "Horizon" + "Import.java",
 }
-# The prepared folder's files in one file (crates/sunrise-core/src/prepared_files.rs): Mojang's data.
-PRIVATE_NAMES = {"sunrise-data.bin"}
-# Vanilla's 1.13 data fixer tables, copied from its code until 2026-11; sunrise-prepare now exports them from the
+# The prepared folder's files in one file (crates/sunset-core/src/prepared_files.rs): Mojang's data.
+PRIVATE_NAMES = {"sunset-data.bin"}
+# Vanilla's 1.13 data fixer tables, copied from its code until 2026-11; sunset-prepare now exports them from the
 # player's jar (datafix-tables.json). Their old paths stay in history, so only the current tree is checked.
-RETIRED_TABLES = {"crates/sunrise-world/src/datafix/flat_tables.rs",
-                  "crates/sunrise-world/src/datafix/block_state_data.txt"}
+RETIRED_TABLES = {"crates/sunset-world/src/datafix/flat_tables.rs",
+                  "crates/sunset-world/src/datafix/block_state_data.txt"}
 # A file with this many entries like those tables' holds a copy of them, whatever its name or format:
 # ItemStackTheFlatteningFix's `id.damage` keys, and BlockStateData's `id<TAB>name<TAB>` rows (raw or JSON-escaped).
 TABLE_FINGERPRINTS = [r"minecraft:[a-z_]+\.[0-9]+", "[0-9]+(\t|\\\\t)minecraft:[a-z_]+(\t|\\\\t)"]
@@ -68,21 +68,21 @@ TABLE_ENTRIES = 50
 # on --history/--range/--pre-push: the files remain in git history from before
 # the removal, and main's history scan would otherwise fail.
 REMOVED_COMMERCIAL_PREFIXES = (
-    "crates/sunrise-cosmetics",
+    "crates/sunset-cosmetics",
     # Upstream's in-game side of the cosmetics (emotes, the emote wheel, their effects).
-    "crates/sunrise-client/src/game/cosmetics",
-    "crates/sunrise-client/src/game/interface/cosmetics",
-    "crates/sunrise-client/src/cut_layout/game/cosmetics",
-    "crates/sunrise-client/src/cut_layout/game/interface/cosmetics",
-    "crates/sunrise-gameplay-common/src/game/cosmetics",
-    "crates/sunrise-gameplay-common/src/game/interface/cosmetics",
-    "crates/sunrise-gameplay/src/game/cosmetics",
-    "crates/sunrise-gameplay/src/game/interface/cosmetics",
-    "crates/sunrise-client-gameplay/src/game/cosmetics",
-    "crates/sunrise-client-gameplay/src/game/interface/cosmetics",
-    "crates/sunrise-official-servers",
+    "crates/sunset-client/src/game/cosmetics",
+    "crates/sunset-client/src/game/interface/cosmetics",
+    "crates/sunset-client/src/cut_layout/game/cosmetics",
+    "crates/sunset-client/src/cut_layout/game/interface/cosmetics",
+    "crates/sunset-gameplay-common/src/game/cosmetics",
+    "crates/sunset-gameplay-common/src/game/interface/cosmetics",
+    "crates/sunset-gameplay/src/game/cosmetics",
+    "crates/sunset-gameplay/src/game/interface/cosmetics",
+    "crates/sunset-client-gameplay/src/game/cosmetics",
+    "crates/sunset-client-gameplay/src/game/interface/cosmetics",
+    "crates/sunset-official-servers",
 )
-# Sunrise's launcher lives in sunrise-org/sunrise-launcher (launcher split D1). Starling keeps its own launcher/
+# Sunset's launcher lives in sunrise-org/sunrise-launcher (launcher split D1). Sunset keeps its own launcher/
 # tree (the desktop launcher and its mod browser), so the tree is not refused here; the commercial crates and
 # modules above still are.
 REMOVED_TREE = None
@@ -108,11 +108,11 @@ def prohibited(path):
     # Original JDK-only tools are an exact allowlist; recovered game Java stays private.
     if path in ORIGINAL_JDK_TOOLS or path in ORIGINAL_ANDROID:
         return False
-    # Original Sunrise mod sources may also be tracked.
-    # History keeps the paths from before the Sunrise rename (mods/horizon, dev.horizonlab).
-    if parsed.suffix == ".java" and path.startswith(("mods/sunrise/src/", "mods/sunrise-lab/src/",
+    # Original Sunset mod sources may also be tracked.
+    # History keeps the paths from before the Sunset rename (mods/horizon, dev.horizonlab).
+    if parsed.suffix == ".java" and path.startswith(("mods/sunset/src/", "mods/sunset-lab/src/",
                                                      "mods/horizon/src/", "mods/horizon-lab/src/")):
-        return not ("/dev/sunriselab/" in path or "/dev/horizonlab/" in path)
+        return not ("/dev/sunsetlab/" in path or "/dev/horizonlab/" in path)
     return (
         bool(parsed.parts and parsed.parts[0] in PRIVATE_ROOTS)
         or parsed.suffix.lower() in PRIVATE_EXTENSIONS
@@ -190,7 +190,7 @@ def main():
     # The current tree only: history still contains the pre-removal paths.
     brought_back = [] if history else sorted(path for path in tracked if path and commercial(path))
     if tables:
-        print("Vanilla's data fixer tables come from the player's jar (sunrise-prepare), not from Git:",
+        print("Vanilla's data fixer tables come from the player's jar (sunset-prepare), not from Git:",
               file=sys.stderr)
         for path in tables:
             print(f"  {path}", file=sys.stderr)

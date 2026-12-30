@@ -7,41 +7,41 @@ from tools import move_client_test_module
 
 class MoveClientTestModuleTests(unittest.TestCase):
     def make_repo(self, root):
-        source = root / "crates/sunrise-client/src/pieces/moved.rs"
+        source = root / "crates/sunset-client/src/pieces/moved.rs"
         source.parent.mkdir(parents=True)
         source.write_text("#[cfg(test)]\nmod tests { fn sample() {} }\n", encoding="utf-8")
 
-        declaration = root / "crates/sunrise-client/src/server.rs"
+        declaration = root / "crates/sunset-client/src/server.rs"
         declaration.parent.mkdir(parents=True, exist_ok=True)
         declaration.write_text(
             '#[path = "pieces/moved.rs"]\npub(crate) mod moved;\nmod unchanged;\n',
             encoding="utf-8",
         )
 
-        integration_main = root / "crates/sunrise-client/tests/it/main.rs"
+        integration_main = root / "crates/sunset-client/tests/it/main.rs"
         integration_main.parent.mkdir(parents=True)
         integration_main.write_text("mod existing;\n", encoding="utf-8")
 
-        ui_wrapper = root / "crates/sunrise-client/tests/it/ui.rs"
+        ui_wrapper = root / "crates/sunset-client/tests/it/ui.rs"
         ui_wrapper.write_text("pub(crate) mod sibling;\n", encoding="utf-8")
-        deep_wrapper = root / "crates/sunrise-client/tests/it/ui/deep.rs"
+        deep_wrapper = root / "crates/sunset-client/tests/it/ui/deep.rs"
         deep_wrapper.parent.mkdir(parents=True)
         deep_wrapper.write_text("mod keep;\n", encoding="utf-8")
 
         policy_dir = root / "tools/ci/ignored-tests"
         policy_dir.mkdir(parents=True)
-        first_policy = policy_dir / "daily-sunrise-client-a.txt"
+        first_policy = policy_dir / "daily-sunset-client-a.txt"
         first_policy.write_text(
             "# policy comment\n"
-            "sunrise-client ui::deep::moved::tests::first lib daily resources # preserve me\n"
-            "sunrise-client ui::deep::moved::tests::second lib daily child-process\n"
-            "sunrise-client ui::deep::moved_extra::tests::near_match lib daily resources\n"
-            "sunrise-client ui::deep::moved::tests::verify lib verify resources\n",
+            "sunset-client ui::deep::moved::tests::first lib daily resources # preserve me\n"
+            "sunset-client ui::deep::moved::tests::second lib daily child-process\n"
+            "sunset-client ui::deep::moved_extra::tests::near_match lib daily resources\n"
+            "sunset-client ui::deep::moved::tests::verify lib verify resources\n",
             encoding="utf-8",
         )
-        second_policy = policy_dir / "daily-sunrise-client-b.txt"
+        second_policy = policy_dir / "daily-sunset-client-b.txt"
         second_policy.write_text(
-            "sunrise-client ui::deep::moved::tests::third lib daily resources\n",
+            "sunset-client ui::deep::moved::tests::third lib daily resources\n",
             encoding="utf-8",
         )
         return {
@@ -51,7 +51,7 @@ class MoveClientTestModuleTests(unittest.TestCase):
             "policy_dir": policy_dir,
             "first_policy": first_policy,
             "second_policy": second_policy,
-            "destination": root / "crates/sunrise-client/tests/it/ui/deep/moved.rs",
+            "destination": root / "crates/sunset-client/tests/it/ui/deep/moved.rs",
             "ui_wrapper": ui_wrapper,
             "deep_wrapper": deep_wrapper,
         }
@@ -97,14 +97,14 @@ class MoveClientTestModuleTests(unittest.TestCase):
             self.assertEqual(
                 paths["first_policy"].read_text(encoding="utf-8"),
                 "# policy comment\n"
-                "sunrise-client ui::deep::moved::tests::first test:it daily resources # preserve me\n"
-                "sunrise-client ui::deep::moved::tests::second test:it daily child-process\n"
-                "sunrise-client ui::deep::moved_extra::tests::near_match lib daily resources\n"
-                "sunrise-client ui::deep::moved::tests::verify lib verify resources\n",
+                "sunset-client ui::deep::moved::tests::first test:it daily resources # preserve me\n"
+                "sunset-client ui::deep::moved::tests::second test:it daily child-process\n"
+                "sunset-client ui::deep::moved_extra::tests::near_match lib daily resources\n"
+                "sunset-client ui::deep::moved::tests::verify lib verify resources\n",
             )
             self.assertEqual(
                 paths["second_policy"].read_text(encoding="utf-8"),
-                "sunrise-client ui::deep::moved::tests::third test:it daily resources\n",
+                "sunset-client ui::deep::moved::tests::third test:it daily resources\n",
             )
 
     def test_missing_policy_rows_fail_before_any_file_changes(self):
@@ -112,11 +112,11 @@ class MoveClientTestModuleTests(unittest.TestCase):
             root = Path(directory)
             paths = self.make_repo(root)
             paths["first_policy"].write_text(
-                "sunrise-client ui::deep::other::tests::unrelated lib daily resources\n",
+                "sunset-client ui::deep::other::tests::unrelated lib daily resources\n",
                 encoding="utf-8",
             )
             paths["second_policy"].write_text(
-                "sunrise-client ui::deep::other::tests::also_unrelated lib daily resources\n",
+                "sunset-client ui::deep::other::tests::also_unrelated lib daily resources\n",
                 encoding="utf-8",
             )
             before = {key: path.read_bytes() for key, path in paths.items() if path.is_file()}

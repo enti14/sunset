@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-API = ROOT / "crates/sunrise-mod-vocab/src"
+API = ROOT / "crates/sunset-mod-vocab/src"
 def api_files():
     return [p for p in sorted(API.rglob("*.rs")) if p != API / "__private.rs" and not p.name.endswith("_tests.rs")]
 
@@ -175,7 +175,7 @@ class ModApiBoundaryTests(unittest.TestCase):
                 if line.strip() != "#[doc(hidden)]" or i + 1 >= len(lines):
                     continue
                 item = lines[i + 1].strip()
-                if item.startswith(("pub(crate)", "pub use sunrise_mod_api_macros::")):
+                if item.startswith(("pub(crate)", "pub use sunset_mod_api_macros::")):
                     continue
                 if not any(a.startswith("// hidden: ") for a in preceding(lines, i)):
                     unexplained.append(f"{path.relative_to(ROOT)}:{i + 1}: {item}")
@@ -185,14 +185,14 @@ class ModApiBoundaryTests(unittest.TestCase):
         source = (API / "parts/fluids.rs").read_text()
         registrar = source.split("pub trait FluidsRegistrar {", 1)[1].split("\n}", 1)[0]
         # The generator consumes the trait signature as the mod-facing contract.
-        self.assertNotIn("sunrise_mod_package::", registrar)
+        self.assertNotIn("sunset_mod_package::", registrar)
         self.assertRegex(api_text(), r"pub struct WorldFluid\b")
 
     def test_fluid_model_collection_uses_api_owned_values(self):
-        source = (ROOT / "crates/sunrise-gameplay-common/src/game/native_hooks/register_fluid_models.rs").read_text()
+        source = (ROOT / "crates/sunset-gameplay-common/src/game/native_hooks/register_fluid_models.rs").read_text()
         signature = source.split("fn native_register_fluid_models(", 1)[1].split(") {", 1)[0]
         # Collected hook fields are generated directly from this signature.
-        self.assertNotIn("sunrise_mod_package::", signature)
+        self.assertNotIn("sunset_mod_package::", signature)
         self.assertRegex(api_text(), r"pub struct FluidModel\b")
 
     def test_surfaces_stay_in_area_fragments(self):
@@ -204,7 +204,7 @@ class ModApiBoundaryTests(unittest.TestCase):
 
     def test_unhandled_arms_name_a_non_exhaustive_enum(self):
         text = api_text()
-        for pattern in ("crates/sunrise-client*/src/**/*.rs", "crates/sunrise-gameplay*/src/**/*.rs"):
+        for pattern in ("crates/sunset-client*/src/**/*.rs", "crates/sunset-gameplay*/src/**/*.rs"):
             for path in ROOT.glob(pattern):
                 for name in re.findall(r'unreachable!\("(\w+): unhandled variant"\)', path.read_text()):
                     self.assertRegex(

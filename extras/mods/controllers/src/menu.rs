@@ -1167,7 +1167,7 @@ impl MenuState {
             self.inject_key_tap(host, "key.keyboard.tab", ClientModifiers::new(bits));
             return;
         }
-        // Sunrise settings shell pages: PageDown / PageUp steps to the next or previous page.
+        // Sunset settings shell pages: PageDown / PageUp steps to the next or previous page.
         if screen_id == "options" {
             let key = if next {
                 "key.keyboard.page.down"

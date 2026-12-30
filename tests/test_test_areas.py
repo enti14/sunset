@@ -55,8 +55,8 @@ class MapTests(unittest.TestCase):
     def test_a_library_file_selects_its_own_unit_tests(self):
         # A test of the library itself, not only of the gameplay calling it.
         for path, package, test in (
-                ("crates/sunrise-world/src/nbt_path.rs", "sunrise-world", "nbt_path::tests::get_follows_the_path"),
-                ("crates/sunrise-client-render/src/hud/gui_sprite.rs", "sunrise-client-render",
+                ("crates/sunset-world/src/nbt_path.rs", "sunset-world", "nbt_path::tests::get_follows_the_path"),
+                ("crates/sunset-client-render/src/hud/gui_sprite.rs", "sunset-client-render",
                  "hud::gui_sprite::tests::vanilla_ids_drop_their_namespace_and_a_mods_keep_theirs")):
             with self.subTest(path=path):
                 entries = [entry for area in areas.select(self.map, [path]).areas for entry in area.cargo]

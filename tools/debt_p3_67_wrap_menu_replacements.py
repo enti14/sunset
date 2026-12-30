@@ -4,7 +4,7 @@
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src/game/network"
+ROOT = Path(__file__).resolve().parents[1] / "crates/sunset-client/src/game/network"
 
 
 def main() -> None:

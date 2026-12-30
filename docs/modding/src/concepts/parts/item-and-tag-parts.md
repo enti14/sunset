@@ -298,7 +298,7 @@ impl Component for DataModelMob {
 
 struct DataModel;
 
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl ItemPart for DataModel {
     fn item_name(&self, _context: &dyn LoopContext, event: &mut ItemNameEvent<'_>) {
         // The mob in the stack's own component names it: "Zombie Data Model".

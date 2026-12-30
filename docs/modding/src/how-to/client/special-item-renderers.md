@@ -78,7 +78,7 @@ impl SpecialModelRenderer for Skillet {
 
 pub struct SkilletMod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for SkilletMod {
     fn register_special_model_renderer(
         &self,

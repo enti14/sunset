@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fair Sunrise vs vanilla 26.3 benchmark (methodology: docs/benchmark.md).
+"""Fair Sunset vs vanilla 26.3 benchmark (methodology: docs/benchmark.md).
 
 Runs one game per render distance, each from a fresh world (seed 1234,
 creative), through the same steps: start to the title screen, create the
@@ -8,36 +8,36 @@ settle and fly a fixed straight path at constant speed. Every frame time of
 every flight is kept and the statistics are computed here, by one function,
 for every game. RSS is sampled from outside the process for every game too.
 
-    python3 tools/perf_bench.py --game sunrise --no-profile --label sunrise-m4
+    python3 tools/perf_bench.py --game sunset --no-profile --label sunset-m4
     python3 tools/perf_bench.py --game vanilla --label vanilla-m4
     python3 tools/perf_bench.py --game vanilla-mods --label mods-m4
-    python3 tools/perf_bench.py --table sunrise-m4 vanilla-m4 mods-m4
+    python3 tools/perf_bench.py --table sunset-m4 vanilla-m4 mods-m4
 
 A ported mod pack against the same mods on their own loader (docs/modpacks.md, "Measured"):
 
-    python3 tools/perf_bench.py --game sunrise --no-profile --port-work WORK --label pack-sunrise
+    python3 tools/perf_bench.py --game sunset --no-profile --port-work WORK --label pack-sunset
     python3 tools/perf_bench.py --game neoforge --mod-jars JARS --deps DEPS --label pack-neoforge
 
 Games:
-  sunrise       target/release/sunrise-client, driven over its control socket
+  sunset       target/release/sunset-client, driven over its control socket
   vanilla       your own 26.3 client.jar + Fabric Loader + a dev-only driver
-                mod (mods/sunrise/src/bench), built here; nothing of the game
+                mod (mods/sunset/src/bench), built here; nothing of the game
                 is redistributed
   vanilla-mods  the same + Sodium, Lithium, FerriteCore and ImmediatelyFast
                 (pinned in tools/benchmark-deps/mods.lock.json)
   neoforge      Minecraft 1.21.1 on NeoForge (dev-only, tools/neoforge_oracle.py
                 installs it under .local/neoforge-oracle) + a driver mod
-                (mods/sunrise/src/neoforge-bench) + the jars of --mod-jars and
+                (mods/sunset/src/neoforge-bench) + the jars of --mod-jars and
                 --deps, the user's own; 26.3 options it does not know are ignored
 
 Many-entity stress scenes (tools/stress_scenes.py: mobs, dropped items, item frames, armor stands,
 containers, signs, banners, particles), built by the same vanilla commands in every game and held still:
 
-    python3 tools/perf_bench.py --game sunrise --scenes stress --distances 16 --label stress-sunrise
+    python3 tools/perf_bench.py --game sunset --scenes stress --distances 16 --label stress-sunset
 
---port-work loads the mods a sunrise-port-pack work folder carried over into
-Sunrise as dev mods. --graphics, --resource-pack and --shader-pack set up
-Sunrise's game folder; --scenes menu_hold holds the Options screen instead of flying.
+--port-work loads the mods a sunset-port-pack work folder carried over into
+Sunset as dev mods. --graphics, --resource-pack and --shader-pack set up
+Sunset's game folder; --scenes menu_hold holds the Options screen instead of flying.
 
 Two builds against each other, games alternating (B A A B), each gated figure
 within a budget of the first build's (#2510's 3% gate; exit status 1 when one misses):
@@ -90,7 +90,7 @@ SCENES = [
 # Options held open, keyboard focus stepping every 250 ms (#2498): at the village flight's start.
 MENU_HOLD = ("menu_hold", SCENES[0][1], SCENES[0][1], SCENES[0][3])
 MENU_STEP_S = 0.25
-# One options.txt for every game: vanilla's own keys, which Sunrise reads too.
+# One options.txt for every game: vanilla's own keys, which Sunset reads too.
 # The graphics settings are those of vanilla's default preset (Fancy) with the
 # preset set to Custom, so the render distance is the one asked for (a preset
 # would replace it on load). maxFps 260 is "Unlimited"; inactivityFpsLimit
@@ -138,9 +138,9 @@ PERF_MODS = ["sodium", "lithium", "ferrite-core", "immediatelyfast"]
 NEOFORGE_DATA_VERSION = "3955"
 
 
-# The benchmark report format, version 1 (docs/benchmark-report.md). crates/sunrise-bench is the
+# The benchmark report format, version 1 (docs/benchmark-report.md). crates/sunset-bench is the
 # reference: these functions compute the same figures, with the same rounding, for every game.
-REPORT_FORMAT, REPORT_VERSION = "sunrise-benchmark-report", 1
+REPORT_FORMAT, REPORT_VERSION = "sunset-benchmark-report", 1
 HISTOGRAM_EDGES_MS = [0, 1, 2, 3, 4.17, 5, 6, 7, 8.33, 10, 12, 14, 16.67, 20, 25, 33.33, 40,
                       50, 66.67, 100, 150, 250, 500, 1000]
 # Two-sided 95% critical values of Student's t for 1..30 degrees of freedom.
@@ -155,7 +155,7 @@ def rnd(v):
 
 
 def frames(phase, repeat, frame_ms, cpu_ms=(), gpu_ms=()):
-    """Every figure of a flight, from its frame times in milliseconds (sunrise_bench::Frames::of).
+    """Every figure of a flight, from its frame times in milliseconds (sunset_bench::Frames::of).
 
     The x% low is the average frame time of the slowest x% of frames, as
     frames per second (so a single 2-second freeze shows in the 0.1% low of a
@@ -188,7 +188,7 @@ def frames(phase, repeat, frame_ms, cpu_ms=(), gpu_ms=()):
 
 
 def summary(values):
-    """A measurement over repeats (sunrise_bench::Summary::of); None for no values."""
+    """A measurement over repeats (sunset_bench::Summary::of); None for no values."""
     values = [v for v in values if v is not None]
     n = len(values)
     if n == 0:
@@ -238,7 +238,7 @@ def windows_working_set(pid):
 
 
 def load_average():
-    """The one-minute load average; None on Windows, which has none (sunrise_bench::hardware::load_average)."""
+    """The one-minute load average; None on Windows, which has none (sunset_bench::hardware::load_average)."""
     return os.getloadavg()[0] if hasattr(os, "getloadavg") else None
 
 
@@ -325,7 +325,7 @@ def parse_sizes(text):
 
 
 def size_label(label, width, height):
-    """Reports at 1280x720 keep the plain label; other sizes add theirs: sunrise-m4-1080p, or -2560x1080."""
+    """Reports at 1280x720 keep the plain label; other sizes add theirs: sunset-m4-1080p, or -2560x1080."""
     if (width, height) == SIZES[0]:
         return label
     return f"{label}-{height}p" if width * 9 == height * 16 else f"{label}-{width}x{height}"
@@ -375,14 +375,14 @@ def yaw(start, end):
     return math.degrees(math.atan2(-(end[0] - start[0]), end[2] - start[2]))
 
 
-# Sunrise -------------------------------------------------------------------
+# Sunset -------------------------------------------------------------------
 
 def control_path():
-    """Where the game opens its control endpoint (crates/sunrise-sim/src/control.rs): a Unix socket, or,
+    """Where the game opens its control endpoint (crates/sunset-sim/src/control.rs): a Unix socket, or,
     where Python has none (Windows), a JSON file in which the game names a localhost TCP port and a token."""
     if hasattr(socket, "AF_UNIX"):
-        return Path("/tmp") / f"sunrise-bench-{os.getpid()}.sock"
-    return Path(tempfile.gettempdir()) / f"sunrise-bench-{os.getpid()}.json"
+        return Path("/tmp") / f"sunset-bench-{os.getpid()}.sock"
+    return Path(tempfile.gettempdir()) / f"sunset-bench-{os.getpid()}.json"
 
 
 def read_line(s):
@@ -440,14 +440,14 @@ def poll(control, check, limit, interval=0.05):
 # Fewer section meshes than this in a second is the game remeshing blocks that change (random
 # ticks), not loading.
 QUIET_MESHES_PER_S = 100
-# PERF_BENCH_TRACE=<file>: where a load spends its time, one JSON line each: every status Sunrise's wait_loaded
+# PERF_BENCH_TRACE=<file>: where a load spends its time, one JSON line each: every status Sunset's wait_loaded
 # reads, after a {"tp", "scene"} line per teleport; the vanilla driver's "progress" every 50 ms while it loads
 # (its loaded chunk count, and "around": the chunks within the render distance minus one it holds, of all).
 TRACE = os.environ.get("PERF_BENCH_TRACE")
 
 
 def view_chunks(distance):
-    """80% of the view circle (pi x RD^2): Sunrise keeps 637 columns at RD 12 and 3725 at RD 32."""
+    """80% of the view circle (pi x RD^2): Sunset keeps 637 columns at RD 12 and 3725 at RD 32."""
     return int(0.8 * math.pi * distance ** 2)
 
 
@@ -464,7 +464,7 @@ def wait_loaded(control, near, limit, min_chunks=0):
     already taken, and sections waiting for their neighbours' light.)"""
     deadline = time.time() + limit
     last, changed, previous, meshing = None, time.time(), None, time.time()
-    # Right after a teleport (and at spawn) Sunrise reports nothing queued and steady counts for over a second
+    # Right after a teleport (and at spawn) Sunset reports nothing queued and steady counts for over a second
     # before it starts loading: the counts must change once, or stay full for 5 s, and the resident chunks reach
     # min_chunks, before "steady" means loaded.
     first, moved, began = None, False, time.time()
@@ -537,8 +537,8 @@ class LocalServer:
         offline = uuid.UUID(bytes=hashlib.md5(f"OfflinePlayer:{BENCH_PLAYER}".encode()).digest(), version=3)
         (self.dir / "ops.json").write_text(json.dumps(
             [{"uuid": str(offline), "name": BENCH_PLAYER, "level": 4, "bypassesPlayerLimit": False}]))
-        if self.kind == "sunrise":
-            binary = Path(args.server_build).resolve() / ("sunrise-client.exe" if sys.platform == "win32" else "sunrise-client")
+        if self.kind == "sunset":
+            binary = Path(args.server_build).resolve() / ("sunset-client.exe" if sys.platform == "win32" else "sunset-client")
             self.command = [str(binary), "--resources", str(Path(args.resources).resolve()), "--dedicated", "--nogui"]
         else:
             java = Path(os.environ["JAVA_HOME"]) / "bin/java" if os.environ.get("JAVA_HOME") else "java"
@@ -551,7 +551,7 @@ class LocalServer:
     def __enter__(self):
         self.log_path = self.dir / "server.log"
         self.log = self.log_path.open("w")
-        env = lab.game_env() if self.kind == "sunrise" else None
+        env = lab.game_env() if self.kind == "sunset" else None
         self.proc = subprocess.Popen(self.command, cwd=self.dir, env=env, stdin=subprocess.PIPE, text=True,
                                      stdout=self.log, stderr=subprocess.STDOUT)
         deadline = time.time() + 600
@@ -563,9 +563,9 @@ class LocalServer:
         return self
 
     def crowd(self, args):
-        """--server-bots: sunrise-bots walking around the spawn for the whole run (they need a few seconds to join
+        """--server-bots: sunset-bots walking around the spawn for the whole run (they need a few seconds to join
         and settle), and the scene that flies over them: (name, from, to, pitch)."""
-        binary = Path(args.bots_build or args.build).resolve() / ("sunrise-bots.exe" if sys.platform == "win32" else "sunrise-bots")
+        binary = Path(args.bots_build or args.build).resolve() / ("sunset-bots.exe" if sys.platform == "win32" else "sunset-bots")
         self.bots = subprocess.Popen([str(binary), "--server", self.address, "--bots", str(args.server_bots),
                                       "--behaviour", "walk", "--view-distance", "10", "--join-every", "0.1",
                                       "--seconds", "100000", "--seed", str(SEED)],
@@ -576,12 +576,12 @@ class LocalServer:
                 sx, sy, sz = json.loads(line)["spawn"]
                 break
             if time.time() > deadline:
-                raise RuntimeError("sunrise-bots: no spawn position")
+                raise RuntimeError("sunset-bots: no spawn position")
         else:
-            raise RuntimeError("sunrise-bots ended before a bot spawned")
+            raise RuntimeError("sunset-bots ended before a bot spawned")
         threading.Thread(target=self.bots.stdout.read, daemon=True).start()
         time.sleep(args.server_bots * 0.1 + 10)
-        # Bots fly 24 blocks above the spawn, 8 to 48 blocks out (sunrise-bots' walk).
+        # Bots fly 24 blocks above the spawn, 8 to 48 blocks out (sunset-bots' walk).
         return ("crowd", (sx - 32.0, sy + 40.0, sz), (sx + 32.0, sy + 40.0, sz), 50.0)
 
     def __exit__(self, *_):
@@ -608,9 +608,9 @@ def scene_commands(args, control, start, pitch):
 
 
 def game_folder_extras(args, game_dir):
-    """--graphics, --resource-pack and --shader-pack in Sunrise's game folder: the options.txt lines and environment added."""
+    """--graphics, --resource-pack and --shader-pack in Sunset's game folder: the options.txt lines and environment added."""
     if args.graphics:
-        (game_dir / "sunrise-graphics.txt").write_text("".join(f"{line}\n" for line in args.graphics))
+        (game_dir / "sunset-graphics.txt").write_text("".join(f"{line}\n" for line in args.graphics))
     lines, env = "", {}
     packs = [Path(p).resolve() for p in args.resource_pack or ()]
     for pack in packs:
@@ -625,7 +625,7 @@ def game_folder_extras(args, game_dir):
         pack = Path(args.shader_pack).resolve()
         (game_dir / "shaderpacks").mkdir(exist_ok=True)
         (shutil.copytree if pack.is_dir() else shutil.copy2)(pack, game_dir / "shaderpacks" / pack.name)
-        env["SUNRISE_SHADER_PACK"] = pack.name
+        env["SUNSET_SHADER_PACK"] = pack.name
     return lines, env
 
 
@@ -738,31 +738,31 @@ def profiling_condition(runs):
     return conditions[0]
 
 
-def run_sunrise(args, distance):
-    game_dir = WORK / "sunrise"
+def run_sunset(args, distance):
+    game_dir = WORK / "sunset"
     shutil.rmtree(game_dir, ignore_errors=True)
     options = write_options(game_dir, distance)
     extra_options, extra_env = game_folder_extras(args, game_dir)
     options += extra_options
     sock = control_path()
     sock.unlink(missing_ok=True)
-    client = Path(args.build).resolve() / ("sunrise-client.exe" if sys.platform == "win32" else "sunrise-client")
+    client = Path(args.build).resolve() / ("sunset-client.exe" if sys.platform == "win32" else "sunset-client")
     command = [str(client), "--resources", str(Path(args.resources).resolve()),
                "--control-socket", str(sock), "--no-pause", "--weather", "clear", "--time", "6000"]
     if (args.width, args.height) != SIZES[0]:
-        # 1280x720 is Sunrise's own window; builds before --width open only that one.
+        # 1280x720 is Sunset's own window; builds before --width open only that one.
         command += ["--width", str(args.width), "--height", str(args.height)]
     if args.offscreen:
         command.append("--offscreen")
     for carry in dev_mods(args):
         command += ["--dev-mod", str(carry)]
     env = lab.game_env(**extra_env)
-    for key in ("SUNRISE_PROFILE", "SUNRISE_TRACE", "SUNRISE_SHADER_PACK_TIMING", "SUNRISE_GPU_PASS_DETAIL"):
+    for key in ("SUNSET_PROFILE", "SUNSET_TRACE", "SUNSET_SHADER_PACK_TIMING", "SUNSET_GPU_PASS_DETAIL"):
         env.pop(key, None)
     if args.warm:
         # A first start to the title screen builds what later starts reuse (the content-mod
         # root, the block behaviour snapshot). It is not measured: players see it once.
-        with (WORK / f"sunrise-rd{distance}-warm.log").open("w") as log:
+        with (WORK / f"sunset-rd{distance}-warm.log").open("w") as log:
             proc = subprocess.Popen(command, cwd=game_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
             try:
                 poll(Control(sock), lambda s: s.get("screen") == "title", 600)
@@ -773,7 +773,7 @@ def run_sunrise(args, distance):
             finally:
                 stop(proc)
                 sock.unlink(missing_ok=True)
-    log = (WORK / f"sunrise-rd{distance}.log").open("w")
+    log = (WORK / f"sunset-rd{distance}.log").open("w")
     started = time.time()
     proc = subprocess.Popen(command, cwd=game_dir, env=env, stdout=log, stderr=subprocess.STDOUT)
     sampler = Sampler(proc.pid)
@@ -811,7 +811,7 @@ def run_sunrise(args, distance):
             control(f"look {yaw(start, end):.3f} {pitch}")
             near = lambda p: sum((a - b) ** 2 for a, b in zip(p, start)) < 4.0
             scene = {"load_s": wait_loaded(control, near, args.timeout, view_chunks(distance)) - tp}
-            # Section meshes built while loading and while flying (Sunrise only).
+            # Section meshes built while loading and while flying (Sunset only).
             loaded_meshes = control("status")["meshed_sections"]
             scene["meshes_load"] = loaded_meshes - meshed
             if name in stress_scenes.NAMES:
@@ -850,7 +850,7 @@ def run_sunrise(args, distance):
             print_scene(args.game, distance, name, scene)
         if recording:
             capture_name, gpu = finish_profile(
-                control, Path(env["SUNRISE_HOME"]), ROOT / "benchmarks/perf", expected_path=started_path
+                control, Path(env["SUNSET_HOME"]), ROOT / "benchmarks/perf", expected_path=started_path
             )
             result["capture"] = capture_name
             result["profiling"]["gpu"] = gpu
@@ -866,30 +866,30 @@ def run_sunrise(args, distance):
     result["memory"] = sampler.summary(windows)
     for name, mb in scene_rss(sampler, scene_windows).items():
         result["scenes"][name]["rss_mb"] = mb
-    args.release = release_version(WORK / f"sunrise-rd{distance}.log")
+    args.release = release_version(WORK / f"sunset-rd{distance}.log")
     return result
 
 
 def release_version(log):
-    """A release's or nightly's version, from the first line it logs ("Sunrise v0.2.97"); None for a dev build
-    ("Sunrise 0.1.0", or "Sunrise v0.2.97 (client 0.1.0)" in a release's folder)."""
+    """A release's or nightly's version, from the first line it logs ("Sunset v0.2.97"); None for a dev build
+    ("Sunset 0.1.0", or "Sunset v0.2.97 (client 0.1.0)" in a release's folder)."""
     first = log.read_text(errors="replace").partition("\n")[0].strip() if log.exists() else ""
-    m = re.fullmatch(r"Sunrise ((?:v\d|nightly-)\S*)", first)
+    m = re.fullmatch(r"Sunset ((?:v\d|nightly-)\S*)", first)
     return m and m.group(1)
 
 
 def dev_mods(args):
-    """The carried-over mods of a sunrise-port-pack work folder (docs/modpacks.md), loaded as dev mods."""
+    """The carried-over mods of a sunset-port-pack work folder (docs/modpacks.md), loaded as dev mods."""
     if not args.port_work:
         return []
-    return sorted(p for p in (Path(args.port_work) / "mods").glob("*/carry") if (p / "sunrise-mod.toml").exists())
+    return sorted(p for p in (Path(args.port_work) / "mods").glob("*/carry") if (p / "sunset-mod.toml").exists())
 
 
 # Vanilla -------------------------------------------------------------------
 
 def vanilla_manifest():
     if not (VANILLA / "manifest.json").exists():
-        sys.exit(f"{VANILLA} missing: prepare Sunrise first (tools/prepare_native_client.py)")
+        sys.exit(f"{VANILLA} missing: prepare Sunset first (tools/prepare_native_client.py)")
     return json.loads((VANILLA / "manifest.json").read_text())
 
 
@@ -923,7 +923,7 @@ def extract_natives(jars, target):
 
 def build_bench_mod(jars):
     """Compiles the dev-only driver mod against your own client.jar."""
-    source = ROOT / "mods/sunrise/src/bench"
+    source = ROOT / "mods/sunset/src/bench"
     build = WORK / "mod"
     classes = build / "classes"
     shutil.rmtree(classes, ignore_errors=True)
@@ -932,7 +932,7 @@ def build_bench_mod(jars):
     javac = Path(os.environ["JAVA_HOME"]) / "bin/javac" if os.environ.get("JAVA_HOME") else "javac"
     subprocess.run([str(javac), "--release", "25", "-proc:none", "-encoding", "UTF-8", "-d", str(classes),
                     "-classpath", os.pathsep.join(map(str, jars)), *sources], check=True)
-    output = build / "sunrise-bench.jar"
+    output = build / "sunset-bench.jar"
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(classes.rglob("*.class")):
             archive.write(path, path.relative_to(classes).as_posix())
@@ -974,7 +974,7 @@ def run_vanilla(args, distance):
     mods = game_dir / "mods"
     mods.mkdir()
     shutil.copy(mod, mods)
-    loaded_mods = ["sunrise-bench"]
+    loaded_mods = ["sunset-bench"]
     if args.game == "vanilla-mods":
         for jar in perf_mod_jars():
             shutil.copy(jar, mods)
@@ -996,8 +996,8 @@ def run_vanilla(args, distance):
                *runtime.conditional_client_jvm_options(manifest), *manifest_jvm_flags(manifest),
                "--enable-native-access=ALL-UNNAMED",
                f"-Djava.library.path={natives}", f"-Dorg.lwjgl.system.SharedLibraryExtractPath={natives}",
-               f"-Dsunrise.bench.script={script}", f"-Dsunrise.bench.out={events}",
-               *([f"-Dsunrise.bench.trace={TRACE}"] if TRACE else []),
+               f"-Dsunset.bench.script={script}", f"-Dsunset.bench.out={events}",
+               *([f"-Dsunset.bench.trace={TRACE}"] if TRACE else []),
                "-Dfabric.log.disableAnsi=true",
                "-cp", os.pathsep.join(map(str, game_jars + fabric)),
                "net.fabricmc.loader.impl.launch.knot.KnotClient",
@@ -1095,7 +1095,7 @@ def run_neoforge(args, distance):
     mods = game_dir / "mods"
     mods.mkdir()
     shutil.copy(mod, mods)
-    loaded_mods = ["sunrise-bench"]
+    loaded_mods = ["sunset-bench"]
     for folder in filter(None, (args.mod_jars, args.deps)):
         for jar in sorted(Path(folder).glob("*.jar")):
             shutil.copy(jar, mods)
@@ -1114,7 +1114,7 @@ def run_neoforge(args, distance):
     java = Path(os.environ["JAVA_HOME"]) / "bin/java" if os.environ.get("JAVA_HOME") else "java"
     _, command = neoforge_oracle.client_command(
         java, args.heap, game_dir, natives, assets,
-        jvm=[*LAUNCHER_JVM, f"-Dsunrise.bench.script={script}", f"-Dsunrise.bench.out={events}"],
+        jvm=[*LAUNCHER_JVM, f"-Dsunset.bench.script={script}", f"-Dsunset.bench.out={events}"],
         game=["--width", str(args.width), "--height", str(args.height)])
     natives.mkdir(parents=True, exist_ok=True)
     extract_natives(neoforge_oracle.client()[3], natives)
@@ -1152,7 +1152,7 @@ def print_scene(game, distance, name, scene):
 # Report --------------------------------------------------------------------
 
 def hardware():
-    """sunrise_bench::Hardware::detect: the machine, without its name."""
+    """sunset_bench::Hardware::detect: the machine, without its name."""
     info = {"os": {"darwin": "macos", "win32": "windows"}.get(sys.platform, sys.platform),
             "arch": {"arm64": "aarch64", "AMD64": "x86_64"}.get(platform.machine(), platform.machine()),
             "cpu_threads": os.cpu_count()}
@@ -1174,7 +1174,7 @@ def hardware():
 
 
 def windows_version():
-    """"Microsoft Windows [Version 10.0.26200.8037]", as sunrise_bench reports it (`ver`)."""
+    """"Microsoft Windows [Version 10.0.26200.8037]", as sunset_bench reports it (`ver`)."""
     # `cmd` answers in the console's OEM code page, not UTF-8: a reader thread that decodes the
     # other way fails and leaves `stdout` None, which is what `pr_ready` (it sets PYTHONUTF8=1
     # for the tests) used to get.
@@ -1276,7 +1276,7 @@ def round4(v):
 
 
 def wilcoxon_interval(n, walsh):
-    """sunrise_bench::compare::interval: the exact signed-rank 95% interval of sorted Walsh averages, and its confidence."""
+    """sunset_bench::compare::interval: the exact signed-rank 95% interval of sorted Walsh averages, and its confidence."""
     m = len(walsh)
     p = [1.0] + [0.0] * m
     for r in range(1, n + 1):
@@ -1293,7 +1293,7 @@ def wilcoxon_interval(n, walsh):
 
 
 def paired_raw(pairs):
-    """sunrise_bench::compare::paired over (a, b) per pair, unrounded: (a, b, diff, interval or None, verdict)."""
+    """sunset_bench::compare::paired over (a, b) per pair, unrounded: (a, b, diff, interval or None, verdict)."""
     n = len(pairs)
     a, b = median([x for x, _ in pairs]), median([y for _, y in pairs])
     d = [y - x for x, y in pairs]
@@ -1312,7 +1312,7 @@ def paired_raw(pairs):
 
 
 def paired(pairs):
-    """paired_raw rounded as sunrise_bench reports it."""
+    """paired_raw rounded as sunset_bench reports it."""
     a, b, diff, iv, verdict = paired_raw(pairs)
     return {"pairs": len(pairs), "a": rnd(a) + 0.0, "b": rnd(b) + 0.0, "diff": rnd(diff) + 0.0,
             "diff_pct": rnd(100 * diff / a) + 0.0 if a else None,
@@ -1327,7 +1327,7 @@ def percentile(values, p):
 
 
 def game_figures(result):
-    """{scene: {figure: unrounded value}} of one game, from run_sunrise's result; a figure it lacks is left out."""
+    """{scene: {figure: unrounded value}} of one game, from run_sunset's result; a figure it lacks is left out."""
     out = {}
     for name, scene in result["scenes"].items():
         figures = {"p50_ms": percentile(scene["frame_ms"], 0.5), "p99_ms": percentile(scene["frame_ms"], 0.99),
@@ -1406,7 +1406,7 @@ def compare(args):
                 args.build = before if build == "before" else after
                 print(f"rd {d} game {i + 1} of {2 * args.repeats}: {build}", flush=True)
                 started = time.time()
-                result = run_sunrise(args, d)
+                result = run_sunset(args, d)
                 games.append(game_figures(result))
                 played.append({"build": build, "started": started, "ended": time.time(), "scenes": games[-1],
                                "profiling": result.get("profiling"), "capture": result.get("capture")})
@@ -1509,7 +1509,7 @@ def table(labels):
 def main():
     global SEED
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--game", choices=["sunrise", "vanilla", "vanilla-mods", "neoforge"], default="sunrise")
+    p.add_argument("--game", choices=["sunset", "vanilla", "vanilla-mods", "neoforge"], default="sunset")
     p.add_argument("--label", help="result name (default <game>-<host>)")
     p.add_argument("--distances", default="8,16,32")
     p.add_argument("--scenes", help="comma-separated subset of " + ",".join(s[0] for s in SCENES))
@@ -1520,41 +1520,41 @@ def main():
                    help="window sizes, each a set of reports (default 1280x720 and 1920x1080)")
     p.add_argument("--heap", default="2G", help="vanilla -Xmx (the official launcher's default is 2G)")
     p.add_argument("--offscreen", action="store_true",
-                   help="Sunrise renders into a texture and does not wait for the window (locked macOS sessions)")
+                   help="Sunset renders into a texture and does not wait for the window (locked macOS sessions)")
     p.add_argument("--resources", default=str(lab.RESOURCES))
     p.add_argument("--build", default=str(ROOT / "target/release"))
-    p.add_argument("--no-profile", action="store_true", help="skip the default Sunrise client capture")
+    p.add_argument("--no-profile", action="store_true", help="skip the default Sunset client capture")
     p.add_argument("--repeats", type=int, default=3, help="games per render distance; the report gives means and 95%% CIs")
     p.add_argument("--seed", type=int, default=SEED,
                    help="the world seed (default %(default)s; the stress scenes are laid out for that one). The world a game saves is compared with tools/world_compare.py")
-    p.add_argument("--port-work", help="sunrise: also load the mods carried over in this sunrise-port-pack work folder")
+    p.add_argument("--port-work", help="sunset: also load the mods carried over in this sunset-port-pack work folder")
     p.add_argument("--warm", action="store_true",
-                   help="sunrise: measure a later start, after one start to the title screen built the caches")
+                   help="sunset: measure a later start, after one start to the title screen built the caches")
     p.add_argument("--mod-jars", help="neoforge: the mod jars to load (the user's own; never committed)")
     p.add_argument("--deps", help="neoforge: their required libraries")
-    p.add_argument("--server", choices=["sunrise", "vanilla"],
-                   help="join a local dedicated server (Sunrise's, or your own 26.3 server.jar) instead of creating "
+    p.add_argument("--server", choices=["sunset", "vanilla"],
+                   help="join a local dedicated server (Sunset's, or your own 26.3 server.jar) instead of creating "
                         "a world: startup.join_ms is connect to loaded")
-    p.add_argument("--server-build", help="--server sunrise: the server's binary folder (default --build)")
+    p.add_argument("--server-build", help="--server sunset: the server's binary folder (default --build)")
     p.add_argument("--server-bots", type=int, default=0,
-                   help="--server: this many sunrise-bots walk around the spawn, and a 'crowd' scene flies over them")
-    p.add_argument("--bots-build", help="--server-bots: sunrise-bots' folder (default --build)")
+                   help="--server: this many sunset-bots walk around the spawn, and a 'crowd' scene flies over them")
+    p.add_argument("--bots-build", help="--server-bots: sunset-bots' folder (default --build)")
     p.add_argument("--table", nargs="+", metavar="LABEL", help="compare saved runs with matching recorded conditions, and exit")
-    p.add_argument("--graphics", action="append", metavar="KEY:VALUE", help="sunrise: a line of sunrise-graphics.txt (repeatable)")
-    p.add_argument("--resource-pack", action="append", metavar="PATH", help="sunrise: a resource pack, folder or zip, turned on (repeatable)")
-    p.add_argument("--shader-pack", metavar="PATH", help="sunrise: a shader pack, folder or zip, picked through SUNRISE_SHADER_PACK")
+    p.add_argument("--graphics", action="append", metavar="KEY:VALUE", help="sunset: a line of sunset-graphics.txt (repeatable)")
+    p.add_argument("--resource-pack", action="append", metavar="PATH", help="sunset: a resource pack, folder or zip, turned on (repeatable)")
+    p.add_argument("--shader-pack", metavar="PATH", help="sunset: a shader pack, folder or zip, picked through SUNSET_SHADER_PACK")
     p.add_argument("--compare", nargs=2, metavar=("BEFORE", "AFTER"),
-                   help="sunrise: two builds' folders, games alternating; --repeats is the pairs per render distance")
+                   help="sunset: two builds' folders, games alternating; --repeats is the pairs per render distance")
     p.add_argument("--budget", type=float, default=3.0,
                    help="--compare: how far, in %% of BEFORE, a gated figure's interval may reach (default 3)")
     args = p.parse_args()
     SEED = args.seed
     if args.scenes is not None and (unknown := unknown_scenes(args.scenes)):
         p.error(f"--scenes {args.scenes!r}: no scene named {', '.join(repr(t) for t in unknown)}")
-    sunrise_only = [o for o, v in (("--graphics", args.graphics), ("--resource-pack", args.resource_pack),
+    sunset_only = [o for o, v in (("--graphics", args.graphics), ("--resource-pack", args.resource_pack),
                                    ("--shader-pack", args.shader_pack), ("--compare", args.compare)) if v]
-    if args.game != "sunrise" and (sunrise_only or MENU_HOLD[0] in (args.scenes or "").split(",")):
-        p.error(f"{', '.join(sunrise_only) or 'menu_hold'} needs --game sunrise")
+    if args.game != "sunset" and (sunset_only or MENU_HOLD[0] in (args.scenes or "").split(",")):
+        p.error(f"{', '.join(sunset_only) or 'menu_hold'} needs --game sunset")
     if args.compare:
         if args.server:
             p.error("--compare runs single player: drop --server")
@@ -1575,7 +1575,7 @@ def main():
         return
     args.label = args.label or f"{args.game}-{platform.node().split('.')[0]}"
     WORK.mkdir(parents=True, exist_ok=True)
-    run = {"sunrise": run_sunrise, "neoforge": run_neoforge}.get(args.game, run_vanilla)
+    run = {"sunset": run_sunset, "neoforge": run_neoforge}.get(args.game, run_vanilla)
     label = args.label
     for args.width, args.height in parse_sizes(args.sizes):
         args.label = size_label(label, args.width, args.height)
@@ -1602,16 +1602,16 @@ def main():
 
 
 def app(args):
-    if args.game == "sunrise":
+    if args.game == "sunset":
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                                 capture_output=True, text=True).stdout.strip() or None
-        manifest = (ROOT / "crates/sunrise-client/Cargo.toml").read_text()
+        manifest = (ROOT / "crates/sunset-client/Cargo.toml").read_text()
         version = next(l.split('"')[1] for l in manifest.splitlines() if l.startswith("version"))
         mods = [{"name": p.parent.name, "version": "carried"} for p in dev_mods(args)]
         if getattr(args, "release", None):
             # A release binary (--build of an installed version) is not this checkout: report its own version.
             version, commit = args.release, None
-        return {"name": "sunrise-client", "version": version, "commit": commit, **({"mods": mods} if mods else {})}
+        return {"name": "sunset-client", "version": version, "commit": commit, **({"mods": mods} if mods else {})}
     if args.game == "neoforge":
         from tools import neoforge_oracle
         jars = [j.name for f in filter(None, (args.mod_jars, args.deps)) for j in sorted(Path(f).glob("*.jar"))]

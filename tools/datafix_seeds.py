@@ -2,7 +2,7 @@
 """Keyed input-seed cache for the DataFixer parity harness (tools/test_datafix_parity.py).
 
 CI runs `datafix` across multiple buckets on the same host, each with a disposable private
-SUNRISE_DATAFIX_ROOT. When SUNRISE_DATAFIX_SEED_KEEP is set (from $DYNA_CI_KEEP/datafix-seeds
+SUNSET_DATAFIX_ROOT. When SUNSET_DATAFIX_SEED_KEEP is set (from $DYNA_CI_KEEP/datafix-seeds
 in parity.yml), this module keeps immutable, complete legacy seed-world snapshots (`worlds/`
 and `worlds-pre-1.17/` only) keyed by every input that can affect seed generation, publishes
 under an exclusive host lock, copies or reflinks into each job's private root, and prunes the
@@ -10,7 +10,7 @@ keep by age and byte budget.
 
 Outputs, `build/`, `run/`, downloaded jars and legacy JVMs stay out of the keep; both engines
 still upgrade and compare every world fresh inside each job's private root. When
-SUNRISE_DATAFIX_SEED_KEEP is unset, callers take the existing local generation path unchanged.
+SUNSET_DATAFIX_SEED_KEEP is unset, callers take the existing local generation path unchanged.
 """
 import argparse
 import ast
@@ -31,9 +31,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tools import datafix_paths, file_lock
 
-KEEP_VARIABLE = 'SUNRISE_DATAFIX_SEED_KEEP'
-MANIFEST_VARIABLE = 'SUNRISE_DATAFIX_MANIFEST'
-OUTCOME_VARIABLE = 'SUNRISE_DATAFIX_SEEDS_OUTCOME'
+KEEP_VARIABLE = 'SUNSET_DATAFIX_SEED_KEEP'
+MANIFEST_VARIABLE = 'SUNSET_DATAFIX_MANIFEST'
+OUTCOME_VARIABLE = 'SUNSET_DATAFIX_SEEDS_OUTCOME'
 LOCK_NAME = 'seeds.lock'
 CACHE_FORMAT = 1
 SNAPSHOT_DIRS = ('worlds', 'worlds-pre-1.17')

@@ -27,7 +27,7 @@ def listing(*lines):
     return ns.read_reviewers("".join((f"{IDS[l.lower()]} {l}" if l.lower() in IDS else l) + "\n" for l in lines))
 
 
-def pr(n, head="h", state="open", files=("crates/sunrise-world/src/lib.rs",), base="main"):
+def pr(n, head="h", state="open", files=("crates/sunset-world/src/lib.rs",), base="main"):
     return ns.PullRequest(n, state, f"{head}{n}", f"Fix {n}", f"dev{n}", base, list(files))
 
 
@@ -74,7 +74,7 @@ class NoReviewNeededTests(unittest.TestCase):
     def test_a_guarded_file_is_still_refused(self):
         for text in ("/nightly add 1", "/nightly dry-run 1"):
             with self.assertRaisesRegex(ns.Refused, "only the council merges"):
-                run({}, text, "kacpherek", pr(1, files=["crates/sunrise-world/src/lib.rs", ".github/CODEOWNERS"]))
+                run({}, text, "kacpherek", pr(1, files=["crates/sunset-world/src/lib.rs", ".github/CODEOWNERS"]))
 
     def test_the_other_guards_stay(self):
         with self.assertRaisesRegex(ns.Refused, "not main"):
@@ -210,18 +210,18 @@ class AllowTests(unittest.TestCase):
 
 class WorkflowIdTests(unittest.TestCase):
     def test_every_command_workflow_passes_the_authors_id(self):
-        for name in ("fork-claim.yml",):  # the only command workflow Starling ships
+        for name in ("fork-claim.yml",):  # the only command workflow Sunset ships
             text = (ROOT / ".github/workflows" / name).read_text()
             self.assertIn("AUTHOR_ID: ${{ github.event.comment.user.id }}", text, name)
 
 
 class RefusalTests(unittest.TestCase):
     def test_what_codeowners_guards_is_refused(self):
-        for path in (".github/workflows/x.yml", "tools/ci/nightly.py", "crates/sunrise-release-sign/src/lib.rs",
-                     "crates/sunrise-server/src/update.rs", "tools/release_train.py"):
+        for path in (".github/workflows/x.yml", "tools/ci/nightly.py", "crates/sunset-release-sign/src/lib.rs",
+                     "crates/sunset-server/src/update.rs", "tools/release_train.py"):
             self.assertTrue(ns.guarded(path, PATTERNS), path)
-        for path in ("crates/sunrise-client/src/game.rs", "tools/ci.py", "docs/x.md",
-                     "crates/sunrise-server/src/main.rs"):
+        for path in ("crates/sunset-client/src/game.rs", "tools/ci.py", "docs/x.md",
+                     "crates/sunset-server/src/main.rs"):
             self.assertFalse(ns.guarded(path, PATTERNS), path)
         self.assertTrue(ns.guarded("tools/ci/x.py", ns.guarded_patterns("")))  # even without CODEOWNERS
 

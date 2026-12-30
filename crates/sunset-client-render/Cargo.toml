@@ -1,0 +1,161 @@
+[package]
+name = "sunset-client-render"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The client's world data, rendering and screens: chunks, meshing, light, streaming, the renderer, the HUD, menus and settings; no gameplay"
+
+[dependencies]
+# The settings stores of the crates above the engine (docs/layers.md, "Platform registries").
+sunset-hooks = { path = "../sunset-hooks" }
+# Sunset: the performance overlay's row on the graphics settings' Advanced page.
+sunset-perf-overlay = { path = "../sunset-perf-overlay" }
+sunset-mod-runtime = { path = "../sunset-mod-runtime" }
+mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab" }
+sunset-mod-api-macros = { path = "../sunset-mod-api-macros" }
+# The GUI atlas's pixels, kept compressed once uploaded (hud/atlas.rs `pack_pixels`).
+lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
+sunset-assets = { path = "../sunset-assets" }
+sunset-game-data = { path = "../sunset-game-data" }
+sunset-client-input = { path = "../sunset-client-input" }
+sunset-command = { path = "../sunset-command" }
+sunset-core = { path = "../sunset-core" }
+sunset-hdr = { path = "../sunset-hdr" }
+sunset-items = { path = "../sunset-items" }
+sunset-java-properties = { path = "../sunset-java-properties" }
+sunset-mod-package = { path = "../sunset-mod-package", default-features = false }
+# The narrator option's status and whether the narrator is there (Options.narrator).
+sunset-narrator = { path = "../sunset-narrator" }
+# OptiFine-format pack files: random entity textures (hud/atlas_pack.rs), connected textures
+# (connected.rs) and custom item texture rules (cit.rs).
+sunset-connected = { path = "../sunset-connected" }
+sunset-optifine = { path = "../sunset-optifine" }
+sunset-perf-format = { path = "../sunset-perf-format" }
+sunset-polytone = { path = "../sunset-polytone" }
+sunset-border = { path = "../sunset-border" }
+sunset-protocol = { path = "../sunset-protocol" }
+sunset-render-core = { path = "../sunset-render-core" }
+sunset-render-shaderpack = { path = "../sunset-render-shaderpack" }
+sunset-mod-pipeline = { path = "../sunset-mod-pipeline" }
+sunset-shader-api = { path = "../sunset-shader-api" }
+sunset-glsl = { path = "../sunset-glsl" }
+sunset-shaders = { path = "../sunset-shaders" }
+sunset-system = { path = "../sunset-system" }
+sunset-threads = { path = "../sunset-threads" }
+sunset-world = { path = "../sunset-world" }
+sunset-level = { path = "../sunset-level" }
+sunset-server-profiles-http = { path = "../sunset-server-profiles-http" }
+ab_glyph = "0.2.32"
+base64 = "0.22"
+bytemuck = { version = "1.24", features = ["derive"] }
+# Sound (ALSA on Linux); the `audio` feature.
+cpal = { version = "0.16", optional = true }
+chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+glam = "0.30"
+log = "0.4"
+miniz_oxide = "0.8"
+naga = { version = "30.0.1", features = ["wgsl-in", "glsl-in", "hlsl-out"] }
+half = "2"
+png = "0.18"
+# WebP and JPEG decoding for `hud::decode_image_bytes`: small pure-Rust decoders.
+image-webp = { version = "0.2", default-features = false }
+zune-jpeg = { version = "0.4", default-features = false, features = ["std"] }
+pollster = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+sha2 = "0.10.9"
+smallvec = { version = "1", features = ["const_new"] }
+symphonia = { version = "0.5", default-features = false, features = ["ogg", "vorbis"] }
+unicode-bidi = "0.3.18"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"] }
+winit = "0.30.13"
+zip = { version = "9.1.3", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+# Sunset: whether Sunset's controllers mod plays the phone's controllers (options_ui.rs,
+# the Controls page).
+sunset-pad-bridge = { path = "../sunset-pad-bridge" }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["std", "time"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "netbsd"))'.dependencies]
+# CPAL 0.16's ALSA enumeration drops failed opens and hides the PCM addresses.
+alsa = { version = "0.9", optional = true }
+libc = { version = "0.2", optional = true }
+
+# The microphone's native APIs (audio/mic.rs): ALSA's capture controls on Linux and the BSDs, CoreAudio's input
+# streams on macOS. Windows' microphone goes through cpal alone.
+[target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "netbsd", target_os = "macos"))'.dependencies]
+sunset-audio-input = { path = "../sunset-audio-input", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# Resource pack overlays link vanilla's untouched folders (no admin rights, unlike symlinks).
+junction = "1"
+wgpu = { version = "30.0.1", default-features = false, features = ["dx12"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+wgpu = { version = "30.0.1", default-features = false, features = ["gles"] }
+
+[features]
+# `options_ui::sunset_extras()`, which sunset-client's `sunset-extras` turns on (docs/forking.md).
+sunset-extras = []
+# Sound output and input: sunset-client's `audio` feature.
+audio = ["dep:cpal", "dep:alsa", "dep:libc", "dep:sunset-audio-input"]
+# Helpers sunset-client's tests build their fixtures with.
+test-support = ["sunset-level/test-support", "sunset-render-shaderpack/test-support"]
+
+[lints]
+workspace = true
+
+# Each installs the process-wide render slots and must run in its own process.
+[[test]]
+name = "render_slots"
+path = "tests/render_slots.rs"
+
+[[test]]
+name = "world_view_slots"
+path = "tests/world_view_slots.rs"
+
+[[test]]
+name = "audio_heap_sampling"
+path = "tests/audio_heap_sampling.rs"
+required-features = ["audio", "test-support"]
+
+[[test]]
+name = "standard_pack_gpu_entities"
+path = "tests/standard_pack_gpu_entities.rs"
+
+# A build without `sunset-extras` and one with it, on the same files (each runs its own test).
+[[test]]
+name = "vanilla_settings"
+path = "tests/vanilla_settings.rs"
+
+[[example]]
+name = "standard_pack_gpu_entities"
+path = "examples/standard_pack_gpu_entities.rs"
+
+[dev-dependencies]
+sunset-render-shaderpack = { path = "../sunset-render-shaderpack", features = ["test-support"] }
+sunset-core = { path = "../sunset-core", features = ["test-support"] }
+# Its own `test-support` for the integration tests: the shared child-result check (`test_process`).
+sunset-client-render = { path = ".", features = ["test-support"] }
+tempfile = "3"
+# Tests: Sunset's text, installed as the game's entry installs it (src/sunset_text.rs).
+sunset-app-platform = { path = "../sunset-app-platform" }
+mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api", features = ["testing"] }
+sunset-perf = { path = "../sunset-perf" }
+# Tests: a TrueType font to load, and the design system the menus' motion curves match.
+sunset-theme = { path = "../sunset-theme" }
+sunset-items = { path = "../sunset-items", features = ["test-support"] }
+sunset-game-data = { path = "../sunset-game-data", features = ["test-effect-registry"] }
+sunset-mod-package = { path = "../sunset-mod-package", default-features = false, features = ["folder"] }
+naga = { version = "30.0.1", features = ["wgsl-in", "hlsl-out", "glsl-out", "msl-out", "spv-out"] }
+sunset-level = { path = "../sunset-level", features = ["test-support"] }
+sunset-world = { path = "../sunset-world", features = ["test-support"] }
+
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# Independently calibrate CPU timer delivery for live sampling assertions.
+sunset-threads = { path = "../sunset-threads", features = ["sampling-test-support"] }

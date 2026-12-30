@@ -1,7 +1,7 @@
 # `surface.json`
 
 The SDK's `surface.json` describes the stable mod API of one build. It is generated from source
-(`sunrise-stage surface ROOT OUT`), never kept by hand or committed, and is byte-identical for one commit:
+(`sunset-stage surface ROOT OUT`), never kept by hand or committed, and is byte-identical for one commit:
 sorted, with no machine paths or timestamps.
 
 ## Records
@@ -19,7 +19,7 @@ lists every public path a mod can name it by. Types inside signatures are normal
 Hooks are named `hook:<name>` in SDK records. Hidden `HookId` discriminants are process-local dispatch indexes,
 never serialized or stable across builds, and native binaries must rebuild for the selected build.
 
-`cargo sunrise-mod hooks <text>` searches the API records of the prepared SDK offline ([Commands](05-commands.md)).
+`cargo sunset-mod hooks <text>` searches the API records of the prepared SDK offline ([Commands](05-commands.md)).
 
 ## What a hash covers
 
@@ -43,7 +43,7 @@ changes nothing, one lost is named by the fit test. The document's own `hash` is
 
 ## What a change is
 
-`sunrise-stage surface-diff OLD NEW` compares two documents by id. A record only in the new one is added, only in the
+`sunset-stage surface-diff OLD NEW` compares two documents by id. A record only in the new one is added, only in the
 old one removed; in both with another hash, changed. A rename or a move that changes the record's id appears as a
 removal and an addition, even within the same crate. Each change is in one of four classes:
 
@@ -62,12 +62,12 @@ removal and an addition, even within the same crate. Each change is in one of fo
   build and the [fit test](04-fit.md) tells each mod whether it still fits.
 
 Each change says what changed in words a mod author can act on, for example
-``argument `player`: `PlayerRef` → `ServerPlayerRef` ``. `cargo sunrise-mod sdk diff <build> <build>` prints the
+``argument `player`: `PlayerRef` → `ServerPlayerRef` ``. `cargo sunset-mod sdk diff <build> <build>` prints the
 same report for two published builds.
 
 ## CI and local audits
 
-CI compares the stable API and published loops of its merge base and head. Each revision's own `sunrise-stage`
+CI compares the stable API and published loops of its merge base and head. Each revision's own `sunset-stage`
 exports its stable API, so changes to generated types and signatures are visible in the diff. The head's tool reads
 both trees' engine catalogs. Loop records are for comparison, never shipped in the SDK's `surface.json`; `loops.json`
 and `internals.json` remain separate build data. The audit reads the same declarations:
@@ -83,24 +83,24 @@ removals and changes, and names removed or changed items, subject to its length 
 only when:
 
 - the head's tree cannot be exported;
-- the base's own `sunrise-stage` cannot be built or cannot export the base, or the head's tool cannot read the
+- the base's own `sunset-stage` cannot be built or cannot export the base, or the head's tool cannot read the
   base's catalogs or compare its exported surface;
 - a change note cannot be read, or names an item that did not change;
 - a breaking change has no change note: every breaking record the report lists, members included (a removed field is
   its own line), must be named by a note the pull request adds. Conditional, additive and advisory changes need none.
   The gate is `gate = true` in `tools/ci/surface.toml`.
 
-To run the CI report locally, set `SUNRISE_STAGE_TOOL` to the `sunrise-stage` binary built from `HEAD`. If the
+To run the CI report locally, set `SUNSET_STAGE_TOOL` to the `sunset-stage` binary built from `HEAD`. If the
 compared revisions use different generators, pass `--build-base-tool`:
 
 ```sh
-cargo build --locked -p sunrise-stage
-SUNRISE_STAGE_TOOL=target/debug/sunrise-stage \
+cargo build --locked -p sunset-stage
+SUNSET_STAGE_TOOL=target/debug/sunset-stage \
   python3 tools/ci/surface_report.py --trees BASE HEAD --build-base-tool
 ```
 
 `BASE` and `HEAD` are source directories, such as two Git worktrees. The flag always builds and uses `BASE`'s own
-`sunrise-stage`, even if `HEAD`'s tool could read `BASE`. Use it only with a whole checkout you trust: it compiles
+`sunset-stage`, even if `HEAD`'s tool could read `BASE`. Use it only with a whole checkout you trust: it compiles
 and runs `BASE`'s code, including build scripts. The build requires POSIX file locking (Linux or macOS).
 When both trees use the same generator, omit `--build-base-tool` for a source-only audit with the supplied binary.
 Add `--with-internals` to include advisory internal changes without changing the gate.
@@ -117,18 +117,18 @@ examples and the `id` argument's `tab_complete` completion route.
 
 ## Tooling migrations for 1.0
 
-- Delete `#[sunrise_mod_api_macros::computed_in_mod]` (or `#[computed_in_mod]` if imported) from defaulted
+- Delete `#[sunset_mod_api_macros::computed_in_mod]` (or `#[computed_in_mod]` if imported) from defaulted
   trait methods, and remove any import of the attribute. Keep the default method body unchanged.
 - Replace any `HookId` ordinal cast, comparison, or stored number used outside its own build with the named
   hook identity, for example `hook:player_logged_in`. If you stored ordinals, recover their names from the
-  build that wrote them, not from the new build's ordinals. Named `Hooks` methods with `#[sunrise_mod]`
+  build that wrote them, not from the new build's ordinals. Named `Hooks` methods with `#[sunset_mod]`
   subscribe the same way; no listener change is needed.
 
-These Sunrise tooling changes have no stable surface IDs.
+These Sunset tooling changes have no stable surface IDs.
 
 ## Change notes
 
-A change can carry a note: one file per change in `crates/sunrise-mod-vocab/changes/<name>.toml`.
+A change can carry a note: one file per change in `crates/sunset-mod-vocab/changes/<name>.toml`.
 
 ```toml
 ids = ["hook:player_logged_in", "type:PlayerLoggedIn.player"]
@@ -152,7 +152,7 @@ that did not change is refused. `changes/history/` holds backfilled notes in the
 scan that directory, so they neither waive the gate nor appear in the SDK diff. CI checks engine notes against the
 catalogs it compares, but SDK publishing leaves engine ids out of its API-only comparison. If a note names both
 API and engine ids, publishing still checks its API ids and carries the note for those that changed. `sdk.json`
-holds these notes since the previous SDK (`surface.notes`); `cargo sunrise-mod pin` prints a changed item's
+holds these notes since the previous SDK (`surface.notes`); `cargo sunset-mod pin` prints a changed item's
 `migrate` line beside it.
 
 For updating native declarations whose game modules live under `client_side` or `server_side`, see
@@ -160,14 +160,14 @@ For updating native declarations whose game modules live under `client_side` or 
 
 ## Behaviours
 
-A few promises are neither a type nor a signature, so no other record can pin them: how `sunrise:add_to` files merge,
+A few promises are neither a type nor a signature, so no other record can pin them: how `sunset:add_to` files merge,
 or what block entity a block with a vanilla template gets. Each is a `behaviour:<name>` record, generated from one
-file in `crates/sunrise-mod-vocab/behaviours/<name>.toml` (the file name is the name; there is no list to keep):
+file in `crates/sunset-mod-vocab/behaviours/<name>.toml` (the file name is the name; there is no list to keep):
 
 ```toml
 version = 1
 doc = "What the engine promises, stated so that a test could check it."
-tests = ["crates/sunrise-client/src/some_tests.rs::the_test_that_pins_it"]
+tests = ["crates/sunset-client/src/some_tests.rs::the_test_that_pins_it"]
 ```
 
 `version` starts at 1 and goes up when a mod that relies on the behaviour can see a different meaning. `tests` lists
@@ -185,5 +185,5 @@ diagnostics or behaviour that vanilla fixes.
 A hook's `version` changes when a listener can see a different meaning under the same signature: its answer now
 decides the action, or the order or timing it observes changed. It stays when the engine is only corrected to the
 contract the hook already documents. Every bump comes with a change note in the same change, so `sdk diff` and
-`cargo sunrise-mod pin` say what a listener must now do; the version is outside the hook's hash, so the diff
+`cargo sunset-mod pin` say what a listener must now do; the version is outside the hook's hash, so the diff
 counts a bump as a conditional change for the mods that name that version.

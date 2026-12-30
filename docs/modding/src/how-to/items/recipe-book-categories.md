@@ -114,7 +114,7 @@ does not select the recipe type or determine which slots take server clicks. A b
 to the screen, without a menu binding, is display-only. Either kind waits for authoritative book settings.
 
 For a block-backed crusher with one persistent ingredient slot and one result slot, declare
-`data/mymod/sunrise/menu/crusher.json` as `{ "slots": 2, "results": [1] }`. The block's
+`data/mymod/sunset/menu/crusher.json` as `{ "slots": 2, "results": [1] }`. The block's
 container opens that menu when used. Call this during `Hooks::register`, retain the returned
 key for `recipe_book_categories`, and use the same menu and recipe type in the category.
 Supply `PlacementInfo` for the recipes, unlike the display-only example above.

@@ -55,7 +55,7 @@ def function(source, name):
 
 
 def pointer_projection_sources():
-    source = (ROOT / "crates/sunrise-client-input/src/window.rs").read_text(encoding="utf-8")
+    source = (ROOT / "crates/sunset-client-input/src/window.rs").read_text(encoding="utf-8")
     source = source[source.index("/// `Window.calculateScale`"):source.index("/// `InactivityFpsLimit`.")]
     # The OS query is stubbed, not the projection or its rounding.
     return source.replace(function(source, "from_window"), "")
@@ -63,9 +63,9 @@ def pointer_projection_sources():
 
 class WorldInputCaptureTests(unittest.TestCase):
     def test_loading_completion_wiring(self):
-        game = (ROOT / "crates/sunrise-gameplay/src/game/world/player_spawn.rs").read_text(encoding="utf-8")
-        remote_dir = ROOT / "crates/sunrise-client-gameplay/src/game/network/remote"
-        client_spawn_source = (ROOT / "crates/sunrise-client-gameplay/src/game/world/player_spawn_client.rs").read_text(encoding="utf-8")
+        game = (ROOT / "crates/sunset-gameplay/src/game/world/player_spawn.rs").read_text(encoding="utf-8")
+        remote_dir = ROOT / "crates/sunset-client-gameplay/src/game/network/remote"
+        client_spawn_source = (ROOT / "crates/sunset-client-gameplay/src/game/world/player_spawn_client.rs").read_text(encoding="utf-8")
         tick = (remote_dir / "tick_client.rs").read_text(encoding="utf-8")
         level_tick = (remote_dir / "client_level_tick_client.rs").read_text(encoding="utf-8")
         # The server only builds the body: no pointer capture on the server side.
@@ -90,12 +90,12 @@ class WorldInputCaptureTests(unittest.TestCase):
                         level.index("self.tick_remote_own_player(lp)"))
         self.assertIn("self.tick_local_player(", method(tick, "tick_remote_own_player"))
         # The extracted local-player pass owns the movement input now.
-        # Starling: the touch controls' stick, where Sunrise passes no stick.
+        # Sunset: the touch controls' stick, where Sunset passes no stick.
         self.assertIn("self.sample_movement_keys(stick)", method(tick, "tick_local_player"))
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_capture_lifecycle(self):
-        source = "".join((ROOT / "crates/sunrise-client-gameplay/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/sunset-client-gameplay/src" / path).read_text(encoding="utf-8")
                          for path in ("game/game_client.rs", "game/interface/pointer_capture.rs"))
         fixture = r'''
 use std::cell::Cell;
@@ -118,7 +118,7 @@ mod winit {
     }
 }
 use winit::dpi::{PhysicalPosition, PhysicalSize};
-extern crate self as sunrise_client;
+extern crate self as sunset_client;
 mod window {
     use super::{Window, winit::dpi::{LogicalPosition, PhysicalPosition}};
     POINTER_PROJECTION
@@ -233,9 +233,9 @@ impl ClientGame {
     fn restore_held_keys(&mut self) {} // This fixture exercises pointer state, not key mappings.
     fn dialog_open(&self) -> bool { false }
     fn scripted_run(&self) -> bool { self.scripted }
-    // Starling: the interface's origin (a phone's safe area); none on a desktop window.
+    // Sunset: the interface's origin (a phone's safe area); none on a desktop window.
     fn interface_origin(&self) -> [f32; 2] { [0.0, 0.0] }
-    fn interface_frame(&self, frame: sunrise_client::window::GuiFrame) -> sunrise_client::window::GuiFrame { frame }
+    fn interface_frame(&self, frame: sunset_client::window::GuiFrame) -> sunset_client::window::GuiFrame { frame }
     fn handle_window_event(&mut self, lp: &mut ClientTurn, _: &dyn EventLoopCtl, _: WindowId, event: WindowEvent,
                            _: input_trace::InputOrigin) {
         // The `Focused` arm of the game's handler, as far as the pointer goes.
@@ -572,12 +572,12 @@ fn main() {
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_native_mouse_turns_only_during_active_gameplay(self):
-        source = "".join((ROOT / "crates/sunrise-client-gameplay/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/sunset-client-gameplay/src" / path).read_text(encoding="utf-8")
                           for path in ("game/runtime/window_handler.rs",
                                        "game/interface/pointer_capture.rs"))
         fixture = r'''
 use std::time::Instant;
-extern crate self as sunrise_game_data;
+extern crate self as sunset_game_data;
 pub mod move_input { pub fn spectator_flying_speed(_: f32) -> f32 { 0.0 } }
 #[path = "MOUSE_PATH"] mod mouse;
 use mouse::{MouseLook, LookOptions, Rotation};
@@ -655,13 +655,13 @@ fn main() {
     }
 }
 '''
-        fixture = fixture.replace("MOUSE_PATH", (ROOT / "crates/sunrise-client-input/src/mouse.rs").as_posix())
+        fixture = fixture.replace("MOUSE_PATH", (ROOT / "crates/sunset-client-input/src/mouse.rs").as_posix())
         fixture = fixture.replace(
             "METHOD", method(source, "device_event_in") + "\n" + method(source, "grabbed_pointer_motion"))
         self.run_fixture(fixture, "native-mouse")
 
     def run_fixture(self, fixture, name):
-        with tempfile.TemporaryDirectory(prefix="sunrise-input-") as folder:
+        with tempfile.TemporaryDirectory(prefix="sunset-input-") as folder:
             folder = Path(folder)
             rust = folder / f"{name}.rs"
             binary = folder / (name + (".exe" if os.name == "nt" else ""))

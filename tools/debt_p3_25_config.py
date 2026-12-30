@@ -13,10 +13,10 @@ from textwrap import dedent
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = "crates/sunrise-client/src/game"
+GAME = "crates/sunset-client/src/game"
 MODDING = f"{GAME}/modding"
-VOCAB = "crates/sunrise-mod-vocab/src"
-GEN = "crates/sunrise-mod-api-gen"
+VOCAB = "crates/sunset-mod-vocab/src"
+GEN = "crates/sunset-mod-api-gen"
 
 
 def replace(edits, path, old, new=""):

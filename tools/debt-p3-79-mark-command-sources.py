@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 
-game = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src/game"
+game = Path(__file__).resolve().parents[1] / "crates/sunset-client/src/game"
 for file in (
     "administration/command_blocks.rs",
     "administration/command_minecarts.rs",

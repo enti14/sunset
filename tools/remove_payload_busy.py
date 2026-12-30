@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1] / "crates"
-CLIENT = "sunrise-client/src/"
-VOCAB = "sunrise-mod-vocab/src/"
+CLIENT = "sunset-client/src/"
+VOCAB = "sunset-mod-vocab/src/"
 RAW = CLIENT + "raw_payloads/"
 
 
@@ -30,7 +30,7 @@ cut(
     VOCAB + 'payload.rs',
     '/// A cheap snapshot of the guest',
     (
-        '#[derive(Clone, Debug, PartialEq, Eq, sunrise_mod_api_macros::Wire)]\n'
+        '#[derive(Clone, Debug, PartialEq, Eq, sunset_mod_api_macros::Wire)]\n'
         '// exhaustive: callers distinguish'
     ),
 )
@@ -92,7 +92,7 @@ rewrite(
 )
 
 rewrite(
-    'sunrise-mod-runtime/src/lib.rs',
+    'sunset-mod-runtime/src/lib.rs',
     (
         'pub const MAX_GUEST_CALL_BUDGET_MILLIS: u64 = 30_000;\n',
         '',

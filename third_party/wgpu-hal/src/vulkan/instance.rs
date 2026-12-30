@@ -190,14 +190,14 @@ impl super::InstanceShared {
     }
 }
 
-/// A custom libvulkan's `vkGetInstanceProcAddr` (Starling's custom GPU driver on Android),
+/// A custom libvulkan's `vkGetInstanceProcAddr` (Sunset's custom GPU driver on Android),
 /// set before `init`: `init_with_callback` loads the entry points through it instead of the
 /// system's libvulkan. 0 (the default) loads the system driver.
 static CUSTOM_GET_INSTANCE_PROC_ADDR: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
 /// Use `addr` (`vkGetInstanceProcAddr` resolved from an already loaded libvulkan) for the
-/// next Vulkan instances instead of the system's libvulkan. Starling's custom GPU driver.
+/// next Vulkan instances instead of the system's libvulkan. Sunset's custom GPU driver.
 pub fn set_custom_get_instance_proc_addr(addr: usize) {
     CUSTOM_GET_INSTANCE_PROC_ADDR.store(addr, std::sync::atomic::Ordering::SeqCst);
 }
@@ -496,7 +496,7 @@ impl super::Instance {
                 .flags(vk::AndroidSurfaceCreateFlagsKHR::empty())
                 .window(window);
 
-            // Starling: an error, not a panic: the caller tries another backend, or says why.
+            // Sunset: an error, not a panic: the caller tries another backend, or says why.
             unsafe { a_loader.create_android_surface(&info, None) }.map_err(|e| {
                 crate::InstanceError::new(format!("vkCreateAndroidSurfaceKHR failed: {e}"))
             })?
@@ -598,7 +598,7 @@ impl super::Instance {
         let entry = unsafe {
             profiling::scope!("Load vk library");
             match custom_get_instance_proc_addr() {
-                // Starling's custom GPU driver (Android): its `vkGetInstanceProcAddr`, set
+                // Sunset's custom GPU driver (Android): its `vkGetInstanceProcAddr`, set
                 // before the instance is made, instead of the system's libvulkan.
                 Some(addr) => ash::Entry::from_static_fn(ash::StaticFn {
                     // SAFETY: the address this setter took is `vkGetInstanceProcAddr`

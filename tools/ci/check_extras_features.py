@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the Linux audio-only vanilla (Extras-off) builds of sunrise-game and sunrise-mod-host can reuse
+"""Check that the Linux audio-only vanilla (Extras-off) builds of sunset-game and sunset-mod-host can reuse
 every third-party dependency unit they need from their corresponding default builds. tools/lab.py's VANILLA_GAME, the
 parity harnesses' vanilla build, defines that profile; the Nightly and release workflows will use the same constant
 when they build the vanilla variant.
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools import lab  # noqa: E402
 
-BUILD_ROOTS = ("sunrise-game", "sunrise-mod-host")
+BUILD_ROOTS = ("sunset-game", "sunset-mod-host")
 
 
 def in_workspace(pkg_id):
@@ -80,7 +80,7 @@ def main():
             print(f"{root}: {len(rebuilt)} dependency units would be compiled again for the vanilla build",
                   file=sys.stderr)
     if not failed:
-        print("The vanilla build reuses every dependency the default build compiled (sunrise-game and sunrise-mod-host).")
+        print("The vanilla build reuses every dependency the default build compiled (sunset-game and sunset-mod-host).")
     return int(failed)
 
 

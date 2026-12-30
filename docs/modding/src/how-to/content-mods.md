@@ -8,39 +8,39 @@ Create a project, edit its JSON files, then build and run it.
 Install the tool first ([Install the mod tool](../start/install-tool.md)).
 
 ```sh
-cargo sunrise-mod new my-mod        # a content mod: manifest, one block with its model, loot and recipe
+cargo sunset-mod new my-mod        # a content mod: manifest, one block with its model, loot and recipe
 cd my-mod
-cargo sunrise-mod run               # build my-mod.smod, then start the game with it turned on
-cargo sunrise-mod build             # only build: target/sunrise-mod/my_mod.smod
-cargo sunrise-mod check             # validate the project before release
+cargo sunset-mod run               # build my-mod.smod, then start the game with it turned on
+cargo sunset-mod build             # only build: target/sunset-mod/my_mod.smod
+cargo sunset-mod check             # validate the project before release
 ```
 
 - `new <path> [--name "Name"]` writes the content template. `--template native` writes
-  a flat native mod instead: `sunrise-mod.toml`, root `Cargo.toml`
+  a flat native mod instead: `sunset-mod.toml`, root `Cargo.toml`
   and `src/lib.rs`, and empty `assets/` and `data/` directories. The mod is pinned to the build of the current
-  Nightly (players have it), or to `--sunrise`'s: a game release's tag (`nightly-<YYYY-MM-DD>`, a Stable tag such as
-  `26.3-0.1.0`, or `dev-<YYYY-MM-DD>-<short sha>`), or a commit sha (7 hex digits are enough when they name one build). The native mod pins it in `[native] sunrise`. `Cargo.toml` names the API by path,
-  `sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }`, the only form a build
+  Nightly (players have it), or to `--sunset`'s: a game release's tag (`nightly-<YYYY-MM-DD>`, a Stable tag such as
+  `26.3-0.1.0`, or `dev-<YYYY-MM-DD>-<short sha>`), or a commit sha (7 hex digits are enough when they name one build). The native mod pins it in `[native] sunset`. `Cargo.toml` names the API by path,
+  `sunset-mod-api = { path = ".sunset/sdk/api/crates/sunset-mod-api" }`, the only form a build
   takes. Every other form is refused under `E_SDK_SOURCE`, naming why: the old git form, a version alone (Cargo
-  would take the crate from crates.io, where anyone can publish its name), another source, or another path. `new` fetches that build's SDK into `.sunrise/sdk/`,
+  would take the crate from crates.io, where anyone can publish its name), another source, or another path. `new` fetches that build's SDK into `.sunset/sdk/`,
   and every command that compiles the mod fetches it again when it is missing or another build's, so a fresh clone
-  works after one command; your editor needs that first command too. `.sunrise/` is in the template's `.gitignore`
-  and is never packed. The fetch checks Sunrise's signature on the release and every file against its `sdk.json`;
-  `SUNRISE_SDK_BASE` (a URL or a folder) reads the releases from a mirror instead. When that Nightly has no SDK,
-  `new` asks for `--sunrise`. `pin [<build>]` moves a native mod to another build (the current Nightly by default)
+  works after one command; your editor needs that first command too. `.sunset/` is in the template's `.gitignore`
+  and is never packed. The fetch checks Sunset's signature on the release and every file against its `sdk.json`;
+  `SUNSET_SDK_BASE` (a URL or a folder) reads the releases from a mirror instead. When that Nightly has no SDK,
+  `new` asks for `--sunset`. `pin [<build>]` moves a native mod to another build (the current Nightly by default)
   ([the SDK in a mod project](../reference/sdk/03-in-a-project.md)). Its root `impl Hooks` uses
-  `#[mod_api::sunrise_mod]`. Compile it with `cargo sunrise-mod build`
+  `#[mod_api::sunset_mod]`. Compile it with `cargo sunset-mod build`
   ([writing hooks](../start/writing-hooks.md)). Any other `--template` is refused.
-- `build` packs the checked project into `target/sunrise-mod/<id>.smod`: `sunrise-mod.toml`, `assets/`,
+- `build` packs the checked project into `target/sunset-mod/<id>.smod`: `sunset-mod.toml`, `assets/`,
   `data/`, optional `icon.png` and, for code, the root Cargo project. It reads content with the game's own package
   rules and runs the reference checks of `check` below. Once it accepts the options, manifest and output path,
   `build` removes the previous `<id>.smod` before resolving the SDK, compiling or checking references.
   Earlier refusals leave the previous package untouched, including invalid options, an invalid manifest, or a
-  symlink at `target/` or `target/sunrise-mod/`. A content build compiles nothing; a native build compiles against
+  symlink at `target/` or `target/sunset-mod/`. A content build compiles nothing; a native build compiles against
   the pinned SDK. Native code requires both `Cargo.toml` and `[native]`; inconsistent declarations and a manifest
   without capability `registries` are refused.
-- For content mods, `run` builds, then starts `sunrise-client` (on `PATH`, or `--game PATH`, or `SUNRISE_CLIENT`) with
-  `--dev-mod target/sunrise-mod/<id>.smod`, always on. Native projects use the pinned SDK's game. Use `--jars <dir>`
+- For content mods, `run` builds, then starts `sunset-client` (on `PATH`, or `--game PATH`, or `SUNSET_CLIENT`) with
+  `--dev-mod target/sunset-mod/<id>.smod`, always on. Native projects use the pinned SDK's game. Use `--jars <dir>`
   to choose a folder of [original Java jars](#java-jars-as-external-assets). Arguments after `--` go to the game.
   The game reads content once at start, so run again after an edit.
 - `check` in a project folder runs the package rules, the render pipeline shader checks and offline reference checks.
@@ -106,7 +106,7 @@ in it. Bare names use the submitting mod ID. Exact duplicates and reserved built
 still refused according to the registry, and diagnostics identify the submitting mod. A host
 cannot re-declare a key already declared by a content package it serves. Files and assets keep
 manifest namespace checks and `served_by` delegation requires `[native] serves_content = true`
-(see [Manifest reference](../reference/manifest.md#sunrise-modtoml)). A host runtime should use
+(see [Manifest reference](../reference/manifest.md#sunset-modtoml)). A host runtime should use
 `context.mods()` to identify the delegating packages it recognizes. Attaching a Part to an
 existing vanilla or foreign block or item is a reference, not a new declaration.
 
@@ -157,10 +157,10 @@ tier = 3
 The optional fields fill the game's Mods screen, which lists every mod with its icon, name, version, id, license,
 authors, credits and description, as NeoForge's mod list does. A link must be `http` or `https` and at most 2048
 characters; the others are plain text. The screen has no switch: a mod runs or not by what
-`sunrise-mods.txt` says ([installing and using mods](../players/installing-mods.md)).
+`sunset-mods.txt` says ([installing and using mods](../players/installing-mods.md)).
 
 Unknown keys are refused, so a typo is an error that names the nearest valid key. `side` is `"client"` (the default), `"both"` or `"server"`.
-`api` and `capabilities` are not written: `cargo sunrise-mod build` puts `api = "0.2"` and `capabilities = ["registries"]` into the package. A manifest that does write them must write exactly those values, and is refused with both values otherwise.
+`api` and `capabilities` are not written: `cargo sunset-mod build` puts `api = "0.2"` and `capabilities = ["registries"]` into the package. A manifest that does write them must write exactly those values, and is refused with both values otherwise.
 Native code mods add `[native]` for exact build pins. Their id and version come only from this manifest,
 not Cargo metadata ([Native mods](native-mods/02-the-package.md)). Both content and code mods support `[dependencies]`: use `base = "^1.2"` for a required dependency or
 `extra = { version = "^2", optional = true }` for an optional one. Missing required dependencies, incompatible installed versions and cycles refuse startup. Content layers load after their dependencies; an absent optional dependency is ignored. Both kinds may include a fixed-name `icon.png` at the top level, with no
@@ -171,16 +171,16 @@ manifest key: a valid square PNG, at most 512 × 512 pixels and 256 KiB encoded 
 From a content or native mod's project folder:
 
 ```sh
-cargo sunrise-mod use-jar /path/to/original-mod.jar
-cargo sunrise-mod use-jar https://modrinth.com/mod/<project>/version/<version>
-cargo sunrise-mod use-jar <project> <version>
+cargo sunset-mod use-jar /path/to/original-mod.jar
+cargo sunset-mod use-jar https://modrinth.com/mod/<project>/version/<version>
+cargo sunset-mod use-jar <project> <version>
 ```
 
 When given a Modrinth version page URL or a `<project> <version>` pair, `use-jar` downloads the verified jar from
 Modrinth's CDN into the local jar store before inspecting it. The command reads NeoForge or Fabric metadata and
-appends a `[[jar]]` table to `sunrise-mod.toml` with the original `id`, `version` and the exact file's `sha512`
+appends a `[[jar]]` table to `sunset-mod.toml` with the original `id`, `version` and the exact file's `sha512`
 (128 lowercase hexadecimal characters). It does not infer identity from the filename, rename the Java mod to the
-Sunrise mod's namespace, or run Java code. An unknown jar, invalid identity, unresolved version or file larger than
+Sunset mod's namespace, or run Java code. An unknown jar, invalid identity, unresolved version or file larger than
 the shared 512 MiB hash limit is refused without changing the manifest.
 
 The original manifest text, comments and existing list order are preserved. Listing the same hash and identity again
@@ -188,25 +188,25 @@ leaves the file byte-for-byte unchanged; a hash already listed with another ID o
 not another entry. Use `[[jar]]` tables rather than an inline `jar = [...]` array when adding further jars with the command.
 The list is ordered: new references are appended, not sorted.
 
-`use-jar` stores the exact file as `<sha512>.jar` in the usual game home's `jars/` directory (`SUNRISE_HOME` if set,
-otherwise `sunrise` in your platform's data folder). `check` and `build` read cached jars from that store (fetching
+`use-jar` stores the exact file as `<sha512>.jar` in the usual game home's `jars/` directory (`SUNSET_HOME` if set,
+otherwise `sunset` in your platform's data folder). `check` and `build` read cached jars from that store (fetching
 missing ones from Modrinth when online) so resource references resolve against the mod and its jars together. Run
-`cargo sunrise-mod run` after adding the jar; `run` verifies
-and stages only the jars in your manifest in `target/sunrise-mod/run/home/jars/` before building. The first run copies
+`cargo sunset-mod run` after adding the jar; `run` verifies
+and stages only the jars in your manifest in `target/sunset-mod/run/home/jars/` before building. The first run copies
 each original while checking its SHA-512, using space for one extra copy per jar. Later runs still verify the original.
 On Unix, `run` reuses a matching staged copy only after checking its link count to confirm it is independent.
 On other platforms, it writes a fresh copy. Editing or replacing the original cannot change the staged bytes.
 Leave the game's `--home` unset to use this development home; the staging path must not go through directory links.
-To read originals from a different folder, supply its `<sha512>.jar` files with `cargo sunrise-mod run --jars <dir>`.
+To read originals from a different folder, supply its `<sha512>.jar` files with `cargo sunset-mod run --jars <dir>`.
 
-Jar bytes stay external. The original's `assets/` and `data/` are passive pack layers below the Sunrise mod's own
+Jar bytes stay external. The original's `assets/` and `data/` are passive pack layers below the Sunset mod's own
 files. Do not copy a jar or its extracted files into the mod's source or `.smod`. A jar reference supplies assets
 and data, not the original Java behavior: port that behavior through the mod API.
 
 ### Content mods (API 0.2)
 
 A content mod has capability `registries` and carries `assets/` and `data/` in the `.smod`. It adds blocks and items
-by declaring them in `data/<id>/sunrise/block/*.json` and `data/<id>/sunrise/item/*.json`, each copying a vanilla
+by declaring them in `data/<id>/sunset/block/*.json` and `data/<id>/sunset/item/*.json`, each copying a vanilla
 template ([modpacks.md](https://github.com/sunrise-org/sunrise/blob/main/docs/modpacks.md#registries-02-data-driven-blocks-items-and-mob-effects)), and creative tabs, mob
 effects, entity types and menu types (each below) in `creative_tab/`, `mob_effect/`, `entity_type/` and `menu/` beside
 them. `fluid/` gives a fluid a client look (`sprite`, an atlas sprite id, and `tint`, `0xAARRGGBB`, both optional), as
@@ -232,7 +232,7 @@ NeoForge's `IClientFluidTypeExtensions` answers it: `overlay`, a texture id `nam
 `assets/<namespace>/textures/<path>.png` (`getRenderOverlayTexture`), drawn over the first-person view while the eye is
 in the fluid as water's `textures/misc/underwater.png` is; `fog_color`, `0xRRGGBB` (`modifyFogColor`), and `fog_start`
 and `fog_end`, the fog's environmental distances in blocks (`modifyFogRender`), both while the camera is below the
-fluid's surface. NeoForge takes any distances; Sunrise refuses them set alone, not finite, or ending at or before they
+fluid's surface. NeoForge takes any distances; Sunset refuses them set alone, not finite, or ending at or before they
 start, the fog its `render_fog` refuses from a listener too. Each is optional: unset, the fluid keeps
 vanilla's look for a fluid that is neither water nor lava, no overlay and the open air's fog, and a fluid that sets none
 costs a frame nothing. The global `compute_fog_color` and `render_fog` hooks still see the result. A file without `world` declares no
@@ -247,14 +247,14 @@ the reason.
 
 #### Join compatibility and package sides
 
-Every Sunrise server checks loaded mods in the configuration phase (`sunrise_protocol::mod_list`, channel
-`sunrise:mod_list`), including when its own list is empty. Only the ids and versions of `side = "both"` mods cross
+Every Sunset server checks loaded mods in the configuration phase (`sunset_protocol::mod_list`, channel
+`sunset:mod_list`), including when its own list is empty. Only the ids and versions of `side = "both"` mods cross
 this channel. Missing mods, extra both-side mods and version differences refuse the join, naming every id and
 version in a translated, wrapped disconnect. Client-only mods stay private and never block a join. A manifest
 with no `side` line is `client`, so a mod meant for both halves must say `side = "both"`. `side = "server"` is a mod
 only the server needs: it installs and runs like any mod (in single player and on a LAN host it runs in the integrated
 server), but it is never compared at join, so players joining need not have it. A server mod is refused by name at
-load when it carries what every joining client must know: registry declarations (`data/<id>/sunrise/`, or blocks,
+load when it carries what every joining client must know: registry declarations (`data/<id>/sunset/`, or blocks,
 items, block entity types and fluids its code declares), a listener on a client-side hook, a part that listens to one,
 a required payload the server sends to clients, or a synced attachment type it declares.
 For attachments, “carries” means **declares**: a server package may look up and use another loaded package A's synced
@@ -265,19 +265,19 @@ regardless of attachment namespace); no content is admitted after a refusal. See
 for the declaration API.
 Assets, lang and data vanilla syncs itself (recipes, loot, tags) are allowed. Where a hook runs is still the hook's own side: the manifest says what a client must have, not where a
 hook runs. A vanilla or other
-non-Sunrise client is refused when the server needs both-side mods, with their names and versions and an English
-fallback for clients without Sunrise translations. The content registry identity check remains separate; the
+non-Sunset client is refused when the server needs both-side mods, with their names and versions and an English
+fallback for clients without Sunset translations. The content registry identity check remains separate; the
 mod list does not hash package bytes. Native build inventory validation is a separate server-export concern.
 
 A payload that breaks the format (an oversized list, a duplicate id, trailing bytes) is refused the same way a
 mismatch is: the join ends in a translated disconnect naming the decode error, never in play, and never as a
 silently empty list.
 
-Sunrise peers identify themselves before sharing mod lists. After receiving the server's `sunrise` brand, the
+Sunset peers identify themselves before sharing mod lists. After receiving the server's `sunset` brand, the
 client announces its own brand and list before answering known packs; that reply orders the compatibility
-check without an extra ping. The server sends its list only to an identified Sunrise client, including when
+check without an extra ping. The server sends its list only to an identified Sunset client, including when
 either list is empty. Vanilla clients receive no mod-list payload, and clients do not disclose their mod
-identities to servers that have not identified themselves as Sunrise. Nothing here repeats per tick.
+identities to servers that have not identified themselves as Sunset. Nothing here repeats per tick.
 
 #### Blocks
 
@@ -878,14 +878,14 @@ Native mods can register component types before content loads. A content item
 can set a registered type with a JSON value, such as `"sample:charge": {"charge": 42}`.
 JSON values become NBT values. Values must fit the network NBT limits and
 round-trip through saved NBT; negative zero is not supported. A key such as
-`"!sample:charge": {}` removes the template's default. Unknown types fail when Sunrise builds the content root;
-`cargo sunrise-mod check` cannot check native registrations.
+`"!sample:charge": {}` removes the template's default. Unknown types fail when Sunset builds the content root;
+`cargo sunset-mod check` cannot check native registrations.
 
 `crafting_remainder` names what the item leaves in the crafting grid when a
 recipe uses it, as a milk bucket leaves a bucket (vanilla's
 `Item.Properties.craftRemainder`, not a data component). It can name any registered item except
 `minecraft:air`; omit the field for no remainder. `block` and `crafting_remainder` in a file take
-`namespace:path`, and Sunrise resolves both against the completed registries at startup. A missing
+`namespace:path`, and Sunset resolves both against the completed registries at startup. A missing
 target refuses loading with the declaring item, field and missing ID. If your pack needs another package
 to register that target, declare the package as required in `[dependencies]`; registry namespaces do not
 identify packages or set their load order. This also applies to items and item-bearing blocks
@@ -917,7 +917,7 @@ Item-id-specific behaviour does not follow a template: a copy of the trident doe
 
 #### Creative tabs
 
-A mod's creative inventory tabs are `data/<id>/sunrise/creative_tab/*.json`:
+A mod's creative inventory tabs are `data/<id>/sunset/creative_tab/*.json`:
 a title, the item on the tab's button, and its items in order (items the game
 doesn't have are left out):
 
@@ -979,7 +979,7 @@ with the catalog's `title` as its text fallback.
 
 #### Mob effects
 
-A mod effect is declared in `data/<id>/sunrise/mob_effect/<name>.json` with what vanilla's `MobEffect` takes: its
+A mod effect is declared in `data/<id>/sunset/mob_effect/<name>.json` with what vanilla's `MobEffect` takes: its
 category (`beneficial`, `harmful` or `neutral`) and its RGB colour (0 to `0xFFFFFF`), which its particles take:
 
 ```json
@@ -1025,7 +1025,7 @@ returns `None` before the effect registry is complete; it never guesses a catego
 
 #### Entity types
 
-A mod entity type is declared in `data/<id>/sunrise/entity_type/<name>.json`. It copies a vanilla type:
+A mod entity type is declared in `data/<id>/sunset/entity_type/<name>.json`. It copies a vanilla type:
 `minecraft:snowball`, a thrown item projectile, `minecraft:arrow`, an arrow (below), or a living mob (below). A thrown
 type's `item` is one of the mod's own items (one type per item), and `damage` (0 by default) is what a hit deals to
 anything it hits, as `thrown` damage from the thrower (the snowball's 3 to blazes is not copied):
@@ -1239,7 +1239,7 @@ modifier lines read on item tooltips, as NeoForge's `IAttributeExtension` does:
 
 - `display: AttributeDisplay::Percentage` (NeoForge's `PercentageAttribute`) shows added values as percentages
   too, so `+0.05` reads `+5% Swim Speed`. `AttributeDisplay::Boolean` (`BooleanAttribute`) shows an added
-  value above zero as enabled and any other as disabled (`sunrise.attribute.modifier.enabled` and
+  value above zero as enabled and any other as disabled (`sunset.attribute.modifier.enabled` and
   `.disabled`). `Ranged`, the default, is vanilla's.
 - `base_modifier: Some("mymod:base_mana")` (`getBaseId`) makes a modifier with that namespaced id read as the
   green total of the player's base value and its amount, as attack damage's base modifier does. The recipe
@@ -1486,7 +1486,7 @@ Ctrl + Pick Block leaves the empty list out of the item's data.
 
 Registration refuses an empty key, more than 8 keys, a first key the engine owns (`id`, `x`, `y`,
 `z`, `components`, `keepPacked`, `lock`, `CustomName`, `LootTable`, `LootTableSeed`,
-`sunrise:published_shapes`, `sunrise:attachments`, `sunrise:stack_limit`) and a path nested under
+`sunset:published_shapes`, `sunset:attachments`, `sunset:stack_limit`) and a path nested under
 `Items`. A list saved at the path replaces a stale top-level `Items` on load; a legacy top-level list
 loads and moves to the path on the next save. When a non-compound field or a non-list value already
 occupies the path, the load ignores it, a save keeps the list at the top-level `Items` without
@@ -1535,7 +1535,7 @@ provider. Menu clicks and quick-move still use the declared rules and `menu_slot
 
 #### Menu types
 
-A mod menu type (vanilla's `MenuType`) is declared in `data/<id>/sunrise/menu/<name>.json`: its layout's slot count,
+A mod menu type (vanilla's `MenuType`) is declared in `data/<id>/sunset/menu/<name>.json`: its layout's slot count,
 the data slots its menu syncs (`ContainerData`, 0 by default), and the slots players only take from
 (`results`, as a furnace's result slot). The layout and any appended player inventory can total up to
 32,768 slots (indices 0 to 32,767 in vanilla's signed-short container packets). A menu type does not
@@ -1590,12 +1590,12 @@ its slots, then the player's 36 if `player_inventory` is on, then their armour a
 slot, and one on the container goes to the inventory, as a chest's does. `results` fence players only: hoppers follow the
 block entity container's faces and insertion rules, not the menu's `inputs` list. A block-backed menu syncs the block entity's
 `data` (16-bit on the network, as vanilla's). A [blockless menu](world/machine-menu-data.md#blockless-status-menus)
-gets its initial data from its opener and syncs subsequent signed `i32` changes without reopening. A Sunrise client shows it through the
+gets its initial data from its opener and syncs subsequent signed `i32` changes without reopening. A Sunset client shows it through the
 mod's [registered screen factory](world/machine-menu-data.md#the-menus-screen). If the factory is missing,
 the client warns and keeps its current menu. `player.open_mod_menu` can open the same type without a block.
 A recipe-book binding applies to either opening; the screen factory supplies its geometry and book.
 Clients join a server only with the same mods' menu
-types, as with its blocks, and a client that isn't Sunrise's is never sent one: the block opens nothing for it. Its
+types, as with its blocks, and a client that isn't Sunset's is never sent one: the block opens nothing for it. Its
 clicks run on the server's vanilla menu engine (`menu::Kind::Mod`), shift-clicks routed as `ChestMenu`'s, and buttons
 reach the type's `MenuPart::menu_button` on both block-backed and blockless openings. A native mod can decide what a
 slot takes in code with `menu_slot_rules` ([hook notes](https://github.com/sunrise-org/sunrise/blob/main/crates/sunrise-mod-vocab/src/hooks/menu_slot_rules.rs))
@@ -1608,7 +1608,7 @@ For a mod crafting menu, a server `recipe_sources` listener can lend the chest
 beside its machine to recipe-book placement and transfer checks:
 
 ```rust,ignore
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl mod_api::Hooks for Machine {
     fn recipe_sources(
         &self,
@@ -1648,10 +1648,10 @@ The fence: files go in the mod's own namespaces (`assets/<id>/`,
 (`data/minecraft/tags/`), to the convention tags NeoForge and Fabric mods
 share (`data/c/tags/` and `data/neoforge/tags/`), and sources added to vanilla's atlases
 (`assets/minecraft/atlases/`), which follow vanilla's own as a reload appends them.
-Packages of every kind may also add to the declared [`sunrise:` extension tags](extension-tags.md),
-by writing exactly the listed registry and tag path under `data/sunrise/tags/`.
-Other `data/sunrise/` and all `assets/sunrise/` files remain refused; the namespace cannot be claimed.
-Generated `sunrise:class/*` tags are refused by name: attach a part with `block_part_tag` instead.
+Packages of every kind may also add to the declared [`sunset:` extension tags](extension-tags.md),
+by writing exactly the listed registry and tag path under `data/sunset/tags/`.
+Other `data/sunset/` and all `assets/sunset/` files remain refused; the namespace cannot be claimed.
+Generated `sunset:class/*` tags are refused by name: attach a part with `block_part_tag` instead.
 The SDK surface's `extension_tags` lists these same declarations, and `sdk diff` treats a removed tag as breaking.
 Templates and `sounds` name vanilla blocks; unknown keys are refused.
 
@@ -1665,18 +1665,18 @@ namespaces = ["kaisyn", "towns_and_towers"]
 
 A listed namespace is the mod's as its id is: its `assets/` and `data/` files load, and the game reads its tags,
 recipes, names and loot. Blocks, items, creative tabs, mob effects, entity types and menu types may be declared in
-`data/<owned_namespace>/sunrise/`. This file rule does not restrict the IDs used for code-declared
+`data/<owned_namespace>/sunset/`. This file rule does not restrict the IDs used for code-declared
 blocks, items, and block entity types. For example, a package with ID `ported_farmersdelight` can
 register a code-declared `farmersdelight:cooking_pot` without changing its saved-world ID;
 its `farmersdelight:` asset and data files still require `namespaces = ["farmersdelight"]`.
-`minecraft`, `c` and `sunrise` cannot be listed. When two packages list the same extra namespace, the first
+`minecraft`, `c` and `sunset` cannot be listed. When two packages list the same extra namespace, the first
 admitted package owns it; the game leaves the later package's content out and logs the conflict. A package's
 primary namespace is its ID. Listing another package's ID as an extra namespace is a load error, regardless of
 load order.
 
 Paths use vanilla's resource characters, at most 65,536 files, 16 MiB each and 512 MiB in all. A mod whose
 content is refused is left out, with the reason in the log. The game reads this content into its block and item
-tables (`sunrise_sim::mod_content`, [modpacks.md](https://github.com/sunrise-org/sunrise/blob/main/docs/modpacks.md)). A tag entry
+tables (`sunset_sim::mod_content`, [modpacks.md](https://github.com/sunrise-org/sunrise/blob/main/docs/modpacks.md)). A tag entry
 naming an id nobody registers (a block a port left out, another mod's item) is dropped, so the rest of the tag
 loads; vanilla would drop the whole tag. In a block or item tag, an entry naming a `#minecraft:…` tag that neither
 vanilla nor an installed mod defines is also dropped. The warning names the entry and its file; an optional
@@ -1723,21 +1723,21 @@ that kind in a vanilla effect component in the enchantment definition. See
 #### Worldgen additions, biome modifiers and custom biomes
 
 A mod adds to structure sets, template pools and processor lists that are not its own (vanilla's villages, another
-mod's houses) with a set, pool or processor list file in its own namespace holding `sunrise:add_to`, a key vanilla data
+mod's houses) with a set, pool or processor list file in its own namespace holding `sunset:add_to`, a key vanilla data
 never has. Its entries are appended to each set, pool or list named, after every mod's own files, by
-`sunrise:priority` (lower first, 1000 when it has none), then in mod and file order; the file is no set, pool or list
+`sunset:priority` (lower first, 1000 when it has none), then in mod and file order; the file is no set, pool or list
 itself. A name nobody defines is skipped. A native mod's `data_pack_files` contribution (`worldgen/template_pool/…`,
 `worldgen/processor_list/…`) holding the key adds the same way, after every mod's own additions and by priority among
 the contributions, instead of replacing the pool or list it names; a malformed one is skipped with a warning.
 
 ```json
-{ "sunrise:add_to": "minecraft:villages",
+{ "sunset:add_to": "minecraft:villages",
   "structures": [ { "structure": "mymod:village_beach", "weight": 10 } ] }
 ```
 
 A pool addition holds `"elements"` as a pool does, a processor list addition `"processors"`. This is what
 Lithostitched's `add_structure_set_entries`, `add_template_pool_elements` and `add_processor_list_processors` modifiers
-do on NeoForge and Fabric, and `sunrise-port-pack carry` writes the last two from those.
+do on NeoForge and Fabric, and `sunset-port-pack carry` writes the last two from those.
 
 A mod's own configured and placed features (`data/<ns>/worldgen/feature/`, `placed_feature/`) generate in
 biomes it does not own (vanilla's) through NeoForge's biome modifiers, files in `data/<ns>/neoforge/biome_modifier/`
@@ -1762,16 +1762,16 @@ data pack adds is not known to them, and carver tags are not read. NeoForge's do
 caves are not carvers.
 
 NeoForge calls a modifier once in each of five phases (`BEFORE_EVERYTHING`, `ADD`, `REMOVE`, `MODIFY`,
-`AFTER_EVERYTHING`, in that order; its public biome modifier documentation). Sunrise applies every addition, then every
+`AFTER_EVERYTHING`, in that order; its public biome modifier documentation). Sunset applies every addition, then every
 removal, then every `MODIFY` modifier, in mod order within each. NeoForge's own modifier types only add and remove;
-`MODIFY` is for the single values (climate, colours) that a mod's own modifier type changes, so Sunrise's is its own
-type, `sunrise:modify_biome`, which sets any of `temperature`, `downfall`, `has_precipitation`, `temperature_modifier`
+`MODIFY` is for the single values (climate, colours) that a mod's own modifier type changes, so Sunset's is its own
+type, `sunset:modify_biome`, which sets any of `temperature`, `downfall`, `has_precipitation`, `temperature_modifier`
 (`none` or `frozen`) and `effects` colours (`sky_color`, `fog_color`, `water_color`, `water_fog_color`,
 `foliage_color`, `dry_foliage_color`, `grass_color`), with vanilla's biome JSON names, on its `biomes`:
 
 ```json
 {
-  "type": "sunrise:modify_biome",
+  "type": "sunset:modify_biome",
   "biomes": "#minecraft:is_forest",
   "temperature": 0.3,
   "has_precipitation": true,
@@ -1799,7 +1799,7 @@ the keys it leaves out stay:
 
 ```json
 {
-  "type": "sunrise:modify_biome",
+  "type": "sunset:modify_biome",
   "biomes": "minecraft:plains",
   "attributes": {
     "minecraft:visual/ambient_particles": [{ "particle": { "type": "minecraft:ash" }, "probability": 0.25 }],
@@ -1832,9 +1832,9 @@ file and attribute. A client plays these from the biome data the server sends. I
 three ambient sound fields together make the one `ambient_sounds` value, and a value out of range refuses the mods at
 startup.
 
-**When they apply.** Modifiers are applied while the world's worldgen data is loaded, before any chunk is generated: the content build writes the modified biomes into the content root, and when a world opens, `sunrise_sim::vanillagen::biome_modifiers_over_packs` applies them again over the world's data packs (`shared_data_with` for the generator, `packed_biomes` for the game's biome table), so a pack that replaces a vanilla biome keeps the mods' changes and a pack's own biome a tag selects gets them. Modifiers a mod declares in code (`Registrar::declare_biome_modifier`) register before any world opens and are read at the same moment. The generator's data is loaded once per bundle and set of packs and shared by the world's dimensions, so a modifier never applies halfway through a world. The dedicated server is the same game run headless (`sunrise-client --dedicated`, [server.md](https://github.com/sunrise-org/sunrise/blob/main/docs/server.md)), so it takes this path too; `sunrise-server` only supervises it.
+**When they apply.** Modifiers are applied while the world's worldgen data is loaded, before any chunk is generated: the content build writes the modified biomes into the content root, and when a world opens, `sunset_sim::vanillagen::biome_modifiers_over_packs` applies them again over the world's data packs (`shared_data_with` for the generator, `packed_biomes` for the game's biome table), so a pack that replaces a vanilla biome keeps the mods' changes and a pack's own biome a tag selects gets them. Modifiers a mod declares in code (`Registrar::declare_biome_modifier`) register before any world opens and are read at the same moment. The generator's data is loaded once per bundle and set of packs and shared by the world's dimensions, so a modifier never applies halfway through a world. The dedicated server is the same game run headless (`sunset-client --dedicated`, [server.md](https://github.com/sunrise-org/sunrise/blob/main/docs/server.md)), so it takes this path too; `sunset-server` only supervises it.
 
-A biome holder set can also use Sunrise's own `sunrise:climate` type, alone or nested in those boolean sets; it is not
+A biome holder set can also use Sunset's own `sunset:climate` type, alone or nested in those boolean sets; it is not
 a NeoForge format. It filters each biome's base `temperature` and `downfall` (the names in
 [Fabric's public biome weather API](https://maven.fabricmc.net/docs/yarn-1.21-rc1+build.1/net/minecraft/world/biome/Biome.Weather.html)),
 not its positional temperature. Each range takes `min`, `max`, or both, inclusive; an omitted bound is unbounded. At
@@ -1843,7 +1843,7 @@ load. Climate sets apply only to `biomes`, not `features`.
 
 ```json
 { "type": "neoforge:and", "values": ["#minecraft:is_overworld",
-  { "type": "sunrise:climate", "temperature": { "min": 0.8 }, "downfall": { "max": 0.5 } }] }
+  { "type": "sunset:climate", "temperature": { "min": 0.8 }, "downfall": { "max": 0.5 } }] }
 ```
 
 ```json
@@ -1895,7 +1895,7 @@ A pool element may be one of Lithostitched's: `lithostitched:limited` (`delegate
 until `count` are placed. Neither goes below a piece shallower than `min_depth` (the start is at depth 0).
 
 A structure (and any of its pool elements, in place of the structure's) may hold
-`sunrise:enhanced_terrain_adaptation`: MoogsStructureLib's terrain kernel, which carves or buries terrain around the
+`sunset:enhanced_terrain_adaptation`: MoogsStructureLib's terrain kernel, which carves or buries terrain around the
 pieces on top of vanilla's `terrain_adaptation`. `kernel_size` and `kernel_distance` shape the kernel; `top` and
 `bottom` (`carve`, `bury` or `none`) act above and below a piece's floor; `bottom_offset`, `padding` (`x`, `top`,
 `bottom`, `z`) and MoogsStructureLib's `band` (`bottom`, `top`, `piece_heights`) move the box it measures from. On a
@@ -1903,7 +1903,7 @@ structure, `rigid_junctions` adds rigid pieces' junctions as well and `inflate` 
 radius. `kernel_size` 0 is none.
 
 ```json
-{ "sunrise:enhanced_terrain_adaptation": { "kernel_size": 24, "kernel_distance": 24,
+{ "sunset:enhanced_terrain_adaptation": { "kernel_size": 24, "kernel_distance": 24,
     "top": "carve", "bottom": "none", "rigid_junctions": true, "inflate": true } }
 ```
 

@@ -58,11 +58,11 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    paths = ['crates/sunrise-world/src/snbt_text.rs', 'crates/sunrise-world/src/datafix/json.rs',
-             'crates/sunrise-core/src/nbt.rs', 'crates/sunrise-core/src/java_number.rs',
-             'crates/sunrise-world/examples/probe/main.rs',
-             'crates/sunrise-world/examples/probe/float_text_fixture.rs',
-             'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaFloatTextOracle.java',
+    paths = ['crates/sunset-world/src/snbt_text.rs', 'crates/sunset-world/src/datafix/json.rs',
+             'crates/sunset-core/src/nbt.rs', 'crates/sunset-core/src/java_number.rs',
+             'crates/sunset-world/examples/probe/main.rs',
+             'crates/sunset-world/examples/probe/float_text_fixture.rs',
+             'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaFloatTextOracle.java',
              'tools/test_float_text_parity.py']
     sources = [lab.ROOT / path for path in paths]
     hashes = base.source_hashes(sources)
@@ -72,8 +72,8 @@ def main():
     classes, dependencies, _ = h.compile_oracle(build, 'VanillaFloatTextOracle',
         {'client': jars['server']}, libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaFloatTextOracle', [inputs, build / 'java.txt'], 'java')
-    # The release world_probe every other sunrise-world harness builds, so CI reuses it.
-    h.run_logged(['cargo', 'build', '--profile', 'fast', '--locked', '-p', 'sunrise-world',
+    # The release world_probe every other sunset-world harness builds, so CI reuses it.
+    h.run_logged(['cargo', 'build', '--profile', 'fast', '--locked', '-p', 'sunset-world',
                   '--example', 'world_probe'], build, 'compile-rust')
     metadata = json.loads(subprocess.check_output(
         ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))

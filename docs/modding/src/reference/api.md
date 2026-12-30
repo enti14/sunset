@@ -1,13 +1,13 @@
 # The mod API reference
 
-The complete reference for the mod API is the rustdoc of the `sunrise-mod-api` crate (library name `mod_api`):
+The complete reference for the mod API is the rustdoc of the `sunset-mod-api` crate (library name `mod_api`):
 every hook of `Hooks`, every event, Part trait, handle and `Host` method, with its side, its NeoForge 26.3
 counterpart where it has one, and whether a mod may cancel it.
 
-Build it from a Sunrise checkout:
+Build it from a Sunset checkout:
 
 ```sh
-cargo doc -p sunrise-mod-api --no-deps --open
+cargo doc -p sunset-mod-api --no-deps --open
 ```
 
 ## Finding your way in the reference

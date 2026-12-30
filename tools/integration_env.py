@@ -15,7 +15,7 @@ from tools import lab
 def game_environment(base, root):
     root = Path(root)
     env = dict(base)
-    for key, folder in [('SUNRISE_HOME', 'home'), ('SUNRISE_LAUNCHER_HOME', 'launcher'),
+    for key, folder in [('SUNSET_HOME', 'home'), ('SUNSET_LAUNCHER_HOME', 'launcher'),
                         ('XDG_DATA_HOME', 'data'), ('XDG_CONFIG_HOME', 'config')]:
         path = root / folder
         path.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ def run_game(command, **kwargs):
 def suite_lock():
     """Real-client CI suites share a GPU, even when parity.py runs harnesses in parallel."""
     from tools import file_lock
-    with (Path(tempfile.gettempdir()) / 'sunrise-integration-gpu.lock').open('a') as handle:
+    with (Path(tempfile.gettempdir()) / 'sunset-integration-gpu.lock').open('a') as handle:
         file_lock.lock(handle)
         yield
 

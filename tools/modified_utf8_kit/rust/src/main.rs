@@ -4,7 +4,7 @@
 //!   kit bench OP SET DIR   every copy's loop for OP (`encode`, `decode`) on SET: one JSON line per copy
 //!   kit check DIR          every copy gives copy 0's bytes and units back
 //!
-//! `copies.rs` and `copies/` are written by run.py: byte-identical copies of `sunrise_core::modified_utf8`, each with
+//! `copies.rs` and `copies/` are written by run.py: byte-identical copies of `sunset_core::modified_utf8`, each with
 //! its own loops, at different code offsets.
 mod copies;
 

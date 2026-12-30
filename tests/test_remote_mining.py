@@ -38,10 +38,10 @@ def method(source, name):
 @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
 class RemoteMiningTests(unittest.TestCase):
     def test_break_timing_and_packets(self):
-        remote = ROOT / "crates/sunrise-client-gameplay/src/game/network/remote"
+        remote = ROOT / "crates/sunset-client-gameplay/src/game/network/remote"
         breaking = method((remote / "use_client.rs").read_text(encoding="utf-8"), "remote_mining")
         stopping = method((remote / "break_prediction_client.rs").read_text(encoding="utf-8"), "stop_remote_mining")
-        hooks = ROOT / "crates/sunrise-client-gameplay/src/game/native_hooks/client_break_progress.rs"
+        hooks = ROOT / "crates/sunset-client-gameplay/src/game/native_hooks/client_break_progress.rs"
         staging = method(hooks.read_text(encoding="utf-8"), "native_local_break_progress")
         source = breaking + "\n" + stopping + "\n" + staging
         fixture = r'''

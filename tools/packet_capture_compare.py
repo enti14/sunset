@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two per-connection play packet capture directories (SUNRISE_PACKET_CAPTURE)."""
+"""Compare two per-connection play packet capture directories (SUNSET_PACKET_CAPTURE)."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-IDS_PATH = ROOT / "crates/sunrise-protocol/src/ids.rs"
+IDS_PATH = ROOT / "crates/sunset-protocol/src/ids.rs"
 HEX_DIGEST_RE = re.compile(r"^[0-9a-f]{32}$")
 INT_RE = re.compile(r"^-?[0-9]+$")
 

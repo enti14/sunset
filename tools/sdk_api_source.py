@@ -43,12 +43,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tools import prebuilt_game
 
-API = "sunrise-mod-api"
+API = "sunset-mod-api"
 GENERATED = "generated"
-ROOT_TOKEN = "{sunrise-api-source-root}"
-TEMPLATE = ROOT / "crates/cargo-sunrise-mod/template/native"
-# Where a mod finds the API source (design: the SDK fetched into the mod's `.sunrise/sdk/`).
-MOD_PATH = ".sunrise/sdk/api"
+ROOT_TOKEN = "{sunset-api-source-root}"
+TEMPLATE = ROOT / "crates/cargo-sunset-mod/template/native"
+# Where a mod finds the API source (design: the SDK fetched into the mod's `.sunset/sdk/`).
+MOD_PATH = ".sunset/sdk/api"
 # Marks a scratch folder `check` made, which a later check may empty.
 SCRATCH_MARK = ".sdk-api-source-check"
 # The build script of a crate whose generated files come with it. Paths become `/`-separated, valid in Rust
@@ -116,7 +116,7 @@ def closure(metadata: dict, roots: tuple[str, ...] = (API,)) -> list[Crate]:
         build = any("custom-build" in target["kind"] for target in package["targets"])
         directory = Path(package["manifest_path"]).parent.relative_to(workspace).as_posix()
         if build and not any(dependency["kind"] == "build" and dependency.get("path")
-                             and dependency["name"] == "sunrise-mod-api-gen" for dependency in package["dependencies"]):
+                             and dependency["name"] == "sunset-mod-api-gen" for dependency in package["dependencies"]):
             raise Refusal("E_BUILD_SCRIPT", f"{package['name']} has a build script that is not the generator")
         if build and directory.count("/") != 1:
             # The build script names the workspace root as `../..` from the crate.
@@ -500,7 +500,7 @@ def stage_builtin_libraries(
     commit: str,
 ) -> tuple[dict[str, bytes], dict[str, str]]:
     """Stage every built-in library (`library = true`) under `builtin/<package>/` in the SDK API
-    source so `discover_sdk_builtins` and native mods' `.sunrise/sdk/api/builtin/<package>` path
+    source so `discover_sdk_builtins` and native mods' `.sunset/sdk/api/builtin/<package>` path
     dependencies resolve in a real SDK."""
     staged_files: dict[str, bytes] = {}
     builtin_dirs: dict[str, str] = {}
@@ -518,7 +518,7 @@ def stage_builtin_libraries(
             [],
             requested_features(metadata, crate, manifest, game),
         ).encode()
-        wanted = [f"{src_dir}/src", f"{src_dir}/sunrise-mod.toml"]
+        wanted = [f"{src_dir}/src", f"{src_dir}/sunset-mod.toml"]
         if (workspace_root / src_dir / "LICENSE").is_file():
             wanted.append(f"{src_dir}/LICENSE")
         for rel_path, blob in prebuilt_game.tracked_blobs(workspace_root, commit, tuple(wanted)):
@@ -614,15 +614,15 @@ def archive_sizes(folder: Path) -> dict[str, int]:
 
 
 def starter_mod(folder: Path) -> None:
-    """The native template as `cargo sunrise-mod new` writes it, with a path to the API source."""
+    """The native template as `cargo sunset-mod new` writes it, with a path to the API source."""
 
     def fill(text: str) -> str:
         return text.replace("{id}", "starter").replace("{name}", "Starter")
 
-    manifest, count = re.subn(r"^sunrise-mod-api = .*$", f'sunrise-mod-api = {{ path = "{MOD_PATH}/crates/{API}" }}',
+    manifest, count = re.subn(r"^sunset-mod-api = .*$", f'sunset-mod-api = {{ path = "{MOD_PATH}/crates/{API}" }}',
                               fill((TEMPLATE / "api.toml").read_text()), flags=re.MULTILINE)
     if count != 1:
-        raise Refusal("E_TEMPLATE", "the template names sunrise-mod-api once")
+        raise Refusal("E_TEMPLATE", "the template names sunset-mod-api once")
     # Its own workspace: cargo must not climb to a folder above it.
     (folder / "src").mkdir(parents=True)
     (folder / "Cargo.toml").write_text(manifest + "\n[workspace]\n")
@@ -633,7 +633,7 @@ def check_root(game: dict, ours: dict, root: str, game_tree: str, consumer_tree:
     """One API root's closure and features: the prebuilt game's against the API source's, and `consumer`'s own
     resolution (its `cargo tree`) against the game's. Returns the closure's size. The API source
     may resolve fewer packages and features than the game: Cargo unifies features over the game's whole workspace, and
-    its other crates turn on features of packages a root reaches (`sunrise-client` asks `digest` for `mac` and
+    its other crates turn on features of packages a root reaches (`sunset-client` asks `digest` for `mac` and
     `crypto-common` for `getrandom`), which the API source does not have. It must still resolve nothing, and turn on no feature, that the game does not.
     So a package a root reaches only through another crate need not have exactly the game's features (fewer, never
     more); a registry dependency an API crate names itself has exactly them, because `build` writes it so
@@ -726,7 +726,7 @@ def main() -> None:
         if args.command == "build":
             build(args.out.resolve())
         elif args.command == "archive":
-            # The package's own archive form: a mod's `.sunrise/sdk/api` is this folder unpacked.
+            # The package's own archive form: a mod's `.sunset/sdk/api` is this folder unpacked.
             prebuilt_game.tar_xz(args.out, prebuilt_game.tree(args.out), args.archive)
         else:
             target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))

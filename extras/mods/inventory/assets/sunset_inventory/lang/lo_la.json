@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Mouse Tweaks ຄວບຄຸມ",
+  "sunset_inventory.category.sorting": "ປຸ່ມຈັດຮຽງ",
+  "sunset_inventory.setting.mouse_tweaks": "Mouse Tweaks ຄວບຄຸມ",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "ລາກຂວາໃສ່ບ່ອນໜຶ່ງຕໍ່ຊ່ອງ, ລາກຊ້າຍລວບລວມລາຍການທີ່ຖືໄວ້, Shift + ລາກຊ້າຍຍ້າຍທຸກຊ່ອງ.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "ລໍ້ເລື່ອນຍ້າຍລາຍການ",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "ລົງສົ່ງຫນຶ່ງລາຍການຂອງສະລັອດຕິງໄປອີກຂ້າງຫນຶ່ງ, up ເອົາຫນຶ່ງກັບຄືນໄປບ່ອນ.",
+  "sunset_inventory.setting.sort": "ປຸ່ມຈັດຮຽງ",
+  "sunset_inventory.setting.sort.tooltip": "ຈັດລຽງສິນຄ້າຄົງຄັງ, ຫນ້າເອິກ, ຖັງ, ຫນ້າເອິກແລະກ່ອງ shulker ໃນຄໍາສັ່ງແຖບສ້າງສັນ, ການລວມ stacks.",
+  "sunset_inventory.setting.sort_key": "ກະແຈຈັດຮຽງ",
+  "sunset_inventory.setting.sort_key.tooltip": "ຈັດຮຽງພາກສ່ວນພາຍໃຕ້ຕົວກະພິບ. ກົດ, ຈາກນັ້ນກົດປຸ່ມ; Escape unbinds ມັນ."
+}

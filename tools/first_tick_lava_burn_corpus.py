@@ -39,7 +39,7 @@ SPOTS = (
 )
 WITNESS_DIR = lab.LOCAL / 'witness' / lab.VERSION / 'first_tick_lava_burn'
 WITNESS = WITNESS_DIR / 'first_tick_lava_burn.tsv'
-WITNESS_ENV = 'SUNRISE_FIRST_TICK_LAVA_BURN_WITNESS'
+WITNESS_ENV = 'SUNSET_FIRST_TICK_LAVA_BURN_WITNESS'
 
 
 def first_tick_lava_burn(cmd, setup):
@@ -138,7 +138,7 @@ def record_witness(work_dir=None, out=None, prepare=False, command=None):
     out = Path(out) if out is not None else lab.LOCAL / 'witness' / version / 'first_tick_lava_burn' / 'first_tick_lava_burn.tsv'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    oracle_path = root / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+    oracle_path = root / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
     input_sources = (
         oracle_path,
         root / 'tools/first_tick_lava_burn_corpus.py',

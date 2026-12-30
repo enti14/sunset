@@ -57,7 +57,7 @@ snapshot; a later edit can be saved in a new snapshot.
 ## Disk NBT validation
 
 Attachment edits use the normal saved-record NBT writer and reader rules, at
-`sunrise:attachments`'s actual nesting in the record. A bad envelope does not stop a valid sibling
+`sunset:attachments`'s actual nesting in the record. A bad envelope does not stop a valid sibling
 edit or terrain from saving. There are no separate attachment budgets. The ordinary writer still
 encodes the complete record; an ordinary record failure leaves the prior record intact without
 dropping neighboring records. As in vanilla `NbtIo.StringFallbackDataOutput`, strings too long for

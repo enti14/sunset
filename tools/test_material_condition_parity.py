@@ -31,7 +31,7 @@ def corpus():
     for secondary in [-2**31,-100,-1,0,1,2,12,2**31-1]:
         for add in [False,True]:
             for ceiling in [False,True]:conditions.append(["stone",edges[(secondary+7)%len(edges)],add,secondary,ceiling])
-    for name in ["bedrock_floor","minecraft:bedrock_floor",":bedrock_roof","sunrise:test",""]:
+    for name in ["bedrock_floor","minecraft:bedrock_floor",":bedrock_roof","sunset:test",""]:
         for low,high in [([0,-64],[0,64]),([1,0],[1,5]),([2,5],[2,0]),([3,-5],[3,5]),([0,0],[0,0]),([0,64],[0,-64]),([0,-2**31],[0,2**31-1])]:
             conditions.append(["gradient",name,low,high])
     conditions += [["not",["hole"]],["not",["not",["stone",0,True,12,False]]]]
@@ -48,7 +48,7 @@ def corpus():
             # Changing source values alone does not invalidate cached results.
             ops += [["input",depth^1,f"{secondary_bits[(i+7)%len(secondary_bits)]:x}"],["secondary"],["y",below,above,water,y],["eval"],["secondary"]]
             if i%12==0:
-                ops += [["add",["not",["gradient","sunrise:late",[0,-64],[0,64]]]],["eval"]]
+                ops += [["add",["not",["gradient","sunset:late",[0,-64],[0,64]]]],["eval"]]
         for legacy in [False,True]:
             yield {"seed":seed,"legacy":legacy,"context":[[-64,384,63],[0,256,32],[-2032,4064,0],[2**31-1,-2**31,-2**31]][fixture%4],"conditions":conditions,"ops":ops}
 
@@ -277,32 +277,32 @@ def main():
     biome_tags=biome_tag_resources(jars["server"])
     if not biome_tags or biome_tags!=biome_tag_resources(jars["client"]):raise ValueError("client/server biome tags differ")
     biome_tag_count=len(biome_tags)
-    biome_tags.update({"sunrise:empty":'{"values":[]}',"sunrise:chain":'{"values":["#minecraft:is_badlands","minecraft:plains",{"id":"minecraft:unknown","required":false}]}',"sunrise:duplicates":'{"values":["minecraft:plains","minecraft:plains"]}'})
+    biome_tags.update({"sunset:empty":'{"values":[]}',"sunset:chain":'{"values":["#minecraft:is_badlands","minecraft:plains",{"id":"minecraft:unknown","required":false}]}',"sunset:duplicates":'{"values":["minecraft:plains","minecraft:plains"]}'})
     conditions=condition_resources(jars["server"])
     if not conditions or conditions!=condition_resources(jars["client"]):raise ValueError("client/server material-condition resources differ")
     resource_count=len(conditions)
-    conditions.update({"sunrise:aa_forward":'{"type":"not","invert":"sunrise:zz_leaf"}',"sunrise:zz_leaf":'{"type":"hole"}',"sunrise:chain":'{"type":"not","invert":"sunrise:aa_forward"}',"sunrise:":'{"type":"steep"}'})
+    conditions.update({"sunset:aa_forward":'{"type":"not","invert":"sunset:zz_leaf"}',"sunset:zz_leaf":'{"type":"hole"}',"sunset:chain":'{"type":"not","invert":"sunset:aa_forward"}',"sunset:":'{"type":"steep"}'})
     (build/"conditions.json").write_text(json.dumps(conditions,separators=(",",":")),encoding="utf-8")
-    oracle=lab.ROOT/"mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaMaterialConditionOracle.java"
+    oracle=lab.ROOT/"mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaMaterialConditionOracle.java"
     anchor_oracle=oracle.with_name("VanillaAnchorOracle.java")
     biome_oracle=oracle.with_name("VanillaBiomeTemperatureOracle.java")
-    sources=[oracle,anchor_oracle,biome_oracle,lab.ROOT/"tools/test_biome_temperature_parity.py",Path(__file__),lab.ROOT/"tools/test_worldgen_parity.py",lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/lab.py",lab.ROOT/"Cargo.toml",lab.ROOT/"Cargo.lock",lab.ROOT/"crates/sunrise-core/Cargo.toml",lab.ROOT/"crates/sunrise-world/Cargo.toml",
-             *sorted((lab.ROOT/"crates/sunrise-core/src").rglob("*.rs")),*sorted((lab.ROOT/"crates/sunrise-world/src").rglob("*.rs")),lab.ROOT/"crates/sunrise-world/examples/probe/material_condition_fixture.rs"]
+    sources=[oracle,anchor_oracle,biome_oracle,lab.ROOT/"tools/test_biome_temperature_parity.py",Path(__file__),lab.ROOT/"tools/test_worldgen_parity.py",lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/lab.py",lab.ROOT/"Cargo.toml",lab.ROOT/"Cargo.lock",lab.ROOT/"crates/sunset-core/Cargo.toml",lab.ROOT/"crates/sunset-world/Cargo.toml",
+             *sorted((lab.ROOT/"crates/sunset-core/src").rglob("*.rs")),*sorted((lab.ROOT/"crates/sunset-world/src").rglob("*.rs")),lab.ROOT/"crates/sunset-world/examples/probe/material_condition_fixture.rs"]
     tested_sources=base.source_hashes(sources)
     fixtures=[*corpus(),*codec_corpus(conditions),*rule_corpus(conditions),*noise_corpus(noises),*biome_corpus(biomes),*biome_tag_corpus(biomes,biome_tags),*preliminary_corpus(),*ore_corpus()]
 
     # Add the synthetic catalog after building the ordinary biome/tag corpora,
     # so only this rule exercises the new keys. Both probes load the same files.
-    members = [f"sunrise:catalog/biome_{i}" for i in range(8193)]
-    nonmember = "sunrise:catalog/nonmember"
+    members = [f"sunset:catalog/biome_{i}" for i in range(8193)]
+    nonmember = "sunset:catalog/nonmember"
     climate = '{"has_precipitation":false,"temperature":0.5,"downfall":0.0}'
     biomes.update(dict.fromkeys([*members, nonmember], climate))
     # 8192 x 8 padding memberships plus the wide tag cross both catalog
     # bounds as well as the old 8192-member compilation limit for a named tag.
     padding = json.dumps({"values": members[:8]})
-    biome_tags.update((f"sunrise:catalog/tag_{i}", padding) for i in range(8192))
-    biome_tags["sunrise:catalog/wide"] = json.dumps({"values": members})
-    tagged = ["json", json.dumps({"type": "biome", "biome_is": "#sunrise:catalog/wide"})]
+    biome_tags.update((f"sunset:catalog/tag_{i}", padding) for i in range(8192))
+    biome_tags["sunset:catalog/wide"] = json.dumps({"values": members})
+    tagged = ["json", json.dumps({"type": "biome", "biome_is": "#sunset:catalog/wide"})]
     ops = [["xz", 0, 0, 0, 0]]
     for name in (members[-1], nonmember):
         ops += [["biome", name], ["y", 0, 0, 0, 64], ["apply", 0, 64, 0]]
@@ -319,14 +319,14 @@ def main():
         with (build/(name+".log")).open("w",encoding="utf-8") as log:base.run(list(map(str,command)),stdout=log,stderr=subprocess.STDOUT)
     dependency_path=os.pathsep.join(map(str,libraries))
     run(["javac","--release",lock["minecraft"]["java_major"],"-proc:none","-cp",str(jars["server"])+os.pathsep+dependency_path,"-d",classes,oracle,anchor_oracle,biome_oracle],"compile-java")
-    run(["cargo","build","--profile","fast","-p","sunrise-world","--example","world_probe"],"compile-rust")
+    run(["cargo","build","--profile","fast","-p","sunset-world","--example","world_probe"],"compile-rust")
     metadata=json.loads(subprocess.check_output(["cargo","metadata","--no-deps","--format-version","1"],cwd=lab.ROOT,text=True))
     binary=Path(metadata["target_directory"])/"fast/examples"/("world_probe.exe" if os.name=="nt" else "world_probe")
     run([binary,"material_condition_fixture",build],"rust")
     references=[]
     for side,jar in jars.items():
         reference=build/f"{side}.txt"
-        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.sunriselab.parity.VanillaMaterialConditionOracle",side,build],side)
+        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.sunsetlab.parity.VanillaMaterialConditionOracle",side,build],side)
         matched=base.compare(reference,build/"rust.txt")
         references.append({"side":side,"jar_sha256":lab.digest(jar,"sha256"),"output_sha256":lab.digest(reference,"sha256"),"matched_output_lines":matched})
         print(f"{side}: {matched:,} material-condition output lines match Rust",flush=True)

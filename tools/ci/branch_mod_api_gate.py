@@ -219,7 +219,7 @@ def validate_api_request(path: str, *, token: str, api_url: str) -> tuple[str, t
     parsed = urllib.parse.urlsplit(url)
     if (parsed.scheme, parsed.netloc) != origin:
         raise ApiError("GitHub API request path escaped expected origin")
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "sunrise-mod-api-gate"}
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "sunset-mod-api-gate"}
     return url, origin, base.path.rstrip("/"), headers
 
 def review_allowed_paths(repository: str, pr_number: str, repo_id: int | None = None) -> frozenset[str]:
@@ -327,7 +327,7 @@ def github_api_download_bytes(path: str, *, token: str, api_url: str = "https://
         if not _is_safe_https_or_loopback(urllib.parse.urlsplit(target)):
             raise ApiError(f"refusing unsupported artifact redirect URL: {target!r}")
         try:
-            with opener.open(urllib.request.Request(target, headers={"User-Agent": "sunrise-mod-api-gate"}), timeout=timeout) as dl:
+            with opener.open(urllib.request.Request(target, headers={"User-Agent": "sunset-mod-api-gate"}), timeout=timeout) as dl:
                 data = dl.read(max_bytes + 1)
         except urllib.error.HTTPError as dl_err:
             raise _http_err(dl_err, "artifact download") from None

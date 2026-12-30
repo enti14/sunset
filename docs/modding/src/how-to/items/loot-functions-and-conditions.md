@@ -220,7 +220,7 @@ fn test(&self, context: &mut dyn mod_api::LootTypeContext) -> Result<bool, Strin
   damage type tags (`DamageSource.is(TagKey)`); it returns `None` for a damage type the bound
   registry doesn't have.
 - `item_tags(item)`, `block_tags(block)`, and `fluid_tags(fluid)` list the bound tag names a
-  member belongs to (`block_tags` excludes reserved engine-generated `sunrise:class/*` tags,
+  member belongs to (`block_tags` excludes reserved engine-generated `sunset:class/*` tags,
   while `block_in_tag` still supports them); `item_tag_names()` lists all bound item tags,
   including empty tags; and `name(tag)` returns a `TagKey`'s canonical identifier across reloads
   without needing a tag snapshot. The listing methods return identifiers without allocating tag

@@ -5,7 +5,7 @@
 //! BSD-3-Clause, `Main.java`: `findPushSlots` and `findPullSlot`), scanning
 //! candidate destination slots with `MenuRef::slot_holds` (predicted
 //! `Slot.mayPlace` + `Slot.getMaxStackSize`) and prioritizing partial
-//! compatible stacks before empty slots, while preserving Sunrise's furnace
+//! compatible stacks before empty slots, while preserving Sunset's furnace
 //! (smeltable -> input, fuel -> fuel), crafting table, and player inventory
 //! (armor / offhand) routing.
 use crate::sorting::stack_max_size;
@@ -386,7 +386,7 @@ fn other_side(menu_id: Option<&str>, kinds: &[MenuSlotKind], slot: usize) -> Vec
 }
 
 /// Candidate destination slots in priority order for wheel-down (`tweak_push`),
-/// matching Sunrise's menu routing and YaLTeR/MouseTweaks `findPushSlots`.
+/// matching Sunset's menu routing and YaLTeR/MouseTweaks `findPushSlots`.
 fn push_candidates(
     host: &dyn ClientHost,
     menu_id: Option<&str>,
@@ -654,7 +654,7 @@ mod tests {
         assert!(!tweak_menu(Some("minecraft:merchant")));
         assert!(!tweak_menu(Some("minecraft:beacon")));
         assert!(!tweak_menu(Some("minecraft:crafter_3x3")));
-        assert!(!tweak_menu(Some("sunrise:mount1")));
+        assert!(!tweak_menu(Some("sunset:mount1")));
     }
 
     #[test]

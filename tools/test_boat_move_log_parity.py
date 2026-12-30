@@ -2,7 +2,7 @@
 """A driven boat's accepted and rejected ServerboundMoveVehiclePackets in one tick, against vanilla's dedicated server,
 seen by a vanilla client.
 
-A vanilla dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and Sunset's (`sunset-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, with Alice an operator. Three lanes each hold a NoGravity oak boat at x 1, a fire block (on
 netherrack, so it never burns out) at x 3 and, in the first two, a stone wall. Alice rides each boat in turn (`/ride`)
 and LocatorBarClient (a player made of vanilla's protocol code) sends that boat's moves in one write, so the server
@@ -19,7 +19,7 @@ handles them in one tick (ServerGamePacketListenerImpl.handleMoveVehicle):
 Compared exactly: every ClientboundMoveVehiclePacket (the correction: position and rotation as the packet carries
 them), each change of the boat's on-fire flag (`Entity.DATA_SHARED_FLAGS_ID`, consecutive repeats dropped) and the
 first `VehicleEntity.DATA_ID_DAMAGE` update of the step, each by the boat's spawn position. Within a step they are
-compared in sorted order, not as received: Sunrise sends a boat's on-fire flag from its fire ticks as it syncs
+compared in sorted order, not as received: Sunset sends a boat's on-fire flag from its fire ticks as it syncs
 (`lan_entities.rs`), so the flag goes out with the hurt's damage, where vanilla sets it in the next `baseTick`
 (`setSharedFlagOnFire`) and sends it a tick later. That divergence predates this harness and is tracked on its own.
 """

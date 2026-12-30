@@ -7,9 +7,9 @@ default component value of every vanilla item, the SNBT fixtures below
 (direct holders, tags and lists, optional fields, every consume effect,
 block predicates with component matchers, the mob variants) and patches
 built in Java (components without a persistent codec, removals). The Rust
-probe decodes each with sunrise_protocol::item::Slot and must consume every
+probe decodes each with sunset_protocol::item::Slot and must consume every
 byte and find the same component ids in the same order; a stack whose
-components Sunrise only reads past must also encode back to the same bytes.
+components Sunset only reads past must also encode back to the same bytes.
 Every id in DataComponents must be covered."""
 import argparse
 import json
@@ -178,7 +178,7 @@ def write_tooltip_style_witness(lock, jars, oracle, fixtures_path, vanilla_rows,
         'harness': 'tools/test_item_wire_parity.py',
         'command': 'python3 tools/test_item_wire_parity.py',
         'oracle': oracle_rel,
-        'witness_env': 'SUNRISE_TOOLTIP_STYLE_WIRE_WITNESS',
+        'witness_env': 'SUNSET_TOOLTIP_STYLE_WIRE_WITNESS',
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
             'server.jar': lab.digest(jars['server'], 'sha256'),
@@ -209,7 +209,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaItemWireOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaItemWireOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
 
@@ -218,14 +218,14 @@ def main():
             base.run(list(map(str, command)), stdout=log, stderr=subprocess.STDOUT)
     dependency_path = os.pathsep.join(map(str, libraries))
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath',
-         lab.ROOT / 'mods/sunrise/src/test/java', '-cp', str(jars['server']) + os.pathsep + dependency_path,
+         lab.ROOT / 'mods/sunset/src/test/java', '-cp', str(jars['server']) + os.pathsep + dependency_path,
          '-d', classes, oracle], 'compile-java')
     fixtures = build / 'fixtures.tsv'
     fixtures.write_text(''.join(f'{label}\t{{id:"minecraft:{ITEMS.get(label, "stick")}",count:1,components:{snbt}}}\n'
                                 for label, snbt in FIXTURES), encoding='utf-8')
     vanilla_path, rust_path = build / 'vanilla.jsonl', build / 'rust.jsonl'
     run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), dependency_path]),
-         'dev.sunriselab.parity.VanillaItemWireOracle', fixtures, vanilla_path], 'oracle')
+         'dev.sunsetlab.parity.VanillaItemWireOracle', fixtures, vanilla_path], 'oracle')
     read = lambda path: [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
     vanilla_rows = read(vanilla_path)
     if record_only:
@@ -234,7 +234,7 @@ def main():
         print(f'Recorded {count} tooltip_style wire cases for {lock["minecraft"]["version"]}: {witness}')
         return
     witness, _ = write_tooltip_style_witness(lock, jars, oracle, fixtures, vanilla_rows)
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-protocol', '--example', 'item_wire_probe'], 'compile-rust')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-protocol', '--example', 'item_wire_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'fast/examples' / ('item_wire_probe.exe' if os.name == 'nt' else 'item_wire_probe')
     run([binary, vanilla_path, rust_path], 'rust')
     failures, stacks, covered = compare(vanilla_rows, read(rust_path))
@@ -245,10 +245,10 @@ def main():
     wire_log = build / 'tooltip-style-wire-test.log'
     with wire_log.open('w', encoding='utf-8') as log:
         result = subprocess.run(
-            ['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', '--', '--ignored', '--exact',
+            ['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', '--', '--ignored', '--exact',
              TOOLTIP_STYLE_WIRE_TEST],
             cwd=lab.ROOT, timeout=3600, stdout=log, stderr=subprocess.STDOUT,
-            env={**os.environ, 'SUNRISE_TOOLTIP_STYLE_WIRE_WITNESS': str(witness.resolve())},
+            env={**os.environ, 'SUNSET_TOOLTIP_STYLE_WIRE_WITNESS': str(witness.resolve())},
         )
     if result.returncode != 0 or '1 passed; 0 failed' not in wire_log.read_text(encoding='utf-8'):
         tail = wire_log.read_text(encoding='utf-8', errors='replace').splitlines()[-40:]

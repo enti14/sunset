@@ -5,7 +5,7 @@ Runs VanillaCommandExecOracle (with SeedAgent) through tools/test_command_exec_p
 for the `summon lightning_bolt NBT` corpus group (#2690), writing summon_bolt_nbt.json and
 meta.json into .local/witness/<version>/summon_bolt_nbt/ (gitignored). Unless --record /
 --record-only is given, runs cut_layout::game::server_side::commands::summon_bolt_tests::a_bolt_summoned_with_nbt_strikes_and_goes
-through lab.parity_fixtures() with SUNRISE_SUMMON_BOLT_NBT_WITNESS pointing at the recorded witness.
+through lab.parity_fixtures() with SUNSET_SUMMON_BOLT_NBT_WITNESS pointing at the recorded witness.
 
   test_summon_bolt_nbt_parity.py [--prepare] [--record | --record-only] [--resources DIR]
 """
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from tools import lab, seed_agent, test_rust_parity as base
 
 GROUP = 'summon lightning_bolt NBT'
-ORACLE = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 TEST = 'cut_layout::game::server_side::commands::summon_bolt_tests::a_bolt_summoned_with_nbt_strikes_and_goes'
 
 
@@ -61,7 +61,7 @@ def main():
     parser.add_argument(
         '--resources',
         type=Path,
-        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)),
+        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)),
     )
     args = parser.parse_args()
 
@@ -107,7 +107,7 @@ def main():
             'java_major': lock['minecraft']['java_major'],
             'java_version': java_version_string(),
             'harness': 'tools/test_summon_bolt_nbt_parity.py',
-            'witness_env': 'SUNRISE_SUMMON_BOLT_NBT_WITNESS',
+            'witness_env': 'SUNSET_SUMMON_BOLT_NBT_WITNESS',
             'oracle': ORACLE.relative_to(lab.ROOT).as_posix(),
             'group': GROUP,
             'command': [str(part) for part in record_cmd],
@@ -125,16 +125,16 @@ def main():
         print(f'Recorded summon_bolt_nbt witness into {witness_dir}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-summon-bolt-nbt-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-summon-bolt-nbt-') as tmp:
         scratch = Path(tmp)
         homes = {
             k: scratch / k
-            for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')
+            for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')
         }
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_SUMMON_BOLT_NBT_WITNESS'] = str(witness.resolve())
-        env['SUNRISE_TEST_SEEDS'] = '1'
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_SUMMON_BOLT_NBT_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_SEEDS'] = '1'
         binary = lab.parity_fixtures()
         log = run_logged(
             [binary, TEST, '--exact', '--ignored', '--nocapture'],

@@ -1,0 +1,106 @@
+[package]
+name = "sunset-client-gameplay"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Client-only gameplay: what vanilla's client jar adds to the logical side"
+
+[dependencies]
+tempfile = { version = "3", optional = true }
+wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"], optional = true }
+sunset-theme = { path = "../sunset-theme", optional = true }
+sunset-optifine = { path = "../sunset-optifine", optional = true }
+sunset-friends = { path = "../sunset-friends", optional = true }
+pollster = { version = "0.4", optional = true }
+naga = { version = "30.0.1", features = ["wgsl-in", "hlsl-out"], optional = true }
+bytemuck = { version = "1.24", features = ["derive"], optional = true }
+ab_glyph = { version = "0.2.32", optional = true }
+chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
+indexmap = "2"
+smallvec = { version = "1", features = ["const_new"] }
+mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab" }
+sunset-mod-api-macros = { path = "../sunset-mod-api-macros", optional = true }
+png = "0.18"
+sunset-assets = { path = "../sunset-assets" }
+sunset-bench = { path = "../sunset-bench" }
+sunset-client-input = { path = "../sunset-client-input" }
+sunset-client-render = { path = "../sunset-client-render" }
+sunset-command = { path = "../sunset-command" }
+sunset-game-data = { path = "../sunset-game-data" }
+sunset-hooks = { path = "../sunset-hooks" }
+sunset-items = { path = "../sunset-items" }
+sunset-java-properties = { path = "../sunset-java-properties" }
+sunset-mod-package = { path = "../sunset-mod-package", default-features = false, features = ["index-read", "runtime-process"] }
+sunset-mod-runtime = { path = "../sunset-mod-runtime" }
+sunset-narrator = { path = "../sunset-narrator" }
+sunset-perf-format = { path = "../sunset-perf-format" }
+sunset-server-files = { path = "../sunset-server-files" }
+sunset-server-profiles-http = { path = "../sunset-server-profiles-http" }
+sunset-shaders = { path = "../sunset-shaders" }
+# Sunset: Sunset's own WGSL shader packs still run (native_shaders/sunset.rs).
+sunset-shader-api = { path = "../sunset-shader-api" }
+sunset-system = { path = "../sunset-system" }
+sunset-telemetry = { path = "../sunset-telemetry", default-features = false }
+zip = { version = "9.1.3", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+sunset-gameplay-common = { path = "../sunset-gameplay-common" }
+glam = "0.30"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.151"
+sunset-client-lib = { path = "../sunset-client-lib", default-features = false }
+sunset-core = { path = "../sunset-core" }
+sunset-protocol = { path = "../sunset-protocol" }
+sunset-threads = { path = "../sunset-threads" }
+sunset-world = { path = "../sunset-world" }
+sunset-sim = { path = "../sunset-sim" }
+sunset-level = { path = "../sunset-level" }
+winit = "0.30.13"
+
+[dev-dependencies]
+mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api", features = ["engine-test-platform"] }
+tempfile = "3"
+sunset-core = { path = "../sunset-core", features = ["test-support"] }
+sunset-gameplay-common = { path = "../sunset-gameplay-common", features = ["test-support"] }
+sunset-client-lib = { path = "../sunset-client-lib", default-features = false, features = ["test-support", "test-dry-side", "test-menu-validity", "test-mob-kind", "test-pack-feedback", "test-payload-probe", "test-publication-scope", "test-residency-observer", "test-resource-cache", "test-still-clock", "test-tooltip-factories"] }
+sunset-client-render = { path = "../sunset-client-render", features = ["test-support"] }
+sunset-hooks = { path = "../sunset-hooks", features = ["test-support"] }
+sunset-game-data = { path = "../sunset-game-data", features = ["test-language-publication", "test-effect-registry"] }
+sunset-mod-runtime = { path = "../sunset-mod-runtime", features = ["test-work-count"] }
+sunset-threads = { path = "../sunset-threads", features = ["test-allocation-count", "test-game-dir"] }
+mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab", features = ["testing"] }
+sunset-items = { path = "../sunset-items", features = ["test-support"] }
+sunset-world = { path = "../sunset-world", features = ["test-support"] }
+
+[lints]
+workspace = true
+
+[build-dependencies]
+sunset-game-discovery = { path = "../sunset-game-discovery" }
+sunset-mod-api-gen = { path = "../sunset-mod-api-gen" }
+
+[features]
+parity-fixtures = ["test-support", "dep:tempfile", "sunset-core/test-support"]
+rng-trace = ["sunset-client-lib/rng-trace"]
+sunset-extras = ["client", "friends", "sunset-client-render/sunset-extras"]
+friends = ["dep:sunset-friends"]
+audio = ["client", "sunset-client-lib/audio", "sunset-client-render/audio"]
+test-support = ["sunset-gameplay-common/test-support", "sunset-level/test-support", "sunset-client-render/test-support", "sunset-hooks/test-support", "sunset-game-data/test-language-publication", "sunset-game-data/test-effect-registry", "sunset-client-lib/test-support", "sunset-client-lib/test-menu-validity", "sunset-client-lib/test-payload-probe", "sunset-client-lib/test-publication-scope", "sunset-client-lib/test-residency-observer", "sunset-client-lib/test-dry-side", "sunset-client-lib/test-tooltip-factories", "sunset-client-lib/test-pack-feedback", "sunset-client-lib/test-resource-cache", "sunset-client-lib/test-still-clock", "sunset-mod-runtime/test-work-count", "sunset-threads/test-allocation-count", "sunset-threads/test-game-dir", "mod_api/testing", "sunset-items/test-support", "sunset-world/test-support"]
+client = ["dep:sunset-theme", "dep:sunset-optifine", "dep:wgpu", "dep:pollster", "dep:bytemuck", "dep:naga", "dep:ab_glyph", "dep:sunset-mod-api-macros"]
+default = ["client"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+# Sunset: the mods, resource packs and shader packs catalog (game/sunset/mod_catalog.rs), the
+# wardrobe's capes (own_skin/wardrobe.rs), and the native builds' and updates' downloads and checks.
+sunset-catalog = { path = "../sunset-catalog" }
+sunset-account = { path = "../sunset-account" }
+sha2 = "0.10.9"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+# Sunset: whether Sunset's controllers mod plays the phone's controllers (game/sunset/pad.rs).
+sunset-pad-bridge = { path = "../sunset-pad-bridge" }
+
+[target."cfg(windows)".dependencies]
+wgpu = { version = "30.0.1", default-features = false, features = ["dx12"], optional = true }
+
+[target."cfg(not(target_os = \"macos\"))".dependencies]
+wgpu = { version = "30.0.1", default-features = false, features = ["gles"], optional = true }

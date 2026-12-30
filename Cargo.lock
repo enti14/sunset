@@ -535,7 +535,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "cargo-sunrise-mod"
+name = "cargo-sunset-mod"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
@@ -551,18 +551,18 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-addresses",
- "sunrise-attestation",
- "sunrise-jar-fetch",
- "sunrise-mod-api-gen",
- "sunrise-mod-package",
- "sunrise-mod-pipeline",
- "sunrise-mod-source",
- "sunrise-mod-surface",
- "sunrise-native-build",
- "sunrise-port-pack",
- "sunrise-proxy",
- "sunrise-release-sign",
+ "sunset-addresses",
+ "sunset-attestation",
+ "sunset-jar-fetch",
+ "sunset-mod-api-gen",
+ "sunset-mod-package",
+ "sunset-mod-pipeline",
+ "sunset-mod-source",
+ "sunset-mod-surface",
+ "sunset-native-build",
+ "sunset-port-pack",
+ "sunset-proxy",
+ "sunset-release-sign",
  "tar",
  "tempfile",
  "toml",
@@ -2013,7 +2013,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "sunrise-mod-api",
+ "sunset-mod-api",
 ]
 
 [[package]]
@@ -4599,7 +4599,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "starling-account"
+name = "sunset-account"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.3.4",
@@ -4613,7 +4613,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "starling-catalog"
+name = "sunset-catalog"
 version = "0.1.0"
 dependencies = [
  "image",
@@ -4621,22 +4621,22 @@ dependencies = [
  "serde_json",
  "sha1",
  "sha2 0.10.9",
- "sunrise-mod-package",
- "sunrise-platform",
- "sunrise-port-pack",
+ "sunset-mod-package",
+ "sunset-platform",
+ "sunset-port-pack",
  "ureq",
  "zip",
 ]
 
 [[package]]
-name = "starling-pad-bridge"
+name = "sunset-pad-bridge"
 version = "0.1.0"
 
 [[package]]
-name = "starling-platform"
+name = "sunset-app-platform"
 version = "0.1.0"
 dependencies = [
- "sunrise-platform",
+ "sunset-platform",
 ]
 
 [[package]]
@@ -4658,33 +4658,33 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
-name = "sunrise-addresses"
+name = "sunset-addresses"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-android"
+name = "sunset-android"
 version = "0.1.0"
 dependencies = [
  "jei",
  "jni 0.21.1",
  "log",
- "starling-pad-bridge",
- "starling-platform",
- "sunrise-client",
- "sunrise-controllers",
- "sunrise-hooks",
- "sunrise-inventory",
- "sunrise-mod-api",
- "sunrise-mod-host",
- "sunrise-mod-package",
- "sunrise-mod-render",
- "sunrise-perf-overlay",
- "sunrise-reconnect",
+ "sunset-pad-bridge",
+ "sunset-app-platform",
+ "sunset-client",
+ "sunset-controllers",
+ "sunset-hooks",
+ "sunset-inventory",
+ "sunset-mod-api",
+ "sunset-mod-host",
+ "sunset-mod-package",
+ "sunset-mod-render",
+ "sunset-perf-overlay",
+ "sunset-reconnect",
  "winit",
 ]
 
 [[package]]
-name = "sunrise-assets"
+name = "sunset-assets"
 version = "0.1.0"
 dependencies = [
  "flate2",
@@ -4693,12 +4693,12 @@ dependencies = [
  "png",
  "serde",
  "serde_json",
- "sunrise-core",
+ "sunset-core",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-attestation"
+name = "sunset-attestation"
 version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
@@ -4711,7 +4711,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-audio-input"
+name = "sunset-audio-input"
 version = "0.1.0"
 dependencies = [
  "alsa",
@@ -4724,32 +4724,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-bench"
+name = "sunset-bench"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
- "sunrise-system",
+ "sunset-system",
 ]
 
 [[package]]
-name = "sunrise-border"
+name = "sunset-border"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
+ "sunset-core",
 ]
 
 [[package]]
-name = "sunrise-bots"
+name = "sunset-bots"
 version = "0.1.0"
 dependencies = [
  "serde_json",
- "sunrise-core",
- "sunrise-protocol",
+ "sunset-core",
+ "sunset-protocol",
 ]
 
 [[package]]
-name = "sunrise-client"
+name = "sunset-client"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -4776,46 +4776,46 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "socket2",
- "starling-account",
- "starling-catalog",
- "sunrise-assets",
- "sunrise-bench",
- "sunrise-client",
- "sunrise-client-gameplay",
- "sunrise-client-input",
- "sunrise-client-lib",
- "sunrise-client-render",
- "sunrise-command",
- "sunrise-core",
- "sunrise-entity-data",
- "sunrise-friends",
- "sunrise-game-data",
- "sunrise-game-discovery",
- "sunrise-gameplay",
- "sunrise-gameplay-common",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-narrator",
- "sunrise-perf",
- "sunrise-perf-format",
- "sunrise-port-pack",
- "sunrise-protocol",
- "sunrise-server-files",
- "sunrise-server-profiles-http",
- "sunrise-shader-api",
- "sunrise-shaders",
- "sunrise-sim",
- "sunrise-system",
- "sunrise-telemetry",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-account",
+ "sunset-catalog",
+ "sunset-assets",
+ "sunset-bench",
+ "sunset-client",
+ "sunset-client-gameplay",
+ "sunset-client-input",
+ "sunset-client-lib",
+ "sunset-client-render",
+ "sunset-command",
+ "sunset-core",
+ "sunset-entity-data",
+ "sunset-friends",
+ "sunset-game-data",
+ "sunset-game-discovery",
+ "sunset-gameplay",
+ "sunset-gameplay-common",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-narrator",
+ "sunset-perf",
+ "sunset-perf-format",
+ "sunset-port-pack",
+ "sunset-protocol",
+ "sunset-server-files",
+ "sunset-server-profiles-http",
+ "sunset-shader-api",
+ "sunset-shaders",
+ "sunset-sim",
+ "sunset-system",
+ "sunset-telemetry",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
  "toml",
  "ureq",
@@ -4825,7 +4825,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-client-gameplay"
+name = "sunset-client-gameplay"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
@@ -4841,44 +4841,44 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "smallvec",
- "starling-account",
- "starling-catalog",
- "starling-pad-bridge",
- "sunrise-assets",
- "sunrise-bench",
- "sunrise-client-input",
- "sunrise-client-lib",
- "sunrise-client-render",
- "sunrise-command",
- "sunrise-core",
- "sunrise-friends",
- "sunrise-game-data",
- "sunrise-game-discovery",
- "sunrise-gameplay-common",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-narrator",
- "sunrise-optifine",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-server-files",
- "sunrise-server-profiles-http",
- "sunrise-shader-api",
- "sunrise-shaders",
- "sunrise-sim",
- "sunrise-system",
- "sunrise-telemetry",
- "sunrise-theme",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-account",
+ "sunset-catalog",
+ "sunset-pad-bridge",
+ "sunset-assets",
+ "sunset-bench",
+ "sunset-client-input",
+ "sunset-client-lib",
+ "sunset-client-render",
+ "sunset-command",
+ "sunset-core",
+ "sunset-friends",
+ "sunset-game-data",
+ "sunset-game-discovery",
+ "sunset-gameplay-common",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-narrator",
+ "sunset-optifine",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-server-files",
+ "sunset-server-profiles-http",
+ "sunset-shader-api",
+ "sunset-shaders",
+ "sunset-sim",
+ "sunset-system",
+ "sunset-telemetry",
+ "sunset-theme",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
  "ureq",
  "wgpu",
@@ -4887,23 +4887,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-client-input"
+name = "sunset-client-input"
 version = "0.1.0"
 dependencies = [
  "arboard",
  "log",
  "png",
- "starling-pad-bridge",
- "sunrise-core",
- "sunrise-dualsense",
- "sunrise-game-data",
- "sunrise-mod-api-macros",
- "sunrise-theme",
+ "sunset-pad-bridge",
+ "sunset-core",
+ "sunset-dualsense",
+ "sunset-game-data",
+ "sunset-mod-api-macros",
+ "sunset-theme",
  "winit",
 ]
 
 [[package]]
-name = "sunrise-client-lib"
+name = "sunset-client-lib"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
@@ -4931,41 +4931,41 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "stacker",
- "starling-account",
- "sunrise-assets",
- "sunrise-bench",
- "sunrise-client-input",
- "sunrise-client-lib",
- "sunrise-client-render",
- "sunrise-command",
- "sunrise-core",
- "sunrise-entity-data",
- "sunrise-game-data",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mcp",
- "sunrise-mod-api",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-narrator",
- "sunrise-optifine",
- "sunrise-perf",
- "sunrise-perf-format",
- "sunrise-port-pack",
- "sunrise-prepare",
- "sunrise-protocol",
- "sunrise-server-files",
- "sunrise-shader-api",
- "sunrise-shaders",
- "sunrise-sim",
- "sunrise-telemetry",
- "sunrise-theme",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-account",
+ "sunset-assets",
+ "sunset-bench",
+ "sunset-client-input",
+ "sunset-client-lib",
+ "sunset-client-render",
+ "sunset-command",
+ "sunset-core",
+ "sunset-entity-data",
+ "sunset-game-data",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mcp",
+ "sunset-mod-api",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-narrator",
+ "sunset-optifine",
+ "sunset-perf",
+ "sunset-perf-format",
+ "sunset-port-pack",
+ "sunset-prepare",
+ "sunset-protocol",
+ "sunset-server-files",
+ "sunset-shader-api",
+ "sunset-shaders",
+ "sunset-sim",
+ "sunset-telemetry",
+ "sunset-theme",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
  "toml",
  "ureq",
@@ -4977,7 +4977,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-client-render"
+name = "sunset-client-render"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
@@ -5003,45 +5003,45 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "smallvec",
- "starling-pad-bridge",
- "starling-platform",
- "sunrise-assets",
- "sunrise-audio-input",
- "sunrise-border",
- "sunrise-client-input",
- "sunrise-client-render",
- "sunrise-command",
- "sunrise-connected",
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-glsl",
- "sunrise-hdr",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-pipeline",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-narrator",
- "sunrise-optifine",
- "sunrise-perf",
- "sunrise-perf-format",
- "sunrise-perf-overlay",
- "sunrise-polytone",
- "sunrise-protocol",
- "sunrise-render-core",
- "sunrise-render-shaderpack",
- "sunrise-server-profiles-http",
- "sunrise-shader-api",
- "sunrise-shaders",
- "sunrise-system",
- "sunrise-theme",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-pad-bridge",
+ "sunset-app-platform",
+ "sunset-assets",
+ "sunset-audio-input",
+ "sunset-border",
+ "sunset-client-input",
+ "sunset-client-render",
+ "sunset-command",
+ "sunset-connected",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-glsl",
+ "sunset-hdr",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-pipeline",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-narrator",
+ "sunset-optifine",
+ "sunset-perf",
+ "sunset-perf-format",
+ "sunset-perf-overlay",
+ "sunset-polytone",
+ "sunset-protocol",
+ "sunset-render-core",
+ "sunset-render-shaderpack",
+ "sunset-server-profiles-http",
+ "sunset-shader-api",
+ "sunset-shaders",
+ "sunset-system",
+ "sunset-theme",
+ "sunset-threads",
+ "sunset-world",
  "symphonia",
  "tempfile",
  "unicode-bidi",
@@ -5053,36 +5053,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-command"
+name = "sunset-command"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-items",
- "sunrise-mod-vocab",
- "sunrise-protocol",
- "sunrise-world",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-items",
+ "sunset-mod-vocab",
+ "sunset-protocol",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-connected"
+name = "sunset-connected"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-controllers"
+name = "sunset-controllers"
 version = "0.1.0"
 dependencies = [
  "gilrs",
  "log",
  "serde_json",
- "starling-pad-bridge",
- "sunrise-dualsense",
- "sunrise-mod-api",
- "sunrise-theme",
+ "sunset-pad-bridge",
+ "sunset-dualsense",
+ "sunset-mod-api",
+ "sunset-theme",
 ]
 
 [[package]]
-name = "sunrise-core"
+name = "sunset-core"
 version = "0.1.0"
 dependencies = [
  "crc-fast",
@@ -5098,7 +5098,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-deflate"
+name = "sunset-deflate"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
@@ -5106,23 +5106,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-dependency-rule"
+name = "sunset-dependency-rule"
 version = "0.1.0"
 dependencies = [
  "semver",
 ]
 
 [[package]]
-name = "sunrise-discord"
+name = "sunset-discord"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde_json",
- "sunrise-platform",
+ "sunset-platform",
 ]
 
 [[package]]
-name = "sunrise-dualsense"
+name = "sunset-dualsense"
 version = "0.1.0"
 dependencies = [
  "cpal",
@@ -5131,17 +5131,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-entity-data"
+name = "sunset-entity-data"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-mod-vocab",
- "sunrise-world",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-mod-vocab",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-friends"
+name = "sunset-friends"
 version = "0.1.0"
 dependencies = [
  "chacha20poly1305",
@@ -5153,52 +5153,52 @@ dependencies = [
  "sha2 0.10.9",
  "socket2",
  "spake2",
- "sunrise-addresses",
- "sunrise-platform",
+ "sunset-addresses",
+ "sunset-platform",
 ]
 
 [[package]]
-name = "sunrise-game"
+name = "sunset-game"
 version = "0.1.0"
 dependencies = [
  "serde_json",
- "sunrise-client",
- "sunrise-client-lib",
- "sunrise-core",
- "sunrise-mod-host",
- "sunrise-mod-package",
- "sunrise-protocol",
+ "sunset-client",
+ "sunset-client-lib",
+ "sunset-core",
+ "sunset-mod-host",
+ "sunset-mod-package",
+ "sunset-protocol",
  "tempfile",
  "winresource",
 ]
 
 [[package]]
-name = "sunrise-game-data"
+name = "sunset-game-data"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde_json",
- "sunrise-assets",
- "sunrise-core",
- "sunrise-mod-api-macros",
- "sunrise-mod-vocab",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-core",
+ "sunset-mod-api-macros",
+ "sunset-mod-vocab",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-game-discovery"
+name = "sunset-game-discovery"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
  "serde_json",
- "sunrise-mod-source",
+ "sunset-mod-source",
  "syn 2.0.119",
  "tempfile",
 ]
 
 [[package]]
-name = "sunrise-gameplay"
+name = "sunset-gameplay"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -5208,36 +5208,36 @@ dependencies = [
  "serde",
  "serde_json",
  "smallvec",
- "sunrise-assets",
- "sunrise-bench",
- "sunrise-command",
- "sunrise-core",
- "sunrise-entity-data",
- "sunrise-game-data",
- "sunrise-game-discovery",
- "sunrise-gameplay-common",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-server-files",
- "sunrise-sim",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-bench",
+ "sunset-command",
+ "sunset-core",
+ "sunset-entity-data",
+ "sunset-game-data",
+ "sunset-game-discovery",
+ "sunset-gameplay-common",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-server-files",
+ "sunset-sim",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
  "toml",
 ]
 
 [[package]]
-name = "sunrise-gameplay-common"
+name = "sunset-gameplay-common"
 version = "0.1.0"
 dependencies = [
  "cap-fs-ext",
@@ -5250,30 +5250,30 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-assets",
- "sunrise-command",
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-game-discovery",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-mod-api-gen",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-shader-api",
- "sunrise-sim",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-command",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-game-discovery",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-mod-api-gen",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-shader-api",
+ "sunset-sim",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
 ]
 
 [[package]]
-name = "sunrise-glsl"
+name = "sunset-glsl"
 version = "0.1.0"
 dependencies = [
  "naga",
@@ -5282,7 +5282,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-hdr"
+name = "sunset-hdr"
 version = "0.1.0"
 dependencies = [
  "ash",
@@ -5293,55 +5293,55 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-heartbeat"
+name = "sunset-heartbeat"
 version = "0.1.0"
 dependencies = [
  "log",
- "sunrise-platform",
- "sunrise-telemetry",
+ "sunset-platform",
+ "sunset-telemetry",
 ]
 
 [[package]]
-name = "sunrise-hooks"
+name = "sunset-hooks"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-hot-paths-game"
+name = "sunset-hot-paths-game"
 version = "0.1.0"
 dependencies = [
- "sunrise-client",
- "sunrise-mod-api",
- "sunrise-mod-host",
- "sunrise-mod-package",
+ "sunset-client",
+ "sunset-mod-api",
+ "sunset-mod-host",
+ "sunset-mod-package",
 ]
 
 [[package]]
-name = "sunrise-internals"
+name = "sunset-internals"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-inventory"
+name = "sunset-inventory"
 version = "0.1.0"
 dependencies = [
- "sunrise-mod-api",
+ "sunset-mod-api",
 ]
 
 [[package]]
-name = "sunrise-items"
+name = "sunset-items"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde",
  "serde_json",
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-mod-package",
- "sunrise-mod-vocab",
- "sunrise-world",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-mod-package",
+ "sunset-mod-vocab",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-jar-fetch"
+name = "sunset-jar-fetch"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -5350,11 +5350,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-java-properties"
+name = "sunset-java-properties"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-level"
+name = "sunset-level"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
@@ -5370,37 +5370,37 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "smallvec",
- "sunrise-assets",
- "sunrise-border",
- "sunrise-command",
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-items",
- "sunrise-mod-api",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-perf",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-system",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-border",
+ "sunset-command",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-items",
+ "sunset-mod-api",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-perf",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-system",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
  "unicode-bidi",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-mcp"
+name = "sunset-mcp"
 version = "0.1.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
-name = "sunrise-mod-api"
+name = "sunset-mod-api"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -5408,15 +5408,15 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "sunrise-core",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
+ "sunset-core",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
 ]
 
 [[package]]
-name = "sunrise-mod-api-gen"
+name = "sunset-mod-api-gen"
 version = "0.1.0"
 dependencies = [
  "heck",
@@ -5426,28 +5426,28 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-game-discovery",
- "sunrise-mod-source",
- "sunrise-mod-surface",
+ "sunset-game-discovery",
+ "sunset-mod-source",
+ "sunset-mod-surface",
  "syn 2.0.119",
  "tempfile",
  "toml",
 ]
 
 [[package]]
-name = "sunrise-mod-api-gen-tests"
+name = "sunset-mod-api-gen-tests"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde_json",
- "sunrise-core",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
- "sunrise-mod-runtime",
+ "sunset-core",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
+ "sunset-mod-runtime",
 ]
 
 [[package]]
-name = "sunrise-mod-api-macros"
+name = "sunset-mod-api-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -5456,7 +5456,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-mod-deps"
+name = "sunset-mod-deps"
 version = "0.1.0"
 dependencies = [
  "gif",
@@ -5471,18 +5471,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-mod-dimension-game"
+name = "sunset-mod-dimension-game"
 version = "0.1.0"
 dependencies = [
  "log",
- "sunrise-client",
- "sunrise-mod-api",
- "sunrise-mod-host",
+ "sunset-client",
+ "sunset-mod-api",
+ "sunset-mod-host",
  "tempfile",
 ]
 
 [[package]]
-name = "sunrise-mod-host"
+name = "sunset-mod-host"
 version = "0.1.0"
 dependencies = [
  "libloading",
@@ -5493,16 +5493,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-client",
- "sunrise-core",
- "sunrise-hooks",
- "sunrise-mod-api",
- "sunrise-mod-package",
- "sunrise-mod-render",
+ "sunset-client",
+ "sunset-core",
+ "sunset-hooks",
+ "sunset-mod-api",
+ "sunset-mod-package",
+ "sunset-mod-render",
 ]
 
 [[package]]
-name = "sunrise-mod-package"
+name = "sunset-mod-package"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
@@ -5523,13 +5523,13 @@ dependencies = [
  "sha2 0.10.9",
  "socket2",
  "subtle",
- "sunrise-assets",
- "sunrise-core",
- "sunrise-game-discovery",
- "sunrise-mod-source",
- "sunrise-mod-surface",
- "sunrise-mod-vocab",
- "sunrise-shader-api",
+ "sunset-assets",
+ "sunset-core",
+ "sunset-game-discovery",
+ "sunset-mod-source",
+ "sunset-mod-surface",
+ "sunset-mod-vocab",
+ "sunset-shader-api",
  "syn 2.0.119",
  "tar",
  "tempfile",
@@ -5542,49 +5542,49 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-mod-pipeline"
+name = "sunset-mod-pipeline"
 version = "0.1.0"
 dependencies = [
  "naga",
- "sunrise-glsl",
- "sunrise-mod-vocab",
+ "sunset-glsl",
+ "sunset-mod-vocab",
  "wgpu-types",
 ]
 
 [[package]]
-name = "sunrise-mod-render"
+name = "sunset-mod-render"
 version = "0.1.0"
 dependencies = [
  "glam",
- "sunrise-client-render",
- "sunrise-mod-api",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
+ "sunset-client-render",
+ "sunset-mod-api",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
  "wgpu",
 ]
 
 [[package]]
-name = "sunrise-mod-runtime"
+name = "sunset-mod-runtime"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
+ "sunset-core",
 ]
 
 [[package]]
-name = "sunrise-mod-source"
+name = "sunset-mod-source"
 version = "0.1.0"
 dependencies = [
  "ignore",
  "proc-macro2",
  "quote",
- "sunrise-mod-surface",
+ "sunset-mod-surface",
  "syn 2.0.119",
  "tempfile",
  "toml",
 ]
 
 [[package]]
-name = "sunrise-mod-surface"
+name = "sunset-mod-surface"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -5596,7 +5596,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-mod-vocab"
+name = "sunset-mod-vocab"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -5604,24 +5604,24 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "sunrise-core",
- "sunrise-mod-api",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
- "sunrise-mod-runtime",
- "sunrise-threads",
+ "sunset-core",
+ "sunset-mod-api",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
+ "sunset-mod-runtime",
+ "sunset-threads",
 ]
 
 [[package]]
-name = "sunrise-modding-examples"
+name = "sunset-modding-examples"
 version = "0.0.0"
 dependencies = [
  "log",
- "sunrise-mod-api",
+ "sunset-mod-api",
 ]
 
 [[package]]
-name = "sunrise-narrator"
+name = "sunset-narrator"
 version = "0.1.0"
 dependencies = [
  "libloading",
@@ -5633,7 +5633,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-native-build"
+name = "sunset-native-build"
 version = "0.1.0"
 dependencies = [
  "filetime",
@@ -5645,10 +5645,10 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-addresses",
- "sunrise-mod-package",
- "sunrise-mod-vocab",
- "sunrise-platform",
+ "sunset-addresses",
+ "sunset-mod-package",
+ "sunset-mod-vocab",
+ "sunset-platform",
  "syn 2.0.119",
  "tar",
  "tempfile",
@@ -5656,57 +5656,57 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-official"
+name = "sunset-official"
 version = "0.1.0"
 dependencies = [
  "jei",
  "log",
- "sunrise-addresses",
- "sunrise-client-gameplay",
- "sunrise-controllers",
- "sunrise-core",
- "sunrise-discord",
- "sunrise-friends",
- "sunrise-game",
- "sunrise-gameplay-common",
- "sunrise-heartbeat",
- "sunrise-inventory",
- "sunrise-items",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-perf-overlay",
- "sunrise-perf-share",
- "sunrise-platform",
- "sunrise-reconnect",
- "sunrise-sim",
+ "sunset-addresses",
+ "sunset-client-gameplay",
+ "sunset-controllers",
+ "sunset-core",
+ "sunset-discord",
+ "sunset-friends",
+ "sunset-game",
+ "sunset-gameplay-common",
+ "sunset-heartbeat",
+ "sunset-inventory",
+ "sunset-items",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-perf-overlay",
+ "sunset-perf-share",
+ "sunset-platform",
+ "sunset-reconnect",
+ "sunset-sim",
  "winresource",
 ]
 
 [[package]]
-name = "sunrise-optifine"
+name = "sunset-optifine"
 version = "0.1.0"
 dependencies = [
  "log",
  "regex",
- "sunrise-assets",
- "sunrise-connected",
- "sunrise-system",
+ "sunset-assets",
+ "sunset-connected",
+ "sunset-system",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-parity-fixtures"
+name = "sunset-parity-fixtures"
 version = "0.1.0"
 dependencies = [
- "sunrise-client",
- "sunrise-client-gameplay",
- "sunrise-gameplay",
- "sunrise-gameplay-common",
- "sunrise-mod-api",
+ "sunset-client",
+ "sunset-client-gameplay",
+ "sunset-gameplay",
+ "sunset-gameplay-common",
+ "sunset-mod-api",
 ]
 
 [[package]]
-name = "sunrise-perf"
+name = "sunset-perf"
 version = "0.1.0"
 dependencies = [
  "flate2",
@@ -5714,13 +5714,13 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "sunrise-bench",
- "sunrise-perf-format",
- "sunrise-perf-share",
+ "sunset-bench",
+ "sunset-perf-format",
+ "sunset-perf-share",
 ]
 
 [[package]]
-name = "sunrise-perf-format"
+name = "sunset-perf-format"
 version = "0.1.0"
 dependencies = [
  "flate2",
@@ -5731,14 +5731,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-perf-overlay"
+name = "sunset-perf-overlay"
 version = "0.1.0"
 dependencies = [
- "sunrise-platform",
+ "sunset-platform",
 ]
 
 [[package]]
-name = "sunrise-perf-share"
+name = "sunset-perf-share"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.3.4",
@@ -5746,52 +5746,52 @@ dependencies = [
  "serde",
  "serde_json",
  "subtle",
- "sunrise-addresses",
- "sunrise-platform",
+ "sunset-addresses",
+ "sunset-platform",
  "ureq",
  "url",
 ]
 
 [[package]]
-name = "sunrise-platform"
+name = "sunset-platform"
 version = "0.1.0"
 dependencies = [
- "sunrise-bench",
- "sunrise-core",
- "sunrise-hooks",
- "sunrise-java-properties",
- "sunrise-mod-api-gen",
- "sunrise-perf-format",
- "sunrise-proxy",
- "sunrise-server-files",
- "sunrise-server-profiles-http",
- "sunrise-system",
- "sunrise-world",
+ "sunset-bench",
+ "sunset-core",
+ "sunset-hooks",
+ "sunset-java-properties",
+ "sunset-mod-api-gen",
+ "sunset-perf-format",
+ "sunset-proxy",
+ "sunset-server-files",
+ "sunset-server-profiles-http",
+ "sunset-system",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-polytone"
+name = "sunset-polytone"
 version = "0.1.0"
 dependencies = [
  "log",
  "regex",
  "serde_json",
- "sunrise-core",
+ "sunset-core",
 ]
 
 [[package]]
-name = "sunrise-port-pack"
+name = "sunset-port-pack"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
  "sha1",
  "sha2 0.10.9",
- "sunrise-jar-fetch",
- "sunrise-mod-api",
- "sunrise-mod-api-gen",
- "sunrise-mod-package",
- "sunrise-proxy",
+ "sunset-jar-fetch",
+ "sunset-mod-api",
+ "sunset-mod-api-gen",
+ "sunset-mod-package",
+ "sunset-proxy",
  "toml",
  "ureq",
  "url",
@@ -5799,7 +5799,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-prepare"
+name = "sunset-prepare"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -5807,14 +5807,14 @@ dependencies = [
  "rustix 1.1.5",
  "sha1",
  "sha2 0.10.9",
- "sunrise-core",
- "sunrise-proxy",
+ "sunset-core",
+ "sunset-proxy",
  "ureq",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-protocol"
+name = "sunset-protocol"
 version = "0.1.0"
 dependencies = [
  "aes",
@@ -5828,15 +5828,15 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "socket2",
- "sunrise-core",
- "sunrise-mod-runtime",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-core",
+ "sunset-mod-runtime",
+ "sunset-threads",
+ "sunset-world",
  "zlib-rs",
 ]
 
 [[package]]
-name = "sunrise-proxy"
+name = "sunset-proxy"
 version = "0.1.0"
 dependencies = [
  "ureq",
@@ -5844,23 +5844,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-reconnect"
+name = "sunset-reconnect"
 version = "0.1.0"
 dependencies = [
- "sunrise-platform",
+ "sunset-platform",
 ]
 
 [[package]]
-name = "sunrise-relay"
+name = "sunset-relay"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
- "sunrise-friends",
+ "sunset-friends",
 ]
 
 [[package]]
-name = "sunrise-release-sign"
+name = "sunset-release-sign"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
@@ -5868,7 +5868,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-render-core"
+name = "sunset-render-core"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -5876,7 +5876,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-render-shaderpack"
+name = "sunset-render-shaderpack"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -5888,15 +5888,15 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "smallvec",
- "sunrise-core",
- "sunrise-render-core",
- "sunrise-shaders",
+ "sunset-core",
+ "sunset-render-core",
+ "sunset-shaders",
  "tempfile",
  "wgpu",
 ]
 
 [[package]]
-name = "sunrise-server"
+name = "sunset-server"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
@@ -5913,10 +5913,10 @@ dependencies = [
  "serde_json",
  "sha1",
  "sha2 0.10.9",
- "sunrise-mcp",
- "sunrise-platform",
- "sunrise-release-sign",
- "sunrise-server-launch",
+ "sunset-mcp",
+ "sunset-platform",
+ "sunset-release-sign",
+ "sunset-server-launch",
  "toml",
  "ureq",
  "windows-sys 0.61.2",
@@ -5924,47 +5924,47 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-server-files"
+name = "sunset-server-files"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
  "log",
  "serde",
- "sunrise-core",
- "sunrise-java-properties",
- "sunrise-protocol",
+ "sunset-core",
+ "sunset-java-properties",
+ "sunset-protocol",
 ]
 
 [[package]]
-name = "sunrise-server-launch"
+name = "sunset-server-launch"
 version = "0.1.0"
 dependencies = [
  "dunce",
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-core",
- "sunrise-platform",
+ "sunset-core",
+ "sunset-platform",
  "toml",
  "toml_edit",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "sunrise-server-profiles-http"
+name = "sunset-server-profiles-http"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde_json",
- "sunrise-core",
- "sunrise-level",
- "sunrise-server-files",
+ "sunset-core",
+ "sunset-level",
+ "sunset-server-files",
  "ureq",
 ]
 
 [[package]]
-name = "sunrise-shader-api"
+name = "sunset-shader-api"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -5978,20 +5978,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-shaders"
+name = "sunset-shaders"
 version = "0.1.0"
 dependencies = [
  "half",
  "naga",
  "png",
- "sunrise-core",
- "sunrise-glsl",
- "sunrise-mod-pipeline",
+ "sunset-core",
+ "sunset-glsl",
+ "sunset-mod-pipeline",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-sim"
+name = "sunset-sim"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -6010,69 +6010,69 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "smallvec",
- "sunrise-assets",
- "sunrise-bench",
- "sunrise-border",
- "sunrise-command",
- "sunrise-core",
- "sunrise-entity-data",
- "sunrise-game-data",
- "sunrise-hooks",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mod-api",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-perf",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-server-files",
- "sunrise-system",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-bench",
+ "sunset-border",
+ "sunset-command",
+ "sunset-core",
+ "sunset-entity-data",
+ "sunset-game-data",
+ "sunset-hooks",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mod-api",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-perf",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-server-files",
+ "sunset-system",
+ "sunset-threads",
+ "sunset-world",
  "tempfile",
  "xxhash-rust",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-stage"
+name = "sunset-stage"
 version = "0.1.0"
 dependencies = [
  "serde_json",
- "sunrise-mod-api-gen",
- "sunrise-mod-package",
- "sunrise-mod-source",
- "sunrise-mod-surface",
+ "sunset-mod-api-gen",
+ "sunset-mod-package",
+ "sunset-mod-source",
+ "sunset-mod-surface",
  "tempfile",
 ]
 
 [[package]]
-name = "sunrise-system"
+name = "sunset-system"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-telemetry"
+name = "sunset-telemetry"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.3.4",
  "ruzstd",
  "serde",
  "serde_json",
- "sunrise-addresses",
- "sunrise-platform",
+ "sunset-addresses",
+ "sunset-platform",
  "ureq",
 ]
 
 [[package]]
-name = "sunrise-theme"
+name = "sunset-theme"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-threads"
+name = "sunset-threads"
 version = "0.1.0"
 dependencies = [
  "addr2line",
@@ -6087,7 +6087,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-world"
+name = "sunset-world"
 version = "0.1.0"
 dependencies = [
  "cap-fs-ext",
@@ -6102,12 +6102,12 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sunrise-assets",
- "sunrise-core",
- "sunrise-deflate",
- "sunrise-mod-api-macros",
- "sunrise-mod-vocab",
- "sunrise-threads",
+ "sunset-assets",
+ "sunset-core",
+ "sunset-deflate",
+ "sunset-mod-api-macros",
+ "sunset-mod-vocab",
+ "sunset-threads",
  "tar",
  "tempfile",
  "ureq",
@@ -7643,10 +7643,10 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.1.0"
 dependencies = [
- "sunrise-addresses",
- "sunrise-mod-api-gen",
- "sunrise-mod-package",
- "sunrise-theme",
+ "sunset-addresses",
+ "sunset-mod-api-gen",
+ "sunset-mod-package",
+ "sunset-theme",
 ]
 
 [[package]]

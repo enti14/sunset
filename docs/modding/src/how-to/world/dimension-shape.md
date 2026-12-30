@@ -49,7 +49,7 @@ returns `LevelReadError`. Neither a missing map nor a refusal calls the visitor.
 `Hooks::register`:
 
 ```rust,ignore
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         r.register_dimension(
@@ -81,7 +81,7 @@ range: the level's fluids, mobs, beds and time follow the type the server sent, 
 whether or not the client has the mod that registered the level.
 
 `sky_color`, `fog_color` (`#rrggbb`) and `cloud_height` set the sky overhead, the fog at the
-sunrise and the clouds' height; left as None they are the Overworld's. A client of a server draws a
+sunset and the clouds' height; left as None they are the Overworld's. A client of a server draws a
 level with the sky the server's type gives it, as the host does: a level of a mod or a pack, and a
 built-in level whose type a data pack changed. Resource packs' Polytone dimension modifiers apply
 over that type only when it is one of the three vanilla types (`minecraft:overworld`,
@@ -298,7 +298,7 @@ use mod_api::{
 
 pub static QUARRY_TICKETS: OnceLock<TicketController> = OnceLock::new();
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let quarry_block = r.block_key("mymod:quarry");

@@ -4,13 +4,13 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 paths = (
-    "sunrise-mod-vocab/src/content/resource.rs",
-    "sunrise-mod-vocab/src/content/resource_util.rs",
-    "sunrise-mod-vocab/src/entity/entity_capability.rs",
-    "sunrise-mod-vocab/src/item/capability.rs",
-    "sunrise-mod-vocab/src/item/energy_capability.rs",
-    "sunrise-mod-api/src/parts/fluids.rs",
-    "sunrise-client/src/game/blocks/machines/storage_attempt_tests.rs",
+    "sunset-mod-vocab/src/content/resource.rs",
+    "sunset-mod-vocab/src/content/resource_util.rs",
+    "sunset-mod-vocab/src/entity/entity_capability.rs",
+    "sunset-mod-vocab/src/item/capability.rs",
+    "sunset-mod-vocab/src/item/energy_capability.rs",
+    "sunset-mod-api/src/parts/fluids.rs",
+    "sunset-client/src/game/blocks/machines/storage_attempt_tests.rs",
 )
 # These low-level checks do not open a scope and still only return Overanswered.
 keep = {

@@ -3,13 +3,13 @@
 
 Run once from the pre-conversion tree after the scoped-view vocab types and
 generator scope-routing arms are in place. Rewrites the 7 hook declarations in
-`crates/sunrise-mod-vocab/src/hooks/` and removes the legacy `ClientSnapshot`
-cache in `crates/sunrise-level/src/block_entities.rs`.
+`crates/sunset-mod-vocab/src/hooks/` and removes the legacy `ClientSnapshot`
+cache in `crates/sunset-level/src/block_entities.rs`.
 """
 from pathlib import Path
 
-HOOKS = Path("crates/sunrise-mod-vocab/src/hooks")
-BLOCK_ENTITIES = Path("crates/sunrise-level/src/block_entities.rs")
+HOOKS = Path("crates/sunset-mod-vocab/src/hooks")
+BLOCK_ENTITIES = Path("crates/sunset-level/src/block_entities.rs")
 
 
 def rewrite(path: Path, transform) -> None:
@@ -83,7 +83,7 @@ def main() -> None:
     fn block_entity_data_received(
         entity: BlockEntityRef,
         source: BlockEntityDataSource,
-        tag: &sunrise_core::nbt::Compound,
+        tag: &sunset_core::nbt::Compound,
     );''',
             '''    #[hook(
         receiver = "associated",
@@ -98,7 +98,7 @@ def main() -> None:
     fn block_entity_data_received(
         subject: mod_api::BlockEntityClientReadScope<'_>,
         source: BlockEntityDataSource,
-        tag: &sunrise_core::nbt::Compound,
+        tag: &sunset_core::nbt::Compound,
     );''',
         ),
     )
@@ -147,7 +147,7 @@ def main() -> None:
         event_per_listener = true,
         scope = "block_entity",
         key = "id",
-        target = "sunrise_client::game::native_hooks::block_entity_load_additional::GameLevel<'_>::native_block_entity_load_additional",
+        target = "sunset_client::game::native_hooks::block_entity_load_additional::GameLevel<'_>::native_block_entity_load_additional",
         neoforge = "none (vanilla BlockEntity.loadAdditional; NeoForge adds no event for this moment)",
         version = 2
     )]
@@ -166,7 +166,7 @@ def main() -> None:
         event_per_listener = true,
         scope = "block_entity",
         key = "id",
-        target = "sunrise_client::game::native_hooks::block_entity_load_additional::GameLevel<'_>::native_block_entity_load_additional",
+        target = "sunset_client::game::native_hooks::block_entity_load_additional::GameLevel<'_>::native_block_entity_load_additional",
         neoforge = "none (vanilla BlockEntity.loadAdditional; NeoForge adds no event for this moment)",
         version = 3
     )]
@@ -212,7 +212,7 @@ def main() -> None:
         lambda s: replace_exact(
             s,
             '''    #[hook(
-        target = "sunrise_client::game::native_hooks::client_pick::Game<'_>::native_can_rider_interact",
+        target = "sunset_client::game::native_hooks::client_pick::Game<'_>::native_can_rider_interact",
         dispatch = "api_carrier",
         side = "client",
         contract = "collect",
@@ -223,7 +223,7 @@ def main() -> None:
     )]
     fn can_rider_interact(entity: EntityRef, allowed: &mut bool);''',
             '''    #[hook(
-        target = "sunrise_client::game::native_hooks::client_pick::Game<'_>::native_can_rider_interact",
+        target = "sunset_client::game::native_hooks::client_pick::Game<'_>::native_can_rider_interact",
         receiver = "associated",
         dispatch = "api_carrier",
         side = "client",
@@ -272,7 +272,7 @@ def main() -> None:
         ),
     )
 
-    # Drop legacy ClientSnapshot cache from sunrise-client-render/src/block_entities.rs.
+    # Drop legacy ClientSnapshot cache from sunset-client-render/src/block_entities.rs.
     rewrite(
         BLOCK_ENTITIES,
         lambda s: replace_exact(

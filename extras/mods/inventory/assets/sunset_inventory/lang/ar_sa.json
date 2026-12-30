@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "الضوابط بتعديل الماوس",
+  "sunset_inventory.category.sorting": "أزرار الفرز",
+  "sunset_inventory.setting.mouse_tweaks": "الضوابط بتعديل الماوس",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "يؤدي السحب الأيمن إلى وضع عنصر واحد في كل فتحة، بينما يقوم السحب الأيسر بتجميع العنصر المحفوظ، بينما يقوم Shift + السحب الأيسر بنقل كل فتحة.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "عجلة التمرير تنقل العناصر",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "يرسل الجزء السفلي عنصرًا واحدًا من الفتحة إلى الجانب الآخر، بينما يقوم الجزء العلوي بإحضار عنصر واحد مرة أخرى.",
+  "sunset_inventory.setting.sort": "أزرار الفرز",
+  "sunset_inventory.setting.sort.tooltip": "يقوم بفرز المخزون والصناديق والبراميل وصناديق النهاية وصناديق الشولكر بترتيب علامات تبويب إبداعية، ودمج الأكوام.",
+  "sunset_inventory.setting.sort_key": "مفتاح الفرز",
+  "sunset_inventory.setting.sort_key.tooltip": "فرز الجزء الموجود تحت المؤشر. انقر، ثم اضغط على مفتاح؛ الهروب يفككه."
+}

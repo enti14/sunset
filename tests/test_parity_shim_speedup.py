@@ -37,12 +37,12 @@ class KeptPathTests(unittest.TestCase):
             return {"program": "/jdk/bin/java", "stdin": "null", "cwd": root, "jdk": {"/jdk/release": "r"},
                     "arguments": ["-cp", f"{root}/build{os.pathsep}/jdk/lib", f"-Dout={root}/out",
                                   f"-javaagent:{root}/agent.jar=dir={root}", "-Xmx3G", f"{root}/in.txt"],
-                    "environment": {"SUNRISE_ORDER": f"{root}/order.txt{os.pathsep}/elsewhere"}}
+                    "environment": {"SUNSET_ORDER": f"{root}/order.txt{os.pathsep}/elsewhere"}}
         canonical = parity_shim.canonicalize_keep_command(command("/tmp/repo"), "/tmp/repo")
         self.assertEqual(canonical["cwd"], "$ROOT")
         self.assertEqual(canonical["arguments"], ["-cp", f"$ROOT/build{os.pathsep}/jdk/lib", "-Dout=$ROOT/out",
                                                   "-javaagent:$ROOT/agent.jar=dir=/tmp/repo", "-Xmx3G", "$ROOT/in.txt"])
-        self.assertEqual(canonical["environment"], {"SUNRISE_ORDER": f"$ROOT/order.txt{os.pathsep}/elsewhere"})
+        self.assertEqual(canonical["environment"], {"SUNSET_ORDER": f"$ROOT/order.txt{os.pathsep}/elsewhere"})
         self.assertEqual((canonical["program"], canonical["stdin"], canonical["jdk"]),
                          ("/jdk/bin/java", "null", {"/jdk/release": "r"}))
         self.assertEqual(parity_shim.canonicalize_keep_inputs({"/tmp/repo/in.txt": "a", "/jdk/release": "b"},
@@ -66,7 +66,7 @@ class CrossCheckoutKeepTests(unittest.TestCase):
         (root / "work").mkdir(parents=True)
         (root / "work" / "in.txt").write_text("a")
         command = {"program": "/jdk/bin/java", "arguments": [f"{root}/work/in.txt", f"{root}/work/out.txt"],
-                   "cwd": str(root), "stdin": "null", "environment": {"SUNRISE_ORDER": f"{root}/work/in.txt"}}
+                   "cwd": str(root), "stdin": "null", "environment": {"SUNSET_ORDER": f"{root}/work/in.txt"}}
         return root, command, {f"{root}/work/in.txt": "sha-a"}
 
     def kept_from_a(self, stdout=b"done\n", output=b"result"):

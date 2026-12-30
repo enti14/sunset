@@ -70,7 +70,7 @@ def main():
         sys.argv += ['--work-dir', str(parent / 'run')]
     work = Path(sys.argv[sys.argv.index('--work-dir') + 1]).resolve()
     # The loaded fixture gives both sides view and simulation distance 2 with a real player's tickets.
-    # At the driver's default distances Sunrise ticks terrain the oracle never loads, and its kelp breaking
+    # At the driver's default distances Sunset ticks terrain the oracle never loads, and its kelp breaking
     # into items showed up as differences no boat caused (#1647). The fixture runs its own groups, so the
     # program takes their place, and it checks that two paced waits (40 and 120 ticks) ran at game speed:
     # they come after every boat assertion.

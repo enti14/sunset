@@ -7,10 +7,10 @@ Fetches Mojang's public version manifest and, for each version research-lock.jso
 `pinned_versions`), looks at that version's entry. The lock's own `manifest_sha1` needs nothing. Any other sha1 is
 downloaded and compared with the lock entry by content (tools/lab.py `pinned_content_differs`: id, client and server
 jars, Java major, libraries):
-- the same content: Mojang re-issued the file for its asset index alone. tools/lab.py and sunrise-prepare accept it
-  as it is, but the launcher accepts a version JSON by its sha1 (sunrise-launcher's src/sources.rs `Pins::read`), so a sha1
+- the same content: Mojang re-issued the file for its asset index alone. tools/lab.py and sunset-prepare accept it
+  as it is, but the launcher accepts a version JSON by its sha1 (sunset-launcher's src/sources.rs `Pins::read`), so a sha1
   not yet in `accepted_manifest_sha1` gets an issue "Mojang re-issued <version>: <sha8>" with the line to add;
-- other content: it opens an issue "Mojang changed <version>: <sha8>" naming what differs, because Sunrise refuses
+- other content: it opens an issue "Mojang changed <version>: <sha8>" naming what differs, because Sunset refuses
   that file until the lock pins the new content. An issue with that title, open or closed, is not opened again or
   commented on (no hourly noise).
 Nothing from Mojang is stored; only hashes go in the issue. Needs the gh CLI; --dry-run prints what it would do.
@@ -57,9 +57,9 @@ def plan(game, manifest, fetch, open_issues):
     if not changed:
         snippet = json.dumps({"accepted_manifest_sha1": accepted + [checksum]}, indent=2)
         body = (f"Mojang re-issued the {version} version JSON with the pinned content (jars, Java major, libraries), "
-                "so sunrise-prepare already accepts it.\n\n"
+                "so sunset-prepare already accepts it.\n\n"
                 f"- manifest sha1: `{checksum}`\n- url: {entry['url']}\n\n"
-                "The launcher accepts a version JSON by its sha1 (sunrise-launcher's `src/sources.rs`, `Pins::read`): a player whose "
+                "The launcher accepts a version JSON by its sha1 (sunset-launcher's `src/sources.rs`, `Pins::read`): a player whose "
                 "launcher holds this one gets the pinned file downloaded from Mojang instead, so cannot prepare offline. "
                 "Add it to `research-lock.json`:\n\n"
                 f"```json\n{snippet}\n```\n")
@@ -67,9 +67,9 @@ def plan(game, manifest, fetch, open_issues):
         number = open_issues.get(title)
         return {"kind": "skip" if number else "open", "number": number, "title": title, "body": body, "changed": []}
     body = (f"Mojang's manifest now lists a {version} version JSON whose content differs from the one "
-            f"`research-lock.json` pins, so Sunrise refuses it.\n\n"
+            f"`research-lock.json` pins, so Sunset refuses it.\n\n"
             f"- manifest sha1: `{checksum}`\n- url: {entry['url']}\n- differs: {', '.join(f'`{c}`' for c in changed)}\n\n"
-            "If this is the release Sunrise targets, pin its content in `research-lock.json` "
+            "If this is the release Sunset targets, pin its content in `research-lock.json` "
             "(`python3 tools/port_regen.py` makes the block).\n")
     title = TITLE.format(version=version) + checksum[:8]
     number = open_issues.get(title)

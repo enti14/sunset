@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """An item teleported into another level from a dedicated server's console, against vanilla's.
 
-A vanilla dedicated server and Sunrise's (`sunrise-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and Sunset's (`sunset-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first. With no player online, the console force-loads the chunk at 0, 0 of the Overworld
 and of the Nether, clears the air there, and summons a floating stick item (a fixed UUID, no gravity, moving) in
 the Overworld. It then runs `execute in minecraft:the_nether run tp @e[type=minecraft:item] 0.5 100 0.5`:
@@ -88,17 +88,17 @@ def main():
     report = build / 'report.json'
     report.unlink(missing_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME],
+    subprocess.run(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    binary = lab.cargo_target() / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+    binary = lab.cargo_target() / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    sunrise_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    sunset_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     world = generate_world(vanilla_server, build)
     vanilla = run_side('vanilla', vanilla_server, build, world)
-    sunrise = run_side('sunrise', sunrise_server, build, world)
+    sunset = run_side('sunset', sunset_server, build, world)
     normal = lambda s: re.sub(r'\s+', ' ', s).strip()
-    problems = [f'{step}: {command}\n  vanilla: {vanilla[step, command]}\n  sunrise: {sunrise[step, command]}'
-                for step, command in vanilla if normal(vanilla[step, command]) != normal(sunrise[step, command])]
+    problems = [f'{step}: {command}\n  vanilla: {vanilla[step, command]}\n  sunset: {sunset[step, command]}'
+                for step, command in vanilla if normal(vanilla[step, command]) != normal(sunset[step, command])]
     if problems:
         raise AssertionError('the item teleport differs:\n' + '\n'.join(problems))
     if 'passed' not in vanilla[('after', f'execute in {LEVELS[1]} if entity {ITEM}')]:

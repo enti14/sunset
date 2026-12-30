@@ -5,11 +5,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = {
-    "sunrise-client/src/game/modding/api_values/loot_query_tests.rs": 1,
-    "sunrise-client/src/game/modding/api_values/loot_values.rs": 2,
-    "sunrise-items/src/loot_query_tests.rs": 1,
-    "sunrise-world/src/loot_query_tests.rs": 1,
-    "sunrise-world/tests/loot_type_logging.rs": 1,
+    "sunset-client/src/game/modding/api_values/loot_query_tests.rs": 1,
+    "sunset-client/src/game/modding/api_values/loot_values.rs": 2,
+    "sunset-items/src/loot_query_tests.rs": 1,
+    "sunset-world/src/loot_query_tests.rs": 1,
+    "sunset-world/tests/loot_type_logging.rs": 1,
 }
 OLD = re.compile(
     r"(\.bind_generation\(\n(?:[^\n]*\n){3}\s*Vec::new\(\),\n[ ]*)"

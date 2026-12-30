@@ -1,13 +1,13 @@
 # Publishing your mod
 
-Use [the Sunrise mod registry](https://playsunrise.net/mods) to distribute a content or native mod. Both ship as
+Use [the Sunset mod registry](https://sunset.nureinfach.net/mods) to distribute a content or native mod. Both ship as
 `.smod` packages. A native release carries its source and its `Cargo.lock`, never compiled libraries: each player's
 computer builds a native mod for the exact game it runs.
 
 ## Registering your repository
 
 Register your public GitHub repository once before its first release. Sign in at
-[Register a mod](https://playsunrise.net/mods/submit) with a GitHub account that administers the repository
+[Register a mod](https://sunset.nureinfach.net/mods/submit) with a GitHub account that administers the repository
 and submit its URL. The registry opens a pull request to track the repository and merges it automatically
 when its checks pass. The same registration covers packages at the root and in subfolders.
 
@@ -29,24 +29,24 @@ that administers it. Wait for the registration pull request to merge before publ
 ## Releasing
 
 `release` is in the [newest tool from main](../start/install-tool.md#newest-tool-from-main). A Nightly's tool that
-lacks it answers `"release" is not a cargo sunrise-mod command`.
+lacks it answers `"release" is not a cargo sunset-mod command`.
 
 Before its first release, prepare each package with:
 
-- `sunrise-mod.toml`, with the mod ID and, for a native mod, a `[native]` table;
+- `sunset-mod.toml`, with the mod ID and, for a native mod, a `[native]` table;
 - a complete [`page.toml` and screenshots](#your-mods-page);
-- a release workflow caller. `cargo sunrise-mod new` scaffolds it. For an existing package, run
-  `cargo sunrise-mod release setup` from the package's folder on a clean working tree, then commit and push
+- a release workflow caller. `cargo sunset-mod new` scaffolds it. For an existing package, run
+  `cargo sunset-mod release setup` from the package's folder on a clean working tree, then commit and push
   the result.
 
 Commit your mod's source, its page, and `Cargo.lock` for a native mod. The lock must match the pinned SDK:
-`cargo sunrise-mod pin` keeps it so, and after moving `[native] sunrise` by hand, `cargo sunrise-mod pin <build>`
+`cargo sunset-mod pin` keeps it so, and after moving `[native] sunset` by hand, `cargo sunset-mod pin <build>`
 with the build already pinned regenerates it. From the mod's folder on a clean branch
 that is up to date with its upstream:
 
 ```sh
-cargo sunrise-mod release patch --check
-cargo sunrise-mod release patch
+cargo sunset-mod release patch --check
+cargo sunset-mod release patch
 ```
 
 Use `minor`, `major`, or a higher SemVer instead of `patch` to choose another version. `--check` runs the
@@ -62,7 +62,7 @@ The token is sent to `api.github.com` alone.
 If your default branch accepts changes only through pull requests, add `--pull-request`:
 
 ```sh
-cargo sunrise-mod release patch --pull-request
+cargo sunset-mod release patch --pull-request
 ```
 
 The release commit then goes on a new branch, `release/<tag>`, which is pushed before the tag, and your
@@ -76,7 +76,7 @@ updates your caller in the release commit when it has moved, so you never edit t
 ## After the tag
 
 1. The tag runs [the shared release workflow](https://github.com/sunrise-org/sunrise-mods/blob/main/.github/workflows/release.yml)
-   in your repository. It checks the mod with `cargo sunrise-mod check --release` and builds the `.smod` and the
+   in your repository. It checks the mod with `cargo sunset-mod check --release` and builds the `.smod` and the
    page bundle. A separate job, which never unpacks or runs what the build produced, signs both files with a GitHub
    artifact attestation that names your repository and the shared workflow, then publishes them on a GitHub
    release with their attestation bundles. A native `.smod` holds source and `Cargo.lock`, never a compiled library.
@@ -109,7 +109,7 @@ Once several of your mods are listed, you can show them as one card in Discover:
 
 ## Your mod's page
 
-For a tagged registry release, edit `page.toml` beside `sunrise-mod.toml`:
+For a tagged registry release, edit `page.toml` beside `sunset-mod.toml`:
 
 - `summary`: a short description of at least 25 characters.
 - `description`: a long description of at least 125 characters. You can use Markdown. Without it the page
@@ -120,13 +120,13 @@ For a tagged registry release, edit `page.toml` beside `sunrise-mod.toml`:
   Put the images under `page/`. Use readable PNG (`.png`) or JPEG (`.jpg` or `.jpeg`) files, at most 5 MiB each.
 
 Text minimums count Unicode scalar values after trimming surrounding whitespace. `description`, `name`,
-`authors`, `homepage` and `issues` default to the values in `sunrise-mod.toml`; set them in `page.toml` to
+`authors`, `homepage` and `issues` default to the values in `sunset-mod.toml`; set them in `page.toml` to
 show different ones on the page. The name and each listed author must not be
 blank. Links must be absolute HTTP(S) URLs without credentials. The page uses the mod's own `icon.png`, which a release needs, as it needs a `license` in
-`sunrise-mod.toml`. Screenshot paths must be distinct, must not be `page/icon.png`, and must be names Windows
+`sunset-mod.toml`. Screenshot paths must be distinct, must not be `page/icon.png`, and must be names Windows
 can create, and the page bundle must fit the registry's 64 MiB for one release file.
 
-Run `cargo sunrise-mod check` to see what you still need before release. Run
-[`cargo sunrise-mod check --release <tag>`](../reference/sdk/05-commands.md) to require a complete page and
-check the tag against the manifest's version. `build` writes `target/sunrise-mod/<id>.page.tar` separately from the
+Run `cargo sunset-mod check` to see what you still need before release. Run
+[`cargo sunset-mod check --release <tag>`](../reference/sdk/05-commands.md) to require a complete page and
+check the tag against the manifest's version. `build` writes `target/sunset-mod/<id>.page.tar` separately from the
 `.smod` whenever the project has a `page.toml`.

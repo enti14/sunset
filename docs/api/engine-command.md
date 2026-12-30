@@ -1,8 +1,8 @@
-# `sunrise-server engine-command`
+# `sunset-server engine-command`
 
 The game command a server folder would start, described without starting it. The launcher runs the installed
-version's own `sunrise-server` for it, so it never links the server's code: the program, the arguments and the
-folders come from the same `server.toml`, install layout and command builder as `sunrise-server run`.
+version's own `sunset-server` for it, so it never links the server's code: the program, the arguments and the
+folders come from the same `server.toml`, install layout and command builder as `sunset-server run`.
 
 ## Overview
 
@@ -10,10 +10,10 @@ folders come from the same `server.toml`, install layout and command builder as 
 | --- | --- |
 | Format | `"format": 1` in every reply |
 | Level | experimental ([stability.md](stability.md)): its first user is the launcher, after the launcher split |
-| Covers | `sunrise-server [--dir DIR] engine-command --json`: the reply, its error kinds and the exit codes |
+| Covers | `sunset-server [--dir DIR] engine-command --json`: the reply, its error kinds and the exit codes |
 
 ```sh
-sunrise-server --dir ~/servers/survival engine-command --json
+sunset-server --dir ~/servers/survival engine-command --json
 ```
 
 It starts nothing, writes nothing (not even `server.properties`), runs no preflight and downloads nothing.
@@ -28,16 +28,16 @@ One JSON object on stdout:
 ```json
 {
   "format": 1,
-  "program": "/opt/sunrise/current/sunrise-engine",
-  "args": ["--resources", "/srv/mc/resources", "--control-socket", "/srv/mc/.sunrise/engine.json", "--dedicated", "--nogui"],
+  "program": "/opt/sunset/current/sunset-engine",
+  "args": ["--resources", "/srv/mc/resources", "--control-socket", "/srv/mc/.sunset/engine.json", "--dedicated", "--nogui"],
   "cwd": "/srv/mc",
-  "env": {"SUNRISE_NO_AUDIO": "1", "MIMALLOC_ALLOW_THP": "0"},
+  "env": {"SUNSET_NO_AUDIO": "1", "MIMALLOC_ALLOW_THP": "0"},
   "resources": "/srv/mc/resources",
   "resources_pending": false
 }
 ```
 
-- `program`: the game program `run` would start: `engine.path`, else the one beside `sunrise-server` (the
+- `program`: the game program `run` would start: `engine.path`, else the one beside `sunset-server` (the
   release `current` points at when installed), else one on the `PATH`. An absolute path.
 - `args`: its arguments, in order.
 - `cwd`: the folder it runs in, absolute.
@@ -60,11 +60,11 @@ One JSON object on stdout, with the message for a person:
 | --- | --- | --- |
 | `resources` | the selected folder cannot be used or prepared by `run`, for example an explicit `engine.resources` folder that is not ready | 3 |
 | `configuration` | `server.toml` doesn't parse or fails its checks | 1 |
-| `program` | no game program beside `sunrise-server`, on the `PATH` or at `engine.path` | 1 |
+| `program` | no game program beside `sunset-server`, on the `PATH` or at `engine.path` | 1 |
 | `io` | a file couldn't be read, or a path isn't valid Unicode | 1 |
 
 These four are every kind `engine-command` writes: each comes from one case of `EngineCommandError::kind`
-(`crates/sunrise-server-launch`), and there is no catch-all. A path in the reply that isn't valid Unicode, or a
+(`crates/sunset-server-launch`), and there is no catch-all. A path in the reply that isn't valid Unicode, or a
 command with no working folder, is `io`.
 
 A refused command line (anything after `engine-command` but `--json`) exits 2 with a line on stderr and nothing on
@@ -73,12 +73,12 @@ stdout.
 ### Starting it
 
 If `resources_pending` is `true` for a configured server that has already accepted the EULA, run
-`sunrise-server --dir DIR init --yes`. This prepares the selected managed slot without changing
+`sunset-server --dir DIR init --yes`. This prepares the selected managed slot without changing
 `server.toml` or starting the engine. Probe again: the same path is now ready and `resources_pending`
 is `false`. Only then take launch leases and send Start.
 
-The reply is what to run; how `sunrise-server run` starts it is fixed, so a launcher that starts the engine itself
-does the same (`command_with_transfers` in `crates/sunrise-server-launch/src/lib.rs`):
+The reply is what to run; how `sunset-server run` starts it is fixed, so a launcher that starts the engine itself
+does the same (`command_with_transfers` in `crates/sunset-server-launch/src/lib.rs`):
 
 - **stdin, stdout and stderr piped.** The supervisor sends console commands on stdin (`stop` among them, to end
   the game cleanly) and reads the game's log from stdout and stderr.
@@ -96,7 +96,7 @@ does the same (`command_with_transfers` in `crates/sunrise-server-launch/src/lib
 ## Stability
 
 Experimental. A new field or error kind keeps `format`; a changed or removed one makes the next `format`, and the
-release contract in `sunrise-release.json` moves with it. The tests in `crates/sunrise-server/src/engine_command.rs`
+release contract in `sunset-release.json` moves with it. The tests in `crates/sunset-server/src/engine_command.rs`
 pin the reply's shape.
 
 ## Changelog

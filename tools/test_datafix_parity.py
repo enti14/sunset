@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DataFixer differential test: worlds saved by older game versions, upgraded by
-vanilla 26.3 and by Sunrise, must give the same data.
+vanilla 26.3 and by Sunset, must give the same data.
 
 For every sample world in the private datafix/worlds directory (made by
 tools/datafix_worlds.py with the official server jars of 1.18.2 to 26.2, and
@@ -9,8 +9,8 @@ generated automatically when missing), two upgrades run on a copy:
   vanilla  VanillaDataFixOracle: FileFixerUpper, then DataFixers on level.dat, every
            chunk, entity chunk and POI chunk, player, saved data, advancements and
            statistics file, exactly as 26.3 does when it opens the world
-  sunrise  the `datafix_world` probe of sunrise-world, which does the same with
-           sunrise_world::datafix
+  sunset  the `datafix_world` probe of sunset-world, which does the same with
+           sunset_world::datafix
 
 Then every file is compared: region files chunk by chunk, NBT files and JSON
 files value by value (compound and object key order does not matter). The only
@@ -48,9 +48,9 @@ PARITY_SHARDS = 6
 # What the datafix_world probe can reach, checked by tools/parity.py: it reruns
 # this harness only when these sources (or the harness, oracle and data) change.
 PARITY_RUST_SCOPE = [
-    'crates/sunrise-world/src/datafix/', 'crates/sunrise-core/src/nbt.rs', 'crates/sunrise-world/src/region.rs',
-    'crates/sunrise-world/src/compression.rs', 'crates/sunrise-core/src/position.rs', 'crates/sunrise-core/src/position/',
-    'crates/sunrise-core/src/geometry/', 'crates/sunrise-core/src/version.rs',
+    'crates/sunset-world/src/datafix/', 'crates/sunset-core/src/nbt.rs', 'crates/sunset-world/src/region.rs',
+    'crates/sunset-world/src/compression.rs', 'crates/sunset-core/src/position.rs', 'crates/sunset-core/src/position/',
+    'crates/sunset-core/src/geometry/', 'crates/sunset-core/src/version.rs',
 ]
 
 IGNORED = {
@@ -97,7 +97,7 @@ def java_classpath():
 
 
 def build_rust():
-    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunrise-world', '--example', 'world_probe'],
+    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'sunset-world', '--example', 'world_probe'],
                    cwd=ROOT, check=True)
     meta = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'],
                                               cwd=ROOT))
@@ -107,11 +107,11 @@ def build_rust():
 def run_vanilla(classpath, world, out, target=None):
     # The oracle replaces OUT itself: left in place, an unchanged run's outputs can be reused.
     # With a CI seed keep, only the input seeds are kept: always upgrade fresh on both engines.
-    env = {**os.environ, 'PARITY_JAVA_CACHE': '0'} if os.environ.get('SUNRISE_DATAFIX_SEED_KEEP') else None
+    env = {**os.environ, 'PARITY_JAVA_CACHE': '0'} if os.environ.get('SUNSET_DATAFIX_SEED_KEEP') else None
     log = out.parent / (out.name + '.log')
     with log.open('w') as f:
         result = subprocess.run(['java', '-Xmx3g', '-Djava.awt.headless=true', '-cp', classpath,
-                                 'dev.sunriselab.parity.VanillaDataFixOracle', str(world), str(out), *([str(target)] if target else [])],
+                                 'dev.sunsetlab.parity.VanillaDataFixOracle', str(world), str(out), *([str(target)] if target else [])],
                                 env=env, stdout=f, stderr=subprocess.STDOUT)
     if result.returncode:
         # The traceback of a failed check names the command, not why the JVM stopped: show its exit and last output.
@@ -120,7 +120,7 @@ def run_vanilla(classpath, world, out, target=None):
         raise SystemExit(f'the vanilla oracle failed on {world.name} ({how}); the end of {log}:\n{tail}')
 
 
-def run_sunrise(binary, world, out, target=None):
+def run_sunset(binary, world, out, target=None):
     shutil.rmtree(out, ignore_errors=True)
     log = out.parent / (out.name + '.log')
     with log.open('w') as f:
@@ -135,7 +135,7 @@ def check_single_compounds(classpath, binary):
         cases.write_text(''.join(f'{name}\t{kind}\t{version}\t{snbt}\n'
                                  for name, kind, version, snbt in SINGLE_COMPOUNDS), encoding='utf-8')
         subprocess.run(['java', '-Xmx3g', '-Djava.awt.headless=true', '-cp', classpath,
-                        'dev.sunriselab.parity.VanillaDataFixOracle', '--single', str(cases), str(oracle)], check=True)
+                        'dev.sunsetlab.parity.VanillaDataFixOracle', '--single', str(cases), str(oracle)], check=True)
         if binary is not None:
             subprocess.run([str(binary), 'datafix_world', '--single', str(cases), str(oracle)], check=True)
             print('standalone datafix parity ok', flush=True)
@@ -184,24 +184,24 @@ def files(world):
     return out
 
 
-def compare(vanilla, sunrise):
+def compare(vanilla, sunset):
     report = []
-    a, b = files(vanilla), files(sunrise)
+    a, b = files(vanilla), files(sunset)
     for rel in sorted(a | b, key=str):
         name = str(rel)
         if rel not in b:
-            report.append((name, 'present', 'missing from Sunrise'))
+            report.append((name, 'present', 'missing from Sunset'))
             continue
         if rel not in a:
             report.append((name, 'missing from vanilla', 'present'))
             continue
-        va, ha = vanilla / rel, sunrise / rel
+        va, ha = vanilla / rel, sunset / rel
         if name.endswith('.mca'):
             vc, hc = anvil_dump.region_chunks(str(va)), anvil_dump.region_chunks(str(ha))
             for key in sorted(set(vc) | set(hc)):
                 label = f'{name}{list(key)}'
                 if key not in hc:
-                    report.append((label, 'present', 'missing from Sunrise'))
+                    report.append((label, 'present', 'missing from Sunset'))
                 elif key not in vc:
                     report.append((label, 'missing from vanilla', 'present'))
                 else:
@@ -238,7 +238,7 @@ def summarize(report):
         failures += len(items)
         path, a, b = items[0]
         short = lambda v: (s := json.dumps(v, default=str))[:200] + ('...' if len(s) > 200 else '')
-        print(f'  DIFF  {pattern}  x{len(items)}\n        e.g. {path}\n        vanilla {short(a)}\n        sunrise {short(b)}')
+        print(f'  DIFF  {pattern}  x{len(items)}\n        e.g. {path}\n        vanilla {short(a)}\n        sunset {short(b)}')
     return failures
 
 
@@ -247,7 +247,7 @@ def main():
     p.add_argument('versions', nargs='*')
     p.add_argument('--keep', action='store_true')
     p.add_argument('--vanilla-only', action='store_true', help='only run the oracle')
-    p.add_argument('--binary', help='a prebuilt sunrise-world probe binary')
+    p.add_argument('--binary', help='a prebuilt sunset-world probe binary')
     p.add_argument('--band', type=int, metavar='TARGET', help='check the data fixes up to this DataVersion only (not the '
                    'file fixes), on the sample worlds saved before it, for developing the fixes of a range of versions')
     p.add_argument('--single', action='store_true', help='check standalone compounds only (no world seeds)')
@@ -259,12 +259,12 @@ def main():
         binary = None if args.vanilla_only else Path(args.binary) if args.binary else build_rust()
         check_single_compounds(classpath, binary)
         return
-    if os.environ.get('SUNRISE_DATAFIX_SEEDS_OUTCOME') == 'failure':
+    if os.environ.get('SUNSET_DATAFIX_SEEDS_OUTCOME') == 'failure':
         sys.exit('seed preparation failed, see datafix-seeds.log')
     WORLDS.parent.mkdir(parents=True, exist_ok=True)
     with open(WORLDS.parent / 'generate.lock', 'a') as handle:
         file_lock.lock(handle)  # another process may be generating them
-        seed_keep = os.environ.get('SUNRISE_DATAFIX_SEED_KEEP')
+        seed_keep = os.environ.get('SUNSET_DATAFIX_SEED_KEEP')
         if seed_keep:
             if not datafix_seeds.snapshot_complete(LOCAL):
                 datafix_seeds.prepare(LOCAL, seed_keep)
@@ -292,15 +292,15 @@ def main():
         run_vanilla(classpath, world, RUN / f'{tag}-vanilla', band)
         if binary is None:
             continue
-        run_sunrise(binary, world, RUN / f'{tag}-sunrise', band)
-        failures = summarize(compare(RUN / f'{tag}-vanilla', RUN / f'{tag}-sunrise'))
+        run_sunset(binary, world, RUN / f'{tag}-sunset', band)
+        failures = summarize(compare(RUN / f'{tag}-vanilla', RUN / f'{tag}-sunset'))
         print(f'  {version}: {"ok" if not failures else f"{failures} differences"}')
         total += failures
     if binary is not None:
         print('datafix parity', 'FAILED' if total else 'ok', f'({total} differences over {len(versions)} worlds)')
         if not total and not args.keep:
             for version in versions:  # vanilla outputs stay, for reuse
-                shutil.rmtree(RUN / f'{version}-band{band}-sunrise' if band else RUN / f'{version}-sunrise', ignore_errors=True)
+                shutil.rmtree(RUN / f'{version}-band{band}-sunset' if band else RUN / f'{version}-sunset', ignore_errors=True)
         sys.exit(1 if total else 0)
 
 

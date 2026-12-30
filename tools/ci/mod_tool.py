@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The rolling release of the mod tool (docs/release-flow.md, "Rolling mod tool"): the one tag `mod-tool` always holds
-the newest `cargo-sunrise-mod` built from main, for the three hosts, with a signed `tool.json` naming its commit.
+the newest `cargo-sunset-mod` built from main, for the three hosts, with a signed `tool.json` naming its commit.
 
     mod_tool.py crates                       the folders whose change changes the tool, one per line (from cargo metadata)
     mod_tool.py decide [--force]             what mod-tool.yml's `decide` job writes to GITHUB_OUTPUT (reads COMMIT)
@@ -8,7 +8,7 @@ the newest `cargo-sunrise-mod` built from main, for the three hosts, with a sign
     mod_tool.py newer COMMIT                 fails when the published tool is a commit that COMMIT does not contain
     mod_tool.py latest-dev-sdk [--target MC]  prints the tag of the newest published Dev release for the MC line
 
-The folders are the workspace packages `cargo-sunrise-mod` depends on (normal and build dependencies, not dev), found
+The folders are the workspace packages `cargo-sunset-mod` depends on (normal and build dependencies, not dev), found
 by `cargo metadata`, so a crate the tool starts to use is watched without anyone editing a list here.
 """
 import argparse
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from tools import prebuilt_game, release_file, release_train as train
 
 TAG = "mod-tool"
-TOOL = "cargo-sunrise-mod"
+TOOL = "cargo-sunset-mod"
 INFO = "tool.json"
 # What builds the tool besides its crates: the lock and the manifest every crate resolves through, the pinned compiler,
 # and the files that sign and publish it. The Python that builds and packs it is `BUILD_PROGRAM` and the tools/ modules
@@ -34,8 +34,8 @@ INFO = "tool.json"
 BUILD_FILES = ("Cargo.toml", "Cargo.lock", "tools/ci/rust-version", "tools/ci/mod_tool.py", "tools/ci/sign_release.sh",
                ".github/workflows/mod-tool.yml")
 BUILD_PROGRAM = "tools/prebuilt_game.py"
-CONTRACT_SOURCE = "crates/sunrise-native-build/src/contract.rs"
-RELEASE_CONTRACT_SOURCE = "crates/sunrise-mod-package/src/page.rs"
+CONTRACT_SOURCE = "crates/sunset-native-build/src/contract.rs"
+RELEASE_CONTRACT_SOURCE = "crates/sunset-mod-package/src/page.rs"
 DEV_TAG = re.compile(rf"^dev-(?:({release_file.MC_VERSION})-)?\d{{4}}-\d{{2}}-\d{{2}}-[0-9a-f]{{7,40}}$", re.ASCII)
 
 

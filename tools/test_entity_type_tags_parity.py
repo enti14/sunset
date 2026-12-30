@@ -2,8 +2,8 @@
 """World entity-type tags at open and after /reload, integrated and over TCP.
 
 The integrated command fixture observes daylight ignition of the same mobs
-across pack changes. A separate headless Sunrise client then connects first to
-pinned vanilla and then to Sunrise, and reads the tag the server replaces in play.
+across pack changes. A separate headless Sunset client then connects first to
+pinned vanilla and then to Sunset, and reads the tag the server replaces in play.
 """
 import argparse
 import contextlib
@@ -117,8 +117,8 @@ def remote(build, label, command, binary, jar):
     try:
         server.wait_for(r'Done \(')
         report = build / f'{label}-client.json'
-        env = lab.game_env(SUNRISE_NET_REPORT=report, SUNRISE_NET_CHAT=READY,
-                           SUNRISE_NET_ENTITY_TAG=TAG, SUNRISE_PLAYER_NAME='TagTester')
+        env = lab.game_env(SUNSET_NET_REPORT=report, SUNSET_NET_CHAT=READY,
+                           SUNSET_NET_ENTITY_TAG=TAG, SUNSET_PLAYER_NAME='TagTester')
         with (build / f'{label}-client.log').open('w', encoding='utf-8') as log:
             with subprocess.Popen([binary, '--server', f'127.0.0.1:{port}', '--resources', lab.RESOURCES],
                                   cwd=directory, env=env, stdout=log, stderr=subprocess.STDOUT) as client:
@@ -158,12 +158,12 @@ def main():
     binary = args.binary
     if not args.reference_only:
         if binary is None:
-            oh.run_logged(['cargo', 'build', '--profile', 'fast', '-p', 'sunrise-game', '--bin', 'sunrise-client',
+            oh.run_logged(['cargo', 'build', '--profile', 'fast', '-p', 'sunset-game', '--bin', 'sunset-client',
                            *lab.VANILLA_GAME],
                           build, 'compile-rust')
             metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                           cwd=lab.ROOT, text=True))
-            binary = Path(metadata['target_directory']) / 'fast' / ('sunrise-client.exe' if os.name == 'nt' else 'sunrise-client')
+            binary = Path(metadata['target_directory']) / 'fast' / ('sunset-client.exe' if os.name == 'nt' else 'sunset-client')
         binary = binary.resolve(strict=True)
     if args.only != 'remote':
         try:
@@ -178,7 +178,7 @@ def main():
         native = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
         try:
             expected = remote(build, 'vanilla', java, binary, jars['server'])
-            actual = remote(build, 'sunrise', native, binary, jars['server'])
+            actual = remote(build, 'sunset', native, binary, jars['server'])
             if [set(members) for members in actual] != [set(members) for members in expected]:
                 raise RuntimeError('remote entity type tag differs from vanilla')
         except Exception as error:

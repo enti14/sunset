@@ -30,7 +30,7 @@ Because it **runs those hooks**, it takes a mutable host. Asked from inside a `c
 `player_harvest_check` listener, it answers `None` to prevent recursion, even for a different state.
 Outside those hooks, nothing requires `pos` to hold `state`: pass the pair you are asking about.
 
-Sunrise's sites share this one answer (the part, then `player_harvest_check`), so this one query covers
+Sunset's sites share this one answer (the part, then `player_harvest_check`), so this one query covers
 NeoForge's `Player.hasCorrectToolForDrops(state, level, pos)` and `IBlockStateExtension.canHarvestBlock`.
 It differs from NeoForge's break progress, which skips the block override.
 

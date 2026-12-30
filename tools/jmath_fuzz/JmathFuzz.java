@@ -27,7 +27,7 @@ public final class JmathFuzz {
         Double.MAX_VALUE, -Double.MAX_VALUE, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN,
     };
 
-    // Usual input range matching tools/jmath_fuzz.py and crates/sunrise-core/examples/jmath_fuzz.rs.
+    // Usual input range matching tools/jmath_fuzz.py and crates/sunset-core/examples/jmath_fuzz.rs.
     static double[] range(String f) {
         switch (f) {
             case "exp": return new double[] {-745.0, 710.0};

@@ -4,7 +4,7 @@ sent input and sprint with vanilla 26.3.
 
 Compiles and runs VanillaNetworkParityOracle against the pinned 26.3 client jar on JDK 25,
 writing bundle.json, post_effects.json, entity_data.json, sent_input.json, and meta.json into a private witness
-directory, then runs each Rust parity test in its own process via SUNRISE_NETWORK_WITNESS_DIR."""
+directory, then runs each Rust parity test in its own process via SUNSET_NETWORK_WITNESS_DIR."""
 import argparse
 import contextlib
 import json
@@ -23,7 +23,7 @@ ORACLE = 'VanillaNetworkParityOracle'
 
 # The daily rows that read this harness's witnesses: the standalone run takes its tests from them, so it runs the
 # exact names the daily shards run.
-ROW_FILES = ('daily-network-parity.txt', 'daily-sunrise-client-new-player-sent-input.txt')
+ROW_FILES = ('daily-network-parity.txt', 'daily-sunset-client-new-player-sent-input.txt')
 
 WITNESS_FILES = ('bundle.json', 'post_effects.json', 'entity_data.json', 'sent_input.json')
 
@@ -57,7 +57,7 @@ def record(lock, jars, libraries, build, witness_dir=None):
         client_jar_sha256=lab.digest(jars['client'], 'sha256'),
         java_version=java_ver,
         command='python3 tools/test_network_parity.py',
-        oracle=f'mods/sunrise/src/test/java/dev/sunriselab/parity/{ORACLE}.java',
+        oracle=f'mods/sunset/src/test/java/dev/sunsetlab/parity/{ORACLE}.java',
         inputs_sha256={
             'oracle': lab.digest(oracle_path, 'sha256'),
         },
@@ -85,7 +85,7 @@ def prepare_witness(work):
                 raise SystemExit(f'Network witness producer failed; private log: {log}') from None
     if not all((work / name).is_file() for name in WITNESS_FILES):
         raise SystemExit('Network witness producer did not write all required witness files')
-    return {'SUNRISE_NETWORK_WITNESS_DIR': str(work)}
+    return {'SUNSET_NETWORK_WITNESS_DIR': str(work)}
 
 
 def run_logged(command, build, name, cwd=lab.ROOT, env=None):
@@ -119,12 +119,12 @@ def build_test_binary(build, package, target_name, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record-only', action='store_true')
     parser.add_argument('--prepare-witness', type=Path,
                         help='generate only the private vanilla witness JSONs in this directory')
     parser.add_argument('--env-file', type=Path,
-                        help='append SUNRISE_NETWORK_WITNESS_DIR to an environment file')
+                        help='append SUNSET_NETWORK_WITNESS_DIR to an environment file')
     args = parser.parse_args()
     if args.prepare_witness:
         if not args.env_file:
@@ -145,12 +145,12 @@ def main():
     if args.record_only:
         print(f'wrote network witnesses under {witness_dir}')
         return
-    with tempfile.TemporaryDirectory(prefix='sunrise-network-parity-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-network-parity-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_NETWORK_WITNESS_DIR'] = str(witness_dir.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_NETWORK_WITNESS_DIR'] = str(witness_dir.resolve())
 
         total = 0
         for package, tests in tests_by_package().items():

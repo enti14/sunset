@@ -3,8 +3,8 @@
 
 Every string of one and of two UTF-16 units (all 2^32 pairs, surrogates included), then seeded random
 strings of 0 to 600 units mixing ASCII, Latin-1, BMP, surrogate pairs and lone surrogates (`--billions`).
-The oracle (VanillaStringHashOracle, JDK only: no game jar) and the Rust probe (sunrise-core's
-`sunrise-string-hash-parity`) generate the same strings from the same seed and print a streaming digest
+The oracle (VanillaStringHashOracle, JDK only: no game jar) and the Rust probe (sunset-core's
+`sunset-string-hash-parity`) generate the same strings from the same seed and print a streaming digest
 per chunk; a chunk whose digests differ is dumped on both sides and its first difference written to
 `.local/rust-string-hash-parity/first_difference.txt`. The probe also hashes every valid UTF-16 string
 as a Rust `str` map key (`JavaKey::java_hash`), which must agree with `java_string_hash`. Prints the
@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from tools import lab
 
 NAME = "string_hash"
-ORACLE = lab.ROOT / "mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaStringHashOracle.java"
+ORACLE = lab.ROOT / "mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaStringHashOracle.java"
 SEED = 0x5354_5249_4E47_4853  # "STRINGHS"
 PER_CHUNK = 1_000_000
 UTF16_VALUES = 1 << 16
@@ -93,10 +93,10 @@ def main():
     classes = build / "classes"
     classes.mkdir(exist_ok=True)
     subprocess.run(["javac", "--release", "25", "-d", classes, ORACLE], check=True)
-    subprocess.run(["cargo", "build", "--profile", "fast", "--quiet", "-p", "sunrise-core", "--bin",
-                    "sunrise-string-hash-parity"], check=True, cwd=lab.ROOT)
-    probe = lab.binary(lab.cargo_target() / "fast", "sunrise-string-hash-parity")
-    java = ["java", "-Xmx1G", "-cp", classes, "dev.sunriselab.parity.VanillaStringHashOracle"]
+    subprocess.run(["cargo", "build", "--profile", "fast", "--quiet", "-p", "sunset-core", "--bin",
+                    "sunset-string-hash-parity"], check=True, cwd=lab.ROOT)
+    probe = lab.binary(lab.cargo_target() / "fast", "sunset-string-hash-parity")
+    java = ["java", "-Xmx1G", "-cp", classes, "dev.sunsetlab.parity.VanillaStringHashOracle"]
     threads = args.threads
 
     runs = []

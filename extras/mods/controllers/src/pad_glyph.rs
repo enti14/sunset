@@ -1,6 +1,6 @@
-//! A controller button as the player sees it: Sunrise's own art shipped in
-//! `sunrise_controllers` (`assets/sunrise_controllers/textures/gui/controller/`), with resource-pack
-//! overrides at `assets/sunrise/textures/gui/controller/` taking precedence, falling back to the
+//! A controller button as the player sees it: Sunset's own art shipped in
+//! `sunset_controllers` (`assets/sunset_controllers/textures/gui/controller/`), with resource-pack
+//! overrides at `assets/sunset/textures/gui/controller/` taking precedence, falling back to the
 //! label printed on the pad, in its colour, on a dark key. Whatever shows a button draws and
 //! measures it here, from a [`Glyph`]: what the button does (`GlyphOf`), in the player's
 //! [`Glyphs`].
@@ -27,7 +27,7 @@ struct Art {
     file: &'static str,
     /// Texture path under `assets/<namespace>/`.
     path: &'static str,
-    /// Legacy sprite name reported by `/pad status` (`sunrise:gui/controller/<file>`).
+    /// Legacy sprite name reported by `/pad status` (`sunset:gui/controller/<file>`).
     status_sprite: &'static str,
     /// Shipped PNG width in texels (32 for face/dpad/sticks/menu, 48 for bumpers/triggers).
     tex_width: u32,
@@ -41,7 +41,7 @@ macro_rules! art {
             #[cfg(test)]
             file: $file,
             path: concat!("textures/gui/controller/", $file, ".png"),
-            status_sprite: concat!("sunrise:gui/controller/", $file),
+            status_sprite: concat!("sunset:gui/controller/", $file),
             tex_width: $tex_w,
         },)*]
     };
@@ -258,8 +258,8 @@ pub fn rect(glyph: Glyph, x: f32, y: f32) -> [f32; 4] {
 }
 
 /// Draw the glyph over the 8-pixel text line at `(x, y)` tinted by `alpha` (0..=1),
-/// checking a resource-pack override at `sunrise:textures/gui/controller/<file>.png` first,
-/// then `sunrise_controllers:textures/gui/controller/<file>.png`, and finally a dark key pill.
+/// checking a resource-pack override at `sunset:textures/gui/controller/<file>.png` first,
+/// then `sunset_controllers:textures/gui/controller/<file>.png`, and finally a dark key pill.
 pub fn draw(canvas: &mut dyn GuiCanvas, glyph: Glyph, x: f32, y: f32, alpha: f32) {
     let [left, top, wide, tall] = rect(glyph, x, y);
     let a = ((alpha.clamp(0.0, 1.0) * 255.0).round() as u32) << 24;
@@ -275,12 +275,12 @@ pub fn draw(canvas: &mut dyn GuiCanvas, glyph: Glyph, x: f32, y: f32, alpha: f32
             tall + 2.0 * MARGIN,
         ];
         let whole = GuiBlitRegion::new([0.0, 0.0], [1, 1], [1, 1]);
-        if let Ok(override_id) = Identifier::from_parts("sunrise", art.path)
+        if let Ok(override_id) = Identifier::from_parts("sunset", art.path)
             && canvas.texture(&override_id, dst, whole, tint).is_ok()
         {
             return;
         }
-        if let Ok(builtin_id) = Identifier::from_parts("sunrise_controllers", art.path)
+        if let Ok(builtin_id) = Identifier::from_parts("sunset_controllers", art.path)
             && canvas.texture(&builtin_id, dst, whole, tint).is_ok()
         {
             return;
@@ -500,10 +500,10 @@ mod tests {
     #[test]
     fn resource_pack_override_wins_over_builtin_package_and_missing_falls_back_to_pill() {
         let south = g(Button::South, GlyphStyle::Xbox);
-        let override_tex = "sunrise:textures/gui/controller/xb_a.png";
-        let builtin_tex = "sunrise_controllers:textures/gui/controller/xb_a.png";
+        let override_tex = "sunset:textures/gui/controller/xb_a.png";
+        let builtin_tex = "sunset_controllers:textures/gui/controller/xb_a.png";
 
-        // 1. Resource pack override present: tries `sunrise:` first and wins.
+        // 1. Resource pack override present: tries `sunset:` first and wins.
         let mut c = MockCanvas::new(&[override_tex, builtin_tex]);
         draw(&mut c, south, 10.0, 20.0, 1.0);
         assert_eq!(c.tried, [override_tex]);
@@ -512,7 +512,7 @@ mod tests {
         assert_eq!(c.drawn_textures[0].1, [7.0, 16.0, 16.0, 16.0]);
         assert!(c.fills.is_empty());
 
-        // 2. No resource pack override: falls back to built-in `sunrise_controllers:`.
+        // 2. No resource pack override: falls back to built-in `sunset_controllers:`.
         let mut c = MockCanvas::new(&[builtin_tex]);
         draw(&mut c, south, 10.0, 20.0, 1.0);
         assert_eq!(c.tried, [override_tex, builtin_tex]);
@@ -537,7 +537,7 @@ mod tests {
         assert_eq!(label(MenuJob::Extra), "Y");
         assert_eq!(
             Glyph::menu(MenuJob::Confirm, letters).status_sprite(),
-            Some("sunrise:gui/controller/nx_a")
+            Some("sunset:gui/controller/nx_a")
         );
     }
 

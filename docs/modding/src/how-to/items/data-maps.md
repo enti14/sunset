@@ -117,7 +117,7 @@ unavailable publication is an error.
 
 The server merges every map when its data loads: a world's first open and every `/reload`. A
 read sees the last load whole, never part of one, and a value a reload drops is gone at once.
-Maps marked `DataMapSync::Optional` or `DataMapSync::Required` sync to Sunrise clients on join
+Maps marked `DataMapSync::Optional` or `DataMapSync::Required` sync to Sunset clients on join
 and on every `/reload` (with `DataMapSync::Required` negotiated during configuration).
 `data_maps_updated` fires after each server load (`ServerReload`) and each client sync
 (`ClientSync`). Use it to rebuild anything computed from the values. Reads also work in world
@@ -156,7 +156,7 @@ When the merged `neoforge:monster_room_mobs` map equals vanilla's starting entri
 draw for worldgen RNG parity. Any other merged table must have a positive total weight within
 `i32::MAX` (`WeightedRandom.getTotalWeight`): empty, all-zero, or overflowing tables are refused
 at load (keeping the previous valid generation on reload). Non-vanilla overrides draw from the
-weighted list in lexicographic order by qualified entity identifier (Sunrise does not claim bit-exact mob choices against
+weighted list in lexicographic order by qualified entity identifier (Sunset does not claim bit-exact mob choices against
 NeoForge's iteration order for overridden tables).
 Sound and villager-type values must name registered sounds and supported villager types;
 loot tables are resource identifiers. Compostability is boolean.
@@ -169,7 +169,7 @@ never JSON null. Use `BiomeKey`
 to query biome values, `ProfessionKey` to query villager professions (unregistered professions
 return `DataMapError::InvalidKey`), and `GameEventKey` to query game-event values. The built-in
 NeoForge maps listed in these two sections other than `villager_compostables` are optional synced
-maps (`DataMapSync::Optional`) sent to Sunrise clients on join and on every `/reload`.
+maps (`DataMapSync::Optional`) sent to Sunset clients on join and on every `/reload`.
 `villager_compostables` is server-only: NeoForge builds it without a network codec.
 
 The gameplay readers and structure generation use immutable world-owned snapshots.
@@ -200,7 +200,7 @@ files on every server data load, merged as your own maps are, and each load repl
 The axe reads the inverse maps before its own transform table: the oxidation inverse scrapes one
 stage back, the waxing inverse takes the wax off. They are derived from the forward maps on every
 load, never declared. Where several blocks share a next stage or a waxed twin, the one with the
-lowest block registry id is the one given back. That is a Sunrise choice: NeoForge keeps whichever
+lowest block registry id is the one given back. That is a Sunset choice: NeoForge keeps whichever
 its map iteration met last.
 
 Random-tick oxidation, honeycomb, dispenser waxing and the axe each move exactly one step, so a

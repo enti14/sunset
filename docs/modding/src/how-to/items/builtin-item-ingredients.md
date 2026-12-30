@@ -47,7 +47,7 @@ recipe is omitted. Mod-owned recipe types retain their own validation.
 
 Registered components with a shared decoder are listed in
 [`DECODED_COMPONENTS`](https://github.com/sunrise-org/sunrise/blob/main/crates/sunrise-command/src/item.rs)
-(`crates/sunrise-command/src/item.rs`). Registered components without a shared decoder **load**: raw `other` values
+(`crates/sunset-command/src/item.rs`). Registered components without a shared decoder **load**: raw `other` values
 compare by exact stored NBT equality. Modelled values, including potion, bundle,
 container and trim contents, compare against their complete retained fields.
 All preparation happens at load; candidate comparisons borrow values without

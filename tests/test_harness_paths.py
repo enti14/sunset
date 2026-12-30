@@ -2,7 +2,7 @@
 
 A harness hashes its sources to key its cached results, and the hash fails on the first missing file, before the
 harness compares anything: eleven harnesses named files the game/ area moves had left behind (2026-11-16). Five
-tools built `-p sunrise-client --bin sunrise-client` after the game binary moved to sunrise-game, so their harnesses
+tools built `-p sunset-client --bin sunset-client` after the game binary moved to sunset-game, so their harnesses
 failed in the build (2026-11-16).
 """
 import ast

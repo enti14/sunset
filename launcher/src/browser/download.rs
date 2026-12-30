@@ -26,7 +26,7 @@ const MAX: u64 = 1 << 30;
 /// It is kept between downloads: a fresh agent starts a new connection pool, so one per file would
 /// be a handshake per file, and a modpack brings hundreds.
 pub(super) fn agent(url: &str) -> ureq::Agent {
-    // Starling: one agent per proxy, kept here. Sunrise's launcher keeps its own in its `proxy`
+    // Sunset: one agent per proxy, kept here. Sunset's launcher keeps its own in its `proxy`
     // module now, and the port pack's (`net::keep`) is private to that crate.
     static KEPT: std::sync::Mutex<Vec<(Option<String>, ureq::Agent)>> =
         std::sync::Mutex::new(Vec::new());
@@ -39,7 +39,7 @@ pub(super) fn agent(url: &str) -> ureq::Agent {
     }
     let builder = ureq::AgentBuilder::new()
         .user_agent(&format!(
-            "{} sunrise-launcher/{} (github.com/{})",
+            "{} sunset-launcher/{} (github.com/{})",
             crate::backend::REPO,
             crate::backend::VERSION,
             crate::backend::REPO

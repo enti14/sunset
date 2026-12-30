@@ -4,8 +4,8 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ITEM = "crates/sunrise-client/src/item_render"
-ANIMATIONS = "crates/sunrise-client-render/src/mod_animations.rs"
+ITEM = "crates/sunset-client/src/item_render"
+ANIMATIONS = "crates/sunset-client-render/src/mod_animations.rs"
 
 
 def require_count(source, block, expected, path):

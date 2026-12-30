@@ -692,10 +692,10 @@ name = "join-locate-probe"
 version = "0.0.0"
 dependencies = [
  "log",
- "sunrise-core",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-sim",
+ "sunset-core",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-sim",
 ]
 
 [[package]]
@@ -1490,47 +1490,47 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-assets"
+name = "sunset-assets"
 version = "0.1.0"
 dependencies = [
  "flate2",
  "log",
  "serde",
  "serde_json",
- "sunrise-core",
+ "sunset-core",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-bench"
+name = "sunset-bench"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
- "sunrise-system",
+ "sunset-system",
 ]
 
 [[package]]
-name = "sunrise-border"
+name = "sunset-border"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
+ "sunset-core",
 ]
 
 [[package]]
-name = "sunrise-command"
+name = "sunset-command"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-items",
- "sunrise-mod-vocab",
- "sunrise-protocol",
- "sunrise-world",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-items",
+ "sunset-mod-vocab",
+ "sunset-protocol",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-core"
+name = "sunset-core"
 version = "0.1.0"
 dependencies = [
  "crc-fast",
@@ -1546,7 +1546,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-deflate"
+name = "sunset-deflate"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
@@ -1554,59 +1554,59 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-entity-data"
+name = "sunset-entity-data"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-mod-vocab",
- "sunrise-world",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-mod-vocab",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-game-data"
+name = "sunset-game-data"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde_json",
- "sunrise-assets",
- "sunrise-core",
- "sunrise-mod-api-macros",
- "sunrise-mod-vocab",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-core",
+ "sunset-mod-api-macros",
+ "sunset-mod-vocab",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-game-discovery"
+name = "sunset-game-discovery"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
  "quote",
  "serde_json",
- "sunrise-mod-source",
+ "sunset-mod-source",
  "syn 2.0.119",
 ]
 
 [[package]]
-name = "sunrise-items"
+name = "sunset-items"
 version = "0.1.0"
 dependencies = [
  "log",
  "serde",
  "serde_json",
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-mod-package",
- "sunrise-mod-vocab",
- "sunrise-world",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-mod-package",
+ "sunset-mod-vocab",
+ "sunset-world",
 ]
 
 [[package]]
-name = "sunrise-java-properties"
+name = "sunset-java-properties"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-level"
+name = "sunset-level"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1622,27 +1622,27 @@ dependencies = [
  "sha1",
  "sha2",
  "smallvec",
- "sunrise-assets",
- "sunrise-border",
- "sunrise-command",
- "sunrise-core",
- "sunrise-game-data",
- "sunrise-items",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-system",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-border",
+ "sunset-command",
+ "sunset-core",
+ "sunset-game-data",
+ "sunset-items",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-system",
+ "sunset-threads",
+ "sunset-world",
  "unicode-bidi",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-mod-api-gen"
+name = "sunset-mod-api-gen"
 version = "0.1.0"
 dependencies = [
  "heck",
@@ -1652,15 +1652,15 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "sunrise-game-discovery",
- "sunrise-mod-source",
- "sunrise-mod-surface",
+ "sunset-game-discovery",
+ "sunset-mod-source",
+ "sunset-mod-surface",
  "syn 2.0.119",
  "toml",
 ]
 
 [[package]]
-name = "sunrise-mod-api-macros"
+name = "sunset-mod-api-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -1669,7 +1669,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-mod-package"
+name = "sunset-mod-package"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -1680,36 +1680,36 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "sunrise-core",
- "sunrise-mod-source",
- "sunrise-mod-surface",
- "sunrise-mod-vocab",
+ "sunset-core",
+ "sunset-mod-source",
+ "sunset-mod-surface",
+ "sunset-mod-vocab",
  "toml",
  "windows-sys 0.61.2",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-mod-runtime"
+name = "sunset-mod-runtime"
 version = "0.1.0"
 dependencies = [
- "sunrise-core",
+ "sunset-core",
 ]
 
 [[package]]
-name = "sunrise-mod-source"
+name = "sunset-mod-source"
 version = "0.1.0"
 dependencies = [
  "ignore",
  "proc-macro2",
  "quote",
- "sunrise-mod-surface",
+ "sunset-mod-surface",
  "syn 2.0.119",
  "toml",
 ]
 
 [[package]]
-name = "sunrise-mod-surface"
+name = "sunset-mod-surface"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -1721,7 +1721,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-mod-vocab"
+name = "sunset-mod-vocab"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -1729,14 +1729,14 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "sunrise-core",
- "sunrise-mod-api-gen",
- "sunrise-mod-api-macros",
- "sunrise-mod-runtime",
+ "sunset-core",
+ "sunset-mod-api-gen",
+ "sunset-mod-api-macros",
+ "sunset-mod-runtime",
 ]
 
 [[package]]
-name = "sunrise-perf-format"
+name = "sunset-perf-format"
 version = "0.1.0"
 dependencies = [
  "flate2",
@@ -1746,7 +1746,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-protocol"
+name = "sunset-protocol"
 version = "0.1.0"
 dependencies = [
  "aes",
@@ -1759,27 +1759,27 @@ dependencies = [
  "sha1",
  "sha2",
  "socket2",
- "sunrise-core",
- "sunrise-mod-runtime",
- "sunrise-world",
+ "sunset-core",
+ "sunset-mod-runtime",
+ "sunset-world",
  "zlib-rs",
 ]
 
 [[package]]
-name = "sunrise-server-files"
+name = "sunset-server-files"
 version = "0.1.0"
 dependencies = [
  "base64",
  "getrandom 0.3.4",
  "log",
  "serde",
- "sunrise-core",
- "sunrise-java-properties",
- "sunrise-protocol",
+ "sunset-core",
+ "sunset-java-properties",
+ "sunset-protocol",
 ]
 
 [[package]]
-name = "sunrise-sim"
+name = "sunset-sim"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -1797,36 +1797,36 @@ dependencies = [
  "sha1",
  "sha2",
  "smallvec",
- "sunrise-assets",
- "sunrise-bench",
- "sunrise-border",
- "sunrise-command",
- "sunrise-core",
- "sunrise-entity-data",
- "sunrise-game-data",
- "sunrise-items",
- "sunrise-java-properties",
- "sunrise-level",
- "sunrise-mod-api-macros",
- "sunrise-mod-package",
- "sunrise-mod-runtime",
- "sunrise-mod-vocab",
- "sunrise-perf-format",
- "sunrise-protocol",
- "sunrise-server-files",
- "sunrise-system",
- "sunrise-threads",
- "sunrise-world",
+ "sunset-assets",
+ "sunset-bench",
+ "sunset-border",
+ "sunset-command",
+ "sunset-core",
+ "sunset-entity-data",
+ "sunset-game-data",
+ "sunset-items",
+ "sunset-java-properties",
+ "sunset-level",
+ "sunset-mod-api-macros",
+ "sunset-mod-package",
+ "sunset-mod-runtime",
+ "sunset-mod-vocab",
+ "sunset-perf-format",
+ "sunset-protocol",
+ "sunset-server-files",
+ "sunset-system",
+ "sunset-threads",
+ "sunset-world",
  "xxhash-rust",
  "zip",
 ]
 
 [[package]]
-name = "sunrise-system"
+name = "sunset-system"
 version = "0.1.0"
 
 [[package]]
-name = "sunrise-threads"
+name = "sunset-threads"
 version = "0.1.0"
 dependencies = [
  "addr2line",
@@ -1841,7 +1841,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunrise-world"
+name = "sunset-world"
 version = "0.1.0"
 dependencies = [
  "cap-fs-ext",
@@ -1856,12 +1856,12 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "sunrise-assets",
- "sunrise-core",
- "sunrise-deflate",
- "sunrise-mod-api-macros",
- "sunrise-mod-vocab",
- "sunrise-threads",
+ "sunset-assets",
+ "sunset-core",
+ "sunset-deflate",
+ "sunset-mod-api-macros",
+ "sunset-mod-vocab",
+ "sunset-threads",
  "xxhash-rust",
 ]
 

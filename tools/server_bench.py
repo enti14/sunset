@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Server benchmark: the same bots on Sunrise's server and on vanilla 26.3's (docs/server.md, section 9).
+"""Server benchmark: the same bots on Sunset's server and on vanilla 26.3's (docs/server.md, section 9).
 
 Every run starts a fresh server from the same server.properties (seed, view and simulation distance 10,
-offline, creative so the bots can fly), waits for `Done`, lets `sunrise-bots` join one a second, warms up,
+offline, creative so the bots can fly), waits for `Done`, lets `sunset-bots` join one a second, warms up,
 then measures for a while:
 
 - MSPT (average, P50, P95, P99) from each server's own `/tick query`, asked every 5 seconds on the console:
-  vanilla's ServerTickRateManager numbers, which Sunrise reproduces, so both measure themselves the same way;
+  vanilla's ServerTickRateManager numbers, which Sunset reproduces, so both measure themselves the same way;
 - RSS and CPU of the server's whole process tree, once a second;
 - chunks the bots receive per second (new terrain while the `explore` bots fly outwards), chunks sent again
   while a bot still held them, and the moves the server refused (pull-backs; "moved too quickly" and
   "moved wrongly" lines);
 - the start time to `Done`, and every bot that failed to join or was dropped.
 
-    python3 tools/server_bench.py --servers sunrise,vanilla --bots 1,10,25 --behaviour walk,explore
+    python3 tools/server_bench.py --servers sunset,vanilla --bots 1,10,25 --behaviour walk,explore
 
 The bots can run on another machine, so they don't take the server's CPU: `--bots-via 'ssh macmini'` with
-`--bots-bin` naming sunrise-bots there and `--connect` the address it reaches this machine at. `--nice 19`
+`--bots-bin` naming sunset-bots there and `--connect` the address it reaches this machine at. `--nice 19`
 runs every server at the lowest priority (a shared machine). The explore bots fly as fast as each server
 sends them chunks, so a faster server gets more terrain to generate; `--explore-speed` slows them to a rate
 both servers keep up with, for equal work. After the runs, the work table compares the servers at each bot
@@ -24,13 +24,13 @@ count: chunks sent and new chunks generated a second, against the busiest server
 than 10 % apart isn't a fair comparison of its tick times.
 
 The vanilla side runs the pinned server jar from tools/lab.py prepare (your own copy). It needs Java 25. The
-Sunrise side runs target/release/sunrise-server with the engine beside it; build both first:
-    cargo build --release -p sunrise-game --bin sunrise-client -p sunrise-server -p sunrise-bots
+Sunset side runs target/release/sunset-server with the engine beside it; build both first:
+    cargo build --release -p sunset-game --bin sunset-client -p sunset-server -p sunset-bots
 
 The entity load scenarios keep bots still on a flat world. Use a warm-up long enough for all bots to join
 and generate the chunks around their destination. The JSON report records measured TPS, MSPT and each bot's ping:
-    python3 tools/server_bench.py --servers sunrise --behaviour idle --ground --bots 40 --spread-bots 384 --warmup 180
-    python3 tools/server_bench.py --servers sunrise --behaviour idle --ground --bots 10 --water-stands 1000 --warmup 120
+    python3 tools/server_bench.py --servers sunset --behaviour idle --ground --bots 40 --spread-bots 384 --warmup 180
+    python3 tools/server_bench.py --servers sunset --behaviour idle --ground --bots 10 --water-stands 1000 --warmup 120
 Add `--gamerule spawn_mobs=false` to the dispersed-bot command for a control run.
 
 Two more Java servers, both dev-only downloads into .local/server-bench/jars (never committed or shipped):
@@ -42,7 +42,7 @@ Two more Java servers, both dev-only downloads into .local/server-bench/jars (ne
   tools/benchmark-deps/mods.lock.json (and Fabric API only if Lithium asks for it), checked against the lock's SHA-512.
 Both run with the same heap as vanilla (`--heap`).
 
-Sunrise records its measure window by default with sunrise-report. Use --no-profile to skip it or --profile=ARGS to configure it.
+Sunset records its measure window by default with sunset-report. Use --no-profile to skip it or --profile=ARGS to configure it.
 
 `pumpkin` runs Pumpkin (github.com/Pumpkin-MC/Pumpkin, GPL-3.0), a binary you built yourself and name with
 `--pumpkin`: a black box, nothing of it is read or shipped. A first start in a scratch folder (on 127.0.0.1
@@ -200,7 +200,7 @@ class Server:
         self.log.close()
 
 
-# The line every server logs once it is up: vanilla, Fabric and Sunrise `[time] [Server thread/INFO]: Done (`,
+# The line every server logs once it is up: vanilla, Fabric and Sunset `[time] [Server thread/INFO]: Done (`,
 # Paper `[time INFO]: Done (`.
 DONE = r'INFO\]: Done \('
 # Pumpkin's, once it listens.
@@ -256,7 +256,7 @@ def paper_jar():
     lock, _ = lab.config()
     version = lock['minecraft']['version']
     request = urllib.request.Request(PAPER_API.format(version=version),
-                                     headers={'User-Agent': 'sunrise-server-bench (github.com/horizon-rust/horizon)'})
+                                     headers={'User-Agent': 'sunset-server-bench (github.com/horizon-rust/horizon)'})
     with urllib.request.urlopen(request, timeout=30) as response:
         build = json.load(response)
     download = build['downloads']['server:default']
@@ -436,7 +436,7 @@ def server_command(kind, directory, args, properties=PROPERTIES):
             (directory / name).write_text(pumpkin_config(text, args.port, args, properties)
                                           if '[networking.java]' in text else text)
         return [args.pumpkin]
-    server = BIN / f'sunrise-server{EXE}'
+    server = BIN / f'sunset-server{EXE}'
     subprocess.run([server, '--dir', directory, 'import', directory / 'server.properties'], check=True,
                    capture_output=True)
     toml = directory / 'server.toml'
@@ -446,10 +446,10 @@ def server_command(kind, directory, args, properties=PROPERTIES):
 
 
 def bots_command(args):
-    """sunrise-bots here, or through `--bots-via` (for example `ssh macmini`) on another machine."""
+    """sunset-bots here, or through `--bots-via` (for example `ssh macmini`) on another machine."""
     if args.bots_via:
-        return [*args.bots_via.split(), args.bots_bin or 'sunrise-bots']
-    return [args.bots_bin or BIN / f'sunrise-bots{EXE}']
+        return [*args.bots_via.split(), args.bots_bin or 'sunset-bots']
+    return [args.bots_bin or BIN / f'sunset-bots{EXE}']
 
 
 def populate(server, spec, seed):
@@ -477,7 +477,7 @@ def entity_load_status(directory, timeout=5.0):
     budget = min(5.0, timeout)
     if budget <= 0:
         raise subprocess.TimeoutExpired('status', 0.0)
-    result = subprocess.run([BIN / f'sunrise-server{EXE}', '--dir', directory, 'status', '--json'],
+    result = subprocess.run([BIN / f'sunset-server{EXE}', '--dir', directory, 'status', '--json'],
                             check=True, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=budget)
     return (json.loads(result.stdout).get('sample') or {}).get('game') or {}
 
@@ -655,7 +655,7 @@ def apply_spawn_plan(server, directory, kind, bots, args, plan, status_fn=entity
     loaded_before_plan = None
     bot_origin = None
     if bots > 0:
-        if kind == 'sunrise':
+        if kind == 'sunset':
             names = [f'Bot{i}' for i in range(bots)]
             deadline = time.monotonic() + max(120, bots * args.join_every + 120)
             status = {}
@@ -763,7 +763,7 @@ def apply_spawn_plan(server, directory, kind, bots, args, plan, status_fn=entity
                 f'spawn plan position check failed: expected {plan["counts_by_type"]}, got {counts_in_bounds}')
 
     loaded_after_plan = None
-    if kind == 'sunrise':
+    if kind == 'sunset':
         # The supervisor refreshes `status --json` once per second; wait for a post-plan sample.
         status_deadline = time.monotonic() + 10.0
         total_entities = 0
@@ -981,7 +981,7 @@ def run_once(kind, bots, behaviour, args, out, round_num=1, invocation_id=None):
                 raise RuntimeError(
                     f'spawn plan counts drifted during warmup: expected {plan["counts_by_type"]}, got {counts_before}')
             plan_record['counts_before_measure'] = counts_before
-            if kind == 'sunrise':
+            if kind == 'sunset':
                 status_before = entity_load_status(directory)
                 plan_record['active_chunks']['loaded_before_measure'] = status_before.get('chunks')
                 plan_record['active_chunks']['levels_before_measure'] = status_before.get('levels', [])
@@ -997,7 +997,7 @@ def run_once(kind, bots, behaviour, args, out, round_num=1, invocation_id=None):
             session = start_profile(server, kind, args)
         except (RuntimeError, OSError) as error:
             result['profile_error'] = str(error)
-            profile_start_failed = args.profile is not None and kind == 'sunrise'
+            profile_start_failed = args.profile is not None and kind == 'sunset'
         measure_start = time.monotonic()
         wall_start = time.time()
         deadline = measure_start + args.seconds
@@ -1026,7 +1026,7 @@ def run_once(kind, bots, behaviour, args, out, round_num=1, invocation_id=None):
                 raise RuntimeError(
                     f'spawn plan counts drifted during measurement: expected {plan["counts_by_type"]}, got {counts_after}')
             plan_record['counts_after_measure'] = counts_after
-            if kind == 'sunrise':
+            if kind == 'sunset':
                 status_after = entity_load_status(directory)
                 plan_record['active_chunks']['loaded_after_measure'] = status_after.get('chunks')
                 plan_record['active_chunks']['levels_after_measure'] = status_after.get('levels', [])
@@ -1049,7 +1049,7 @@ def run_once(kind, bots, behaviour, args, out, round_num=1, invocation_id=None):
             if isinstance(sample, dict) and 't' in sample:
                 measured.append((at, sample))
             elif isinstance(sample, dict) and set(sample) == {'spawn'}:
-                # The first bot's spawn position (sunrise-bots prints it for perf_bench --server-bots).
+                # The first bot's spawn position (sunset-bots prints it for perf_bench --server-bots).
                 continue
             else:
                 rest.append(line)
@@ -1165,7 +1165,7 @@ def versions(kinds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--servers', default='sunrise,vanilla', help='sunrise, vanilla, paper, fabric (Lithium), pumpkin')
+    parser.add_argument('--servers', default='sunset,vanilla', help='sunset, vanilla, paper, fabric (Lithium), pumpkin')
     parser.add_argument('--bots', default='1,10,25,50')
     parser.add_argument('--behaviour', default='walk,explore', help='one pass per behaviour (comma-separated)')
     parser.add_argument('--join-every', type=float, default=1.0)
@@ -1181,7 +1181,7 @@ def main():
                         help='blocks a second the explore bots fly (default: the bots\' 22, as fast as chunks '
                              'come); a speed both servers keep up with makes the explore pass equal work')
     parser.add_argument('--gamerule', default='',
-                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: Sunrise has "
+                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: Sunset has "
                              "no locator bar yet)")
     parser.add_argument('--entities', default='', metavar='ITEMS,CARTS,MOBS',
                         help='fill the level with this many dropped items, minecarts and chickens once the bots are in')
@@ -1200,14 +1200,14 @@ def main():
     parser.add_argument('--ground', action='store_true',
                         help='a flat survival world, the bots walking on its ground and saying so in every move')
     parser.add_argument('--bots-via', default='', help="a command prefix to run the bots elsewhere ('ssh host')")
-    parser.add_argument('--bots-bin', default='', help='sunrise-bots (on the --bots-via machine)')
+    parser.add_argument('--bots-bin', default='', help='sunset-bots (on the --bots-via machine)')
     parser.add_argument('--connect', default='127.0.0.1', help='the address the bots reach the server at')
     parser.add_argument('--pumpkin', type=Path, default=None, help='the Pumpkin binary (--servers pumpkin)')
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument('--profile', nargs='?', const='', default='', metavar='ARGS',
-                          help="configure the default Sunrise capture (e.g. --profile=--no-samples)")
+                          help="configure the default Sunset capture (e.g. --profile=--no-samples)")
     profiles.add_argument('--no-profile', dest='profile', action='store_const', const=None,
-                          help="skip the default Sunrise capture")
+                          help="skip the default Sunset capture")
     parser.add_argument('--repeat', type=int, default=1,
                         help='rounds: every server and bot count once per round, the servers alternated')
     args = parser.parse_args()
@@ -1216,8 +1216,8 @@ def main():
     if args.spread_bots < 0 or args.water_stands < 0:
         parser.error('entity load scenario values must be nonnegative')
     if args.spread_bots or args.water_stands:
-        if args.servers != 'sunrise' or args.behaviour != 'idle' or not args.ground:
-            parser.error('entity load scenarios require --servers sunrise --behaviour idle --ground')
+        if args.servers != 'sunset' or args.behaviour != 'idle' or not args.ground:
+            parser.error('entity load scenarios require --servers sunset --behaviour idle --ground')
         if args.entities or args.farm or any(int(n) < 1 for n in args.bots.split(',')):
             parser.error('entity load scenarios require at least one bot and their own entity setup')
     if args.spawn_plan is not None:
@@ -1244,7 +1244,7 @@ def main():
                     runs.append(result)
                     print(json.dumps(result), flush=True)
     report = {
-        'kind': 'sunrise-server-benchmark',
+        'kind': 'sunset-server-benchmark',
         'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
         'machine': {'system': platform.system(), 'machine': platform.machine(), 'cpus': os.cpu_count()},
         'commit': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip(),

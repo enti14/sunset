@@ -19,7 +19,7 @@ from tools.ci import daily_summary as github  # noqa: E402
 PREFIX = 'Daily fuzz: '
 INCOMPLETE = 'Daily fuzz did not complete'
 CORPUS = 'Daily fuzz corpus regressions'
-MARKER = '<!-- sunrise:daily-fuzz -->'
+MARKER = '<!-- sunset:daily-fuzz -->'
 SCENE = re.compile(r'^```json\n(.*?)\n```$', re.MULTILINE | re.DOTALL)
 CASES_PER_FAMILY = 200
 MAX_NEW = 5

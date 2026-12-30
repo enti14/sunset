@@ -336,7 +336,7 @@ class DatafixSeedSnapshotTests(unittest.TestCase):
 
         # Destination root received only worlds/ and worlds-pre-1.17/ (scratch cleaned up), no escaping symlinks.
         self.assertEqual(sorted(p.name for p in dest1.iterdir()), ['worlds', 'worlds-pre-1.17'])
-        with mock.patch.dict(os.environ, {'SUNRISE_DATAFIX_ROOT': str(dest1)}, clear=True):
+        with mock.patch.dict(os.environ, {'SUNSET_DATAFIX_ROOT': str(dest1)}, clear=True):
             self.assertEqual(datafix_paths.writable_root(), dest1.resolve())
 
         # Mutating dest1 does not affect the kept snapshot.
@@ -442,7 +442,7 @@ class DatafixSeedSnapshotTests(unittest.TestCase):
                 parity_mod.run_vanilla('cp', world, out)
             self.assertIsNone(runner.call_args.kwargs['env'])
 
-            with (mock.patch.dict(os.environ, {'SUNRISE_DATAFIX_SEED_KEEP': str(self.base / 'keep')}, clear=True),
+            with (mock.patch.dict(os.environ, {'SUNSET_DATAFIX_SEED_KEEP': str(self.base / 'keep')}, clear=True),
                   mock.patch.object(parity_mod.subprocess, 'run', return_value=ok) as runner):
                 parity_mod.run_vanilla('cp', world, out)
             self.assertEqual(runner.call_args.kwargs['env']['PARITY_JAVA_CACHE'], '0')
@@ -464,7 +464,7 @@ class DatafixSeedSnapshotTests(unittest.TestCase):
 
         with mock.patch.object(datafix_paths, 'ROOT', checkout):
             worlds, = fresh_tools(self, 'datafix_worlds')
-            with (mock.patch.dict(os.environ, {'SUNRISE_DATAFIX_MANIFEST': str(manifest_file)}, clear=True),
+            with (mock.patch.dict(os.environ, {'SUNSET_DATAFIX_MANIFEST': str(manifest_file)}, clear=True),
                   mock.patch.object(worlds.urllib.request, 'urlopen', fake_urlopen)):
                 got = worlds.version_meta('1.19')
         self.assertEqual(got['downloads']['server']['sha1'], '0' * 40)

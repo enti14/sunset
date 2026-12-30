@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-pattern='split[- _]?screen|SUNRISE_SPLIT|SUNRISE_ACCOUNT_SESSIONS|sunrise\.(split\.|pages\.(open\.)?split_)|(super|crate|runtime)::split::|\bmod split\b|split::(Split|Hud)|\bsplit_(setup|settings|window|auth|in_main_window|guest|hud|layout|map|profiles|ui|players|seat|role)\b|\b(SplitSetup|SplitHelp|SplitRole|PadRouter|paced_by_split|paced_elsewhere|join_split|leave_split|keyboard_handoff|SPLIT_(TWO|THREE|SETTINGS)|open_split_settings)\b'
+pattern='split[- _]?screen|SUNSET_SPLIT|SUNSET_ACCOUNT_SESSIONS|sunset\.(split\.|pages\.(open\.)?split_)|(super|crate|runtime)::split::|\bmod split\b|split::(Split|Hud)|\bsplit_(setup|settings|window|auth|in_main_window|guest|hud|layout|map|profiles|ui|players|seat|role)\b|\b(SplitSetup|SplitHelp|SplitRole|PadRouter|paced_by_split|paced_elsewhere|join_split|leave_split|keyboard_handoff|SPLIT_(TWO|THREE|SETTINGS)|open_split_settings)\b'
 # git grep exits 1 for no matches, but any other failure must fail the check.
 raw=$(git grep -InEi "$pattern" -- crates) || test "$?" -eq 1
 test -z "$raw" || { printf '%s\n' "$raw"; exit 1; }

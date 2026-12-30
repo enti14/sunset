@@ -1,5 +1,5 @@
-//! The radial menu (Sunrise's own; vanilla 26.3 has no gamepad input; docs/controllers.md): a
-//! player's named pages of eight fixed slots, saved in `sunrise-controller.txt`, and what the
+//! The radial menu (Sunset's own; vanilla 26.3 has no gamepad input; docs/controllers.md): a
+//! player's named pages of eight fixed slots, saved in `sunset-controller.txt`, and what the
 //! opener, the selecting stick (the right one unless the player picks another) and the bumpers do
 //! while it is open. Nothing here draws or acts: the
 //! game feeds it the pad, and resolves the slot `RadialMenu::commit` gives back through its pages.
@@ -124,9 +124,9 @@ pub enum RadialAction {
     /// F3's debug screen.
     DebugOverlay,
 }
-/// Sunrise's own actions are named in its namespace; vanilla's by their key mapping.
+/// Sunset's own actions are named in its namespace; vanilla's by their key mapping.
 #[cfg(test)]
-const SUNRISE: &str = "sunrise:";
+const SUNSET: &str = "sunset:";
 /// Ids a slot was saved under before, and the action each is now.
 const ALIASES: [(&str, RadialAction); 2] = [
     (
@@ -157,11 +157,11 @@ impl RadialAction {
         Self::DebugOverlay,
     ];
     /// Its id in the settings file: a vanilla key mapping's name (`key.chat`), or one of
-    /// Sunrise's own in its namespace (`sunrise:hotbar_next`).
+    /// Sunset's own in its namespace (`sunset:hotbar_next`).
     pub fn id(self) -> &'static str {
         match self {
-            Self::HotbarPrevious => "sunrise:hotbar_previous",
-            Self::HotbarNext => "sunrise:hotbar_next",
+            Self::HotbarPrevious => "sunset:hotbar_previous",
+            Self::HotbarNext => "sunset:hotbar_next",
             other => other.action(),
         }
     }
@@ -199,31 +199,31 @@ impl RadialAction {
                     .map(|(_, action)| action)
             })
     }
-    /// One of Sunrise's own, not a vanilla key mapping.
+    /// One of Sunset's own, not a vanilla key mapping.
     #[cfg(test)]
-    fn is_sunrises(self) -> bool {
-        self.id().starts_with(SUNRISE)
+    fn is_sunsets(self) -> bool {
+        self.id().starts_with(SUNSET)
     }
     /// Its short caption for a slot: a slot is narrow, and the binds list's names are long.
     pub fn caption_key(self) -> &'static str {
         match self {
-            Self::Inventory => "sunrise.radial.action.key_inventory",
-            Self::Chat => "sunrise.radial.action.key_chat",
-            Self::Command => "sunrise.radial.action.key_command",
-            Self::Advancements => "sunrise.radial.action.key_advancements",
-            Self::TogglePerspective => "sunrise.radial.action.key_togglePerspective",
-            Self::SwapOffhand => "sunrise.radial.action.key_swapOffhand",
-            Self::Drop => "sunrise.radial.action.key_drop",
-            Self::PickItem => "sunrise.radial.action.key_pickItem",
-            Self::Screenshot => "sunrise.radial.action.key_screenshot",
-            Self::ToggleGui => "sunrise.radial.action.key_toggleGui",
-            Self::SmoothCamera => "sunrise.radial.action.key_smoothCamera",
-            Self::SocialInteractions => "sunrise.radial.action.key_socialInteractions",
-            Self::HotbarPrevious => "sunrise.radial.action.pad_hotbarPrevious",
-            Self::HotbarNext => "sunrise.radial.action.pad_hotbarNext",
-            Self::Fullscreen => "sunrise.radial.action.key_fullscreen",
-            Self::QuickActions => "sunrise.radial.action.key_quickActions",
-            Self::DebugOverlay => "sunrise.radial.action.key_debug_overlay",
+            Self::Inventory => "sunset.radial.action.key_inventory",
+            Self::Chat => "sunset.radial.action.key_chat",
+            Self::Command => "sunset.radial.action.key_command",
+            Self::Advancements => "sunset.radial.action.key_advancements",
+            Self::TogglePerspective => "sunset.radial.action.key_togglePerspective",
+            Self::SwapOffhand => "sunset.radial.action.key_swapOffhand",
+            Self::Drop => "sunset.radial.action.key_drop",
+            Self::PickItem => "sunset.radial.action.key_pickItem",
+            Self::Screenshot => "sunset.radial.action.key_screenshot",
+            Self::ToggleGui => "sunset.radial.action.key_toggleGui",
+            Self::SmoothCamera => "sunset.radial.action.key_smoothCamera",
+            Self::SocialInteractions => "sunset.radial.action.key_socialInteractions",
+            Self::HotbarPrevious => "sunset.radial.action.pad_hotbarPrevious",
+            Self::HotbarNext => "sunset.radial.action.pad_hotbarNext",
+            Self::Fullscreen => "sunset.radial.action.key_fullscreen",
+            Self::QuickActions => "sunset.radial.action.key_quickActions",
+            Self::DebugOverlay => "sunset.radial.action.key_debug_overlay",
         }
     }
 }
@@ -234,7 +234,7 @@ pub enum Slot {
     #[default]
     Empty,
     Action(RadialAction),
-    /// An id this game doesn't know (a newer Sunrise's action, a mod's, a typo): kept as it was
+    /// An id this game doesn't know (a newer Sunset's action, a mod's, a typo): kept as it was
     /// saved, shown as missing, and never run.
     Missing(String),
 }
@@ -275,8 +275,8 @@ impl From<Option<RadialAction>> for Slot {
 /// A slot of a page that has none of its own (`PageKind::Hotbar`).
 static EMPTY: Slot = Slot::Empty;
 
-const GENERAL_PAGE_NAME: &str = "sunrise.radial.page.general";
-const CAMERA_PAGE_NAME: &str = "sunrise.radial.page.camera";
+const GENERAL_PAGE_NAME: &str = "sunset.radial.page.general";
+const CAMERA_PAGE_NAME: &str = "sunset.radial.page.camera";
 
 /// What a page holds.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -288,7 +288,7 @@ pub enum PageKind {
     Hotbar,
 }
 
-/// One of the pages Sunrise gives every player, by the id the settings file names it with. A
+/// One of the pages Sunset gives every player, by the id the settings file names it with. A
 /// page the player hasn't changed is saved as its preset, so it follows the defaults as they
 /// improve (docs/controllers.md).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -307,7 +307,7 @@ impl Preset {
     fn of_id(id: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|preset| preset.id() == id)
     }
-    /// The page as Sunrise makes it now. Only actions with no default button that always run, so
+    /// The page as Sunset makes it now. Only actions with no default button that always run, so
     /// the menu adds to the pad rather than repeating it: the screens, then the camera, on the
     /// straight directions, the easiest to flick. `RadialAction::ALL` has the rest.
     fn page(self) -> Page {
@@ -360,7 +360,7 @@ pub struct Page {
     origin: Option<Preset>,
     /// Its `radial_<n>_<field>` lines this game doesn't read, kept as they were.
     extra: Vec<(String, String)>,
-    /// Slot ids past the eighth in its `slots` line (a newer Sunrise's ring), kept as they were.
+    /// Slot ids past the eighth in its `slots` line (a newer Sunset's ring), kept as they were.
     overflow: Vec<String>,
 }
 /// What a page is, not where it came from.
@@ -401,7 +401,7 @@ impl Page {
 }
 
 /// Pages a file can hold that the menu still reads; more than the editor shows (`MAX_PAGES`) so
-/// a file from a Sunrise that shows more keeps them.
+/// a file from a Sunset that shows more keeps them.
 pub const PARSE_MAX: usize = 16;
 
 /// The version of the default pages a file was written against (`radialLayout`). 1: the General
@@ -418,7 +418,7 @@ pub struct Pages {
     /// `radial_` lines no page of the first `PARSE_MAX` took, kept as they were.
     extra: Vec<(String, String)>,
     /// The newest `radialLayout` the file has been written against: this game's, or a newer
-    /// Sunrise's, whose number is kept so it doesn't read the file as older than it is.
+    /// Sunset's, whose number is kept so it doesn't read the file as older than it is.
     layout: u32,
 }
 impl Default for Pages {
@@ -447,7 +447,7 @@ impl Pages {
     pub fn page(&self, page: usize) -> &Page {
         &self.pages[self.clamp(page)]
     }
-    /// A newer Sunrise wrote the file, whose presets may hold something else: a page is never
+    /// A newer Sunset wrote the file, whose presets may hold something else: a page is never
     /// turned into one of this game's presets, which would read there as its own preset.
     fn ahead(&self) -> bool {
         self.layout > RADIAL_LAYOUT
@@ -837,11 +837,11 @@ pub const MAX_PAGES: usize = 6;
 /// A page's name at most, in characters.
 pub const NAME_MAX: usize = 32;
 /// A new page's name, a language key like the default pages'.
-pub const NEW_PAGE_NAME: &str = "sunrise.radial.page.new";
-/// The names Sunrise gives pages, which follow the player's language.
+pub const NEW_PAGE_NAME: &str = "sunset.radial.page.new";
+/// The names Sunset gives pages, which follow the player's language.
 const BUILTIN_NAMES: [&str; 3] = [GENERAL_PAGE_NAME, CAMERA_PAGE_NAME, NEW_PAGE_NAME];
 
-/// A page's name: one Sunrise gave it, a language key the screens translate, or the player's own
+/// A page's name: one Sunset gave it, a language key the screens translate, or the player's own
 /// text, shown as typed even when it looks like a key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PageName {
@@ -861,7 +861,7 @@ impl PageName {
             name => Self::Custom(name.to_owned()),
         }
     }
-    /// A name Sunrise gives a page, by its language key.
+    /// A name Sunset gives a page, by its language key.
     fn builtin(key: &str) -> Option<Self> {
         BUILTIN_NAMES
             .into_iter()
@@ -882,14 +882,14 @@ impl Page {
         }
     }
     /// The player changed it: it is saved by its slots, and a preset it names from a newer
-    /// Sunrise goes, which would otherwise take its place when read there.
+    /// Sunset goes, which would otherwise take its place when read there.
     fn touched(&mut self) -> &mut Self {
         self.preset = None;
         self.extra.retain(|(field, _)| field != "preset");
         self
     }
     /// Edited back to what the preset it came from is now, it is that preset again, and goes on
-    /// following the defaults; not in a file a newer Sunrise wrote (`ahead`).
+    /// following the defaults; not in a file a newer Sunset wrote (`ahead`).
     fn settle(&mut self, ahead: bool) {
         // A preset this game doesn't know keeps its line, and only it says what the page is.
         if ahead || self.extra.iter().any(|(field, _)| field == "preset") {
@@ -964,8 +964,8 @@ impl Pages {
     /// they are, as are fields this game doesn't know.
     ///
     /// A page is its `preset` (the default page of that id as it is now), or its own: a name
-    /// Sunrise gave is written as its language key in `name`, the player's own text in `label`
-    /// (so text that looks like a key stays theirs; a `name` that is no key of Sunrise's leaves
+    /// Sunset gave is written as its language key in `name`, the player's own text in `label`
+    /// (so text that looks like a key stays theirs; a `name` that is no key of Sunset's leaves
     /// a new page's name), and its `slots` by id (`kind:hotbar` for a hotbar page).
     ///
     /// `radialLayout` is the layout the file was written against. One newer than this game's is
@@ -1009,7 +1009,7 @@ impl Pages {
                 pages.push(Page::read(fields, ahead));
             }
         }
-        // A newer Sunrise that wrote only the layout (its pages were its defaults) has ours.
+        // A newer Sunset that wrote only the layout (its pages were its defaults) has ours.
         if pages.is_empty() {
             pages = Self::default().pages;
         }
@@ -1074,12 +1074,12 @@ const KIND_FIELD: &str = "kind";
 const SLOTS_FIELD: &str = "slots";
 
 impl Page {
-    /// Its `kind` is one this game doesn't know (a newer Sunrise's): it shows empty, and its own
+    /// Its `kind` is one this game doesn't know (a newer Sunset's): it shows empty, and its own
     /// lines say what it is until the player fills a slot.
     fn foreign_kind(&self) -> bool {
         self.extra.iter().any(|(field, _)| field == KIND_FIELD)
     }
-    /// A page from its fields, in the file's order; `ahead` when a newer Sunrise wrote them.
+    /// A page from its fields, in the file's order; `ahead` when a newer Sunset wrote them.
     fn read(fields: Vec<(&str, &str)>, ahead: bool) -> Self {
         let preset = fields
             .iter()
@@ -1709,24 +1709,24 @@ mod tests {
                 "{action:?}"
             );
             assert_eq!(RadialAction::from_id(action.id()), Some(action));
-            // Vanilla's by their key mapping, Sunrise's own in its namespace.
-            if !action.is_sunrises() {
+            // Vanilla's by their key mapping, Sunset's own in its namespace.
+            if !action.is_sunsets() {
                 assert_eq!(action.id(), action.action(), "{action:?}");
                 assert!(action.id().starts_with("key."), "{action:?}");
             }
         }
         use RadialAction as A;
-        let sunrises: Vec<_> = RadialAction::ALL
+        let sunsets: Vec<_> = RadialAction::ALL
             .into_iter()
-            .filter(|action| action.is_sunrises())
+            .filter(|action| action.is_sunsets())
             .collect();
-        assert_eq!(sunrises, [A::HotbarPrevious, A::HotbarNext]);
+        assert_eq!(sunsets, [A::HotbarPrevious, A::HotbarNext]);
         // Held actions, the opener itself and anything else aren't slot actions.
         for id in [
             "key.attack",
             crate::gamepad::RADIAL,
             "/op someone",
-            "sunrise:",
+            "sunset:",
         ] {
             assert_eq!(RadialAction::from_id(id), None, "{id}");
         }
@@ -1744,7 +1744,7 @@ mod tests {
         // Written back under their new ids, which read the same.
         let text = read.serialize();
         assert!(
-            text.contains("sunrise:hotbar_previous,sunrise:hotbar_next"),
+            text.contains("sunset:hotbar_previous,sunset:hotbar_next"),
             "{text}"
         );
         assert_eq!(Pages::parse(lines(&text)), Some(read));
@@ -1773,7 +1773,7 @@ mod tests {
     fn what_this_game_doesnt_know_survives_a_save() {
         let file = [
             ("radialLayout", "1"),
-            // A slot from a newer Sunrise or a mod, a field and a kind it doesn't read.
+            // A slot from a newer Sunset or a mod, a field and a kind it doesn't read.
             ("radial_0_label", "Mine"),
             ("radial_0_slots", "key.chat,mymod:dash,,,,,,"),
             ("radial_0_icon", "minecraft:diamond"),
@@ -1868,7 +1868,7 @@ mod tests {
                     .starts_with(&format!("{LAYOUT_KEY}:{RADIAL_LAYOUT}\n"))
             );
         }
-        // A newer Sunrise's: its number stays, and its pages stay as saved, never turned into
+        // A newer Sunset's: its number stays, and its pages stay as saved, never turned into
         // this game's presets (which may hold something else there).
         let newer = RADIAL_LAYOUT + 1;
         let newer_text = newer.to_string();
@@ -2014,7 +2014,7 @@ mod tests {
                 "radial_1_slots",
                 "key.drop,key.drop,key.drop,key.drop,key.drop,key.drop,key.drop,key.drop,key.chat",
             ),
-            // Only Sunrise's keys go in `name`: anything else leaves a new page's name.
+            // Only Sunset's keys go in `name`: anything else leaves a new page's name.
             ("radial_2_name", "Building"),
         ];
         let pages = Pages::parse(text.into_iter()).unwrap();

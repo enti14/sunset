@@ -7,16 +7,16 @@
     RUSTFLAGS="-C prefer-dynamic" python3 tools/android_native_sdk.py mods OUT MOD.smod... --check
 
 `prepare` rewrites this checkout's manifests (a CI runner's or a build copy's, never a working tree someone edits)
-the way tools/prebuilt_game.py rewrites its staged copy: the API crates (sunrise-mod-api's and sunrise-mod-points'
-closure), sunrise-mod-host and sunrise-mod-wasm become `rlib` and `dylib`. Built with `-C prefer-dynamic`, the APK
+the way tools/prebuilt_game.py rewrites its staged copy: the API crates (sunset-mod-api's and sunset-mod-points'
+closure), sunset-mod-host and sunset-mod-wasm become `rlib` and `dylib`. Built with `-C prefer-dynamic`, the APK
 then carries them as libraries of their own beside the entry library (build_apk.py `rust_dylibs`); the std the APK
 builds from source (build_apk.py TLS_FLAGS) sits inside the lowest of them, once for the game and every mod.
 
-`mods` builds each native `.smod` (the source package Sunrise's catalog publishes: sunrise-mod.toml with a
+`mods` builds each native `.smod` (the source package Sunset's catalog publishes: sunset-mod.toml with a
 `[native]` table, Cargo.toml, src/) as a library linked against those, in the same Cargo build as the game and with
 the same flags and features (build_apk.py `build_library` with more packages), so the game's crates are the ones the
 APK ships and only the mods compile. OUT gets what the game reads in its `native-libs` folder (android_lib.rs):
-`native-mods.json`, each `lib<id>.so`, and each mod's package in `sunrise-native-mods/<id>/`.
+`native-mods.json`, each `lib<id>.so`, and each mod's package in `sunset-native-mods/<id>/`.
 
 `mods --check` stages the packages the same way and runs `cargo check` instead of the build, with the same flags,
 features and std: OUT/check.json says for each package whether it compiles and its first errors, or why it was
@@ -25,7 +25,7 @@ the last). No mixin mod: they need the staged game's patch crates.
 
 Mods with `[native.*]` tables (mixins, modules, bridges, loops) need this checkout to be the staged game
 (tools/prebuilt_game.py `stage`, whose `functions.json` it holds) and the commit's unstaged source in
-`SUNRISE_UNSTAGED_SOURCE` (the stage's `stage-in`). For such a mod, sunrise-android-patch (crates/sunrise-native-build)
+`SUNSET_UNSTAGED_SOURCE` (the stage's `stage-in`). For such a mod, sunset-android-patch (crates/sunset-native-build)
 copies the functions its rows target out of that source and applies them with horizon-mixins, into a patch crate;
 the mod's own crate becomes an rlib the patch crate's helpers call, and a third crate, the library, holds the entry,
 whose `installs()` puts each copy in its function's slot when the game opens the library. One such mod a build.
@@ -52,10 +52,10 @@ import build_apk  # noqa: E402  (build_library: the APK's own Cargo build)
 # Beside the game's crates, in the workspace (`members` gets this folder's glob): the mods as packages.
 MODS_DIR = "native-mods-build"
 # What becomes a dylib besides the API closure: the game (the mod host above the engine) and the wasm runtime.
-GAME_LIBRARIES = ("sunrise-mod-host", "sunrise-mod-wasm")
+GAME_LIBRARIES = ("sunset-mod-host", "sunset-mod-wasm")
 # The entry module each mod library carries: its hooks, build records and build identity, which the game's
-# loader reads (crates/sunrise-mod-host/src/native_libraries.rs).
-TEMPLATE = ROOT / "crates/sunrise-client/src/native_mod_entry.rs.template"
+# loader reads (crates/sunset-mod-host/src/native_libraries.rs).
+TEMPLATE = ROOT / "crates/sunset-client/src/native_mod_entry.rs.template"
 SIDES = {"both": "Both", "client": "Client", "server": "Server"}
 ID = re.compile(r"[a-z0-9][a-z0-9_]{0,63}")
 
@@ -94,52 +94,52 @@ def prepare() -> None:
             sys.exit("prepare: Cargo.toml has no single `members = [` to add the mods' folder to")
         root.write_text(text.replace("members = [\n", f'members = [\n    "{MODS_DIR}/*",\n', 1))
     placeholder()
-    # sunrise-world's build script hashes Cargo.lock into its snapshot key and reruns when it changes: the mods'
-    # packages change it, and the whole game above sunrise-world would build again, unlike the APK's. Here it
+    # sunset-world's build script hashes Cargo.lock into its snapshot key and reruns when it changes: the mods'
+    # packages change it, and the whole game above sunset-world would build again, unlike the APK's. Here it
     # watches its own sources and manifests only.
-    # Sunrise's sunrise-world has no build script (no snapshot key to keep from Cargo.lock).
-    script = ROOT / "crates/sunrise-world/build.rs"
+    # Sunset's sunset-world has no build script (no snapshot key to keep from Cargo.lock).
+    script = ROOT / "crates/sunset-world/build.rs"
     if script.is_file():
         text = script.read_text()
         watched = 'for file in [manifest.join("Cargo.toml"), core.join("Cargo.toml"), lock] {'
         lock_line = '    let lock = manifest.join("../../Cargo.lock");\n'
         if watched not in text or lock_line not in text:
-            sys.exit("prepare: crates/sunrise-world/build.rs no longer reads Cargo.lock as this script expects")
+            sys.exit("prepare: crates/sunset-world/build.rs no longer reads Cargo.lock as this script expects")
         text = text.replace(lock_line, "").replace(watched, watched.replace(", lock]", "]"))
         script.write_text(text)
-        print("prepare: sunrise-world's build script leaves Cargo.lock out")
+        print("prepare: sunset-world's build script leaves Cargo.lock out")
     # One heap for the game and every mod. The phone opens a mod library on its own (RTLD_LOCAL), so its
     # `__rust_alloc` binds to the std's library it needs (the system heap), never to the game's mimalloc: a block
     # a mod allocated and the game freed crashed the first start (SIGSEGV in `native_libraries::open`, 2026-11-19).
     # tools/prebuilt_game.py `cargo_features` builds every desktop but Linux this way for the same reason.
-    manifest = ROOT / "crates/sunrise-android/Cargo.toml"
+    manifest = ROOT / "crates/sunset-android/Cargo.toml"
     text = manifest.read_text()
-    client = 'features = ["sunrise-extras"] }'
+    client = 'features = ["sunset-extras"] }'
     if text.count(client) != 1:
-        sys.exit("prepare: crates/sunrise-android/Cargo.toml no longer names sunrise-client's features as expected")
-    manifest.write_text(text.replace(client, 'features = ["sunrise-extras", "system-allocator"] }'))
-    print("prepare: the game on the system heap (sunrise-client's system-allocator)")
+        sys.exit("prepare: crates/sunset-android/Cargo.toml no longer names sunset-client's features as expected")
+    manifest.write_text(text.replace(client, 'features = ["sunset-extras", "system-allocator"] }'))
+    print("prepare: the game on the system heap (sunset-client's system-allocator)")
 
 
 def placeholder() -> None:
     """An empty package in the mods' folder: Cargo takes a members glob that matches nothing for a path."""
     folder = ROOT / MODS_DIR / "_placeholder"
     (folder / "src").mkdir(parents=True, exist_ok=True)
-    (folder / "Cargo.toml").write_text('[package]\nname = "starling-native-mods-placeholder"\nversion = "0.0.0"\n'
+    (folder / "Cargo.toml").write_text('[package]\nname = "sunset-native-mods-placeholder"\nversion = "0.0.0"\n'
                                        'edition = "2024"\npublish = false\n')
     (folder / "src" / "lib.rs").write_text("//! Keeps the workspace's native-mods-build/* glob matching a package.\n")
 
 
 def game_build() -> tuple[str, str]:
-    """The game build's identity as sunrise-mod-host's build script records it: the commit and rustc's release."""
-    commit = os.environ.get("SUNRISE_GAME_BUILD_ID") or run(["git", "rev-parse", "HEAD"]).strip()
+    """The game build's identity as sunset-mod-host's build script records it: the commit and rustc's release."""
+    commit = os.environ.get("SUNSET_GAME_BUILD_ID") or run(["git", "rev-parse", "HEAD"]).strip()
     release = next(line.removeprefix("release: ") for line in run(["rustc", "-vV"]).splitlines()
                    if line.startswith("release: "))
     return commit, release
 
 
 def package_digest(path: Path) -> str:
-    """The mod's source digest as Sunrise's native build records it (sunrise_native_build::digest): each file of the
+    """The mod's source digest as Sunset's native build records it (sunset_native_build::digest): each file of the
     package, sorted by name, as its name, its length (a little-endian u64) and its bytes, in one SHA-256."""
     hash = hashlib.sha256()
     with zipfile.ZipFile(path) as z:
@@ -152,7 +152,7 @@ def package_digest(path: Path) -> str:
 
 def unpack(path: Path, into: Path) -> dict:
     """The package's files under `into`, refusing any name that would leave it; its manifest. A package made for
-    Horizon (`horizon-mod.toml`, Starling 0.9.0's mods) is adopted on the way (`adopt_horizon`)."""
+    Horizon (`horizon-mod.toml`, Sunset 0.9.0's mods) is adopted on the way (`adopt_horizon`)."""
     with zipfile.ZipFile(path) as z:
         for info in z.infolist():
             name = info.filename
@@ -163,29 +163,29 @@ def unpack(path: Path, into: Path) -> dict:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(z.read(info))
     adopt_horizon(into)
-    return tomllib.loads((into / "sunrise-mod.toml").read_text(encoding="utf-8"))
+    return tomllib.loads((into / "sunset-mod.toml").read_text(encoding="utf-8"))
 
 
-# Starling 0.9.0's mods were made for Horizon's API, which this game keeps for them (tools/android_compat: the
-# Horizon layer). Adoption renames them as Sunrise's own adoption does (sunrise_mod_package::horizon::adopt): the
+# Sunset 0.9.0's mods were made for Horizon's API, which this game keeps for them (tools/android_compat: the
+# Horizon layer). Adoption renames them as Sunset's own adoption does (sunset_mod_package::horizon::adopt): the
 # pin of `[native]`, the API's crate names and the SDK's folder; HORIZON marks the package for the layer.
-HORIZON = ".starling-horizon"
+HORIZON = ".sunset-horizon"
 HORIZON_CRATES = "mod|client|core|world|items|protocol|assets|hooks|platform|shader|render|threads|look|optifine|part"
 HORIZON_NAMED = re.compile(rf"(?<![A-Za-z0-9_])horizon(?=[_-](?:{HORIZON_CRATES}))")
 HORIZON_PIN = re.compile(r"^(\s*)horizon(\s*=)", re.M)
 
 
 def adopt_horizon(work: Path) -> bool:
-    """`work`'s package renamed for Sunrise when it is a Horizon one; whether it is (now or already adopted)."""
+    """`work`'s package renamed for Sunset when it is a Horizon one; whether it is (now or already adopted)."""
     old = work / "horizon-mod.toml"
-    if not old.is_file() or (work / "sunrise-mod.toml").is_file():
+    if not old.is_file() or (work / "sunset-mod.toml").is_file():
         return (work / HORIZON).is_file()
     lines, native = [], False
     for line in old.read_text(encoding="utf-8").splitlines(keepends=True):
         if line.lstrip().startswith("["):
             native = line.lstrip().startswith("[native]")
-        lines.append(HORIZON_PIN.sub(r"\1sunrise\2", line) if native else line)
-    (work / "sunrise-mod.toml").write_text("".join(lines), encoding="utf-8")
+        lines.append(HORIZON_PIN.sub(r"\1sunset\2", line) if native else line)
+    (work / "sunset-mod.toml").write_text("".join(lines), encoding="utf-8")
     old.unlink()
     for path in [work / "Cargo.toml", *(work / "src").rglob("*.rs")]:
         if path.is_file():
@@ -193,8 +193,8 @@ def adopt_horizon(work: Path) -> bool:
                 text = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
-            path.write_text(HORIZON_NAMED.sub("sunrise", text).replace(".horizon/", ".sunrise/"), encoding="utf-8")
-    (work / HORIZON).write_text("adopted from Horizon: tools/android_compat gives it Starling 0.9.0's API\n")
+            path.write_text(HORIZON_NAMED.sub("sunset", text).replace(".horizon/", ".sunset/"), encoding="utf-8")
+    (work / HORIZON).write_text("adopted from Horizon: tools/android_compat gives it Sunset 0.9.0's API\n")
     return True
 
 
@@ -205,8 +205,8 @@ def horizon_layer(work: Path) -> None:
 
 
 def api_layer(built: list, from_horizon: list) -> list[str]:
-    """The mods the compiler-guided fixes (`horizon_fixes`) may edit when the build fails: Horizon's, and Starling's
-    API layer for the others built alone too: a mod made for an older Sunrise meets the API's changes the same way
+    """The mods the compiler-guided fixes (`horizon_fixes`) may edit when the build fails: Horizon's, and Sunset's
+    API layer for the others built alone too: a mod made for an older Sunset meets the API's changes the same way
     (a value that changed shape, an argument the compiler names). A mod with mixins, built in a set, is left as is."""
     own = [lib_id for lib_id, _, _, _, staged in built if not staged]
     return list(dict.fromkeys([*from_horizon, *own]))
@@ -232,17 +232,17 @@ def horizon_fixes(ids: list[str], profile: str, ndk: Path, sdkdir: Path, abi: st
 
 
 def hooks_path(src: Path) -> str:
-    """Where `#[sunrise_mod]` puts the mod's `hooks()`: the module of the file that has the attribute."""
+    """Where `#[sunset_mod]` puts the mod's `hooks()`: the module of the file that has the attribute."""
     for file in sorted(src.rglob("*.rs")):
-        if re.search(r"#\[\s*(mod_api\s*::\s*)?sunrise_mod\s*\]", file.read_text(encoding="utf-8", errors="replace")):
+        if re.search(r"#\[\s*(mod_api\s*::\s*)?sunset_mod\s*\]", file.read_text(encoding="utf-8", errors="replace")):
             module = file.relative_to(src).with_suffix("").parts
             module = [part for part in module if part not in ("lib", "mod")]
             return "::".join(["crate", *module, "hooks"])
-    sys.exit(f"{src.parent.name}: no #[sunrise_mod] in its source")
+    sys.exit(f"{src.parent.name}: no #[sunset_mod] in its source")
 
 
 def own_crate(at: Path, name: str, spec: dict) -> Path:
-    """Starling: a crate of the mod's own, by `path` from the crate at `at` (Earshot's `earshot-core`): where it
+    """Sunset: a crate of the mod's own, by `path` from the crate at `at` (Earshot's `earshot-core`): where it
     is, or exit when the path holds no crate or leaves `at` (callers check the package's own bounds)."""
     path = (at / spec["path"]).resolve()
     if not (path / "Cargo.toml").is_file():
@@ -256,7 +256,7 @@ FORBID = re.compile(r"#!\[\s*forbid\s*\(([^\]]*?)\)\s*\]")
 def entry_allowed(root: str) -> str:
     """A mod's crate root that lets the entry module the store adds to it (its exports are `#[unsafe(no_mangle)]`)
     use unsafe code: `unsafe_code` moves from any `#![forbid(...)]` to `#![deny(...)]`, which the module's own
-    `#[allow(unsafe_code)]` can lift, so the mod's code is held to it as before. Sunrise's own route compiles the
+    `#[allow(unsafe_code)]` can lift, so the mod's code is held to it as before. Sunset's own route compiles the
     entry as a crate apart; a mod with `[native.*]` tables gets one here too."""
     def one(match: re.Match) -> str:
         lints = [lint.strip() for lint in match.group(1).split(",") if lint.strip()]
@@ -270,14 +270,14 @@ def entry_allowed(root: str) -> str:
 def package_manifest(mod_id: str, version: str, cargo: dict, work: Path | None = None,
                      crate_type: str = "dylib") -> str:
     """The mod's Cargo manifest as a package of this workspace: its own dependencies, with the pinned SDK's API
-    crate (`.sunrise/sdk/api/crates/sunrise-mod-api`) replaced by this checkout's. A crate of the mod's own (a
+    crate (`.sunset/sdk/api/crates/sunset-mod-api`) replaced by this checkout's. A crate of the mod's own (a
     `path` inside its package) joins the workspace with it, its API crate replaced the same way."""
-    api = (ROOT / "crates" / "sunrise-mod-api").as_posix()
+    api = (ROOT / "crates" / "sunset-mod-api").as_posix()
     lines = ["[package]", f'name = "smod-{mod_id}"', f'version = "{version}"', 'edition = "2024"',
              "publish = false", "", "[lib]", f'name = "{mod_id}"', 'path = "src/lib.rs"', f'crate-type = ["{crate_type}"]',
              "", "[dependencies]"]
     for name, spec in cargo.get("dependencies", {}).items():
-        if name == "sunrise-mod-api" or (isinstance(spec, dict) and spec.get("package") == "sunrise-mod-api"):
+        if name == "sunset-mod-api" or (isinstance(spec, dict) and spec.get("package") == "sunset-mod-api"):
             lines.append(f'{name} = {{ path = "{api}" }}')
         elif isinstance(spec, str):
             lines.append(f'{name} = "{spec}"')
@@ -298,10 +298,10 @@ def package_manifest(mod_id: str, version: str, cargo: dict, work: Path | None =
 def own_crates(work: Path, cargo: dict) -> None:
     """The mod's own crates (path dependencies inside its package) join this workspace with it: in each, a path
     to the API crate becomes this checkout's, and its own path dependencies must stay inside the package."""
-    api = json.dumps((ROOT / "crates" / "sunrise-mod-api").as_posix())
+    api = json.dumps((ROOT / "crates" / "sunset-mod-api").as_posix())
     pending = [(work, name, spec) for name, spec in cargo.get("dependencies", {}).items()
-               if isinstance(spec, dict) and "path" in spec and spec.get("package", name) != "sunrise-mod-api"
-               and name != "sunrise-mod-api"]
+               if isinstance(spec, dict) and "path" in spec and spec.get("package", name) != "sunset-mod-api"
+               and name != "sunset-mod-api"]
     seen = set()
     while pending:
         at, name, spec = pending.pop()
@@ -316,7 +316,7 @@ def own_crates(work: Path, cargo: dict) -> None:
         for dep_name, dep in tomllib.loads(text).get("dependencies", {}).items():
             if not isinstance(dep, dict) or "path" not in dep:
                 continue
-            if dep_name == "sunrise-mod-api" or dep.get("package") == "sunrise-mod-api":
+            if dep_name == "sunset-mod-api" or dep.get("package") == "sunset-mod-api":
                 text = re.sub(r'(?m)^(\s*' + re.escape(dep_name) + r'\s*=\s*\{[^}\n]*?path\s*=\s*)"[^"]*"',
                               lambda m: m.group(1) + api, text)
             else:
@@ -336,29 +336,29 @@ def workspace_libraries() -> dict[str, Path]:
 
 
 def patch_tool() -> Path:
-    """sunrise-android-patch for this computer: `SUNRISE_ANDROID_PATCH`, or built here (host target). `mods` builds
+    """sunset-android-patch for this computer: `SUNSET_ANDROID_PATCH`, or built here (host target). `mods` builds
     it before any mod joins the workspace: a mod's own manifest would stop Cargo reading it."""
-    named = os.environ.get("SUNRISE_ANDROID_PATCH")
+    named = os.environ.get("SUNSET_ANDROID_PATCH")
     if named:
         return Path(named)
     target = ROOT / "target" / "host-tools"
-    subprocess.run(["cargo", "build", "--release", "-q", "-p", "sunrise-native-build", "--bin", "sunrise-android-patch"],
+    subprocess.run(["cargo", "build", "--release", "-q", "-p", "sunset-native-build", "--bin", "sunset-android-patch"],
                    check=True, cwd=ROOT, env={**os.environ, "CARGO_TARGET_DIR": str(target)})
-    return target / "release" / "sunrise-android-patch"
+    return target / "release" / "sunset-android-patch"
 
 
 def patched(set_id: str, mixins: list[dict], folder: Path, commit: str, abi: str) -> list[tuple[str, str]] | None:
-    """The patch crates of the `[native.*]` rows of every mod in `mixins`, made in one run of the tool as Sunrise's
+    """The patch crates of the `[native.*]` rows of every mod in `mixins`, made in one run of the tool as Sunset's
     desktop makes them: rows of several mods on one function go into one copy of it. Each crate is a workspace
-    package `smod-<set_id>-patched-<crate>` with the library name the generator gave it (`sunrise_patched` for the
-    game crate's copies, `sunrise_patched_<crate>` for a lower crate's, which the install expressions name); None
+    package `smod-<set_id>-patched-<crate>` with the library name the generator gave it (`sunset_patched` for the
+    game crate's copies, `sunset_patched_<crate>` for a lower crate's, which the install expressions name); None
     when no row makes one. Returns the expressions and, for the library crate, each patch crate's (package, library)
     pair. One mod built apart brought its own copy of a function another one had changed too, and the game refused
     the second ("a patched copy was already installed", Better Inventory, Supercam and Hookline, 2026-11-28)."""
     ids = ", ".join(m["id"] for m in mixins)
-    source = os.environ.get("SUNRISE_UNSTAGED_SOURCE")
+    source = os.environ.get("SUNSET_UNSTAGED_SOURCE")
     if not (ROOT / "functions.json").is_file() or not source:
-        sys.exit(f"mods: {ids} have [native.*] rows: build from the staged game, with SUNRISE_UNSTAGED_SOURCE")
+        sys.exit(f"mods: {ids} have [native.*] rows: build from the staged game, with SUNSET_UNSTAGED_SOURCE")
     # Outside `target`, which may be a link (the tool refuses output paths through one), and outside the
     # workspace's member glob.
     scratch = folder.parent / ".android-patch" / set_id
@@ -379,9 +379,9 @@ def patched(set_id: str, mixins: list[dict], folder: Path, commit: str, abi: str
     for m in mixins:
         own = tomllib.loads((m["work"] / "Cargo.toml").read_text())
         owns.append((own.get("lib", {}).get("name") or own["package"]["name"].replace("-", "_"), m))
-    # The crates from crates.io the game's own source names (`winit`), as sunrise-client takes them: its Android
+    # The crates from crates.io the game's own source names (`winit`), as sunset-client takes them: its Android
     # table's over its own.
-    game = tomllib.loads((ROOT / "crates" / "sunrise-client" / "Cargo.toml").read_text())
+    game = tomllib.loads((ROOT / "crates" / "sunset-client" / "Cargo.toml").read_text())
     external = dict(game.get("dependencies", {}))
     external.update(game.get("target", {}).get('cfg(target_os = "android")', {}).get("dependencies", {}))
     names = result["names"]
@@ -392,7 +392,7 @@ def patched(set_id: str, mixins: list[dict], folder: Path, commit: str, abi: str
         # The generator re-exports every module of the copied ones, a test module too (`native_hooks`'s
         # `*_tests`, `#![cfg(test)]` inside), which the game built for a phone doesn't have. The game's own
         # `game_tests` and `register_game_tests` (vanilla's game-test framework) are no such thing and stay: left
-        # out, a mod with a row in sunrise-gameplay's server code failed ("unresolved import
+        # out, a mod with a row in sunset-gameplay's server code failed ("unresolved import
         # `server_side::game_tests`", No Way 1.4.1, 2026-12-19).
         lib = dest / "src" / "lib.rs"
         kept = [line for line in lib.read_text(encoding="utf-8").splitlines(keepends=True)
@@ -406,7 +406,7 @@ def patched(set_id: str, mixins: list[dict], folder: Path, commit: str, abi: str
                  # The combined copies call into each mod's handlers.
                  *(f'{own_name} = {{ path = "{m["work"].as_posix()}", package = "smod-{m["id"]}" }}'
                    for own_name, m in owns)]
-        # The game crate's copies may call a lower crate's copied functions (`sunrise_patched_<crate>`).
+        # The game crate's copies may call a lower crate's copied functions (`sunset_patched_<crate>`).
         for other in names:
             if other != name and other.startswith(name + "_") and re.search(r"\b" + re.escape(other) + r"\b", text):
                 lines.append(f'{other} = {{ path = "{(folder / f"{set_id}-patched-{other}").as_posix()}", '
@@ -414,9 +414,9 @@ def patched(set_id: str, mixins: list[dict], folder: Path, commit: str, abi: str
         for lib_name, path in sorted(libraries.items()):
             if re.search(r"\b" + re.escape(lib_name) + r"\s*::", text):
                 package = tomllib.loads((path / "Cargo.toml").read_text())["package"]["name"]
-                # No default features: the APK's own build (crates/sunrise-android) names the game's, and the
+                # No default features: the APK's own build (crates/sunset-android) names the game's, and the
                 # defaults would bring the desktop's (controllers: hidapi, libudev).
-                features = f', features = {json.dumps(list(game_features()))}' if package == "sunrise-client" else ""
+                features = f', features = {json.dumps(list(game_features()))}' if package == "sunset-client" else ""
                 lines.append(f'{lib_name} = {{ path = "{path.as_posix()}", package = "{package}", '
                              f'default-features = false{features} }}')
         for package, spec in sorted(external.items()):
@@ -435,10 +435,10 @@ def patched(set_id: str, mixins: list[dict], folder: Path, commit: str, abi: str
 
 
 # A patch crate's re-export of one of the game's test modules (`patched` leaves these out).
-TEST_MODULE = re.compile(r"\s*pub use ::sunrise_\w+(::\w+)*(?<!game)_tests;\s*")
+TEST_MODULE = re.compile(r"\s*pub use ::sunset_\w+(::\w+)*(?<!game)_tests;\s*")
 HORIZON_CRATE = re.compile(r"\bhorizon_(?=[a-z])")
-# Horizon's mod API names over Sunrise's (tools/android_compat/starling_compat.rs), put in a mod made for Horizon.
-COMPAT = ROOT / "tools" / "android_compat" / "starling_compat.rs"
+# Horizon's mod API names over Sunset's (tools/android_compat/horizon_compat.rs), put in a mod made for Horizon.
+COMPAT = ROOT / "tools" / "android_compat" / "horizon_compat.rs"
 # A file's inner part: its line comments (a licence header may come before `//!`), inner doc comments and inner
 # attributes, which must all come before the first item, as the `use` added after them is one.
 INNER = re.compile(r"\A(?:\s*(?://[^\n]*|#!\[[^\n]*\])\n)*")
@@ -479,18 +479,18 @@ ON_LOAD_HOOK = re.compile(
 
 
 def api_rules(text: str) -> str:
-    """Horizon hooks Sunrise renamed, rewritten in place: the old body runs on the old event (starling_compat)."""
-    # `block_entity_on_load` lent the host and the block entity's handle; Sunrise lends a scope that holds both.
+    """Horizon hooks Sunset renamed, rewritten in place: the old body runs on the old event (horizon_compat)."""
+    # `block_entity_on_load` lent the host and the block entity's handle; Sunset lends a scope that holds both.
     m = ON_LOAD_HOOK.search(text)
     while m:
         host, event = m.group(1), m.group(2)
         end = body_end(text, m.end() - 1)
         body = text[m.end():end - 1]
-        new = (f"fn block_entity_on_load(&self, __starling_event: &mut mod_api::BlockEntityOnLoadEvent<'_>) {{\n"
-               f"        let Some(mut __starling_old) = crate::starling_compat::BlockEntityOnLoadEvent::of(__starling_event)"
+        new = (f"fn block_entity_on_load(&self, __sunset_event: &mut mod_api::BlockEntityOnLoadEvent<'_>) {{\n"
+               f"        let Some(mut __sunset_old) = crate::horizon_compat::BlockEntityOnLoadEvent::of(__sunset_event)"
                f" else {{ return }};\n"
-               f"        (|{host}: mod_api::HostSide<'_>, {event}: &mut crate::starling_compat::BlockEntityOnLoadEvent| "
-               f"{{{body}}})(__starling_event.subject.host(), &mut __starling_old);\n    }}")
+               f"        (|{host}: mod_api::HostSide<'_>, {event}: &mut crate::horizon_compat::BlockEntityOnLoadEvent| "
+               f"{{{body}}})(__sunset_event.subject.host(), &mut __sunset_old);\n    }}")
         text = text[:m.start()] + new + text[end:]
         m = ON_LOAD_HOOK.search(text, m.start() + len(new))
     m = MOVEMENT_HOOK.search(text)
@@ -499,13 +499,13 @@ def api_rules(text: str) -> str:
         end = body_end(text, m.end() - 1)
         body = text[m.end():end - 1]
         new = (f"fn movement_input_update(&self, {host}: &dyn mod_api::ClientHost, "
-               f"__starling_event: &mut mod_api::MovementInputUpdateEvent<'_>) {{\n"
-               f"        let mut __starling_old = crate::starling_compat::MovementInputEvent::of(&*__starling_event.input);\n"
-               f"        (|{event}: &mut crate::starling_compat::MovementInputEvent| {{{body}}})(&mut __starling_old);\n"
-               f"        __starling_old.write(&mut *__starling_event.input);\n    }}")
+               f"__sunset_event: &mut mod_api::MovementInputUpdateEvent<'_>) {{\n"
+               f"        let mut __sunset_old = crate::horizon_compat::MovementInputEvent::of(&*__sunset_event.input);\n"
+               f"        (|{event}: &mut crate::horizon_compat::MovementInputEvent| {{{body}}})(&mut __sunset_old);\n"
+               f"        __sunset_old.write(&mut *__sunset_event.input);\n    }}")
         text = text[:m.start()] + new + text[end:]
         m = MOVEMENT_HOOK.search(text, m.start() + len(new))
-    text = re.sub(r"\bmod_api::MovementInputEvent\b", "crate::starling_compat::MovementInputEvent", text)
+    text = re.sub(r"\bmod_api::MovementInputEvent\b", "crate::horizon_compat::MovementInputEvent", text)
     text = re.sub(r"(use\s+mod_api::\{[^}]*?)\bMovementInputEvent\s*,\s*", r"\1", text, flags=re.S)
     text = re.sub(r"(use\s+mod_api::\{[^}]*?),\s*MovementInputEvent\b", r"\1", text, flags=re.S)
     text = re.sub(r"\bhook_ids::movement_input\b", "hook_ids::movement_input_update", text)
@@ -549,8 +549,8 @@ def impl_methods(piece: str) -> tuple[str, str, list[str]] | None:
 
 
 def own_trait_methods(paths) -> set[tuple[str, str]]:
-    """The (method, type) pairs a mod's own traits give, at any depth of its files: a mod for Sunrise may bring its
-    own bridge to an older API, under the names `starling_compat` gives too."""
+    """The (method, type) pairs a mod's own traits give, at any depth of its files: a mod for Sunset may bring its
+    own bridge to an older API, under the names `horizon_compat` gives too."""
     found = set()
     for path in paths:
         text = path.read_text(encoding="utf-8")
@@ -566,7 +566,7 @@ def own_trait_methods(paths) -> set[tuple[str, str]]:
 
 
 def without_clashes(compat_text: str, own: set[tuple[str, str]]) -> str:
-    """`starling_compat` without its traits that give a method the mod's own traits give the same type: both in
+    """`horizon_compat` without its traits that give a method the mod's own traits give the same type: both in
     scope, every call of it is ambiguous (E0034; Sunrise Tweaks 0.2.0's `compat.rs` has `is_down` and
     `inventory_slots`, 51 errors). The mod's own is the one it was written against."""
     pieces = items(compat_text)
@@ -589,27 +589,27 @@ def without_clashes(compat_text: str, own: set[tuple[str, str]]) -> str:
 
 def compat(work: Path) -> None:
     """A mod made for Horizon (its rows or source name `horizon_`... before `retarget`, or it calls Horizon's
-    names): `starling_compat` in its crate, and every file of it `use`s its traits, so the old calls resolve."""
+    names): `horizon_compat` in its crate, and every file of it `use`s its traits, so the old calls resolve."""
     src = work / "src"
     lib = src / "lib.rs"
-    if not lib.is_file() or (src / "starling_compat.rs").exists():
+    if not lib.is_file() or (src / "horizon_compat.rs").exists():
         return
     # A row's helper (one function, which the tool inlines into the game's copy) and a support module (a module
     # of the patch crate, where `crate` is the game's) are not the mod's crate: they take nothing, since they call
     # the game, not the mod API. Any source file a row names (a helper, a module, a bridge), and the files of a
     # crate of the mod's own (a folder of `src` with its Cargo.toml), whose `crate` isn't the mod's.
-    manifest = (work / "sunrise-mod.toml").read_text(encoding="utf-8")
+    manifest = (work / "sunset-mod.toml").read_text(encoding="utf-8")
     elsewhere = {(work / m).resolve() for m in re.findall(r'"(src/[^"]+\.rs)"', manifest)}
     kept = {path: path.read_bytes() for path in elsewhere if path.is_file()}
-    # The port rules Starling's Horizon ports were made with (tools/android_compat/autoport.py: block entity ticks,
-    # mod commands, menu buttons and screens over Sunrise's shapes), then the names below.
+    # The port rules Sunset's Horizon ports were made with (tools/android_compat/autoport.py: block entity ticks,
+    # mod commands, menu buttons and screens over Sunset's shapes), then the names below.
     done = subprocess.run([sys.executable, str(COMPAT.with_name("autoport.py")), str(work)],
                           capture_output=True, text=True)
     print(f"mods: {work.name}: {(done.stdout + done.stderr).strip().splitlines()[-1:] or ''}")
     for path, data in kept.items():
         path.write_bytes(data)
     own = own_trait_methods(path for path in src.rglob("*.rs") if path.resolve() not in elsewhere)
-    (src / "starling_compat.rs").write_text(without_clashes(COMPAT.read_text(encoding="utf-8"), own),
+    (src / "horizon_compat.rs").write_text(without_clashes(COMPAT.read_text(encoding="utf-8"), own),
                                             encoding="utf-8")
 
     def own_crate_file(path: Path) -> bool:
@@ -617,13 +617,13 @@ def compat(work: Path) -> None:
                    if parent != work and work in parent.parents)
 
     for path in src.rglob("*.rs"):
-        if path.name == "starling_compat.rs" or path.resolve() in elsewhere or own_crate_file(path):
+        if path.name == "horizon_compat.rs" or path.resolve() in elsewhere or own_crate_file(path):
             continue
         text = api_rules(path.read_text(encoding="utf-8"))
         head = INNER.match(text).end()
-        line = "#[allow(unused_imports)]\nuse crate::starling_compat::*;\n"
+        line = "#[allow(unused_imports)]\nuse crate::horizon_compat::*;\n"
         if path == lib:
-            line = "mod starling_compat;\n" + line
+            line = "mod horizon_compat;\n" + line
         path.write_bytes((text[:head] + line + text[head:]).encode("utf-8"))
 GENERICS = re.compile(r"<[^<>]*>")
 
@@ -636,12 +636,12 @@ def short(path: str) -> str:
 
 
 def retarget(mod_id: str, work: Path) -> list[str]:
-    """Starling: a Horizon mod's `[native.*]` rows, made for Horizon's game, moved to this one. Its crates are Sunrise's
-    (`horizon_client` is `sunrise_client`); a target whose module moved in the sync is found in the staged game's
+    """Sunset: a Horizon mod's `[native.*]` rows, made for Horizon's game, moved to this one. Its crates are Sunset's
+    (`horizon_client` is `sunset_client`); a target whose module moved in the sync is found in the staged game's
     function index by its type and name, when exactly one function there has them; a support module's file is the
     same file under the renamed crate, or the game crate's root. The rows' bindings name the same crates. Writes the
     manifest back; returns what it could not place, for the build's log."""
-    manifest_path = work / "sunrise-mod.toml"
+    manifest_path = work / "sunset-mod.toml"
     text = manifest_path.read_text(encoding="utf-8")
     if "horizon_" not in text and "crates/horizon-" not in text:
         return []
@@ -656,7 +656,7 @@ def retarget(mod_id: str, work: Path) -> list[str]:
     unplaced = []
 
     def place(target: str) -> str:
-        renamed = HORIZON_CRATE.sub("sunrise_", target)
+        renamed = HORIZON_CRATE.sub("sunset_", target)
         if short(renamed) in by_short:
             return renamed
         crate = renamed.split("::")[0]
@@ -679,19 +679,19 @@ def retarget(mod_id: str, work: Path) -> list[str]:
     text = re.sub(r'(?m)^(\s*target\s*=\s*)"([^"]+)"', target_line, text)
 
     def file_line(match: re.Match) -> str:
-        path = re.sub(r"crates/horizon-", "crates/sunrise-", match.group(2))
+        path = re.sub(r"crates/horizon-", "crates/sunset-", match.group(2))
         if not (ROOT / path).is_file():
             unplaced.append(match.group(2))
-            path = "crates/sunrise-client/src/game.rs"
+            path = "crates/sunset-client/src/game.rs"
         return f'{match.group(1)}"{path}"'
 
     text = re.sub(r'(?m)^(\s*file\s*=\s*)"(crates/[^"]+)"', file_line, text)
-    # Bindings' types and the rest: the crates under their Sunrise names.
-    text = HORIZON_CRATE.sub("sunrise_", text)
+    # Bindings' types and the rest: the crates under their Sunset names.
+    text = HORIZON_CRATE.sub("sunset_", text)
     manifest_path.write_bytes(text.encode("utf-8"))
     for source in (work / "src").rglob("*.rs"):
         code = source.read_text(encoding="utf-8")
-        renamed = HORIZON_CRATE.sub("sunrise_", code)
+        renamed = HORIZON_CRATE.sub("sunset_", code)
         if renamed != code:
             source.write_bytes(renamed.encode("utf-8"))
     if unplaced:
@@ -718,14 +718,14 @@ def call_args(text: str, open_paren: int) -> tuple[int, int]:
     return len(text), count
 
 
-# Starling's game for Horizon's (the game's own compat functions): a call Horizon's game had with this many arguments
+# Sunset's game for Horizon's (the game's own compat functions): a call Horizon's game had with this many arguments
 # goes to the function that takes them. Each serves every mod whose helpers or modules make that call.
 GAME_CALLS = (
-    ("sunrise_client::save::item_to_nbt", 1, "sunrise_client::save::item_to_nbt_current"),
+    ("sunset_client::save::item_to_nbt", 1, "sunset_client::save::item_to_nbt_current"),
 )
 
 
-# Game shapes Sunrise changed, as text: Horizon's tuple variant `GuestUse::OnBlock(_)` is a struct variant now.
+# Game shapes Sunset changed, as text: Horizon's tuple variant `GuestUse::OnBlock(_)` is a struct variant now.
 GAME_TEXT = (
     (re.compile(r"\bGuestUse::OnBlock\(\s*_\s*\)"), "GuestUse::OnBlock { .. }"),
 )
@@ -747,17 +747,17 @@ def game_calls(text: str) -> str:
     return text
 
 
-# The game crate's features in the APK (crates/sunrise-android's dependency on sunrise-client and its default):
+# The game crate's features in the APK (crates/sunset-android's dependency on sunset-client and its default):
 # a copied function is compiled under the same `cfg`s.
-GAME_FEATURES = ("audio", "sunrise-extras")
+GAME_FEATURES = ("audio", "sunset-extras")
 
 
 def game_features() -> tuple[str, ...]:
-    """GAME_FEATURES and the game crate's features they turn on (`sunrise-extras` turns on `client` and `friends`),
+    """GAME_FEATURES and the game crate's features they turn on (`sunset-extras` turns on `client` and `friends`),
     as Cargo turns them on in the APK. The patch tool configures every copied crate's scope under these, the lower
-    crates' too: given only the two named, `client` was off, sunrise-client-gameplay's `ClientGame` was left out of
+    crates' too: given only the two named, `client` was off, sunset-client-gameplay's `ClientGame` was left out of
     its mirror, and every client mixin failed on Preview 8 (Poarthy's custom capes, 2026-12-07)."""
-    table = tomllib.loads((ROOT / "crates" / "sunrise-client" / "Cargo.toml").read_text())["features"]
+    table = tomllib.loads((ROOT / "crates" / "sunset-client" / "Cargo.toml").read_text())["features"]
     on, todo = set(), list(GAME_FEATURES)
     while todo:
         feature = todo.pop()
@@ -806,9 +806,9 @@ def stage_package(path: Path, folder: Path, template: str, commit: str, release:
     (work / "Cargo.toml").write_text(package_manifest(mod_id, version, cargo, work, "dylib"))
     own_crates(work, cargo)
     hooks = hooks_path(work / "src")
-    # `<build> <mod> <version> <rustc release> <source> <dependencies> <panic strategy>`, as sunrise-mod-host's
-    # loader reads it (sunrise_mod_package::LibraryIdentity, Sunrise's since the sync of 27/11): the APK and its mods
-    # unwind (build_apk.py BUILD_STD). The entry template adds the panic strategy itself (`sunrise_native_build`), so
+    # `<build> <mod> <version> <rustc release> <source> <dependencies> <panic strategy>`, as sunset-mod-host's
+    # loader reads it (sunset_mod_package::LibraryIdentity, Sunset's since the sync of 27/11): the APK and its mods
+    # unwind (build_apk.py BUILD_STD). The entry template adds the panic strategy itself (`sunset_native_build`), so
     # the library carries the first six words and native-mods.json all seven. The five-word identity of before was
     # refused on the phone ("incompatible build identity", 2026-11-28). Each library is built alone here, against no
     # other native mod's library: `none`.
@@ -824,10 +824,10 @@ def stage_package(path: Path, folder: Path, template: str, commit: str, release:
     entry = template
     for marker, value in rows.items():
         entry = entry.replace(f"/* {marker} */", value)
-    (work / "src" / "starling_native_entry.rs").write_text(entry)
+    (work / "src" / "sunset_native_entry.rs").write_text(entry)
     root = work / "src" / "lib.rs"
     root.write_text(entry_allowed(root.read_text(encoding="utf-8"))
-                    + '\n#[allow(unsafe_code)]\n#[path = "starling_native_entry.rs"]\nmod starling_native_entry;\n',
+                    + '\n#[allow(unsafe_code)]\n#[path = "sunset_native_entry.rs"]\nmod sunset_native_entry;\n',
                     encoding="utf-8")
     built.append((mod_id, version, f"{built_as} unwind", [(mod_id, path)], False))
     if horizon:
@@ -841,7 +841,7 @@ MIXINS = "mixins"
 
 def stage_mixins(mixins: list[dict], folder: Path, template: str, commit: str, release: str, abi: str,
                  built: list) -> None:
-    """The mods with [native.*] rows (`mixins`, staged by stage_package) as one library, as Sunrise's desktop builds
+    """The mods with [native.*] rows (`mixins`, staged by stage_package) as one library, as Sunset's desktop builds
     them: the patch tool's copies of every function their rows change, each copy holding the rows of every mod on it
     (`patched`), and each mod's entry. One mod keeps its own names (`smod-<id>-library`, its id and version in the
     identity), so a store's library of it alone stays what it was; several are `mixins`, versioned by what they are."""
@@ -877,15 +877,15 @@ def stage_mixins(mixins: list[dict], folder: Path, template: str, commit: str, r
         entry = entry.replace(f"/* {marker} */", value)
     library = folder / f"{set_id}-library"
     (library / "src").mkdir(parents=True)
-    api = (ROOT / "crates" / "sunrise-mod-api").as_posix()
-    host = (ROOT / "crates" / "sunrise-mod-host").as_posix()
+    api = (ROOT / "crates" / "sunset-mod-api").as_posix()
+    host = (ROOT / "crates" / "sunset-mod-host").as_posix()
     (library / "Cargo.toml").write_text("\n".join([
         "[package]", f'name = "smod-{set_id}-library"', f'version = "{mixins[0]["version"] if one else "0.0.0"}"',
         'edition = "2024"', "publish = false", "", "[lib]", f'name = "{set_id}_library"', 'path = "src/lib.rs"',
         'crate-type = ["dylib"]', "", "[dependencies]",
-        f'mod_api = {{ path = "{api}", package = "sunrise-mod-api", default-features = false }}',
-        # As crates/sunrise-android takes it: the host's defaults are the desktop's (controllers).
-        f'sunrise_mod_host = {{ path = "{host}", package = "sunrise-mod-host", default-features = false }}',
+        f'mod_api = {{ path = "{api}", package = "sunset-mod-api", default-features = false }}',
+        # As crates/sunset-android takes it: the host's defaults are the desktop's (controllers).
+        f'sunset_mod_host = {{ path = "{host}", package = "sunset-mod-host", default-features = false }}',
         *(f'{m["id"]} = {{ path = "{m["work"].as_posix()}", package = "smod-{m["id"]}" }}' for m in mixins),
         *(f'{name} = {{ path = "{dest.as_posix()}", package = "{package}" }}'
           for package, name, dest in patch_crates),
@@ -894,7 +894,7 @@ def stage_mixins(mixins: list[dict], folder: Path, template: str, commit: str, r
         # After the template: it opens with its inner doc comment.
         entry + "".join(f"\nextern crate {m['id']};" for m in mixins) + "\n"
         + "".join(f"extern crate {name};\n" for _, name, _ in patch_crates)
-        + "extern crate sunrise_mod_host as _;\n")
+        + "extern crate sunset_mod_host as _;\n")
     built.append((set_id, version, f"{built_as} unwind", [(m["id"], m["path"]) for m in mixins], True))
 
 
@@ -908,8 +908,8 @@ def mods(out: Path, packages: list[Path], profile: str, abi: str, check: bool = 
         if old.name != "_placeholder":
             shutil.rmtree(old)
     placeholder()
-    if os.environ.get("SUNRISE_UNSTAGED_SOURCE") and not os.environ.get("SUNRISE_ANDROID_PATCH"):
-        os.environ["SUNRISE_ANDROID_PATCH"] = str(patch_tool())
+    if os.environ.get("SUNSET_UNSTAGED_SOURCE") and not os.environ.get("SUNSET_ANDROID_PATCH"):
+        os.environ["SUNSET_ANDROID_PATCH"] = str(patch_tool())
     built, from_horizon, refused, mixins = [], [], {}, []
     for path in packages:
         before = set(folder.iterdir())
@@ -929,7 +929,7 @@ def mods(out: Path, packages: list[Path], profile: str, abi: str, check: bool = 
 
     sdk = build_apk.sdk_dir()
     ndk = Path(os.environ.get("ANDROID_NDK_HOME") or sdk / "ndk" / build_apk.NDK)
-    packages = ("sunrise-android", *(f"smod-{m}-library" if staged else f"smod-{m}" for m, *_, staged in built))
+    packages = ("sunset-android", *(f"smod-{m}-library" if staged else f"smod-{m}" for m, *_, staged in built))
     if check:
         check_mods(out, built, from_horizon, refused, profile, ndk, sdk, abi, packages)
         return
@@ -941,7 +941,7 @@ def mods(out: Path, packages: list[Path], profile: str, abi: str, check: bool = 
     deps = ROOT / "target" / triple / ("debug" if profile == "dev" else profile)
     if out.exists():
         shutil.rmtree(out)
-    (out / "sunrise-native-mods").mkdir(parents=True)
+    (out / "sunset-native-mods").mkdir(parents=True)
     records = []
     for lib_id, version, identity, held, staged in built:
         library = out / f"lib{lib_id}.so"
@@ -959,7 +959,7 @@ def mods(out: Path, packages: list[Path], profile: str, abi: str, check: bool = 
         for mod_id, path in held:
             # The whole package, its source too: the game reads it as the desktop reads the one beside its
             # executable, and a `[native]` manifest without its source is refused ("inconsistent code declaration").
-            unpack(path, out / "sunrise-native-mods" / mod_id)
+            unpack(path, out / "sunset-native-mods" / mod_id)
     (out / "native-mods.json").write_text(json.dumps({"libraries": records}, indent=2) + "\n")
     print(f"mods: {', '.join(m for _, _, _, held, _ in built for m, _ in held)} for {commit[:10]} in {out}")
 

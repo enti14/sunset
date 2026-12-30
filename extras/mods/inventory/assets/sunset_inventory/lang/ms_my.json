@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Kawalan Mouse Tweaks",
+  "sunset_inventory.category.sorting": "Isih butang",
+  "sunset_inventory.setting.mouse_tweaks": "Kawalan Mouse Tweaks",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Seret kanan meletakkan satu setiap slot, seret kiri mengumpulkan item yang dipegang, Shift + seret kiri menggerakkan setiap slot.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Roda tatal menggerakkan item",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Bawah menghantar satu item slot ke sisi lain, atas membawa satu kembali.",
+  "sunset_inventory.setting.sort": "Isih butang",
+  "sunset_inventory.setting.sort.tooltip": "Isih inventori, peti, tong, peti ender dan kotak shulker dalam susunan tab kreatif, menggabungkan tindanan.",
+  "sunset_inventory.setting.sort_key": "Isih kunci",
+  "sunset_inventory.setting.sort_key.tooltip": "Isih bahagian di bawah kursor. Klik, kemudian tekan kekunci; Melarikan diri melepaskannya."
+}

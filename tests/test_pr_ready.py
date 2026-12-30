@@ -18,23 +18,23 @@ from tests.git_fixture import isolated_git_env
 from tests.os_support import POSIX_BASH
 from tests.test_launcher_mirrors_check import WRITE, MirrorCheckout
 
-PACKAGES = {"sunrise-core": "crates/sunrise-core", "sunrise-client": "crates/sunrise-client",
-            "sunrise-theme": "crates/sunrise-theme", "xtask": "xtask"}
+PACKAGES = {"sunset-core": "crates/sunset-core", "sunset-client": "crates/sunset-client",
+            "sunset-theme": "crates/sunset-theme", "xtask": "xtask"}
 LIBRARIES = set(PACKAGES) - {"xtask"}
-DEPENDENCIES = {"sunrise-client": {"sunrise-core"}}
-# The crates sunrise-stage depends on, as cargo metadata gives them (sunrise-mod-package reaches the vocabulary and
-# the core, the vocabulary its API crates); sunrise-theme and sunrise-client are outside that closure.
+DEPENDENCIES = {"sunset-client": {"sunset-core"}}
+# The crates sunset-stage depends on, as cargo metadata gives them (sunset-mod-package reaches the vocabulary and
+# the core, the vocabulary its API crates); sunset-theme and sunset-client are outside that closure.
 SURFACE_PACKAGES = {**PACKAGES, **{name: f"crates/{name}" for name in (
-    "sunrise-stage", "sunrise-mod-api-gen", "sunrise-game-discovery", "sunrise-mod-package", "sunrise-mod-source",
-    "sunrise-mod-surface", "sunrise-mod-vocab", "sunrise-mod-api", "sunrise-mod-api-macros",
-    "sunrise-gameplay-common", "sunrise-gameplay", "sunrise-client-gameplay")}}
+    "sunset-stage", "sunset-mod-api-gen", "sunset-game-discovery", "sunset-mod-package", "sunset-mod-source",
+    "sunset-mod-surface", "sunset-mod-vocab", "sunset-mod-api", "sunset-mod-api-macros",
+    "sunset-gameplay-common", "sunset-gameplay", "sunset-client-gameplay")}}
 SURFACE_DEPENDENCIES = {
     **DEPENDENCIES,
-    "sunrise-stage": {"sunrise-mod-api-gen", "sunrise-mod-package", "sunrise-mod-source", "sunrise-mod-surface"},
-    "sunrise-mod-api-gen": {"sunrise-game-discovery", "sunrise-mod-source", "sunrise-mod-surface"},
-    "sunrise-game-discovery": {"sunrise-mod-source"},
-    "sunrise-mod-package": {"sunrise-mod-vocab", "sunrise-core"},
-    "sunrise-mod-vocab": {"sunrise-mod-api", "sunrise-mod-api-macros"},
+    "sunset-stage": {"sunset-mod-api-gen", "sunset-mod-package", "sunset-mod-source", "sunset-mod-surface"},
+    "sunset-mod-api-gen": {"sunset-game-discovery", "sunset-mod-source", "sunset-mod-surface"},
+    "sunset-game-discovery": {"sunset-mod-source"},
+    "sunset-mod-package": {"sunset-mod-vocab", "sunset-core"},
+    "sunset-mod-vocab": {"sunset-mod-api", "sunset-mod-api-macros"},
 }
 MODS = ""
 CLIPPY = (f'status=0\n{pr_ready.CI_CLIPPY} || status=$?\n{pr_ready.CI_CLIPPY_SERVER} || status=$?\n'
@@ -119,8 +119,8 @@ class GitChangedPathsTests(unittest.TestCase):
         self.assertIn(" dirty", header())
 
     def test_unicode_paths_select_checks_and_keep_line_counts(self):
-        tracked = "crates/sunrise-core/src/caf\u00e9 edit.rs"
-        untracked = "crates/sunrise-core/src/\u65b0 file.rs"
+        tracked = "crates/sunset-core/src/caf\u00e9 edit.rs"
+        untracked = "crates/sunset-core/src/\u65b0 file.rs"
         self.write(tracked, "first\n")
         self.commit()
         self.write(tracked, "first\nsecond\n")
@@ -129,10 +129,10 @@ class GitChangedPathsTests(unittest.TestCase):
         self.assertEqual(changed, {tracked, untracked})
         self.assertEqual(pr_ready.line_counts("HEAD", changed), {tracked: (1, 0), untracked: (2, 0)})
         self.assertTrue(all(pr_ready.workspace_rust(path) for path in changed))
-        self.assertEqual(pr_ready.touched_crates(changed, PACKAGES), ["sunrise-core"])
+        self.assertEqual(pr_ready.touched_crates(changed, PACKAGES), ["sunset-core"])
 
     def test_renamed_rust_source_keeps_both_paths_and_counts(self):
-        before, after = "crates/sunrise-core/src/moved.rs", "docs/moved.md"
+        before, after = "crates/sunset-core/src/moved.rs", "docs/moved.md"
         self.write(before, "fn moved() {\n}\n")
         self.commit()
         (self.root / "docs").mkdir()
@@ -140,12 +140,12 @@ class GitChangedPathsTests(unittest.TestCase):
         changed = pr_ready.parity.changed_files("HEAD")
         self.assertEqual(changed, {before, after})
         self.assertEqual(pr_ready.line_counts("HEAD", changed), {before: (0, 2), after: (2, 0)})
-        self.assertEqual(pr_ready.touched_crates(changed, PACKAGES), ["sunrise-core"])
+        self.assertEqual(pr_ready.touched_crates(changed, PACKAGES), ["sunset-core"])
 
     @unittest.skipIf(os.name == "nt", "Windows filenames cannot contain tabs or newlines")
     def test_tabs_and_newlines_remain_in_paths(self):
-        tracked = "crates/sunrise-core/src/tab\tfile.rs"
-        untracked = "crates/sunrise-core/src/line\r\nfile.rs"
+        tracked = "crates/sunset-core/src/tab\tfile.rs"
+        untracked = "crates/sunset-core/src/line\r\nfile.rs"
         self.write(tracked, "first\n")
         self.commit()
         self.write(tracked, "first\nsecond\n")
@@ -183,7 +183,7 @@ class PrReadyTests(unittest.TestCase):
                 mock.patch.object(pr_ready, "ROOT", Path(directory) / "checkout/repo"), \
                 mock.patch.object(pr_ready, "git", side_effect=lambda *args: "a" * 40 if args[0] == "rev-parse" else ""), \
                 mock.patch.dict(os.environ):
-            os.environ.pop("SUNRISE_TEST_RESOURCES", None)
+            os.environ.pop("SUNSET_TEST_RESOURCES", None)
             step = pr_ready.Step("content root tests", summary=pr_ready.tests_passed)
             step.output = "test result: ok. 3 passed; 0 failed; 0 ignored"
             step.status = "pass"
@@ -192,18 +192,18 @@ class PrReadyTests(unittest.TestCase):
                 return pr_ready.block(args(), "origin/main", "abcdef123", [], {}, [step], "skip-release", 0,
                                       ("a" * 40, "", ""))
             self.assertIn("data-backed tests not run: no prepared data here", render())
-            prepared = pr_ready.ROOT / ".local/sunrise-client/26.3"
+            prepared = pr_ready.ROOT / ".local/sunset-client/26.3"
             prepared.mkdir(parents=True)
             self.assertIn("data-backed tests not run: no prepared data here", render())
             (prepared / "gameplay-facts.json").write_text("{}")
-            self.assertIn("data-backed tests: sunrise-client-lib mod_content::tests:: (--ignored): 3 passed", render())
+            self.assertIn("data-backed tests: sunset-client-lib mod_content::tests:: (--ignored): 3 passed", render())
             override = Path(directory) / "override"
             override.mkdir()
-            os.environ["SUNRISE_TEST_RESOURCES"] = str(override)
+            os.environ["SUNSET_TEST_RESOURCES"] = str(override)
             self.assertIn("data-backed tests not run: no prepared data here", render())
             (override / "gameplay-facts.json").write_text("{}")
             (prepared / "gameplay-facts.json").unlink()
-            self.assertIn("data-backed tests: sunrise-client-lib mod_content::tests:: (--ignored): 3 passed", render())
+            self.assertIn("data-backed tests: sunset-client-lib mod_content::tests:: (--ignored): 3 passed", render())
             step.status, step.detail = "skip", "content root untouched"
             self.assertIn("data-backed tests not run: content root untouched", render())
 
@@ -241,43 +241,43 @@ class PrReadyTests(unittest.TestCase):
                 self.test_windows_runner_gives_a_leading_variable_to_the_environment()
 
     def test_paths_map_to_the_crates_that_own_them(self):
-        self.assertEqual(pr_ready.touched_crates({"crates/sunrise-core/src/jmath.rs", "crates/sunrise-client/build.rs",
+        self.assertEqual(pr_ready.touched_crates({"crates/sunset-core/src/jmath.rs", "crates/sunset-client/build.rs",
                                                   "xtask/src/main.rs", "tools/parity.py"}, PACKAGES),
-                         ["sunrise-client", "sunrise-core", "xtask"])
-        self.assertEqual(pr_ready.touched_crates({"crates/sunrise-core/README.md"}, PACKAGES), [])
-        # The generated stylesheet is checked by sunrise-theme's tests.
-        self.assertEqual(pr_ready.touched_crates({"crates/sunrise-theme/tokens.css"}, PACKAGES), ["sunrise-theme"])
+                         ["sunset-client", "sunset-core", "xtask"])
+        self.assertEqual(pr_ready.touched_crates({"crates/sunset-core/README.md"}, PACKAGES), [])
+        # The generated stylesheet is checked by sunset-theme's tests.
+        self.assertEqual(pr_ready.touched_crates({"crates/sunset-theme/tokens.css"}, PACKAGES), ["sunset-theme"])
         # A crate whose name prefixes another's directory doesn't own it.
-        self.assertEqual(pr_ready.touched_crates({"crates/sunrise-core-extra/x.rs"}, PACKAGES), [])
+        self.assertEqual(pr_ready.touched_crates({"crates/sunset-core-extra/x.rs"}, PACKAGES), [])
         # The workspace manifest and lock touch every crate.
-        self.assertIsNone(pr_ready.touched_crates({"Cargo.lock", "crates/sunrise-core/src/lib.rs"}, PACKAGES))
+        self.assertIsNone(pr_ready.touched_crates({"Cargo.lock", "crates/sunset-core/src/lib.rs"}, PACKAGES))
 
     def test_shared_client_sources_select_the_library_without_gameplay(self):
-        packages = {**PACKAGES, "sunrise-client-lib": "crates/sunrise-client-lib"}
-        for path in ["src/client_lib.rs", "src/health.rs", "src/lan/hub.rs", "src/bin/sunrise-ctl/main.rs",
+        packages = {**PACKAGES, "sunset-client-lib": "crates/sunset-client-lib"}
+        for path in ["src/client_lib.rs", "src/health.rs", "src/lan/hub.rs", "src/bin/sunset-ctl/main.rs",
                      "examples/probe/main.rs", "tests/lan_bot.rs"]:
-            self.assertEqual(pr_ready.touched_crates({f"crates/sunrise-client/{path}"}, packages),
-                             ["sunrise-client-lib"])
+            self.assertEqual(pr_ready.touched_crates({f"crates/sunset-client/{path}"}, packages),
+                             ["sunset-client-lib"])
         for path in ["src/lib.rs", "src/main.rs", "src/entry.rs", "src/game_facade.rs", "src/game.rs",
                      "src/game/items/combat.rs", "src/cut_layout/game/items/combat.rs",
                      "tests/it/mod_api_hooks.rs", "Cargo.toml", "build.rs"]:
-            self.assertEqual(pr_ready.touched_crates({f"crates/sunrise-client/{path}"}, packages),
-                             ["sunrise-client"])
+            self.assertEqual(pr_ready.touched_crates({f"crates/sunset-client/{path}"}, packages),
+                             ["sunset-client"])
 
     def test_which_workspace_builds_a_path(self):
-        self.assertTrue(pr_ready.workspace_rust("crates/sunrise-theme/fonts/x.ttf"))
+        self.assertTrue(pr_ready.workspace_rust("crates/sunset-theme/fonts/x.ttf"))
         self.assertTrue(pr_ready.workspace_rust("Cargo.toml"))
-        self.assertFalse(pr_ready.workspace_rust("crates/sunrise-client/README.md"))
+        self.assertFalse(pr_ready.workspace_rust("crates/sunset-client/README.md"))
 
     def test_crate_checks_do_not_link_unrelated_examples(self):
         with mock.patch.object(pr_ready, "affected_here", return_value=[]), \
                 mock.patch.object(pr_ready, "holds_loop", return_value=False):
-            steps = pr_ready.plan(args(quick=True), "origin/main", {"crates/sunrise-client/src/game.rs"}, PACKAGES, LIBRARIES, DEPENDENCIES)
+            steps = pr_ready.plan(args(quick=True), "origin/main", {"crates/sunset-client/src/game.rs"}, PACKAGES, LIBRARIES, DEPENDENCIES)
         by_name = {step.name: step for step in steps}
         self.assertEqual(by_name["clippy"].command, CLIPPY)
-        self.assertEqual(by_name["tests: sunrise-client"].command,
-                         "cargo test --locked -p sunrise-client --tests")
-        self.assertEqual(by_name["doc tests"].command, "cargo test --locked -p sunrise-client --doc")
+        self.assertEqual(by_name["tests: sunset-client"].command,
+                         "cargo test --locked -p sunset-client --tests")
+        self.assertEqual(by_name["doc tests"].command, "cargo test --locked -p sunset-client --doc")
         self.assertIsNone(by_name["doc tests"].status)
 
     def test_port_map_checks_the_merge_base_not_the_moving_tip(self):
@@ -315,7 +315,7 @@ class PrReadyTests(unittest.TestCase):
         # A sibling that only shares a mirror source's name prefix is not part of it.
         self.assertEqual(self.launcher_mirror_step({f"{sources[0].rstrip('/')}-other/lib.rs"}).skip,
                          "launcher mirrors untouched")
-        for path in ("README.md", "tools/pr_ready.py", "crates/sunrise-client/src/game.rs"):
+        for path in ("README.md", "tools/pr_ready.py", "crates/sunset-client/src/game.rs"):
             with self.subTest(path=path):
                 self.assertEqual(self.launcher_mirror_step({path}).skip, "launcher mirrors untouched")
 
@@ -354,17 +354,17 @@ class PrReadyTests(unittest.TestCase):
         self.assertEqual((step.status, step.detail), ("pass", ""))
 
     def test_content_root_tests_run_only_when_what_they_load_changes(self):
-        packages = {**PACKAGES, "sunrise-mod-package": "crates/sunrise-mod-package",
-                    "sunrise-assets": "crates/sunrise-assets", "sunrise-sim": "crates/sunrise-sim"}
+        packages = {**PACKAGES, "sunset-mod-package": "crates/sunset-mod-package",
+                    "sunset-assets": "crates/sunset-assets", "sunset-sim": "crates/sunset-sim"}
 
         def content_step(path):
             with mock.patch.object(pr_ready, "affected_here", return_value=[]), \
                     mock.patch.object(pr_ready, "holds_loop", return_value=False):
                 steps = pr_ready.plan(args(quick=True), "origin/main", {path}, packages, LIBRARIES, DEPENDENCIES)
             return {step.name: step for step in steps}["content root tests"]
-        self.assertEqual(content_step("crates/sunrise-client/src/game.rs").skip, "content root untouched")
-        for path in ["crates/sunrise-sim/src/mod_content.rs", "crates/sunrise-sim/src/mod_content_tests.rs",
-                     "crates/sunrise-mod-package/src/content.rs", "crates/sunrise-assets/src/lib.rs", "Cargo.lock"]:
+        self.assertEqual(content_step("crates/sunset-client/src/game.rs").skip, "content root untouched")
+        for path in ["crates/sunset-sim/src/mod_content.rs", "crates/sunset-sim/src/mod_content_tests.rs",
+                     "crates/sunset-mod-package/src/content.rs", "crates/sunset-assets/src/lib.rs", "Cargo.lock"]:
             with self.subTest(path=path):
                 step = content_step(path)
                 self.assertIsNone(step.skip)
@@ -376,20 +376,20 @@ class PrReadyTests(unittest.TestCase):
                 steps = pr_ready.plan(args(quick=True), "origin/main", {path}, SURFACE_PACKAGES, LIBRARIES,
                                       SURFACE_DEPENDENCIES)
             return {step.name: step for step in steps}
-        for path in ["crates/sunrise-mod-api-gen/src/lib.rs",
-                     "crates/sunrise-mod-api-gen/dispatch-tests/src/lib.rs",
-                     "crates/sunrise-mod-api-macros/src/lib.rs",
-                     "crates/sunrise-mod-vocab/src/lib.rs",
-                     "crates/sunrise-mod-vocab/src/parts/mod.rs",
-                     "crates/sunrise-mod-vocab/src/hooks/block.rs"]:
+        for path in ["crates/sunset-mod-api-gen/src/lib.rs",
+                     "crates/sunset-mod-api-gen/dispatch-tests/src/lib.rs",
+                     "crates/sunset-mod-api-macros/src/lib.rs",
+                     "crates/sunset-mod-vocab/src/lib.rs",
+                     "crates/sunset-mod-vocab/src/parts/mod.rs",
+                     "crates/sunset-mod-vocab/src/hooks/block.rs"]:
             with self.subTest(path=path):
                 by_name = suite_steps(path)
                 for name in ("dispatch tests clippy", "dispatch tests tests"):
                     self.assertIsNone(by_name[name].skip)
-                self.assertIn("crates/sunrise-mod-api-gen/dispatch-tests/Cargo.toml",
+                self.assertIn("crates/sunset-mod-api-gen/dispatch-tests/Cargo.toml",
                               by_name["dispatch tests clippy"].command)
                 self.assertIn("--test-threads=4", by_name["dispatch tests tests"].command)
-        by_name = suite_steps("crates/sunrise-core/src/lib.rs")
+        by_name = suite_steps("crates/sunset-core/src/lib.rs")
         self.assertEqual(by_name["dispatch tests clippy"].skip, "dispatch surface untouched")
         self.assertEqual(by_name["dispatch tests tests"].skip, "dispatch surface untouched")
 
@@ -404,38 +404,38 @@ class PrReadyTests(unittest.TestCase):
 
     def test_surface_report_runs_when_the_mod_api_sources_change(self):
         # No git here: none of these is a game file.
-        for path in ["crates/sunrise-mod-vocab/changes/hook-note.toml", "crates/sunrise-mod-vocab/src/hooks/block.rs",
-                     "crates/sunrise-mod-api/src/lib.rs", "crates/sunrise-mod-api-gen/src/lib.rs",
-                     "crates/sunrise-mod-api-macros/src/lib.rs", "crates/sunrise-mod-surface/src/diff.rs",
-                     "crates/sunrise-stage/src/main.rs", "crates/sunrise-game-discovery/src/lib.rs",
-                     "crates/sunrise-mod-package/src/manifest.rs", "crates/sunrise-mod-source/src/lib.rs",
-                     "crates/sunrise-core/src/lib.rs", "Cargo.toml", "tools/ci/surface_report.py",
+        for path in ["crates/sunset-mod-vocab/changes/hook-note.toml", "crates/sunset-mod-vocab/src/hooks/block.rs",
+                     "crates/sunset-mod-api/src/lib.rs", "crates/sunset-mod-api-gen/src/lib.rs",
+                     "crates/sunset-mod-api-macros/src/lib.rs", "crates/sunset-mod-surface/src/diff.rs",
+                     "crates/sunset-stage/src/main.rs", "crates/sunset-game-discovery/src/lib.rs",
+                     "crates/sunset-mod-package/src/manifest.rs", "crates/sunset-mod-source/src/lib.rs",
+                     "crates/sunset-core/src/lib.rs", "Cargo.toml", "tools/ci/surface_report.py",
                      "tools/ci/surface.toml", "tools/ci/surface-schema-3-reset.json"]:
             with self.subTest(path=path):
                 step = self.surface_step({path})
                 self.assertIsNone(step.skip)
                 self.assertEqual(step.where, "host")
                 self.assertEqual(step.command, "python3 tools/ci/surface_report.py --base abc123")
-        for path in ["crates/sunrise-theme/src/lib.rs", "crates/sunrise-client/src/lib.rs", "tools/ci/check_layers.py",
+        for path in ["crates/sunset-theme/src/lib.rs", "crates/sunset-client/src/lib.rs", "tools/ci/check_layers.py",
                      "README.md"]:
             with self.subTest(path=path):
                 self.assertEqual(self.surface_step({path}).skip, "mod API surface untouched")
         self.assertIn("CI's verify reports it",
-                      self.surface_step({"crates/sunrise-mod-vocab/changes/hook-note.toml"}, name="nt").skip)
+                      self.surface_step({"crates/sunset-mod-vocab/changes/hook-note.toml"}, name="nt").skip)
         self.assertEqual(self.surface_step({"README.md"}, name="nt").skip, "mod API surface untouched")
 
-    def test_the_surface_crates_are_what_sunrise_stage_depends_on(self):
+    def test_the_surface_crates_are_what_sunset_stage_depends_on(self):
         self.assertEqual(pr_ready.surface_crates(SURFACE_DEPENDENCIES),
-                         ["sunrise-core", "sunrise-game-discovery", "sunrise-mod-api", "sunrise-mod-api-gen",
-                          "sunrise-mod-api-macros", "sunrise-mod-package", "sunrise-mod-source",
-                          "sunrise-mod-surface", "sunrise-mod-vocab", "sunrise-stage"])
+                         ["sunset-core", "sunset-game-discovery", "sunset-mod-api", "sunset-mod-api-gen",
+                          "sunset-mod-api-macros", "sunset-mod-package", "sunset-mod-source",
+                          "sunset-mod-surface", "sunset-mod-vocab", "sunset-stage"])
         # A branch with no Rust has no dependency map: the tool alone, and no folder to match.
-        self.assertEqual(pr_ready.surface_crates({}), ["sunrise-stage"])
+        self.assertEqual(pr_ready.surface_crates({}), ["sunset-stage"])
 
     def test_a_branch_without_rust_runs_the_surface_report_for_its_own_files_and_notes_only(self):
         # A change note is a workspace path, so plan() refuses one under crates/ when packages is empty: the
         # surface rule itself still counts it, with no packages or dependencies.
-        self.assertTrue(pr_ready.surface_touched({"crates/sunrise-mod-vocab/changes/a.toml"}, {}, {}, "abc123"))
+        self.assertTrue(pr_ready.surface_touched({"crates/sunset-mod-vocab/changes/a.toml"}, {}, {}, "abc123"))
         for path in ("tools/ci/surface_report.py", "tools/ci/surface.toml"):
             with self.subTest(path=path):
                 self.assertIsNone(self.surface_step({path}, packages={}, dependencies={}).skip)
@@ -443,10 +443,10 @@ class PrReadyTests(unittest.TestCase):
                          "mod API surface untouched")
 
     def test_game_files_run_the_surface_report_only_when_they_hold_a_loop(self):
-        loop = 'impl ServerGame<\'_> {\n    #[sunrise_mod_api_macros::sunrise_loop(name = "a.tick", side = "server")]\n}\n'
-        ticks = "crates/sunrise-gameplay/src/game/blocks/block_entity_ticks.rs"
-        plain = "crates/sunrise-client-gameplay/src/game/items/combat.rs"
-        gone = "crates/sunrise-gameplay/src/game/blocks/gone.rs"
+        loop = 'impl ServerGame<\'_> {\n    #[sunset_mod_api_macros::sunset_loop(name = "a.tick", side = "server")]\n}\n'
+        ticks = "crates/sunset-gameplay/src/game/blocks/block_entity_ticks.rs"
+        plain = "crates/sunset-client-gameplay/src/game/items/combat.rs"
+        gone = "crates/sunset-gameplay/src/game/blocks/gone.rs"
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(pr_ready, "ROOT", Path(directory)), \
                 mock.patch.object(pr_ready.subprocess, "run") as run:
             for path, text in ((ticks, loop), (plain, "impl ClientGame<'_> { fn attack(&mut self) {} }\n")):
@@ -458,7 +458,7 @@ class PrReadyTests(unittest.TestCase):
             # No loop now, none at the merge base.
             run.return_value = subprocess.CompletedProcess([], 1, b"", b"")
             self.assertEqual(self.surface_step({plain}).skip, "mod API surface untouched")
-            self.assertEqual(run.call_args.args[0], ["git", "grep", "-l", "-F", "sunrise_loop", "abc123", "--",
+            self.assertEqual(run.call_args.args[0], ["git", "grep", "-l", "-F", "sunset_loop", "abc123", "--",
                                                      f":(literal){plain}"])
             # A file with none now that held one at the merge base: deleted, or the attribute removed.
             run.return_value = subprocess.CompletedProcess([], 0, f"abc123:{gone}\n".encode(), b"")
@@ -470,13 +470,13 @@ class PrReadyTests(unittest.TestCase):
             # Only Rust files of the game modules are read, and the root files are included.
             run.reset_mock()
             run.return_value = subprocess.CompletedProcess([], 1, b"", b"")
-            self.assertEqual(self.surface_step({"crates/sunrise-gameplay/src/game/data.json"}).skip,
+            self.assertEqual(self.surface_step({"crates/sunset-gameplay/src/game/data.json"}).skip,
                              "mod API surface untouched")
             run.assert_not_called()
-            self.assertEqual(self.surface_step({"crates/sunrise-gameplay-common/src/game.rs"}).skip,
+            self.assertEqual(self.surface_step({"crates/sunset-gameplay-common/src/game.rs"}).skip,
                              "mod API surface untouched")
             self.assertEqual(run.call_count, 1)
-            self.assertEqual(self.surface_step({"crates/sunrise-client/src/cut_layout/game/ticks.rs"}).skip,
+            self.assertEqual(self.surface_step({"crates/sunset-client/src/cut_layout/game/ticks.rs"}).skip,
                              "mod API surface untouched")
             self.assertEqual(run.call_count, 2)
 
@@ -497,8 +497,8 @@ class PrReadyTests(unittest.TestCase):
                          "change note old.toml names fn:gone, which did not change; "
                          "change note typo.toml names fn:hokid, which did not change; did you mean type:HookId?; "
                          "breaking change without a change note: type:HookId")
-        self.assertEqual(pr_ready.surface_summary("sunrise-stage: change note a.toml has no `why`\n"),
-                         "sunrise-stage: change note a.toml has no `why`")
+        self.assertEqual(pr_ready.surface_summary("sunset-stage: change note a.toml has no `why`\n"),
+                         "sunset-stage: change note a.toml has no `why`")
         self.assertEqual(pr_ready.surface_summary("No surface report: no base for a local run.\n"),
                          "No surface report: no base for a local run.")
         step = pr_ready.Step("Surface report", "x", summary=pr_ready.surface_summary)
@@ -518,21 +518,21 @@ class PrReadyTests(unittest.TestCase):
                 self.assertEqual(by_name["doc tests"].command, "cargo test --locked --workspace --doc")
 
     def test_holder_actor_is_built_before_applicable_tests(self):
-        packages = {**PACKAGES, "sunrise-mod-package": "crates/sunrise-mod-package"}
-        for path in ("Cargo.lock", ".cargo/config.toml", "crates/sunrise-mod-package/src/holder.rs"):
+        packages = {**PACKAGES, "sunset-mod-package": "crates/sunset-mod-package"}
+        for path in ("Cargo.lock", ".cargo/config.toml", "crates/sunset-mod-package/src/holder.rs"):
             with self.subTest(path=path), mock.patch.object(pr_ready, "affected_here", return_value=[]):
                 steps = pr_ready.plan(args(quick=True), "origin/main", {path}, packages,
                                       LIBRARIES, DEPENDENCIES)
                 by_name = {step.name: step for step in steps}
                 actor = by_name["holder actor"]
                 self.assertIsNone(actor.skip)
-                self.assertEqual(actor.command, "cargo build --locked -p sunrise-mod-package "
+                self.assertEqual(actor.command, "cargo build --locked -p sunset-mod-package "
                                  "--features runtime-process --example holder_actor")
                 # No cd, target-dir or profile override: actor() finds the sibling
                 # examples directory in the root test target, including CARGO_TARGET_DIR.
                 self.assertLess(steps.index(actor), next(i for i, step in enumerate(steps)
                                 if step.name.startswith("tests")))
-        for path in ("README.md", "crates/sunrise-core/src/lib.rs"):
+        for path in ("README.md", "crates/sunset-core/src/lib.rs"):
             with self.subTest(path=path), mock.patch.object(pr_ready, "affected_here", return_value=[]):
                 steps = pr_ready.plan(args(quick=True), "origin/main", {path}, packages,
                                       LIBRARIES, DEPENDENCIES)
@@ -540,33 +540,33 @@ class PrReadyTests(unittest.TestCase):
                                  "holder tests untouched")
 
     def test_tests_get_the_features_ci_s_workspace_run_gives_them(self):
-        self.assertEqual(pr_ready.mod_features(["sunrise-world"]), "")
-        self.assertEqual(pr_ready.mod_features(["sunrise-client"]), "")
-        self.assertEqual(pr_ready.mod_features(["sunrise-mod-package"]),
-                         " --features sunrise-mod-package/index")
+        self.assertEqual(pr_ready.mod_features(["sunset-world"]), "")
+        self.assertEqual(pr_ready.mod_features(["sunset-client"]), "")
+        self.assertEqual(pr_ready.mod_features(["sunset-mod-package"]),
+                         " --features sunset-mod-package/index")
         self.assertEqual(pr_ready.mod_features(None), MODS)
 
     def test_mod_api_data_inputs_build_and_test_the_consuming_crates(self):
-        packages = {**PACKAGES, "sunrise-client-render": "crates/sunrise-client-render",
-                    "sunrise-mod-api-gen": "crates/sunrise-mod-api-gen",
-                    "sunrise-gameplay-common": "crates/sunrise-gameplay-common",
-                    "sunrise-gameplay": "crates/sunrise-gameplay",
-                    "sunrise-client-gameplay": "crates/sunrise-client-gameplay"}
-        for path in ("crates/sunrise-mod-vocab/src/hooks/player.rs",):
+        packages = {**PACKAGES, "sunset-client-render": "crates/sunset-client-render",
+                    "sunset-mod-api-gen": "crates/sunset-mod-api-gen",
+                    "sunset-gameplay-common": "crates/sunset-gameplay-common",
+                    "sunset-gameplay": "crates/sunset-gameplay",
+                    "sunset-client-gameplay": "crates/sunset-client-gameplay"}
+        for path in ("crates/sunset-mod-vocab/src/hooks/player.rs",):
             with self.subTest(path=path), mock.patch.object(pr_ready, "affected_here", return_value=[]):
                 steps = pr_ready.plan(args(quick=True), "origin/main", {path}, packages,
-                                      LIBRARIES | {"sunrise-client-render", "sunrise-mod-api-gen",
-                                                   "sunrise-gameplay-common", "sunrise-gameplay",
-                                                   "sunrise-client-gameplay"}, DEPENDENCIES)
+                                      LIBRARIES | {"sunset-client-render", "sunset-mod-api-gen",
+                                                   "sunset-gameplay-common", "sunset-gameplay",
+                                                   "sunset-client-gameplay"}, DEPENDENCIES)
                 by_name = {step.name: step for step in steps}
                 self.assertIsNone(by_name["clippy"].skip)
                 self.assertIsNone(by_name["rustfmt"].skip)
                 self.assertEqual(by_name["rustfmt"].command, "python3 tools/ci/format_scan.py")
                 tests = next(step for step in steps if step.name.startswith("tests:"))
                 self.assertIsNone(tests.skip)
-                self.assertEqual(tests.command, "cargo test --locked -p sunrise-client -p sunrise-client-gameplay "
-                                               "-p sunrise-client-render -p sunrise-gameplay -p sunrise-gameplay-common "
-                                               "-p sunrise-mod-api-gen --tests")
+                self.assertEqual(tests.command, "cargo test --locked -p sunset-client -p sunset-client-gameplay "
+                                               "-p sunset-client-render -p sunset-gameplay -p sunset-gameplay-common "
+                                               "-p sunset-mod-api-gen --tests")
 
     @unittest.skipUnless(os.name == "nt", "the Windows runner's own jobs")
     def test_a_windows_check_ends_what_it_left_running(self):
@@ -581,7 +581,7 @@ class PrReadyTests(unittest.TestCase):
 
     def test_python_tests_always_run(self):
         with mock.patch.object(pr_ready, "affected_here", return_value=[]):
-            steps = pr_ready.plan(args(quick=True), "origin/main", {"crates/sunrise-core/src/lib.rs"},
+            steps = pr_ready.plan(args(quick=True), "origin/main", {"crates/sunset-core/src/lib.rs"},
                                   PACKAGES, LIBRARIES, DEPENDENCIES)
         self.assertIsNone({step.name: step for step in steps}["Python tests"].status)
 
@@ -596,10 +596,10 @@ class PrReadyTests(unittest.TestCase):
     def test_multiple_touched_crates_share_the_same_check_scope(self):
         with mock.patch.object(pr_ready, "affected_here", return_value=[]):
             steps = pr_ready.plan(args(), "origin/main",
-                                  {"crates/sunrise-core/src/lib.rs", "crates/sunrise-client/examples/probe.rs"}, PACKAGES, LIBRARIES, DEPENDENCIES)
+                                  {"crates/sunset-core/src/lib.rs", "crates/sunset-client/examples/probe.rs"}, PACKAGES, LIBRARIES, DEPENDENCIES)
         for step in steps:
-            if step.name in ("tests: sunrise-client, sunrise-core", "doc tests"):
-                self.assertIn("-p sunrise-client -p sunrise-core", step.command)
+            if step.name in ("tests: sunset-client, sunset-core", "doc tests"):
+                self.assertIn("-p sunset-client -p sunset-core", step.command)
                 self.assertIsNone(step.status)
 
     def test_binary_only_crates_skip_doc_tests(self):
@@ -611,14 +611,14 @@ class PrReadyTests(unittest.TestCase):
         self.assertEqual(by_name["doc tests"].status, "skip")
         with mock.patch.object(pr_ready, "affected_here", return_value=[]):
             steps = pr_ready.plan(args(), "origin/main",
-                                  {"xtask/src/main.rs", "crates/sunrise-core/src/lib.rs"}, PACKAGES, LIBRARIES, DEPENDENCIES)
+                                  {"xtask/src/main.rs", "crates/sunset-core/src/lib.rs"}, PACKAGES, LIBRARIES, DEPENDENCIES)
         by_name = {step.name: step for step in steps}
-        # sunrise-client depends on sunrise-core, so its doc tests run too.
-        self.assertEqual(by_name["doc tests"].command, "cargo test --locked -p sunrise-client -p sunrise-core --doc")
+        # sunset-client depends on sunset-core, so its doc tests run too.
+        self.assertEqual(by_name["doc tests"].command, "cargo test --locked -p sunset-client -p sunset-core --doc")
 
     def test_clippy_is_ci_s_and_the_server_build_when_the_game_is_affected(self):
-        packages = {name: f"crates/{name}" for name in ("core", "world", "sunrise-client", "unrelated")}
-        dependencies = {"world": {"core"}, "sunrise-client": {"world"}, "unrelated": set()}
+        packages = {name: f"crates/{name}" for name in ("core", "world", "sunset-client", "unrelated")}
+        dependencies = {"world": {"core"}, "sunset-client": {"world"}, "unrelated": set()}
         with mock.patch.object(pr_ready, "affected_here", return_value=[]):
             steps = pr_ready.plan(args(), "origin/main", {"crates/core/src/lib.rs"},
                                   packages, set(packages), dependencies)
@@ -627,18 +627,18 @@ class PrReadyTests(unittest.TestCase):
         self.assertEqual({step.name: step for step in unrelated}["clippy"].command, pr_ready.CI_CLIPPY)
         by_name = {step.name: step for step in steps}
         self.assertEqual(by_name["clippy"].command, CLIPPY)
-        # The dependents of core (world, then sunrise-client through it) are tested with it; unrelated is not.
-        self.assertEqual(by_name["tests: core, sunrise-client, world"].command,
-                         "cargo test --locked -p core -p sunrise-client -p world --tests")
+        # The dependents of core (world, then sunset-client through it) are tested with it; unrelated is not.
+        self.assertEqual(by_name["tests: core, sunset-client, world"].command,
+                         "cargo test --locked -p core -p sunset-client -p world --tests")
         self.assertEqual(by_name["doc tests"].command,
-                         "cargo test --locked -p core -p sunrise-client -p world --doc")
+                         "cargo test --locked -p core -p sunset-client -p world --doc")
 
     def test_a_change_to_the_game_executable_alone_lints_the_vanilla_build(self):
-        # CI lints the vanilla game on every Rust change; nothing depends on sunrise-game, the crate it lints.
-        packages = {name: f"crates/{name}" for name in ("sunrise-client", "sunrise-game")}
-        dependencies = {"sunrise-game": {"sunrise-client"}, "sunrise-client": set()}
+        # CI lints the vanilla game on every Rust change; nothing depends on sunset-game, the crate it lints.
+        packages = {name: f"crates/{name}" for name in ("sunset-client", "sunset-game")}
+        dependencies = {"sunset-game": {"sunset-client"}, "sunset-client": set()}
         with mock.patch.object(pr_ready, "affected_here", return_value=[]):
-            steps = pr_ready.plan(args(), "origin/main", {"crates/sunrise-game/src/main.rs"},
+            steps = pr_ready.plan(args(), "origin/main", {"crates/sunset-game/src/main.rs"},
                                   packages, set(packages), dependencies)
         self.assertEqual({step.name: step for step in steps}["clippy"].command, CLIPPY)
 
@@ -656,18 +656,18 @@ class PrReadyTests(unittest.TestCase):
         return {step.name: step for step in steps}
 
     def test_tests_doc_tests_and_holder_actor_cover_transitive_dependents(self):
-        # sunrise-core is used by sunrise-client and sunrise-mod-package, and sunrise-stage uses the package.
-        by_name = self.selected_steps({"crates/sunrise-core/src/lib.rs"})
-        crates = "-p sunrise-client -p sunrise-core -p sunrise-mod-package -p sunrise-stage"
-        tests = by_name["tests: sunrise-client, sunrise-core, sunrise-mod-package, sunrise-stage"]
-        self.assertEqual(tests.command, f"cargo test --locked {crates} --features sunrise-mod-package/index --tests")
+        # sunset-core is used by sunset-client and sunset-mod-package, and sunset-stage uses the package.
+        by_name = self.selected_steps({"crates/sunset-core/src/lib.rs"})
+        crates = "-p sunset-client -p sunset-core -p sunset-mod-package -p sunset-stage"
+        tests = by_name["tests: sunset-client, sunset-core, sunset-mod-package, sunset-stage"]
+        self.assertEqual(tests.command, f"cargo test --locked {crates} --features sunset-mod-package/index --tests")
         self.assertEqual(by_name["doc tests"].command, f"cargo test --locked {crates} --doc")
         self.assertIsNone(by_name["holder actor"].skip)
         # Touching the crate directly keeps working, and a leaf crate pulls in nothing.
-        self.assertIsNone(self.selected_steps({"crates/sunrise-mod-package/src/a.rs"})["holder actor"].skip)
-        leaf = self.selected_steps({"crates/sunrise-client/src/game/a.rs"})
+        self.assertIsNone(self.selected_steps({"crates/sunset-mod-package/src/a.rs"})["holder actor"].skip)
+        leaf = self.selected_steps({"crates/sunset-client/src/game/a.rs"})
         self.assertEqual(leaf["holder actor"].skip, "holder tests untouched")
-        self.assertEqual(leaf["tests: sunrise-client"].command, "cargo test --locked -p sunrise-client --tests")
+        self.assertEqual(leaf["tests: sunset-client"].command, "cargo test --locked -p sunset-client --tests")
 
     def test_a_large_dependent_closure_keeps_the_tests_title_short(self):
         names = [f"c{number:02}" for number in range(15)]
@@ -680,12 +680,12 @@ class PrReadyTests(unittest.TestCase):
                          "cargo test --locked " + " ".join(f"-p {name}" for name in names) + " --tests")
 
     def test_touched_crates_stays_the_directly_touched_set(self):
-        self.assertEqual(pr_ready.touched_crates({"crates/sunrise-core/src/lib.rs"}, SURFACE_PACKAGES),
-                         ["sunrise-core"])
+        self.assertEqual(pr_ready.touched_crates({"crates/sunset-core/src/lib.rs"}, SURFACE_PACKAGES),
+                         ["sunset-core"])
 
     def test_an_unmapped_rust_path_is_refused_not_run_as_the_workspace(self):
         unknown = ["crates/unknown/src/lib.rs", "crates/another/Cargo.toml"]
-        for changed in (unknown[:1], unknown, [*unknown, "crates/sunrise-core/src/lib.rs"],
+        for changed in (unknown[:1], unknown, [*unknown, "crates/sunset-core/src/lib.rs"],
                         [*unknown, "Cargo.toml"], [*unknown, ".cargo/config.toml"]):
             with self.subTest(changed=changed), mock.patch.object(pr_ready, "affected_here", return_value=[]):
                 with self.assertRaises(ValueError) as caught:
@@ -701,12 +701,12 @@ class PrReadyTests(unittest.TestCase):
 
     def test_the_refusal_names_every_unmapped_path_sorted(self):
         with self.assertRaises(ValueError) as caught:
-            pr_ready.select_crates(args(), {"crates/zeta/a.rs", "crates/alpha/b.rs", "crates/sunrise-core/a.rs"},
+            pr_ready.select_crates(args(), {"crates/zeta/a.rs", "crates/alpha/b.rs", "crates/sunset-core/a.rs"},
                                    PACKAGES)
         self.assertIn("no workspace crate owns crates/alpha/b.rs, crates/zeta/a.rs:", str(caught.exception))
 
     def test_separate_workspaces_are_not_built_by_the_main_workspace(self):
-        for path in ("crates/sunrise-telemetry-server/src/main.rs",):
+        for path in ("crates/sunset-telemetry-server/src/main.rs",):
             with self.subTest(path=path):
                 self.assertFalse(pr_ready.workspace_rust(path))
                 by_name = self.selected_steps({path}, PACKAGES, DEPENDENCIES)
@@ -715,13 +715,13 @@ class PrReadyTests(unittest.TestCase):
                 self.assertEqual(by_name["tests"].skip, "no crate touched")
                 self.assertEqual(by_name["doc tests"].skip, "no crate touched")
         # Beside a mapped crate they neither widen the selection nor get refused.
-        by_name = self.selected_steps({"crates/sunrise-telemetry-server/src/main.rs", "xtask/src/main.rs"}, PACKAGES,
+        by_name = self.selected_steps({"crates/sunset-telemetry-server/src/main.rs", "xtask/src/main.rs"}, PACKAGES,
                                       DEPENDENCIES)
         self.assertEqual(by_name["tests: xtask"].command, "cargo test --locked -p xtask --tests")
 
     def test_full_runs_the_workspace_whatever_changed(self):
-        for changed in ({"crates/sunrise-client/src/game/a.rs"}, {"README.md"}, {"crates/unknown/src/lib.rs"},
-                        {"crates/sunrise-telemetry-server/src/main.rs"}):
+        for changed in ({"crates/sunset-client/src/game/a.rs"}, {"README.md"}, {"crates/unknown/src/lib.rs"},
+                        {"crates/sunset-telemetry-server/src/main.rs"}):
             with self.subTest(changed=changed):
                 by_name = self.selected_steps(changed, full=True)
                 self.assertEqual(by_name["clippy"].command, CLIPPY)
@@ -738,7 +738,7 @@ class PrReadyTests(unittest.TestCase):
         self.assertIn("| Test scope | workspace (--full) |", text)
 
     def test_root_configuration_selects_the_workspace_and_is_checked_for_unmapped_paths(self):
-        self.assertEqual(pr_ready.select_crates(args(), {"Cargo.toml", ".cargo/config.toml", "crates/sunrise-core/a.rs"},
+        self.assertEqual(pr_ready.select_crates(args(), {"Cargo.toml", ".cargo/config.toml", "crates/sunset-core/a.rs"},
                                                 PACKAGES),
                          (None, "root config: .cargo/config.toml, Cargo.toml"))
         self.assertEqual(pr_ready.format_test_scope(None, {}, "root config: Cargo.toml"),
@@ -771,9 +771,9 @@ class PrReadyTests(unittest.TestCase):
         self.assertEqual(sorted(pr_ready.crate_selection_reasons(["a"], cycle)), pr_ready.dependent_crates(["a"], cycle))
 
     def test_the_test_scope_reads_as_one_line(self):
-        dependencies = {"world": {"core"}, "sunrise-client": {"world"}}
+        dependencies = {"world": {"core"}, "sunset-client": {"world"}}
         self.assertEqual(pr_ready.format_test_scope(["core"], dependencies),
-                         "core (touched), world (depends on core), sunrise-client (depends on world)")
+                         "core (touched), world (depends on core), sunset-client (depends on world)")
         self.assertEqual(pr_ready.format_test_scope(["core"], {}), "core (touched)")
         self.assertEqual(pr_ready.format_test_scope(None, {}, "--full"), "workspace (--full)")
         self.assertIsNone(pr_ready.format_test_scope([], dependencies))
@@ -814,13 +814,13 @@ class PrReadyTests(unittest.TestCase):
         return code, log.getvalue(), out.getvalue(), run_checks
 
     def test_main_prints_the_test_scope_and_refuses_unmapped_paths_cleanly(self):
-        code, log, out, run_checks = self.run_main({"crates/sunrise-core/src/lib.rs"})
+        code, log, out, run_checks = self.run_main({"crates/sunset-core/src/lib.rs"})
         lines = log.splitlines()
         self.assertEqual(code, 0)
         header = next(index for index, line in enumerate(lines) if line.startswith("pr_ready: 1 files changed"))
         self.assertEqual(lines[header + 1],
-                         "pr_ready: test scope: sunrise-core (touched), sunrise-client (depends on sunrise-core)")
-        self.assertIn("| Test scope | sunrise-core (touched), sunrise-client (depends on sunrise-core) |", out)
+                         "pr_ready: test scope: sunset-core (touched), sunset-client (depends on sunset-core)")
+        self.assertIn("| Test scope | sunset-core (touched), sunset-client (depends on sunset-core) |", out)
         code, log, out, run_checks = self.run_main({"README.md"})
         self.assertNotIn("test scope", log)
         self.assertNotIn("Test scope", out)
@@ -860,19 +860,19 @@ class PrReadyTests(unittest.TestCase):
         self.assertEqual(pr_ready.dependent_crates(["core"], dependencies), ["build", "core", "dev", "optional"])
 
     def test_scope_warns_on_mixed_areas(self):
-        self.assertEqual(pr_ready.scope_warnings({"crates/sunrise-theme/src/lib.rs", "crates/sunrise-gameplay-common/src/game.rs"}), [])
-        self.assertEqual(pr_ready.scope_warnings({"crates/sunrise-gameplay-common/src/game.rs", ".github/workflows/ci.yml"}),
+        self.assertEqual(pr_ready.scope_warnings({"crates/sunset-theme/src/lib.rs", "crates/sunset-gameplay-common/src/game.rs"}), [])
+        self.assertEqual(pr_ready.scope_warnings({"crates/sunset-gameplay-common/src/game.rs", ".github/workflows/ci.yml"}),
                          ["mixes CI, game"])
 
     def test_cargo_lock_changes_only_with_a_manifest(self):
-        self.assertIsNone(pr_ready.lock_problem({"crates/sunrise-core/src/lib.rs"}))
-        self.assertIsNone(pr_ready.lock_problem({"Cargo.lock", "crates/sunrise-client/Cargo.toml"}))
-        self.assertIn("Cargo.lock", pr_ready.lock_problem({"Cargo.lock", "crates/sunrise-core/src/lib.rs"}))
+        self.assertIsNone(pr_ready.lock_problem({"crates/sunset-core/src/lib.rs"}))
+        self.assertIsNone(pr_ready.lock_problem({"Cargo.lock", "crates/sunset-client/Cargo.toml"}))
+        self.assertIn("Cargo.lock", pr_ready.lock_problem({"Cargo.lock", "crates/sunset-core/src/lib.rs"}))
 
     def test_label_follows_what_players_get(self):
         self.assertEqual(pr_ready.suggested_label({"tools/pr_ready.py", "CONTRIBUTING.md"}), "`skip-release`")
-        self.assertEqual(pr_ready.suggested_label({"crates/sunrise-world/examples/probe.rs"}), "`skip-release`")
-        self.assertIn("feature", pr_ready.suggested_label({"crates/sunrise-gameplay-common/src/game.rs"}))
+        self.assertEqual(pr_ready.suggested_label({"crates/sunset-world/examples/probe.rs"}), "`skip-release`")
+        self.assertIn("feature", pr_ready.suggested_label({"crates/sunset-gameplay-common/src/game.rs"}))
 
     def test_affected_harnesses_come_from_the_parity_runner(self):
         found = {"food": "tools/test_food_parity.py", "datafix#1": "tools/test_datafix_parity.py",
@@ -881,11 +881,11 @@ class PrReadyTests(unittest.TestCase):
             root = Path(directory)
             # Exercise the real selector/SourceGraph on the records' tiny workspace, not
             # every crate in this checkout. All three selection cases share this input.
-            (root / "Cargo.toml").write_text('[workspace]\nmembers = ["crates/sunrise-world"]\n')
-            crate = root / "crates/sunrise-world"
+            (root / "Cargo.toml").write_text('[workspace]\nmembers = ["crates/sunset-world"]\n')
+            crate = root / "crates/sunset-world"
             (crate / "src").mkdir(parents=True)
             (crate / "Cargo.toml").write_text(
-                '[package]\nname = "sunrise-world"\nversion = "0.0.0"\n')
+                '[package]\nname = "sunset-world"\nversion = "0.0.0"\n')
             (crate / "src/lib.rs").write_text('pub mod food;\npub mod datafix;\n')
             for module in ("food", "datafix"):
                 (crate / f"src/{module}.rs").write_text('pub fn run() {}\n')
@@ -893,15 +893,15 @@ class PrReadyTests(unittest.TestCase):
             with mock.patch.object(pr_ready.parity, "harnesses", return_value=found), \
                     mock.patch.object(pr_ready.parity, "load_state", return_value={"harnesses": {
                         "food": {"record_version": pr_ready.parity.RECORD_VERSION,
-                                 "dependencies": ["crates/sunrise-world/src/food.rs"]},
+                                 "dependencies": ["crates/sunset-world/src/food.rs"]},
                         "datafix#1": {"record_version": pr_ready.parity.RECORD_VERSION,
-                                      "dependencies": ["crates/sunrise-world/src/datafix.rs"]},
+                                      "dependencies": ["crates/sunset-world/src/datafix.rs"]},
                         "datafix#2": {"record_version": pr_ready.parity.RECORD_VERSION,
-                                      "dependencies": ["crates/sunrise-world/src/datafix.rs"]}}}), \
+                                      "dependencies": ["crates/sunset-world/src/datafix.rs"]}}}), \
                     mock.patch.object(pr_ready.parity, "ROOT", root), \
                     mock.patch.object(pr_ready.parity, "SHARED", root / "cache"), \
                     mock.patch.object(pr_ready.parity, "STATE_DIR", root / "cache"):
-                self.assertEqual(pr_ready.affected_here({"crates/sunrise-world/src/datafix.rs"}), ["datafix"])
+                self.assertEqual(pr_ready.affected_here({"crates/sunset-world/src/datafix.rs"}), ["datafix"])
                 self.assertEqual(pr_ready.affected_here({"README.md"}), [])
                 self.assertEqual(pr_ready.affected_here({"Cargo.lock"}), ["food", "datafix"])
 
@@ -910,16 +910,16 @@ class PrReadyTests(unittest.TestCase):
         # not another synthetic Rust program. A narrow root avoids rebuilding the
         # whole-workspace graph whose cost this test-only change removes.
         parity = pr_ready.parity
-        probe = "crates/sunrise-world/examples/probe/food_fixture.rs"
-        source = "crates/sunrise-world/src/food.rs"
+        probe = "crates/sunset-world/examples/probe/food_fixture.rs"
+        source = "crates/sunset-world/src/food.rs"
         dependencies = {
-            "crates/sunrise-world/examples/probe/main.rs", probe,
-            "crates/sunrise-world/src/lib.rs", source,
+            "crates/sunset-world/examples/probe/main.rs", probe,
+            "crates/sunset-world/src/lib.rs", source,
         }
-        artifacts = [("example", "probe", None, ["-p", "sunrise-world"])]
+        artifacts = [("example", "probe", None, ["-p", "sunset-world"])]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for path in dependencies | {"crates/sunrise-world/Cargo.toml"}:
+            for path in dependencies | {"crates/sunset-world/Cargo.toml"}:
                 destination = root / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(pr_ready.ROOT / path, destination)
@@ -930,41 +930,41 @@ class PrReadyTests(unittest.TestCase):
                           "the actual food probe must reach its food implementation")
 
     def test_harnesses_are_listed_when_they_cannot_run(self):
-        changed = {"crates/sunrise-world/src/food.rs"}
+        changed = {"crates/sunset-world/src/food.rs"}
         with mock.patch.object(pr_ready, "affected_here", return_value=["food", "light"]):
-            steps = pr_ready.plan(args(quick=True), "origin/main", changed, {"sunrise-world": "crates/sunrise-world"}, {"sunrise-world"}, {})
+            steps = pr_ready.plan(args(quick=True), "origin/main", changed, {"sunset-world": "crates/sunset-world"}, {"sunset-world"}, {})
         harness = steps[-1]
         self.assertEqual(harness.status, "list")
         self.assertIn("2 affected, to run in CI (--quick): food, light", harness.detail)
         by_name = {step.name: step for step in steps}
-        self.assertIn("tests: sunrise-world", by_name)
+        self.assertIn("tests: sunset-world", by_name)
         self.assertIsNone(by_name["clippy"].status)
         with mock.patch.object(pr_ready, "affected_here", return_value=["food"]):
-            steps = pr_ready.plan(args(host="macmini", harnesses=True), "origin/main", changed, {"sunrise-world": "crates/sunrise-world"}, {"sunrise-world"}, {})
+            steps = pr_ready.plan(args(host="macmini", harnesses=True), "origin/main", changed, {"sunset-world": "crates/sunset-world"}, {"sunset-world"}, {})
         self.assertIn("--changed-files", steps[-1].command)
-        self.assertIn("crates/sunrise-world/src/food.rs", steps[-1].command)
+        self.assertIn("crates/sunset-world/src/food.rs", steps[-1].command)
 
     def test_the_local_self_check_runs_harnesses_when_their_tools_change(self):
-        packages = {"sunrise-world": "crates/sunrise-world"}
-        code = {"crates/sunrise-world/src/food.rs"}
+        packages = {"sunset-world": "crates/sunset-world"}
+        code = {"crates/sunset-world/src/food.rs"}
         self.assertFalse(pr_ready.runs_parity(code))
         for path in ("tools/test_food_parity.py", "tools/parity.py", "tools/lab.py", "tools/parity_hosts.json",
-                     "mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaFoodOracle.java",
-                     "crates/sunrise-world/examples/food_probe.rs", "crates/sunrise-client/src/game/sculk_fixture.rs",
-                     "crates/sunrise-gameplay/src/game/blocks/sculk_fixture.rs",
-                     "crates/sunrise-gameplay-common/src/game/parity_fixture.rs",
-                     "crates/sunrise-client-gameplay/src/game/remote_harness.rs",
+                     "mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaFoodOracle.java",
+                     "crates/sunset-world/examples/food_probe.rs", "crates/sunset-client/src/game/sculk_fixture.rs",
+                     "crates/sunset-gameplay/src/game/blocks/sculk_fixture.rs",
+                     "crates/sunset-gameplay-common/src/game/parity_fixture.rs",
+                     "crates/sunset-client-gameplay/src/game/remote_harness.rs",
                      ".github/workflows/parity.yml"):
             with self.subTest(path=path):
                 self.assertTrue(pr_ready.runs_parity(code | {path}))
         with mock.patch.object(pr_ready, "affected_here", return_value=["food", "light"]):
-            steps = pr_ready.plan(args(host="macmini"), "origin/main", code, packages, {"sunrise-world"}, {})
+            steps = pr_ready.plan(args(host="macmini"), "origin/main", code, packages, {"sunset-world"}, {})
             self.assertEqual(steps[-1].status, "list")
             self.assertIsNone(steps[-1].command)
             self.assertIn("2 affected, left to the daily on main", steps[-1].detail)
             self.assertIn("--harnesses runs them here", steps[-1].detail)
             steps = pr_ready.plan(args(host="macmini"), "origin/main", code | {"tools/test_food_parity.py"}, packages,
-                                  {"sunrise-world"}, {})
+                                  {"sunset-world"}, {})
             self.assertIn("--changed-files", steps[-1].command)
 
     def test_ci_s_rust_is_the_pin_ci_installs(self):
@@ -994,7 +994,7 @@ class PrReadyTests(unittest.TestCase):
         self.assertIn("1.97.0 is older than CI's pinned Rust (1.99.1, tools/ci/rust-version)", warning)
         self.assertIn("`rustup toolchain install 1.99.1`", warning)
         self.assertIn("`RUSTUP_TOOLCHAIN=1.99.1 python3 tools/pr_ready.py --quick`", warning)
-        steps = pr_ready.plan(args(quick=True), "origin/main", {"crates/sunrise-core/src/jmath.rs"}, PACKAGES, LIBRARIES,
+        steps = pr_ready.plan(args(quick=True), "origin/main", {"crates/sunset-core/src/jmath.rs"}, PACKAGES, LIBRARIES,
                               DEPENDENCIES)
         by_name = {step.name: step for step in steps}
         by_name["clippy"].status, by_name["clippy"].detail = "fail", "failed"
@@ -1053,9 +1053,9 @@ class PrReadyTests(unittest.TestCase):
                 target.pop(key, None)
             else:
                 target[key] = value
-        (root / "sunrise-resources.json").write_text(json.dumps(manifest))
+        (root / "sunset-resources.json").write_text(json.dumps(manifest))
         if "stamp" not in changes:
-            (root / "sunrise-prepare.json").write_text(json.dumps(stamp))
+            (root / "sunset-prepare.json").write_text(json.dumps(stamp))
         return root
 
     def test_expected_prepared_stamp_reads_the_checkout(self):
@@ -1068,7 +1068,7 @@ class PrReadyTests(unittest.TestCase):
     def test_prepared_stamp_problems_accept_a_current_root_and_name_each_stale_part(self):
         expected = pr_ready.expected_prepared_stamp()
         with tempfile.TemporaryDirectory() as directory:
-            self.assertEqual(pr_ready.prepared_stamp_problems(Path(directory)), ["sunrise-resources.json is missing"])
+            self.assertEqual(pr_ready.prepared_stamp_problems(Path(directory)), ["sunset-resources.json is missing"])
             root = self.prepared_root(directory)
             self.assertEqual(pr_ready.prepared_stamp_problems(root), [])
             stale = expected["output_version"] - 1
@@ -1083,20 +1083,20 @@ class PrReadyTests(unittest.TestCase):
             self.assertEqual(pr_ready.prepared_stamp_problems(root),
                              [f"prepared for Minecraft 1.0, this build needs {expected['minecraft']}"])
             self.prepared_root(directory)
-            (root / "sunrise-prepare.json").unlink()
+            (root / "sunset-prepare.json").unlink()
             self.assertEqual(pr_ready.prepared_stamp_problems(root),
                              [f"made by output version unknown, this build needs {expected['output_version']}"])
             self.prepared_root(directory, profile="server")
             self.assertEqual(pr_ready.prepared_stamp_problems(root),
                              ["prepared for the server profile, tests need full client resources"])
-            (root / "sunrise-resources.json").write_text("{")
+            (root / "sunset-resources.json").write_text("{")
             self.assertEqual(pr_ready.prepared_stamp_problems(root),
-                             ["sunrise-resources.json is not a readable JSON object"])
+                             ["sunset-resources.json is not a readable JSON object"])
 
     def refused(self, host="local", skip=None, **changes):
         step = pr_ready.Step("content root tests", pr_ready.CONTENT_ROOT_TESTS, skip=skip)
         with tempfile.TemporaryDirectory() as directory, \
-                mock.patch.dict(os.environ, {"SUNRISE_TEST_RESOURCES": str(self.prepared_root(directory, **changes))}), \
+                mock.patch.dict(os.environ, {"SUNSET_TEST_RESOURCES": str(self.prepared_root(directory, **changes))}), \
                 mock.patch.object(pr_ready.subprocess, "Popen", side_effect=AssertionError("cargo started")), \
                 contextlib.redirect_stderr(io.StringIO()):
             pr_ready.refuse_stale_prepared(args(host=host), [step])
@@ -1116,10 +1116,10 @@ class PrReadyTests(unittest.TestCase):
                 with self.subTest(changes=changes):
                     self.prepared_root(directory, **changes)
                     self.assertEqual(pr_ready.prepared_stamp_problems(root),
-                                     ["sunrise-resources.json is not a valid manifest"])
+                                     ["sunset-resources.json is not a valid manifest"])
                     step = self.refused(**changes)
                     self.assertEqual(step.status, "fail")
-                    self.assertIn("sunrise-resources.json is not a valid manifest", step.detail)
+                    self.assertIn("sunset-resources.json is not a valid manifest", step.detail)
             for value in stamp_cases:
                 with self.subTest(output_version=value):
                     self.prepared_root(directory, output_version=value)
@@ -1140,7 +1140,7 @@ class PrReadyTests(unittest.TestCase):
         self.assertEqual(step.status, "fail")
         self.assertIn(f"made by output version {expected['output_version'] - 1}, "
                       f"this build needs {expected['output_version']}", step.detail)
-        self.assertIn("run sunrise-prepare", step.detail)
+        self.assertIn("run sunset-prepare", step.detail)
         self.assertEqual(step.output, step.detail + "\n")
         self.assertIsNone(refused().status)
         self.assertEqual(refused(skip="content root untouched", schema=0).status, "skip")
@@ -1148,12 +1148,12 @@ class PrReadyTests(unittest.TestCase):
         # A root that is not there is the test boundary's to name, not the preflight's.
         step = pr_ready.Step("content root tests", pr_ready.CONTENT_ROOT_TESTS)
         with tempfile.TemporaryDirectory() as directory, \
-                mock.patch.dict(os.environ, {"SUNRISE_TEST_RESOURCES": str(Path(directory) / "none")}):
+                mock.patch.dict(os.environ, {"SUNSET_TEST_RESOURCES": str(Path(directory) / "none")}):
             pr_ready.refuse_stale_prepared(args(), [step])
         self.assertIsNone(step.status)
 
     def test_a_relative_override_is_read_from_the_cargo_test_directory(self):
-        """cargo test -p sunrise-client-lib starts in crates/sunrise-client-lib, where Rust reads a relative root."""
+        """cargo test -p sunset-client-lib starts in crates/sunset-client-lib, where Rust reads a relative root."""
         expected = pr_ready.expected_prepared_stamp()
         stale = expected["output_version"] - 1
 
@@ -1170,9 +1170,9 @@ class PrReadyTests(unittest.TestCase):
                     mock.patch.object(pr_ready.subprocess, "Popen", side_effect=AssertionError("cargo started")), \
                     contextlib.redirect_stderr(io.StringIO()):
                 if override is None:
-                    os.environ.pop("SUNRISE_TEST_RESOURCES", None)
+                    os.environ.pop("SUNSET_TEST_RESOURCES", None)
                 else:
-                    os.environ["SUNRISE_TEST_RESOURCES"] = override
+                    os.environ["SUNSET_TEST_RESOURCES"] = override
                 pr_ready.refuse_stale_prepared(args(), [step])
                 if step.status == "fail":
                     pr_ready.run_checks([step], "local", verbose=False)
@@ -1180,7 +1180,7 @@ class PrReadyTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            crate = "crates/sunrise-client-lib/rel"
+            crate = "crates/sunset-client-lib/rel"
             # The checkout's `rel` is current, the crate's is stale: the crate's is the one cargo's tests read.
             make(root, "rel")
             inside = make(root, crate, output_version=stale)
@@ -1193,7 +1193,7 @@ class PrReadyTests(unittest.TestCase):
             make(root, crate)
             self.assertIsNone(run(root, "rel").status)
             # `..` segments come back to the checkout and print without them.
-            lock = ".local/sunrise-client/26.3"
+            lock = ".local/sunset-client/26.3"
             relative = f"../../{lock}"
             outside = make(root, lock, output_version=stale)
             step = run(root, relative)
@@ -1204,21 +1204,21 @@ class PrReadyTests(unittest.TestCase):
             self.assertIsNone(run(root, relative).status)
             # An empty override is Rust's non-directory, not Python's ".": the crate's own directory (here
             # stale) is never named, and the boundary reports the missing inputs.
-            make(root, "crates/sunrise-client-lib", output_version=stale)
+            make(root, "crates/sunset-client-lib", output_version=stale)
             step = run(root, "")
             self.assertIsNone(step.status)
-            self.assertNotIn("sunrise-client-lib", step.detail)
+            self.assertNotIn("sunset-client-lib", step.detail)
             # A missing segment before `..` fails the OS lookup, though lexically the path is the stale checkout
             # root: nothing is refused.
             make(root, lock, output_version=stale)
-            self.assertFalse((root / "crates/sunrise-client-lib/missing").exists())
+            self.assertFalse((root / "crates/sunset-client-lib/missing").exists())
             self.assertIsNone(run(root, f"missing/../../../{lock}").status)
             # No override: the checkout's own prepared root.
-            make(root, f".local/sunrise-client/{expected['minecraft']}", output_version=stale)
+            make(root, f".local/sunset-client/{expected['minecraft']}", output_version=stale)
             self.assertEqual(run(root, None).status, "fail")
 
     def test_python_checks_run_beside_cargo_and_harnesses_after_it(self):
-        steps = pr_ready.plan(args(), "origin/main", {"crates/sunrise-core/src/lib.rs"}, PACKAGES, LIBRARIES,
+        steps = pr_ready.plan(args(), "origin/main", {"crates/sunset-core/src/lib.rs"}, PACKAGES, LIBRARIES,
                               DEPENDENCIES)
         steps[0].status = "pass"
         steps[-1].where, steps[-1].command, steps[-1].status = "here", "parity", None

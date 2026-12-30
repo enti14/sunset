@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Mouse Tweaks kontroller",
+  "sunset_inventory.category.sorting": "Sorteringsknappar",
+  "sunset_inventory.setting.mouse_tweaks": "Mouse Tweaks kontroller",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Höger-dra placerar en per plats, vänster-dra samlar ihop det hållna objektet, Shift + vänster-dra flyttar varje plats.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Scrollhjul flyttar objekt",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Ner skickar ett objekt i facket till den andra sidan, upp tar tillbaka ett.",
+  "sunset_inventory.setting.sort": "Sorteringsknappar",
+  "sunset_inventory.setting.sort.tooltip": "Sorterar inventering, kistor, fat, ändkistor och shulkerboxar i kreativ flikordning, slår samman stackar.",
+  "sunset_inventory.setting.sort_key": "Sorteringsnyckel",
+  "sunset_inventory.setting.sort_key.tooltip": "Sorterar delen under markören. Klicka och tryck sedan på en tangent; Escape frigör det."
+}

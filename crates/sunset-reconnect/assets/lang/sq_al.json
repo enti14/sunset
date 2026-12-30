@@ -1,0 +1,4 @@
+{
+  "sunset.extras.auto_reconnect": "Rilidheni automatikisht",
+  "sunset.extras.auto_reconnect.tooltip": "Ribashkohet me një server pas një lidhjeje të humbur ose një rinisjeje, kurrë pas një goditjeje ose ndalimi."
+}

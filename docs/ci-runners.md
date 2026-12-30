@@ -7,15 +7,15 @@ we have to the max") every job that can runs on our own machines, and GitHub's p
 
 | Runner | Machine | Labels | Takes |
 | --- | --- | --- | --- |
-| `ludodesktop-checks-1`…`-3` | ludodesktop (the maintainer's desktop, 24 threads), isolated user `gha` | `sunrise-checks` | `checks`' `verify` and `launcher` for this repository's own pull requests whose number ends in 0 or 1 (never a fork's), `pack load bench` |
-| `playsunrise-light-1`…`-12` | playsunrise (partner's server, 8 vCPU) | `sunrise-light`, `playsunrise-light` | The bots that run main's own scripts: `pr labels`, `overlap note`, `cancel-on-close`, `triage command`, `mojang republish`, `nightly build`'s `answer` |
-| `playsunrise-ci-1`, `playsunrise-ci-2` | playsunrise | `playsunrise-ci` | Nothing routed since 2026-11-03 (they took `checks` of this repository's own pull requests with the old `SELF_HOSTED_CI=all`) |
-| `playsunrise-sunrise`, `ludodesktop-sunrise`, `ludodesktop-parity-2` | playsunrise, ludodesktop | `sunrise-game` | Parity ([release-flow.md](release-flow.md#the-parity-job)) |
-| `ludovics-mac-mini*` | Mac mini | `sunrise-game`, `sunrise-release`, `sunrise-nightly` | By-hand game tools, macOS builds, releases |
+| `ludodesktop-checks-1`…`-3` | ludodesktop (the maintainer's desktop, 24 threads), isolated user `gha` | `sunset-checks` | `checks`' `verify` and `launcher` for this repository's own pull requests whose number ends in 0 or 1 (never a fork's), `pack load bench` |
+| `playsunset-light-1`…`-12` | playsunset (partner's server, 8 vCPU) | `sunset-light`, `playsunset-light` | The bots that run main's own scripts: `pr labels`, `overlap note`, `cancel-on-close`, `triage command`, `mojang republish`, `nightly build`'s `answer` |
+| `playsunset-ci-1`, `playsunset-ci-2` | playsunset | `playsunset-ci` | Nothing routed since 2026-11-03 (they took `checks` of this repository's own pull requests with the old `SELF_HOSTED_CI=all`) |
+| `playsunset-sunset`, `ludodesktop-sunset`, `ludodesktop-parity-2` | playsunset, ludodesktop | `sunset-game` | Parity ([release-flow.md](release-flow.md#the-parity-job)) |
+| `ludovics-mac-mini*` | Mac mini | `sunset-game`, `sunset-release`, `sunset-nightly` | By-hand game tools, macOS builds, releases |
 
 The desktop's runners are declared in the maintainer's NixOS configuration (his private fleet repository,
-`nixos/ludodesktop/sunrise-runner.nix`), not installed from here; playsunrise's by `tools/ci/checks-runners.sh`.
-Every persistent checkout (the desktop's `/var/lib/gha/<runner>/sunrise`, playsunrise's, the Mac mini's) is kept small by
+`nixos/ludodesktop/sunset-runner.nix`), not installed from here; playsunset's by `tools/ci/checks-runners.sh`.
+Every persistent checkout (the desktop's `/var/lib/gha/<runner>/sunset`, playsunset's, the Mac mini's) is kept small by
 [`tools/ci/git-slim.sh`](../tools/ci/git-slim.sh) before a job or while the runner is idle; the desktop runs its own copy
 from a `ACTIONS_RUNNER_HOOK_JOB_STARTED` hook in the NixOS configuration.
 
@@ -24,7 +24,7 @@ from a `ACTIONS_RUNNER_HOOK_JOB_STARTED` hook in the NixOS configuration.
 - **Every job that holds a secret, or whose token can push, tag, publish or start workflows** (`contents: write`,
   `actions: write`): `release`'s and `launcher`'s `decide` (they choose the commit a release builds and start the
   build), `nightly build`'s `sign` and `publish`, `launcher`'s `sign` and `publish`, `nightly command` (it
-  writes the set of pull requests the Nightly holds), `native hook stamp` (it pushes a branch). playsunrise is a
+  writes the set of pull requests the Nightly holds), `native hook stamp` (it pushes a branch). playsunset is a
   partner's server that the partner can reach, and a checks runner keeps what a fork's job left behind: neither may
   decide or sign what players download. `tests/test_ci_runners.py` pins it. The exceptions run on Dyna's runners
   (the owner's own server, one throwaway container per job): `nightly build`'s `pick` on `dyna-small` while
@@ -44,7 +44,7 @@ from a `ACTIONS_RUNNER_HOOK_JOB_STARTED` hook in the NixOS configuration.
 The repository variable `SELF_HOSTED_CI` decides, from the next job queued (queued jobs keep the runner they asked
 for):
 
-| `SELF_HOSTED_CI` | Bots (`sunrise-light`) | `checks`, `pack load bench` (`sunrise-checks`) |
+| `SELF_HOSTED_CI` | Bots (`sunset-light`) | `checks`, `pack load bench` (`sunset-checks`) |
 | --- | --- | --- |
 | unset (default) | ours | `verify`, `launcher`: ours for this repository's own pull requests ending in 0 or 1, GitHub's for the others, forks' and main's pushes; the rest ours, forks' pull requests excepted |
 | `all` | ours | ours, every pull request |
@@ -56,7 +56,7 @@ gh variable set SELF_HOSTED_CI --body light --repo horizon-rust/horizon   # or a
 gh variable delete SELF_HOSTED_CI --repo horizon-rust/horizon             # the default
 ```
 
-Set `light` when the desktop is paused (the maintainer uses it), `off` when playsunrise is down or moves: the bots
+Set `light` when the desktop is paused (the maintainer uses it), `off` when playsunset is down or moves: the bots
 would wait for it. Back to the default when they return.
 
 The Python step uses `unittest --durations` (Python 3.12+); the self-hosted `all` route must provide Python 3.12 or newer.
@@ -66,7 +66,7 @@ The Python step uses `unittest --durations` (Python 3.12+); the self-hosted `all
 A fork's pull request runs on GitHub's runners (since 2026-11-10). GitHub gives it no repository variable, so
 `SELF_HOSTED_CI` can't move it: when the desktop was off or paused, the required `verify` of every fork's pull
 request ending in 0 or 1 waited for it until GitHub failed the job a day later, and re-running it waited again
-(#14131 sat on `sunrise-checks` with `SELF_HOSTED_CI=light`). The jobs check
+(#14131 sat on `sunset-checks` with `SELF_HOSTED_CI=light`). The jobs check
 `github.event.pull_request.head.repo.full_name == github.repository` before they pick our runners.
 
 A fork's pull request is code nobody here wrote. Its own copy of the workflows could still name our labels, so the
@@ -80,27 +80,27 @@ checks runners are the only ones it may reach:
    (each workflow's header says how). The test
    pins both.
 3. A fork's pull request runs its *own* copy of the workflows, so it could name the light labels anyway. Before
-   every job, playsunrise's runners' `job-started.sh` (`ACTIONS_RUNNER_HOOK_JOB_STARTED`) fails any pull request
+   every job, playsunset's runners' `job-started.sh` (`ACTIONS_RUNNER_HOOK_JOB_STARTED`) fails any pull request
    event whose head repository isn't this one, before a line of it is on disk.
 4. The repository asks a maintainer to approve the runs of every outside contributor's pull request (Settings →
    Actions → "Require approval for all external contributors").
 
-## On playsunrise
+## On playsunset
 
-Installed by `tools/ci/checks-runners.sh`, copied to `~/sunrise-install/` with `git-slim.sh` and `job-started.sh` beside it (run it there; it reads the registration token on stdin, so the token never
+Installed by `tools/ci/checks-runners.sh`, copied to `~/sunset-install/` with `git-slim.sh` and `job-started.sh` beside it (run it there; it reads the registration token on stdin, so the token never
 touches the disk or the screen):
 
 ```sh
 gh api -X POST repos/horizon-rust/horizon/actions/runners/registration-token --jq .token |
-  ssh ludovic@playsunrise 'bash ~/sunrise-install/checks-runners.sh install'
-ssh ludovic@playsunrise 'bash ~/sunrise-install/checks-runners.sh status'
+  ssh ludovic@playsunset 'bash ~/sunset-install/checks-runners.sh install'
+ssh ludovic@playsunset 'bash ~/sunset-install/checks-runners.sh status'
 ```
 
-- Each runner is a systemd user service (`sunrise-runner-ci-<n>`, `sunrise-runner-light-<n>`) in
-  `~/.actions-runners/sunrise-{ci,light}-<n>`, with its own work folder and `HOME`. `LIGHT_RUNNERS` (default 12) and
+- Each runner is a systemd user service (`sunset-runner-ci-<n>`, `sunset-runner-light-<n>`) in
+  `~/.actions-runners/sunset-{ci,light}-<n>`, with its own work folder and `HOME`. `LIGHT_RUNNERS` (default 12) and
   `CI_RUNNERS` (default 2) say how many.
-- All of them run nice and pinned to CPUs 4–7, inside `sunrise-ci.slice` (the CPU quota and memory cap of all CI on
-  the machine, `linux-runner.sh`). The checks runners have their own `sunrise-ci-checks.slice` (memory ≤ 16 GB).
+- All of them run nice and pinned to CPUs 4–7, inside `sunset-ci.slice` (the CPU quota and memory cap of all CI on
+  the machine, `linux-runner.sh`). The checks runners have their own `sunset-ci-checks.slice` (memory ≤ 16 GB).
   CPUs 0–3 stay for `tools/remote.sh` runs, benchmarks and the servers.
 - `job-started.sh`, before every job: refuses a fork's pull request; empties a cargo build folder over 40 GB
   (`MAX_TARGET_GB`); collects a checkout's `.git` over 1.5 GB with `git-slim.sh` (`git gc --prune=now`, installed beside
@@ -169,7 +169,7 @@ same-repository rollup and sync pull requests, pushes to `main` or `release/26.3
 
 Dispatching `dyna-ci.yml` does not start the modding book, the mod-tool archives or the daily Windows tests.
 `modding-book.yml` builds on path-matching pushes to `main`, path-matching same-repository pull requests,
-and its own dispatch. `cargo-sunrise-mod.yml` builds the x86_64 Linux binstall archive on path-matching
+and its own dispatch. `cargo-sunset-mod.yml` builds the x86_64 Linux binstall archive on path-matching
 same-repository pull requests and all platform archives on version-tag pushes or its own dispatch; `daily.yml`
 also calls the archive build. The rolling `mod-tool.yml` build considers completed main-push gates, not gate
 dispatches, and can be dispatched separately. `windows-runtime-leases.yml` is called by `daily.yml` or dispatched
@@ -199,6 +199,6 @@ with the live base and head before relying on the gate to merge.
 [test-merge-get]: https://docs.github.com/en/rest/guides/getting-started-with-the-git-database-api#checking-mergeability-of-pull-requests
 [get-pr]: https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request
 
-The daily's vanilla parity job uses Dyna's copy of the prepared vanilla data (`/cache/sunrise-local`). It runs
+The daily's vanilla parity job uses Dyna's copy of the prepared vanilla data (`/cache/sunset-local`). It runs
 only on the main head captured at dispatch. The public log shows harness names and outcomes; harness output
 stays on the runner. See [Parity on main](release-flow.md#parity-on-main).

@@ -69,9 +69,9 @@ def main():
         "sequences; PositionMoveRotation.calculateAbsolute velocity with every "
         "relative-delta/rotate-delta combination. World simulation, connection "
         "scheduling and live anticheat behaviour are outside this harness.",
-        sources=[lab.ROOT / "crates/sunrise-client/src/player_sync.rs",
-                 lab.ROOT / "crates/sunrise-gameplay-common/src/game/network/remote/mod.rs",
-                 lab.ROOT / "crates/sunrise-client/src/net.rs"])
+        sources=[lab.ROOT / "crates/sunset-client/src/player_sync.rs",
+                 lab.ROOT / "crates/sunset-gameplay-common/src/game/network/remote/mod.rs",
+                 lab.ROOT / "crates/sunset-client/src/net.rs"])
 
 
 if __name__ == "__main__":

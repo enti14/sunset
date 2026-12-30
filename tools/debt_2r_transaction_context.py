@@ -25,64 +25,64 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 REVIEWED_FILES: tuple[str, ...] = (
-    # sunrise-mod-vocab
-    "crates/sunrise-mod-vocab/src/block/block_entity_view.rs",
-    "crates/sunrise-mod-vocab/src/block/bundle_items.rs",
-    "crates/sunrise-mod-vocab/src/block/fluid_capability.rs",
-    "crates/sunrise-mod-vocab/src/block/item_place.rs",
-    "crates/sunrise-mod-vocab/src/content/attached_storage.rs",
-    "crates/sunrise-mod-vocab/src/content/resource.rs",
-    "crates/sunrise-mod-vocab/src/content/resource_util.rs",
-    "crates/sunrise-mod-vocab/src/content/resource_util_tests.rs",
-    "crates/sunrise-mod-vocab/src/entity/entity_capability.rs",
-    "crates/sunrise-mod-vocab/src/exports/transaction.rs",
-    "crates/sunrise-mod-vocab/src/host/block_entities.rs",
-    "crates/sunrise-mod-vocab/src/host/fluids_energy.rs",
-    "crates/sunrise-mod-vocab/src/host/items.rs",
-    "crates/sunrise-mod-vocab/src/host/mod_state.rs",
-    "crates/sunrise-mod-vocab/src/item/capability.rs",
-    "crates/sunrise-mod-vocab/src/item/energy_capability.rs",
-    "crates/sunrise-mod-vocab/src/item/energy_capability_tests.rs",
-    "crates/sunrise-mod-vocab/src/item/item_component_handlers.rs",
-    "crates/sunrise-mod-vocab/src/item/item_stack.rs",
-    "crates/sunrise-mod-vocab/src/item/storage.rs",
-    "crates/sunrise-mod-vocab/src/item/transaction.rs",
-    "crates/sunrise-mod-vocab/src/testing.rs",
-    "crates/sunrise-mod-vocab/src/testing/journal.rs",
-    # sunrise-mod-api
-    "crates/sunrise-mod-api/src/parts/capabilities.rs",
-    "crates/sunrise-mod-api/src/parts/energy.rs",
-    "crates/sunrise-mod-api/src/parts/entities.rs",
-    "crates/sunrise-mod-api/src/parts/fluids.rs",
-    "crates/sunrise-mod-api/src/parts/items.rs",
-    # sunrise-client
-    "crates/sunrise-client/src/cut_layout/game/blocks/dispense_container_tests.rs",
-    "crates/sunrise-gameplay/src/game/blocks/machines/native_energy.rs",
-    "crates/sunrise-gameplay/src/game/blocks/machines/native_fluids.rs",
-    "crates/sunrise-gameplay/src/game/blocks/machines/native_items.rs",
-    "crates/sunrise-client/src/cut_layout/game/blocks/machines/storage_attempt_tests.rs",
-    "crates/sunrise-gameplay/src/game/blocks/world_fluids.rs",
-    "crates/sunrise-client/src/cut_layout/game/modding/native_block_entity_item_tests.rs",
-    "crates/sunrise-gameplay/src/game/modding/native_block_entity_refs.rs",
-    "crates/sunrise-client/src/cut_layout/game/modding/native_capability_cache_tests.rs",
-    "crates/sunrise-gameplay/src/game/modding/native_item_places.rs",
-    "crates/sunrise-gameplay-common/src/game/runtime/transactions.rs",
-    "crates/sunrise-gameplay-common/src/game/runtime/transactions/scratch.rs",
+    # sunset-mod-vocab
+    "crates/sunset-mod-vocab/src/block/block_entity_view.rs",
+    "crates/sunset-mod-vocab/src/block/bundle_items.rs",
+    "crates/sunset-mod-vocab/src/block/fluid_capability.rs",
+    "crates/sunset-mod-vocab/src/block/item_place.rs",
+    "crates/sunset-mod-vocab/src/content/attached_storage.rs",
+    "crates/sunset-mod-vocab/src/content/resource.rs",
+    "crates/sunset-mod-vocab/src/content/resource_util.rs",
+    "crates/sunset-mod-vocab/src/content/resource_util_tests.rs",
+    "crates/sunset-mod-vocab/src/entity/entity_capability.rs",
+    "crates/sunset-mod-vocab/src/exports/transaction.rs",
+    "crates/sunset-mod-vocab/src/host/block_entities.rs",
+    "crates/sunset-mod-vocab/src/host/fluids_energy.rs",
+    "crates/sunset-mod-vocab/src/host/items.rs",
+    "crates/sunset-mod-vocab/src/host/mod_state.rs",
+    "crates/sunset-mod-vocab/src/item/capability.rs",
+    "crates/sunset-mod-vocab/src/item/energy_capability.rs",
+    "crates/sunset-mod-vocab/src/item/energy_capability_tests.rs",
+    "crates/sunset-mod-vocab/src/item/item_component_handlers.rs",
+    "crates/sunset-mod-vocab/src/item/item_stack.rs",
+    "crates/sunset-mod-vocab/src/item/storage.rs",
+    "crates/sunset-mod-vocab/src/item/transaction.rs",
+    "crates/sunset-mod-vocab/src/testing.rs",
+    "crates/sunset-mod-vocab/src/testing/journal.rs",
+    # sunset-mod-api
+    "crates/sunset-mod-api/src/parts/capabilities.rs",
+    "crates/sunset-mod-api/src/parts/energy.rs",
+    "crates/sunset-mod-api/src/parts/entities.rs",
+    "crates/sunset-mod-api/src/parts/fluids.rs",
+    "crates/sunset-mod-api/src/parts/items.rs",
+    # sunset-client
+    "crates/sunset-client/src/cut_layout/game/blocks/dispense_container_tests.rs",
+    "crates/sunset-gameplay/src/game/blocks/machines/native_energy.rs",
+    "crates/sunset-gameplay/src/game/blocks/machines/native_fluids.rs",
+    "crates/sunset-gameplay/src/game/blocks/machines/native_items.rs",
+    "crates/sunset-client/src/cut_layout/game/blocks/machines/storage_attempt_tests.rs",
+    "crates/sunset-gameplay/src/game/blocks/world_fluids.rs",
+    "crates/sunset-client/src/cut_layout/game/modding/native_block_entity_item_tests.rs",
+    "crates/sunset-gameplay/src/game/modding/native_block_entity_refs.rs",
+    "crates/sunset-client/src/cut_layout/game/modding/native_capability_cache_tests.rs",
+    "crates/sunset-gameplay/src/game/modding/native_item_places.rs",
+    "crates/sunset-gameplay-common/src/game/runtime/transactions.rs",
+    "crates/sunset-gameplay-common/src/game/runtime/transactions/scratch.rs",
 )
 
 # `run_transaction` definition and re-export stay for Step 2.
 RUN_TX_REWRITE_SKIP: frozenset[str] = frozenset(
     {
-        "crates/sunrise-mod-vocab/src/item/transaction.rs",
-        "crates/sunrise-mod-vocab/src/exports/transaction.rs",
+        "crates/sunset-mod-vocab/src/item/transaction.rs",
+        "crates/sunset-mod-vocab/src/exports/transaction.rs",
     }
 )
 
 # Excluded from inventory scans: unrelated SQLite Transaction and hook-note prose.
-EXCLUDED_PREFIXES: tuple[str, ...] = ("crates/sunrise-telemetry-server/",)
+EXCLUDED_PREFIXES: tuple[str, ...] = ("crates/sunset-telemetry-server/",)
 EXCLUDED_FILES: frozenset[str] = frozenset(
     {
-        "crates/sunrise-mod-vocab/src/hooks/notes.rs",
+        "crates/sunset-mod-vocab/src/hooks/notes.rs",
     }
 )
 

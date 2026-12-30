@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunset — Minecraft: Java Edition in Rust</title>
+  <meta name="description" content="Sunset is a free, open-source client and game logic for Minecraft: Java Edition 26.3, rewritten in Rust for Android and desktop.">
+  <meta name="theme-color" content="#100a1f">
+  <meta property="og:title" content="Sunset — Minecraft: Java Edition in Rust">
+  <meta property="og:description" content="A Minecraft: Java Edition 26.3 client and game logic in Rust, for Android and desktop.">
+  <meta property="og:image" content="/assets/social.png">
+  <meta property="og:url" content="https://sunset.nureinfach.net/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="Sunset home">
+        <img src="/assets/icon.svg" alt="" width="32" height="32">
+        <span>Sunset</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#mods">Mods</a>
+        <a href="#build">Build</a>
+        <a class="gh" href="https://github.com/enti14/sunset" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Minecraft: Java Edition 26.3 · In Rust</p>
+          <h1>The game you know,<br><span class="grad">reborn at sunset.</span></h1>
+          <p class="lede">
+            Sunset is a free, open-source client and game logic for Minecraft: Java Edition 26.3,
+            rewritten in Rust for Android and desktop. Same worlds, same rules, same terrain — no Java
+            virtual machine in between.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#download">Download Sunset</a>
+            <a class="btn ghost" href="https://github.com/enti14/sunset" rel="noopener">View source</a>
+          </div>
+          <p class="meta">Open source · Android, Windows, macOS, Linux &amp; dedicated server · Unofficial</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="glow"></div>
+          <img class="icon-big" src="/assets/icon.svg" alt="" width="320" height="320">
+          <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+          <span class="star s4"></span><span class="star s5"></span>
+        </div>
+      </div>
+      <div class="bands" aria-hidden="true"></div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <p class="eyebrow">What you get</p>
+        <h2>A whole game, not a wrapper.</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Vanilla worlds, checked daily</h3>
+            <p>Sunset reads the same saves and generates the same terrain as Java Edition 26.3. Differential tests compare it against the real game, bit for bit.</p>
+          </article>
+          <article class="card">
+            <h3>Native Rust, no JVM</h3>
+            <p>Rendering runs on wgpu with no Java and no OpenGL translation layer. It starts fast and plays smoothly on a phone.</p>
+          </article>
+          <article class="card">
+            <h3>Made for phones</h3>
+            <p>Touch controls with an editable layout, a launcher, and a first start that downloads and prepares the game files right on the device.</p>
+          </article>
+          <article class="card">
+            <h3>Shines on desktop too</h3>
+            <p>Keyboard, mouse and controllers work on Windows, macOS and Linux — single player, Open to LAN and servers.</p>
+          </article>
+          <article class="card">
+            <h3>Shader packs</h3>
+            <p>Iris and OptiFine packs such as Complementary, BSL and Photon run here, plus <strong>Sunset Visuals</strong>, our own pack made for phones.</p>
+          </article>
+          <article class="card">
+            <h3>Servers &amp; plugins</h3>
+            <p>Offline-mode servers and proxies, secure chat, resource packs, and plugin extras like custom items, armour, models and dialogs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="mods" class="section alt">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Modding</p>
+          <h2>Two kinds of mods. One clean API.</h2>
+          <p class="lede">
+            Sunset's mod API has a host for every hook, typed server and client sides, and one package
+            format for everything. Write a content mod with data, or a native mod in Rust — and let the
+            compiler tell you what changed when the game updates.
+          </p>
+          <ul class="ticks">
+            <li><strong>Content mods</strong> — data-only packages, no compiler needed.</li>
+            <li><strong>Native mods</strong> — Rust libraries built for the exact game build.</li>
+            <li><strong>Mod API</strong> — hooks, handles, parts and attachments with rustdoc contracts.</li>
+          </ul>
+        </div>
+        <div class="panel art-panel" aria-hidden="true">
+          <div class="bands-mini"></div>
+          <img src="/assets/icon.svg" alt="" width="180" height="180">
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="wrap">
+        <p class="eyebrow">Download</p>
+        <h2>Pick your platform.</h2>
+        <div class="grid downloads">
+          <article class="card dl">
+            <span class="tag">Android 8+</span>
+            <h3>Sunset for Android</h3>
+            <p>Install the APK, sign in or play offline, and let Sunset prepare the game files once on the phone.</p>
+            <a class="btn primary small" href="https://github.com/enti14/sunset/releases" rel="noopener">Get the APK</a>
+          </article>
+          <article class="card dl">
+            <span class="tag">Windows · macOS · Linux</span>
+            <h3>Sunset for desktop</h3>
+            <p>The same game with keyboard, mouse and controllers. Builds come from the repository's releases.</p>
+            <a class="btn ghost small" href="https://github.com/enti14/sunset/releases" rel="noopener">Releases</a>
+          </article>
+          <article class="card dl">
+            <span class="tag">Self-host</span>
+            <h3>Dedicated server</h3>
+            <p>Run a server with a web panel, backups, a <code>server.toml</code> and Docker support.</p>
+            <a class="btn ghost small" href="https://github.com/enti14/sunset" rel="noopener">Server code</a>
+          </article>
+        </div>
+        <p class="note">
+          Sunset contains no Minecraft code, assets or data. You need your own legally obtained copy of
+          Minecraft: Java Edition 26.3. Sunset is not an official Minecraft product and is not approved by
+          or associated with Mojang or Microsoft.
+        </p>
+      </div>
+    </section>
+
+    <section id="build" class="section alt">
+      <div class="wrap">
+        <p class="eyebrow">Build &amp; contribute</p>
+        <h2>From a checkout to an APK.</h2>
+        <p class="lede">You need Rust, the Android SDK and NDK, a JDK and Python. The repository holds the game, the launcher, the mod API and the tools.</p>
+        <pre class="code"><code>git clone -b starling https://github.com/enti14/sunset.git
+cd sunset
+python3 packaging/android/build_apk.py
+<span class="c"># the APK lands in target/android/</span></code></pre>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/enti14/sunset" rel="noopener">Open the repository</a>
+          <a class="btn ghost" href="https://github.com/enti14/sunset/blob/starling/CONTRIBUTING.md" rel="noopener">Contributing guide</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="brand">
+        <img src="/assets/icon.svg" alt="" width="28" height="28">
+        <span>Sunset</span>
+      </div>
+      <p class="footer-links">
+        <a href="https://sunset.nureinfach.net">sunset.nureinfach.net</a>
+        <a href="https://github.com/enti14/sunset" rel="noopener">GitHub</a>
+        <a href="/LICENSE.txt">Licence</a>
+      </p>
+      <p class="fine">
+        Sunset is a community fork in the lineage of Horizon. Code under the PolyForm Shield licence with
+        the Sunset Additional Terms. Minecraft is a trademark of Mojang Synergies AB.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

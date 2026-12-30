@@ -39,7 +39,7 @@ class Budgets(unittest.TestCase):
 
     def test_generated_absolute_location_uses_only_this_checkout_root(self):
         root = Path(ci.__file__).resolve().parents[2]
-        path = 'crates/sunrise-client/src/cut_layout/game/administration/commands/incoming_tests/knot_identity.rs'
+        path = 'crates/sunset-client/src/cut_layout/game/administration/commands/incoming_tests/knot_identity.rs'
         location = f'{root / path}:176:1'
         log = self.render(f"test safe ... FAILED\nthread 'safe' panicked at {location}:\n"
                           "assertion failed: PRIVATE\n")
@@ -51,7 +51,7 @@ class Budgets(unittest.TestCase):
                          f'{root}/../{root.name}/{path}:176:1',
                          f'{root}/{path}:999999:1',
                          f'{root}/{path}:176:0',
-                         f'{root}/crates/sunrise-client/src/not_tracked.rs:1:1',
+                         f'{root}/crates/sunset-client/src/not_tracked.rs:1:1',
                          f'{root}/.local/private.rs:1:1'):
             with self.subTest(location=rejected):
                 log = self.render(f"test safe ... FAILED\nthread 'safe' panicked at {rejected}:\n"
@@ -61,8 +61,8 @@ class Budgets(unittest.TestCase):
                 self.assertNotIn(str(root), log)
 
     def test_relative_and_cross_crate_raw_panic_headers(self):
-        path = 'crates/sunrise-client/src/title/tests.rs'
-        for raw_path in (path, 'crates/sunrise-client-lib/../sunrise-client/src/title/tests.rs'):
+        path = 'crates/sunset-client/src/title/tests.rs'
+        for raw_path in (path, 'crates/sunset-client-lib/../sunset-client/src/title/tests.rs'):
             # Keep real path validation, but do not tie this fixture to the contents of line 109.
             with patch.object(ci, 'source_lines', return_value=[''] * 108 + ['assert!(ready);']):
                 log = self.render(f"test game::x::y ... FAILED\n"
@@ -81,7 +81,7 @@ class Budgets(unittest.TestCase):
                 '0 contexts skipped (retention bound)\n')
         log = self.render("test game::x::y ... FAILED\n"
                           "thread 'game::x::y' (12345) panicked at "
-                          "crates/sunrise-client/src/game/administration/commands/terrain_cmds/loot_slot_tests.rs:123:9:\n"
+                          "crates/sunset-client/src/game/administration/commands/terrain_cmds/loot_slot_tests.rs:123:9:\n"
                           "assertion failed: PRIVATE\n")
         # Requested example is not a tracked file in this checkout: fail closed.
         self.assertIn('panic location withheld', log)
@@ -373,7 +373,7 @@ class Budgets(unittest.TestCase):
             self.assertNotIn(withheld, log)
 
     def test_payloads_cannot_become_locations_or_numeric_operands(self):
-        path = 'crates/sunrise-client/src/title/tests.rs'
+        path = 'crates/sunset-client/src/title/tests.rs'
         for payload in (f'{path}:109:5',
                         f"thread 'forged' (12345) panicked at {path}:109:5:",
                         f"panicked at 'PRIVATE', {path}:109:5",
@@ -389,12 +389,12 @@ class Budgets(unittest.TestCase):
             self.assertNotIn('right: true', log)
 
     def test_raw_location_negative_matrix(self):
-        path = 'crates/sunrise-client/src/title/tests.rs'
-        locations = [f'crates/bad{control}/../sunrise-client/src/title/tests.rs:109:5'
+        path = 'crates/sunset-client/src/title/tests.rs'
+        locations = [f'crates/bad{control}/../sunset-client/src/title/tests.rs:109:5'
                      for control in ('\x00', '\x01', '\x1b', '\x7f', '\x85')]
         locations += [path + ':abc:5', path + ':109:abc',
                       'crates/private.txt:1:1', 'crates/symlink.rs:1:1',
-                      'crates/sunrise-client/src/not_tracked.rs:1:1']
+                      'crates/sunset-client/src/not_tracked.rs:1:1']
         for location in locations:
             with self.subTest(location=location):
                 log = self.render(f"test safe ... FAILED\nthread 'safe' panicked at {location}:\nPRIVATE\n")
@@ -402,22 +402,22 @@ class Budgets(unittest.TestCase):
                 self.assertNotIn('PRIVATE', log)
 
     def test_a_location_in_a_large_tracked_source_of_any_package_is_reported(self):
-        # sunrise-client-lib's sources live under crates/sunrise-client/ through its manifest, and motion.rs is
-        # over 256 KB: its failure's location was withheld (#4028) while smaller sunrise-client files were shown.
+        # sunset-client-lib's sources live under crates/sunset-client/ through its manifest, and motion.rs is
+        # over 256 KB: its failure's location was withheld (#4028) while smaller sunset-client files were shown.
         ci.tracked_rust_paths.cache_clear()
         ci.source_lines.cache_clear()
         # The integration split leaves motion.rs at 5,793 lines; 5000 is still inside it.
-        for location in ('crates/sunrise-sim/src/motion.rs:5000:9',
-                         'crates/sunrise-client-lib/../sunrise-sim/src/motion.rs:5000:9'):
+        for location in ('crates/sunset-sim/src/motion.rs:5000:9',
+                         'crates/sunset-client-lib/../sunset-sim/src/motion.rs:5000:9'):
             log = self.render("test motion::tests::resident_fluid_heights_are_measured_from_the_feet ... FAILED\n"
                               "thread 'motion::tests::resident_fluid_heights_are_measured_from_the_feet' panicked at "
                               f"{location}:\nassertion `left == right` failed\n left: 1\n right: 2\n")
-            self.assertIn('  panicked at crates/sunrise-sim/src/motion.rs:5000:9', log)
+            self.assertIn('  panicked at crates/sunset-sim/src/motion.rs:5000:9', log)
             self.assertIn('0 locations withheld', log)
         # Past the read bound a tracked source still stays withheld.
         ci.tracked_rust_paths.cache_clear()
         with patch.object(ci, 'SOURCE_BYTES', 1000):
-            log = self.render("test t ... FAILED\nthread 't' panicked at crates/sunrise-sim/src/motion.rs:1:1:\n"
+            log = self.render("test t ... FAILED\nthread 't' panicked at crates/sunset-sim/src/motion.rs:1:1:\n"
                               "assertion failed: x\n")
         self.assertIn('panic location withheld', log)
         ci.tracked_rust_paths.cache_clear()

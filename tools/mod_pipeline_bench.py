@@ -3,13 +3,13 @@
 
 Builds nothing. Build the benchmark's game and the control tool first:
 
-    cargo build --release -p sunrise-mod-host --example mod_pipeline_bench
-    cargo build --release -p sunrise-client-lib --bin sunrise-ctl
+    cargo build --release -p sunset-mod-host --example mod_pipeline_bench
+    cargo build --release -p sunset-client-lib --bin sunset-ctl
 
-(two commands: built together, Cargo unifies `sunrise-client-lib`'s test-only features into the
+(two commands: built together, Cargo unifies `sunset-client-lib`'s test-only features into the
 game, and its integrated server stops at startup).
 
-The game is Sunrise with `tools/fixtures/mod-pipeline-bench` linked in. This script stages the
+The game is Sunset with `tools/fixtures/mod-pipeline-bench` linked in. This script stages the
 mod's package beside it (with its generated shaders) and runs three rows on `vscreen`'s virtual
 screen, or on the X display it was started with (`xvfb-run`) when `vscreen` isn't installed,
 each in a fresh seeded creative world:
@@ -73,7 +73,7 @@ def fragment_shader(index):
     if index >= PIPELINES // 2:
         return (
             "#version 330\n"
-            "#include <sunrise:pipeline_sprite.glsl>\n"
+            "#include <sunset:pipeline_sprite.glsl>\n"
             "in vec2 texCoord0;\n"
             "in vec4 vertexColor;\n"
             "out vec4 fragColor;\n"
@@ -97,7 +97,7 @@ def fragment_shader(index):
 
 
 def stage(game):
-    target = game.parent / "sunrise-native-mods/pipeline_bench"
+    target = game.parent / "sunset-native-mods/pipeline_bench"
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(FIXTURE, target, ignore=shutil.ignore_patterns("target", "Cargo.lock"))
     shaders = target / "assets/pipeline_bench/shaders/core"
@@ -112,7 +112,7 @@ def run_row(args, ctl, game_exe, name, extra_env, home):
     (cwd / "options.txt").write_text(gb.OPTIONS.format(distance=args.distance))
     env = gb.vscreen_env() if shutil.which("vscreen") else lab.game_env()
     env.update(extra_env)
-    env["SUNRISE_HOME"] = str(home)
+    env["SUNSET_HOME"] = str(home)
     env["XDG_CACHE_HOME"] = str(home / "cache")
     env["__GL_SHADER_DISK_CACHE_PATH"] = str(home / "cache" / "nvidia")
     socket = cwd / "control.sock"
@@ -196,7 +196,7 @@ def main():
         compare(*args.compare)
         return
     build = Path(args.build).resolve()
-    ctl, game_exe = build / "sunrise-ctl", build / "examples/mod_pipeline_bench"
+    ctl, game_exe = build / "sunset-ctl", build / "examples/mod_pipeline_bench"
     for path in (ctl, game_exe):
         if not path.exists():
             sys.exit(f"{path} missing: see this script's help for the build command")
@@ -215,7 +215,7 @@ def main():
         no_mod_home = Path(tempfile.mkdtemp(prefix="home-", dir=args.scratch))
         cold_home = Path(tempfile.mkdtemp(prefix="home-", dir=args.scratch))
         warm_home = Path(tempfile.mkdtemp(prefix="home-", dir=args.scratch))
-        no_mod = run_row(args, ctl, game_exe, "no mod", {"SUNRISE_PIPELINE_BENCH": "off"}, no_mod_home)
+        no_mod = run_row(args, ctl, game_exe, "no mod", {"SUNSET_PIPELINE_BENCH": "off"}, no_mod_home)
         cold = run_row(args, ctl, game_exe, "mod, cold", COLD, cold_home)
         # Prime the driver shader cache with the mod loaded before measuring the warm row.
         run_row(args, ctl, game_exe, "mod, warmup", {}, warm_home)

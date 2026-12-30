@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Mechanical move of misplaced shared/server and client-phase types in sunrise-mod-vocab."""
+"""Mechanical move of misplaced shared/server and client-phase types in sunset-mod-vocab."""
 from pathlib import Path
 import shutil
 import sys
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd()
-VOCAB = ROOT / "crates/sunrise-mod-vocab/src"
+VOCAB = ROOT / "crates/sunset-mod-vocab/src"
 
 
 def extract_lines(path: Path, start: int, end: int) -> str:

@@ -940,21 +940,21 @@ class JoinAnnounceTests(unittest.TestCase):
                 join_announce.diff(argparse.Namespace(a=str(a), b=str(b), md=None))
             self.assertEqual(cm.exception.code, 0)
 
-    @unittest.skipIf(os.name == 'nt', 'stub sunrise-ctl shell script uses POSIX sh')
+    @unittest.skipIf(os.name == 'nt', 'stub sunset-ctl shell script uses POSIX sh')
     def test_game_accepts_headless_mode_and_extra_env(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bins = root / 'bins'
             bins.mkdir()
             recorded = root / 'recorded.json'
-            ctl = bins / 'sunrise-ctl'
+            ctl = bins / 'sunset-ctl'
             ctl.write_text(
                 f'#!/usr/bin/env python3\n'
                 f'import json, os, sys\n'
                 f'with open({str(recorded)!r}, "w", encoding="utf-8") as fh:\n'
                 f'    fh.write(json.dumps({{"argv": sys.argv[1:], '
-                f'"telemetry": os.environ.get("SUNRISE_TELEMETRY_URL"), '
-                f'"home": os.environ.get("SUNRISE_HOME")}}))\n'
+                f'"telemetry": os.environ.get("SUNSET_TELEMETRY_URL"), '
+                f'"home": os.environ.get("SUNSET_HOME")}}))\n'
                 f'print(json.dumps({{"pid": 0}}))\n',
                 encoding='utf-8',
             )
@@ -1017,14 +1017,14 @@ class RecordTeardownTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out_dir = Path(directory) / 'out'
             if mod is join_announce:
-                args = argparse.Namespace(client='sunrise', bin=directory, out=str(out_dir))
+                args = argparse.Namespace(client='sunset', bin=directory, out=str(out_dir))
                 ready_rows = [
                     {'conn': 1, 'dir': 's2c', 'state': 'play', 'id': 0, 'name': 'login', 'data': ''},
                     {'conn': 1, 'dir': 'c2s', 'state': 'play', 'id': 1, 'name': 'client_tick_end', 'data': ''},
                 ]
             else:
-                args = argparse.Namespace(client='sunrise', bin=directory, out=str(out_dir),
-                                          scenario='sunrise-signals')
+                args = argparse.Namespace(client='sunset', bin=directory, out=str(out_dir),
+                                          scenario='sunset-signals')
                 ready_rows = [
                     {'conn': 1, 'dir': 's2c', 'state': 'configuration', 'id': 0, 'name': 'custom_payload',
                      'data': '', 'injected': True},

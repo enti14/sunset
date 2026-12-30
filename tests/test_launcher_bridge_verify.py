@@ -14,7 +14,7 @@ VERIFY = ROOT / "tools/ci/verify_launcher_release.sh"
 # The PATH sign_release.sh runs with, and so the one whose OpenSSL must generate Ed25519 keys.
 SCRIPT_PATH = "/usr/bin:/bin"
 OPENSSL = shutil.which("openssl", path=SCRIPT_PATH)
-ASSETS = ["sunrise-launcher-linux-x86_64.tar.gz", "sunrise-launcher-setup.exe"]
+ASSETS = ["sunset-launcher-linux-x86_64.tar.gz", "sunset-launcher-setup.exe"]
 
 
 @needs_runner_shell
@@ -54,9 +54,9 @@ class LauncherBridge(unittest.TestCase):
 
     def test_an_unlisted_or_changed_file_is_refused(self):
         self.assertTrue(self.sign())
-        (self.dist / "sunrise-launcher-extra.zip").write_bytes(b"unsigned")
+        (self.dist / "sunset-launcher-extra.zip").write_bytes(b"unsigned")
         self.assertFalse(self.accepts())
-        (self.dist / "sunrise-launcher-extra.zip").unlink()
+        (self.dist / "sunset-launcher-extra.zip").unlink()
         self.assertTrue(self.accepts())
         (self.dist / ASSETS[0]).write_bytes(b"changed")
         self.assertFalse(self.accepts())

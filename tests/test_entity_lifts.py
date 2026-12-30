@@ -22,7 +22,7 @@ RAW_TAKE = re.compile(
 class EntityLifts(unittest.TestCase):
     def test_game_entity_lists_have_no_raw_takes(self):
         violations = []
-        for crate in ("sunrise-gameplay-common", "sunrise-gameplay", "sunrise-client-gameplay"):
+        for crate in ("sunset-gameplay-common", "sunset-gameplay", "sunset-client-gameplay"):
             source = ROOT / "crates" / crate / "src"
             paths = ([source / "game.rs"] if (source / "game.rs").is_file() else []) + sorted((source / "game").rglob("*.rs"))
             for path in paths:

@@ -8,7 +8,7 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DECLARATIONS = "crates/sunrise-mod-vocab/src/hooks"
+DECLARATIONS = "crates/sunset-mod-vocab/src/hooks"
 MARKER = re.compile(rb"^// catalog-order: [0-9]+(?:\r?\n|\Z)", re.MULTILINE)
 
 

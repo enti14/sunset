@@ -2,7 +2,7 @@
 
 This page documents the old registry's schema-1 `index.json` and the `.spack` modpack format. The
 [registry repository's CI](https://github.com/sunrise-org/sunrise-mods/actions) builds the old index with
-its pinned tool for versions of Sunrise that still use it. To release a content or native mod, follow
+its pinned tool for versions of Sunset that still use it. To release a content or native mod, follow
 [Publishing your mod](../how-to/publish.md) instead.
 
 Releases made that way are listed in the registry's schema-2 index,
@@ -12,13 +12,13 @@ Its source files and fields are specified in the registry's
 [`docs/registry-v2.md`](https://github.com/sunrise-org/sunrise-mods/blob/main/docs/registry-v2.md).
 
 The old index lists content and native mods (`.smod`), modpacks (`.spack`), resource packs, data packs,
-shaders-folder packs and Sunrise shader packs (`.sshader`). Reviewed versions are pinned by SHA-256;
+shaders-folder packs and Sunset shader packs (`.sshader`). Reviewed versions are pinned by SHA-256;
 the format also supports unreviewed Nightly source listings. The formats are defined by
-`sunrise_mod_package::index` and `sunrise_mod_package::modpack`.
+`sunset_mod_package::index` and `sunset_mod_package::modpack`.
 
 ## Repository page fields
 
-For the old index, `sunrise-registry.toml` at the repository root of the newest release tag supplies
+For the old index, `sunset-registry.toml` at the repository root of the newest release tag supplies
 `name`, `summary`, `description`, `authors` and `license`. Other keys are refused. The registry entry
 takes precedence; this file fills fields the entry leaves out.
 
@@ -30,12 +30,12 @@ takes precedence; this file fills fields the entry leaves out.
   "generated": "2026-10-24T18:00:00Z",
   "projects": [{
     "id": "coords_hud", "kind": "mod", "name": "Coordinates HUD", "summary": "One line.",
-    "description": "Markdown.", "authors": ["Sunrise"], "owners": ["octocat"],
+    "description": "Markdown.", "authors": ["Sunset"], "owners": ["octocat"],
     "license": "MIT", "source": "https://github.com/...", "icon": "https://...png", "key": "RWT...", "downloads": 1234, "stars": 56, "updated": "2026-10-24",
     "categories": ["utility"], "tags": ["hud"], "screenshots": ["https://...png"],
     "versions": [{
       "version": "0.1.0", "published": "2026-10-24", "changelog": "",
-      "api": "0.2", "side": "client", "capabilities": ["registries"], "game": "26.3", "sunrise": "26.3-0.1.0",
+      "api": "0.2", "side": "client", "capabilities": ["registries"], "game": "26.3", "sunset": "26.3-0.1.0",
       "dependencies": [{ "id": "jei", "version": "^0.5", "optional": true }],
       "file": { "name": "coords_hud-0.1.0.smod", "url": "https://github.com/sunrise-org/sunrise-mods/releases/download/...",
                 "size": 438, "sha256": "e113...", "signature": "untrusted comment: ...\n...\ntrusted comment: ...\n...\n" }
@@ -47,13 +47,13 @@ takes precedence; this file fills fields the entry leaves out.
 
 | Field | Meaning |
 | --- | --- |
-| `schema` | 1. A reader refuses a higher number with "update Sunrise" rather than misread it. |
-| `projects[].id` | `[a-z0-9_]{1,64}`, unique among projects and collections; a mod's is its manifest's `id`. Not a page of the mod site (`RESERVED_IDS` in `crates/sunrise-mod-package/src/manifest.rs`, `submit` and `mine` among them): a project's page is `/mods/<id>`. |
-| `releases` | Optional top-level list of stable Sunrise releases: `{ tag, commit, line }`. `line` is `<game>-<major>`, e.g. `26.3-0`. |
+| `schema` | 1. A reader refuses a higher number with "update Sunset" rather than misread it. |
+| `projects[].id` | `[a-z0-9_]{1,64}`, unique among projects and collections; a mod's is its manifest's `id`. Not a page of the mod site (`RESERVED_IDS` in `crates/sunset-mod-package/src/manifest.rs`, `submit` and `mine` among them): a project's page is `/mods/<id>`. |
+| `releases` | Optional top-level list of stable Sunset releases: `{ tag, commit, line }`. `line` is `<game>-<major>`, e.g. `26.3-0`. |
 | `nightly_build` | Optional current game Nightly: `{ commit, date }`, separate from each project's `nightly` source. `date` is `YYYY-MM-DD` (UTC). |
 | `unjudged` | Optional top-level list of builds skipped during [fit checks](#fit-on-stable-and-nightly): `{ build, reason }`, where `build` is a stable tag or `nightly`. |
 | `collections` | Optional top-level list of [collections](#collections). Each is a page and a list of already listed mod ids, with no file or version of its own. |
-| `kind` | `mod` (content), `native-mod`, `modpack`, `resourcepack`, `shader` (Sunrise `.sshader`), `shaderpack` (a `shaders/`-folder zip), `datapack` (a data-pack zip). Other kinds (worlds, themes) may come without a new schema: a reader keeps a kind it doesn't know and doesn't offer it. |
+| `kind` | `mod` (content), `native-mod`, `modpack`, `resourcepack`, `shader` (Sunset `.sshader`), `shaderpack` (a `shaders/`-folder zip), `datapack` (a data-pack zip). Other kinds (worlds, themes) may come without a new schema: a reader keeps a kind it doesn't know and doesn't offer it. |
 | `summary`, `description` | Required summary of at most 160 characters for lists. Markdown for the project's page: required for a project with versions (50–10,000 characters after trimming), optional for a Nightly-only project. |
 | `owners` | GitHub logins allowed to publish updates. |
 | `license`, `source` | An SPDX expression and an `https://` address of the source code: required for a project with versions. A Nightly-only project can omit both; in that case the publisher uses the Nightly repository's URL as `source`. |
@@ -63,15 +63,15 @@ takes precedence; this file fills fields the entry leaves out.
 | `screenshots` | Up to 8 HTTPS PNG or JPEG URLs in the generated index, from files kept in the registry under `screenshots/<id>/`. A new project with versions, or an existing one whose pull request adds a version, needs at least one unless it is a `mod` or `native-mod` whose `categories` include `library`. Collections and Nightly-only projects need none. The file must be a PNG or JPEG kept in the checkout and listed here, not a remote address. |
 | `key` | The author's [minisign](https://jedisct1.github.io/minisign/) public key. When set, every version must be signed with it; an update signed with another key is refused. Absent: the project is unsigned and the launcher says so. |
 | `versions` | Newest first. May be empty for a Nightly-only project. |
-| `nightly` | Optional project-level object: `repo` (`owner/name` on GitHub), optional `path` (a directory relative to the repository root), plus optional publisher-supplied `branch` (default branch), `commit` (its head), `pin` (that source's `[native] sunrise`), and `updated` (head commit date, RFC 3339). |
+| `nightly` | Optional project-level object: `repo` (`owner/name` on GitHub), optional `path` (a directory relative to the repository root), plus optional publisher-supplied `branch` (default branch), `commit` (its head), `pin` (that source's `[native] sunset`), and `updated` (head commit date, RFC 3339). |
 | `downloads` | How many times its files were downloaded, every version together: GitHub's count of each release asset, summed across release assets. Absent when no file has been downloaded. Read-only: never in an entry. The registry's publish workflow reads download and star counts from GitHub each time it republishes the index. |
 | `stars` | GitHub stars of the project's source repository, refreshed by the registry. Absent when zero or the source is not on GitHub. Read-only: never in an entry. The launcher shows the count and a button that opens the repository. |
 | `updated` | Its newest version's `published` (the latest of `versions[].published`), set by the registry, so a reader can sort by it beside `downloads` without walking every version. Absent when no version has a date. Read-only: never in an entry. |
-| `api` | A mod's API line (its manifest's `api`); a native mod's pinned revisions (`native-1/<sunrise>/<mixins>`, without `/<mixins>` when the package pins none); a modpack's manifest format (`1`). |
+| `api` | A mod's API line (its manifest's `api`); a native mod's pinned revisions (`native-1/<sunset>/<mixins>`, without `/<mixins>` when the package pins none); a modpack's manifest format (`1`). |
 | `side`, `capabilities` | A mod's, read from its manifest during validation. |
 | `game` | The Minecraft version it is for. |
-| `sunrise` | Optional version-level stable release tag the package was made for, e.g. `26.3-0.1.0`. |
-| `verdicts` | Optional version-level [fit decisions](#fit-on-stable-and-nightly), keyed by stable release tag or `nightly`. Only content and native mods with `sunrise` get these decisions. |
+| `sunset` | Optional version-level stable release tag the package was made for, e.g. `26.3-0.1.0`. |
+| `verdicts` | Optional version-level [fit decisions](#fit-on-stable-and-nightly), keyed by stable release tag or `nightly`. Only content and native mods with `sunset` get these decisions. |
 | `dependencies` | A mod or native mod's [manifest dependencies](../concepts/dependencies.md): `{ id, version, optional, side }`, sorted by `id`. `version` is a SemVer range rendered as text. `optional` is omitted unless true; `side` is omitted unless limited to `client` or `server`. The publisher omits this field when a mod has no dependencies. An explicit `[]` asserts that the manifest has none. Never add this field to `mods/<id>.toml`. |
 | `requires` | A modpack's exact pins: `{ id, version, sha256 }`, each a version in this index with that hash. These are not mod dependencies. |
 | `file` | A plain name with the kind's extension (`.smod`, `.spack`, `.zip`, `.sshader`), an `https://` URL (the registry's release `https://github.com/sunrise-org/sunrise-mods/releases/download/<id>-<version>/<name>`, or an asset of the project's own repository, `https://github.com/<owner>/<repo>/releases/download/<tag>/<name>`: the launcher accepts exactly these shapes), the size (at most 64 MiB), the lowercase hex SHA-256, and the `.minisig` text when the project has a key. |
@@ -99,14 +99,14 @@ or host. Reading the index does not download or run an archive.
 
 ## Fit on Stable and Nightly
 
-The index builder judges content and native mods that declare `sunrise` against every listed release on that
+The index builder judges content and native mods that declare `sunset` against every listed release on that
 release's line, including earlier ones, and against the current Nightly if supplied. Other kinds, including shader
 packs, have independent requirements and do not get verdicts. Each decision is an object with `verdict` and
 `targets`, the sorted SDK host names with `native_binaries` for that exact build's commit:
 
 - `made-for`: the target commit is the one the version was made for and its build requirements match.
 - `fits`: the target uses the same Minecraft version and manifest API, and everything the package uses is unchanged.
-  For native mods, the comparison in [`cargo sunrise-mod check --build`](sdk/04-fit.md) checks the API and declared game code.
+  For native mods, the comparison in [`cargo sunset-mod check --build`](sdk/04-fit.md) checks the API and declared game code.
 - `rebuild`: does not fit. Only the bodies of declared game functions changed, and the uses list and target
   SDK both have separate declaration and body digests to prove it. `review` lists their paths so the author can
   check whether a patch overrides a game fix. The version is not listed for this build or rebuilt automatically.
@@ -121,7 +121,7 @@ packs, have independent requirements and do not get verdicts. Each decision is a
 The workflow must authenticate `sdk.json` with the release signature and verify `build-data.tar.xz` against that
 index before unpacking it. For each build with at least one version to judge, the workflow supplies
 `sdk.json`, `surface.json`, and the unpacked `build-data/{functions,internals,loops}.json` under that commit's
-SDK data directory. If no content or native mod version declares `sunrise`, no SDK files are needed.
+SDK data directory. If no content or native mod version declares `sunset`, no SDK files are needed.
 The current Nightly's build record (`commit` and `date`) is separate from per-project source metadata.
 
 The index builder verifies `surface.json` against the supplied SDK index and checks the commit in each build-data file.
@@ -135,7 +135,7 @@ verdicts for other builds.
 ## A native mod's list of what it uses
 
 A native mod file carries `uses.json`, the list of what the mod uses, made for the build the mod pins; with it a
-newer build can tell whether the mod still fits ([SDK fit](sdk/04-fit.md)). `cargo sunrise-mod build` writes the list
+newer build can tell whether the mod still fits ([SDK fit](sdk/04-fit.md)). `cargo sunset-mod build` writes the list
 when it can read the mod's source against the pinned SDK, and says what stops it when it cannot.
 
 For old index submissions, CI refuses a native mod file with no list, or with one made for a different build
@@ -146,10 +146,10 @@ those rows, so its file needs none.
 
 ## Dependency checks
 
-`cargo sunrise-mod check <file>` prints the manifest's required and optional dependencies. For the old index, CI
+`cargo sunset-mod check <file>` prints the manifest's required and optional dependencies. For the old index, CI
 reports those facts for new files. It pins each newly submitted mod version and runs the install planner against
 the proposed index for a client and a dedicated server on that version's Minecraft release. A taken-down file
-isn't a candidate. The publisher assumes native SDK fit because it doesn't know each player's Sunrise build.
+isn't a candidate. The publisher assumes native SDK fit because it doesn't know each player's Sunset build.
 
 The index checks the dependency rows themselves, not whether their requirements can still be satisfied. Its builder
 warns about listed versions that no longer resolve without blocking publication. If a takedown breaks a requirement,
@@ -157,9 +157,9 @@ existing listings do not fail the check.
 
 - **The registry does not list it:** list the required mod first, or mark it optional if the dependent actually
   works without it. Optional dependencies can name unlisted mods.
-- **No listed version matches:** list a version in range, or correct the range in `sunrise-mod.toml` and rebuild the mod.
-- **The range excludes the registry's prereleases:** a range such as `^3.6` won't select `3.6.30-sunrise.1`.
-  Use a range that names the prerelease, such as `=3.6.30-sunrise.1`.
+- **No listed version matches:** list a version in range, or correct the range in `sunset-mod.toml` and rebuild the mod.
+- **The range excludes the registry's prereleases:** a range such as `^3.6` won't select `3.6.30-sunset.1`.
+  Use a range that names the prerelease, such as `=3.6.30-sunset.1`.
 - **Required dependency cycle:** read the named chain of versions and break a required link in the manifests.
   Optional links and links that never apply on the same installation do not create a required cycle.
 
@@ -169,7 +169,7 @@ candidate for installation.
 
 ## Planning installs and removals
 
-`sunrise_mod_package::index::resolve` plans an install without downloading or writing anything:
+`sunset_mod_package::index::resolve` plans an install without downloading or writing anything:
 
 1. Start with the requested mod ids and any exact versions requested. Follow required dependencies on this
    installation (client or dedicated server). Never install a target just because it is optional. If the target
@@ -181,7 +181,7 @@ candidate for installation.
    against the actual installed file's hash.
 3. Otherwise choose the newest fitting version by SemVer, with index order breaking ties. A version must fit the
    Minecraft release, request only known capabilities and not be taken down. For a native mod, the caller also
-   supplies eligibility for each version: `native-1/<sunrise>/<mixins>` says what it was made for, not whether
+   supplies eligibility for each version: `native-1/<sunset>/<mixins>` says what it was made for, not whether
    the used SDK surface is unchanged on this build. Try another eligible version if a later range rules out a
    choice. Do not change a dependency to a version that breaks an installed mod's known range.
 4. Try the entire batch against the final versions. A replacement can come from a request or from another mod's
@@ -194,11 +194,11 @@ candidate for installation.
    refusal reason, lists what to install, keep or update, and identifies which requests need each dependency. Lists
    are ordered by id.
    An update with `downgrade: true` moves to a lower SemVer; the installer names that downgrade in its status line
-   (for example, “Downgraded Sunrise Creatures from 0.2.0 to 0.1.3”).
+   (for example, “Downgraded Sunset Creatures from 0.2.0 to 0.1.3”).
 5. Before removing a mod, use its id and the installed artifacts to find the known installed mods that require
    it directly or through another mod. Optional dependencies do not block removal.
 
-Cross-installer cases are in `crates/sunrise-mod-package/tests/registry-resolution/` in the Sunrise repository.
+Cross-installer cases are in `crates/sunset-mod-package/tests/registry-resolution/` in the Sunset repository.
 Each JSON fixture has an index and cases with requests, installed artifacts (`id`, `version`, optional `sha256`),
 per-version native fit decisions, and an expected plan or refusal details.
 
@@ -208,16 +208,16 @@ per-version native fit decisions, and an expected plan or refusal details.
 
 1. Its size and SHA-256 are the ones the entry lists, and it isn't revoked.
 2. With a project key: its signature verifies with that key (minisign's prehashed and legacy signatures both).
-3. What the file says matches the entry: a mod's `sunrise-mod.toml` (id, version, API, side, capabilities, and
+3. What the file says matches the entry: a mod's `sunset-mod.toml` (id, version, API, side, capabilities, and
    dependencies when listed) and its content's fence ([making a content mod](../how-to/content-mods.md#content-mods-api-02)); for code, the same manifest's `[native]`
-   (game, the exact Sunrise and horizon-mixins revisions) and checked root Cargo project; a modpack's manifest (id, version, format, game,
-   mods); a resource pack's `pack.mcmeta`; a shader pack's `sunrise_shader_api::check` and manifest (id, version,
+   (game, the exact Sunset and horizon-mixins revisions) and checked root Cargo project; a modpack's manifest (id, version, format, game,
+   mods); a resource pack's `pack.mcmeta`; a shader pack's `sunset_shader_api::check` and manifest (id, version,
    shader API).
-4. A kind this build can't install is refused with "this Sunrise can't install a … yet".
+4. A kind this build can't install is refused with "this Sunset can't install a … yet".
 
 An absent `dependencies` field makes no claim about the package's dependencies: an older schema 1 index may omit
 it. The hash still pins the file; the game loader checks the manifest. When the index lists both the version's
-`sunrise` tag and the release table, a native package's `[native] sunrise` pin must equal that release's commit.
+`sunset` tag and the release table, a native package's `[native] sunset` pin must equal that release's commit.
 
 ## Collections
 
@@ -227,7 +227,7 @@ A collection is one publisher's set of listed mods under one name and icon. How 
 
 ## `.spack`
 
-A zip holding `sunrise-modpack.toml` and, optionally, `overrides/`. The mods are not inside: the launcher downloads
+A zip holding `sunset-modpack.toml` and, optionally, `overrides/`. The mods are not inside: the launcher downloads
 each from the index and checks it as above.
 
 ```toml
@@ -236,18 +236,18 @@ id = "cozy"                 # [a-z0-9_]{1,64}: the profile's folder
 name = "Cozy"
 version = "1.0.0"
 description = "Coordinates and a calm render distance."
-authors = ["Sunrise"]
+authors = ["Sunset"]
 game = "26.3"
 
 [[mods]]
 id = "coords_hud"
 version = "0.1.0"
 sha256 = "cb6e658445269b2a4d2eb104e83e4b993586bc2e56814fd56454244139f08364"
-on = true                   # optional, default true: turned on in the profile's sunrise-mods.txt
+on = true                   # optional, default true: turned on in the profile's sunset-mods.txt
 ```
 
-Unknown keys are refused. `overrides/` may hold only `options.txt`, `sunrise-graphics.txt`, `sunrise-extras.txt`,
-`resourcepacks/<name>.zip` and `sunrise-mods/.sunrise-mod-data/<a listed mod>/...` (a mod's own saved settings,
+Unknown keys are refused. `overrides/` may hold only `options.txt`, `sunset-graphics.txt`, `sunset-extras.txt`,
+`resourcepacks/<name>.zip` and `sunset-mods/.sunset-mod-data/<a listed mod>/...` (a mod's own saved settings,
 a native mod's saved settings), each at most 64 MiB and 256 MiB in all; anything else refuses the pack. The launcher copies
 them into the profile's game folder, which may itself be a link; a destination under it that is a link, or
 sits in a linked folder, refuses the import before anything is written.
@@ -271,7 +271,7 @@ new entry that follows a repository's releases (`repo = ...`): every version is 
 
 An existing unsigned entry that still has unsigned version rows does not take a `key` as it is.
 To switch an unsigned listing to signed releases, keep the existing project entry, edit its `key`, remove its unsigned legacy version rows, and add the new signed row in your registry
-checkout. Only unsigned legacy rows without `sunrise` can be removed without a takedown (review notes each removed
+checkout. Only unsigned legacy rows without `sunset` can be removed without a takedown (review notes each removed
 row while the project entry stays).
 
 ### The entry
@@ -296,7 +296,7 @@ key = "RWT..."                 # the project's minisign public key
 version = "0.1.0"
 published = "2026-11-16"
 game = "26.3"
-sunrise = "26.3-0.1.0"
+sunset = "26.3-0.1.0"
 file = "https://github.com/you/coords_hud/releases/download/v0.1.0/coords_hud-0.1.0.smod"
 sha256 = "<lowercase hex>"      # of that file
 signature = """<the .minisig text>"""
@@ -306,17 +306,17 @@ changelog = ""
 A mod's API, side, capabilities and dependencies are read from the file, not listed. A new version is a new
 `[[versions]]` table at the top. Review refuses a change to a listed version's file, hash, signature or source pin;
 adding a new binary build does not require another source version.
-The category lists are in `crates/sunrise-mod-package/src/index/page.rs`.
+The category lists are in `crates/sunset-mod-package/src/index/page.rs`.
 
-CI requires every new or changed version row to declare a stable tag in `sunrise`, such as `26.3-0.1.0`.
-The tag matches the Minecraft version in `game`, followed by a hyphen and Sunrise's `X.Y.Z` without prerelease
+CI requires every new or changed version row to declare a stable tag in `sunset`, such as `26.3-0.1.0`.
+The tag matches the Minecraft version in `game`, followed by a hyphen and Sunset's `X.Y.Z` without prerelease
 or build metadata. CI resolves published stable tags from `sunrise-org/sunrise` to their full commits and
 verifies the corresponding signed SDKs separately. An index reader leaves out rows whose tags are absent
-from the index's release list. When package files are checked, a native package's `[native] sunrise` pin
+from the index's release list. When package files are checked, a native package's `[native] sunset` pin
 must match the named commit.
 
-Unchanged legacy rows may still omit `sunrise`. The checks warn about them, and the builder includes them without
-a tag. A legacy row may leave its entry without a takedown. For a row published with `sunrise`, the tag cannot
+Unchanged legacy rows may still omit `sunset`. The checks warn about them, and the builder includes them without
+a tag. A legacy row may leave its entry without a takedown. For a row published with `sunset`, the tag cannot
 change and removing the row requires a takedown in `revoked.toml` naming the project id and that file's exact
 SHA-256. Removing a whole entry is still refused.
 
@@ -324,7 +324,7 @@ An entry with neither versions nor a Nightly source publishes nothing and keeps 
 still checked. A project with only a Nightly source may leave out its icon and screenshots; the ones it has are
 kept in the registry like any other project's.
 
-A `[[versions]]` row with `sunrise` must set `file` to the author's release asset, for example
+A `[[versions]]` row with `sunset` must set `file` to the author's release asset, for example
 `https://github.com/you/example/releases/download/v0.1.0/example-0.1.0.smod`. Use the project's own
 GitHub repository (`source`, or `repo` if `source` is omitted), one plain tag segment, and the exact
 `<id>-<version>.<extension>` asset name: the row's `version`, a full SemVer, and the extension of
@@ -332,7 +332,7 @@ the project's kind (`.smod`, `.spack`, `.zip`, `.sshader`). The row's version mu
 own where the format carries one. A bare filename is refused
 on a stable row. The URL is immutable after publication, just like the source pin and digest.
 The registry checks the bytes from `files/<sha256>`; the generated index still points to the package
-on the registry's `<id>-<version>` mirror. Rows without `sunrise` still use a bare filename.
+on the registry's `<id>-<version>` mirror. Rows without `sunset` still use a bare filename.
 
 ### Stable native builds
 
@@ -341,14 +341,14 @@ A reviewed standalone native mod's old index entry can contain an author-signed 
 
 ```toml
 [[versions.builds]]
-sunrise = "26.3-0.1.1"
+sunset = "26.3-0.1.1"
 binaries = "https://github.com/you/example/releases/download/v0.1.0/example-0.1.0+26.3-0.1.1.binaries.json"
 sha256 = "<lowercase hex of the descriptor>"
 signature = """<descriptor .minisig text>"""
 ```
 
 The source version must be signed and pin a stable release of the same line. Its registry version label
-must be the full SemVer from the signed manifest (`1.0.0`, not `1.0`). Older rows without `sunrise` keep their
+must be the full SemVer from the signed manifest (`1.0.0`, not `1.0`). Older rows without `sunset` keep their
 existing filenames and labels and cannot carry these builds. The package must contain `Cargo.lock` and use the
 standalone `prebuilt-api` route: game edits, crates.io libraries and linked mod
 dependencies do not produce an independent release library. Builds are optional. Each stable release
@@ -383,7 +383,7 @@ An entry may also list a public GitHub repository for unreviewed builds from sou
 ```toml
 [nightly]
 repo = "you/coords_hud"
-# path = "mods/coords_hud"  # omit when sunrise-mod.toml is at the repository root
+# path = "mods/coords_hud"  # omit when sunset-mod.toml is at the repository root
 ```
 
 Only `repo` and `path` are accepted in this table; the entry does not name a branch. With no versions, a Nightly-only
@@ -418,5 +418,5 @@ version. If the game's lock is unavailable, review notes that it skipped
 the comparison. A different pin in the mod's own lockfile does not trigger a warning.
 
 To check a GitHub-attested release package on its own, use
-[`cargo sunrise-mod check <file.smod>`](sdk/05-commands.md#check-a-released-package).
+[`cargo sunset-mod check <file.smod>`](sdk/05-commands.md#check-a-released-package).
 The command validates package metadata and contents without running the mod's code.

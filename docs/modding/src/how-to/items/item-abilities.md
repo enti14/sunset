@@ -7,7 +7,7 @@ An item's Part can change the answer to an ability question. The hook receives a
 A client without this mod predicts vanilla here; the server corrects it.
 
 ```rust,ignore
-#[sunrise_part]
+#[sunset_part]
 impl ItemPart for CarvingTool {
     fn can_perform_action(
         &self,

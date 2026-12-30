@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Writes docs/creators/api-changes.md: for each Starling update that moved the Sunrise base, the mod API
-changes it brought, read from Sunrise's own change records (crates/sunrise-mod-vocab/changes/), with what
+"""Writes docs/creators/api-changes.md: for each Sunset update that moved the Sunset base, the mod API
+changes it brought, read from Sunset's own change records (crates/sunset-mod-vocab/changes/), with what
 each one became and how to update a mod for it.
 
-Run it from the repository root, with the Sunrise commits named in UPDATES fetched:
+Run it from the repository root, with the Sunset commits named in UPDATES fetched:
 
     python -X utf8 tools/creator_api_changes.py
 
 It writes docs/creators/api-changes.md (the index) and one page per update in docs/creators/api-changes/.
-When an update moves the Sunrise base again, add a line at the top of UPDATES and run it again.
+When an update moves the Sunset base again, add a line at the top of UPDATES and run it again.
 """
 
 import os
@@ -17,13 +17,13 @@ import subprocess
 import sys
 import tomllib
 
-CHANGES = "crates/sunrise-mod-vocab/changes/"
+CHANGES = "crates/sunset-mod-vocab/changes/"
 RECORDS = "https://github.com/starling-client/starling/blob/{rev}/" + CHANGES + "{name}"
 
-# (heading, page name, Sunrise base before the update, Sunrise base after it), newest first.
+# (heading, page name, Sunset base before the update, Sunset base after it), newest first.
 UPDATES = [
-    ("Next Preview (Sunrise sync 3)", "sunrise-sync-3", "ed6772e2118", "40574922ba3"),
-    ("Preview 2026.11.28 and later (Sunrise sync 2)", "sunrise-sync-2", "46c00106def", "ed6772e2118"),
+    ("Next Preview (Sunset sync 3)", "sunset-sync-3", "ed6772e2118", "40574922ba3"),
+    ("Preview 2026.11.28 and later (Sunset sync 2)", "sunset-sync-2", "46c00106def", "ed6772e2118"),
 ]
 
 # A record whose step says nothing has to change (an addition, or a fix that keeps every signature).
@@ -116,7 +116,7 @@ def page(heading, base, head):
     add = [r for r in rs if NOTHING.search(r["migrate"])]
     out = [HEADER.format(src=CHANGES), f"# Mod API changes: {heading}", ""]
     out += [
-        f"Sunrise `{base}` → `{head}`: {len(rs)} change records, {len(act)} that may need a change in a mod and"
+        f"Sunset `{base}` → `{head}`: {len(rs)} change records, {len(act)} that may need a change in a mod and"
         f" {len(add)} additions that need none. How to read this page: [api-changes.md](../api-changes.md).",
         "",
     ]
@@ -130,8 +130,8 @@ def page(heading, base, head):
 def index(rows):
     out = [HEADER.format(src=CHANGES), "# Mod API changes by update", ""]
     out += [
-        "What each Starling update changed in the mod API it builds on (Sunrise's), and how to update a mod for",
-        "it. Each update has a page with one line per Sunrise change record: the names it touches, **what to do**,",
+        "What each Sunset update changed in the mod API it builds on (Sunset's), and how to update a mod for",
+        "it. Each update has a page with one line per Sunset change record: the names it touches, **what to do**,",
         "and why it changed.",
         "",
         "## Updating a mod for a new update",
@@ -142,8 +142,8 @@ def index(rows):
         "2. Lines under **May need a change in your mod** say what to do in bold. Do it, or read the linked record",
         "   when the line says so.",
         "3. Native mods (with Rust code) are rebuilt against the SDK of the update they run on, even when nothing",
-        "   they use changed: `cargo sunrise-mod build`, or Compile in the app (see",
-        "   [`starling-native-mods.md`](../starling-native-mods.md)). Content-only mods (data and assets) only change",
+        "   they use changed: `cargo sunset-mod build`, or Compile in the app (see",
+        "   [`sunset-native-mods.md`](../sunset-native-mods.md)). Content-only mods (data and assets) only change",
         "   when a line names something they use.",
         "4. Test it in the new Preview and say in your post in #p-mods which update it was built for.",
         "",
@@ -151,13 +151,13 @@ def index(rows):
         "",
     ]
     for heading, slug, base, head, n, a in rows:
-        out.append(f"- [{heading}](api-changes/{slug}.md): Sunrise `{base}` → `{head}`, {n} records, {a} that may need a change.")
+        out.append(f"- [{heading}](api-changes/{slug}.md): Sunset `{base}` → `{head}`, {n} records, {a} that may need a change.")
     out += [
         "",
         "## Earlier",
         "",
-        "The Previews of 23 Nov 2026 were the first on Sunrise (base `46c00106def`). Mods made for Horizon's API",
-        "move to Sunrise's as [`starling-native-mods.md`](../starling-native-mods.md) says. Every record, older ones",
+        "The Previews of 23 Nov 2026 were the first on Sunset (base `46c00106def`). Mods made for Horizon's API",
+        "move to Sunset's as [`sunset-native-mods.md`](../sunset-native-mods.md) says. Every record, older ones",
         f"included, is in [`{CHANGES}`](../../{CHANGES}).",
         "",
     ]

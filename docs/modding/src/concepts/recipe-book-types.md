@@ -7,7 +7,7 @@ Use an explicit `namespace:path`; vanilla’s built-in book IDs are reserved. Th
 `example:kitchen/pot` is valid, and whitespace is not stripped.
 
 `recipe_book_type("example:cooking")` saves the book's open and craftable-only
-filtering flags in the engine's `sunrise:book_settings` compound inside the
+filtering flags in the engine's `sunset:book_settings` compound inside the
 player's `recipeBook` compound. Existing books using this declaration keep that
 layout. Malformed entries are skipped independently, and well-formed entries are
 kept when their mod is absent.
@@ -35,7 +35,7 @@ validation; malformed recipe lists do not erase them, unlike Java's whole packed
 
 Names preserve their exact spelling and may contain any characters. They must be
 nonempty and distinct, and neither may clash with another book's declared field,
-vanilla's flag fields, `recipes`, `toBeDisplayed`, or `sunrise:book_settings`.
+vanilla's flag fields, `recipes`, `toBeDisplayed`, or `sunset:book_settings`.
 Invalid declarations refuse installation even if the mod ignores the returned
 error. Registration freezes before player files are loaded.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Starling's mod build service (docs/starling-native-mods.md).
+"""Sunset's mod build service (docs/sunset-native-mods.md).
 
 A phone sends its native mods (`.hnmod`); this compiles the game with them, in a sandbox, one build at
 a time, and hands back the library. Python's standard library only.
@@ -52,7 +52,7 @@ class Refused(Exception):
 
 
 def allowed(rest):
-    """As sunrise_mods::index::native::allowed: sources, manifests, data, a crate's text files."""
+    """As sunset_mods::index::native::allowed: sources, manifests, data, a crate's text files."""
     parts = rest.split("/")
     name = parts[-1]
     in_data = len(parts) >= 2 and (parts[0] == "data" or (len(parts) >= 3 and parts[1] == "data"))
@@ -83,17 +83,17 @@ def read_bundle(path):
             ):
                 raise Refused(f"Bad path in the native mod: {info.filename[:80]}")
         try:
-            manifest = json.loads(archive.read("sunrise-native.json"))
+            manifest = json.loads(archive.read("sunset-native.json"))
             mod_id = manifest["id"]
         except (KeyError, ValueError, TypeError):
-            raise Refused("The native mod has no readable sunrise-native.json.")
+            raise Refused("The native mod has no readable sunset-native.json.")
         if not isinstance(mod_id, str) or not ID.match(mod_id):
             raise Refused("The native mod's id is not valid.")
         prefix = f"mixins/{mod_id}/"
         entries = {}
         for info in infos:
             name = info.filename
-            if name == "sunrise-native.json" or name == "sunrise-mod.toml":
+            if name == "sunset-native.json" or name == "sunset-mod.toml":
                 continue
             if name.startswith(("assets/", "data/")):
                 continue
@@ -149,7 +149,7 @@ def commit_of(version):
     try:
         return json.loads((ROOT / "versions.json").read_text())[version]
     except (OSError, ValueError, KeyError):
-        raise Refused(f"The build server has no game for Starling {version[:32]}. Update the game.")
+        raise Refused(f"The build server has no game for Sunset {version[:32]}. Update the game.")
 
 
 def result_of(key):
@@ -225,7 +225,7 @@ def build(key):
     result = result_of(key)
     shutil.rmtree(result, ignore_errors=True)
     result.mkdir(parents=True)
-    shutil.move(out / "libsunrise_android.so", result / "libsunrise_android.so")
+    shutil.move(out / "libsunset_android.so", result / "libsunset_android.so")
     shutil.move(out / "build.json", result / "build.json")
     return None
 
@@ -261,7 +261,7 @@ def worker():
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version = "StarlingModBuild"
+    server_version = "SunsetModBuild"
     timeout = 60
 
     def answer(self, code, value):
@@ -319,7 +319,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if len(parts) == 3:
             status = self.status(key)
             return self.answer(200 if status else 404, status or {"error": "No such job."})
-        path = result_of(key) / "libsunrise_android.so"
+        path = result_of(key) / "libsunset_android.so"
         if parts[3:] != ["lib"] or not path.exists():
             return self.answer(404, {"error": "No such thing here."})
         size = path.stat().st_size

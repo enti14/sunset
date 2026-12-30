@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""How long Sunrise takes to build, measured the same way on any checkout (docs/build-times.md).
+"""How long Sunset takes to build, measured the same way on any checkout (docs/build-times.md).
 
     python3 tools/build_times.py run                          # cold + incremental, dev and fast profiles
-    python3 tools/build_times.py run --profiles dev --only incremental --crates sunrise-items
+    python3 tools/build_times.py run --profiles dev --only incremental --crates sunset-items
     python3 tools/build_times.py compare before.json after.json
 
-`run` builds the game (`cargo build --locked -p sunrise-game --profile P --timings`) and writes a JSON
+`run` builds the game (`cargo build --locked -p sunset-game --profile P --timings`) and writes a JSON
 report and a Markdown table under .local/build-times/reports/:
 
 - cold: a build from an empty target folder of its own (never target/), per profile. The timings page of
   that build gives the slowest crates and the critical path: the chain of units, each waiting on the one
   before it, that ends last.
 - no-op: the same build again with nothing changed (the floor of every incremental build).
-- incremental: after a one-line change in one file of each large crate (by default sunrise-world,
-  sunrise-client-render, sunrise-gameplay-common's game.rs and sunrise-items), the build that follows, and which
+- incremental: after a one-line change in one file of each large crate (by default sunset-world,
+  sunset-client-render, sunset-gameplay-common's game.rs and sunset-items), the build that follows, and which
   crates it recompiled.
 
 The change is a comment line (--edit): it cannot change behaviour, yet cargo and rustc see a changed file.
@@ -46,19 +46,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab
 
-REPORT_FORMAT, REPORT_VERSION = "sunrise-build-times", 1
+REPORT_FORMAT, REPORT_VERSION = "sunset-build-times", 1
 WORK = Path(".local") / "build-times"
-MARKER = ".sunrise-build-times"
-PACKAGE = "sunrise-game"
+MARKER = ".sunset-build-times"
+PACKAGE = "sunset-game"
 PROFILES = ["dev", "fast"]
-# The files an edit goes to by default: large, often changed, and each in a different layer. sunrise-gameplay-common's
+# The files an edit goes to by default: large, often changed, and each in a different layer. sunset-gameplay-common's
 # game.rs belongs to the shared gameplay library, which the gameplay crates and platform binary link. Any other crate in the
 # workspace gets its lib.rs; --file crate=path picks another file.
 EDIT_FILES = {
-    "sunrise-world": "crates/sunrise-world/src/level/mod.rs",
-    "sunrise-client-render": "crates/sunrise-client-render/src/gfx.rs",
-    "sunrise-gameplay-common": "crates/sunrise-gameplay-common/src/game.rs",
-    "sunrise-items": "crates/sunrise-items/src/items.rs",
+    "sunset-world": "crates/sunset-world/src/level/mod.rs",
+    "sunset-client-render": "crates/sunset-client-render/src/gfx.rs",
+    "sunset-gameplay-common": "crates/sunset-gameplay-common/src/game.rs",
+    "sunset-items": "crates/sunset-items/src/items.rs",
 }
 EDIT_MODES = ["middle", "top", "append", "touch"]
 # Programs that build, link or check Rust; any of them running beside the measurement skews it.

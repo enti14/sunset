@@ -3,7 +3,7 @@
 
 Compiles and runs VanillaItemGlintOracle against the pinned 26.3 client jar on JDK 25,
 writing the witness and meta.json into .local/witness/<version>/glint/, then runs the
-8 sunrise-client-lib tests and 1 sunrise-client test against it via SUNRISE_ITEM_GLINT_WITNESS."""
+8 sunset-client-lib tests and 1 sunset-client test against it via SUNSET_ITEM_GLINT_WITNESS."""
 import argparse
 import json
 import os
@@ -49,7 +49,7 @@ def record(lock, jars, libraries, build):
         client_jar_sha256=lab.digest(jars['client'], 'sha256'),
         java_version=java_ver,
         command='python3 tools/test_glint_parity.py',
-        oracle=f'mods/sunrise/src/test/java/dev/sunriselab/parity/{ORACLE}.java',
+        oracle=f'mods/sunset/src/test/java/dev/sunsetlab/parity/{ORACLE}.java',
         inputs_sha256={
             'oracle': lab.digest(oracle_path, 'sha256'),
         },
@@ -88,7 +88,7 @@ def build_test_binary(build, package, target_name, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record-only', action='store_true')
     args = parser.parse_args()
     lock, jars, _ = base.verify_artifacts()
@@ -99,14 +99,14 @@ def main():
     if args.record_only:
         print(f'wrote {witness} ({witness.stat().st_size} bytes)')
         return
-    with tempfile.TemporaryDirectory(prefix='sunrise-glint-parity-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-glint-parity-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_ITEM_GLINT_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_ITEM_GLINT_WITNESS'] = str(witness.resolve())
 
-        lib_bin = build_test_binary(build, 'sunrise-client-lib', 'sunrise_client_lib', env)
+        lib_bin = build_test_binary(build, 'sunset-client-lib', 'sunset_client_lib', env)
         lib_log = run_logged([lib_bin, '--ignored', '--exact', *LIB_TESTS], build, 'client-lib-tests', cwd=scratch, env=env)
         expected_lib = f'{len(LIB_TESTS)} passed; 0 failed'
         assert expected_lib in lib_log.read_text(encoding='utf-8'), f'expected "{expected_lib}" in {lib_log}'

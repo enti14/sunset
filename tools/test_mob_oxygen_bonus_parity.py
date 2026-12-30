@@ -5,9 +5,9 @@ Runs VanillaCommandExecOracle through tools/test_command_exec_parity.py
 (--mob-attribute-save-fixture --reference-only --record-oxygen-bonus-witness),
 writing mob_oxygen_bonus_save.json and meta.json into
 .local/witness/<version>/mob_oxygen_bonus/ (gitignored). Unless --record or
---record-only is given, runs sunrise-sim's
+--record-only is given, runs sunset-sim's
 mobs::ai::oxygen_bonus_tests::a_mob_losing_air_under_water_saves_oxygen_bonus
-against that witness via SUNRISE_MOB_OXYGEN_BONUS_WITNESS.
+against that witness via SUNSET_MOB_OXYGEN_BONUS_WITNESS.
 """
 import argparse
 import os
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, oracle_harness, test_rust_parity as base
 
-ORACLE = 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 CORPUS = 'tools/mob_attribute_save_corpus.py'
 DRIVER = 'tools/test_command_exec_parity.py'
 TEST = 'mobs::ai::oxygen_bonus_tests::a_mob_losing_air_under_water_saves_oxygen_bonus'
@@ -62,7 +62,7 @@ def main():
     parser.add_argument(
         '--resources',
         type=Path,
-        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)),
+        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)),
     )
     args = parser.parse_args()
 
@@ -110,7 +110,7 @@ def main():
         'java_version': java_version_string(),
         'harness': 'tools/test_mob_oxygen_bonus_parity.py',
         'oracle': ORACLE,
-        'witness_env': 'SUNRISE_MOB_OXYGEN_BONUS_WITNESS',
+        'witness_env': 'SUNSET_MOB_OXYGEN_BONUS_WITNESS',
         'command': [str(part) for part in record_cmd],
         'input_hashes': input_hashes,
         'outputs': {
@@ -125,14 +125,14 @@ def main():
         print(f'Recorded mob oxygen_bonus witness into {witness} ({witness.stat().st_size} bytes)')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-mob-oxygen-bonus-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-mob-oxygen-bonus-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_MOB_OXYGEN_BONUS_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_MOB_OXYGEN_BONUS_WITNESS'] = str(witness.resolve())
         oracle_harness.run_tests(
-            ['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', '--', '--ignored', '--exact', TEST],
+            ['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', '--', '--ignored', '--exact', TEST],
             build,
             'rust-test',
             timeout=3600,

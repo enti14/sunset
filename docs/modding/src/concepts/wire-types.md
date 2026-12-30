@@ -2,7 +2,7 @@
 
 `mod_api::wire::{Wire, Reader, Writer, WireError}` defines the codec used by
 [typed payload tokens and bodies](../how-to/client/networking.md#typed-payloads)
-and Sunrise's recipe placement and recipe-book sync. A typed body is one bounded
+and Sunset's recipe placement and recipe-book sync. A typed body is one bounded
 Wire value with no extra envelope; raw channels carry caller-supplied bytes.
 Derive `mod_api::Wire` explicitly on a type that needs this encoding. The build
 never adds the derive. Every field of a derived type must also implement `Wire`.

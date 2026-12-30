@@ -32,13 +32,13 @@ that returns `None`, panics or belongs to a disabled mod answers nothing, and ea
 
 ## Select a model in a blockstate file
 
-Put a `sunrise:select` object where a variant or a multipart `apply` names its model:
+Put a `sunset:select` object where a variant or a multipart `apply` names its model:
 
 ```json
 {
   "variants": {
     "": {
-      "sunrise:select": {
+      "sunset:select": {
         "property": "gore:level",
         "cases": [
           { "when": "sealed", "apply": { "model": "gore:block/part_sealed" } },
@@ -78,7 +78,7 @@ falling blocks, read the new value the next time they draw.
 
 ## Cost without a select
 
-A blockstate file without `sunrise:select` binds no property and reads no mod. The model catalog
+A blockstate file without `sunset:select` binds no property and reads no mod. The model catalog
 keeps one precomputed flag per state; a state that has no select takes the same path as before, and a
 single-model state skips even the flag. Nothing is asked of a mod when no pack file selects by a
 property.

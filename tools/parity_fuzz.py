@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Differential scenario fuzzer: generated command scripts run in vanilla and Sunrise, compared exactly.
+"""Differential scenario fuzzer: generated command scripts run in vanilla and Sunset, compared exactly.
 
 Each scenario comes from a seed: an area far from the player, forceloaded; a setup and an actor (summon with NBT,
 a block entity with NBT, a dispenser, a drop, an explosion, a piston); time steps; optionally an unload and reload of
@@ -129,7 +129,7 @@ def item_set(record):
 
 
 def compare(vanilla, rust, *, items=False):
-    """The exact differences between two recorded observations, as [(field, vanilla, sunrise)]."""
+    """The exact differences between two recorded observations, as [(field, vanilla, sunset)]."""
     if items:
         return diff(item_set(vanilla), item_set(rust), 'items')
     if vanilla['cmd'].startswith('/data get '):
@@ -281,7 +281,7 @@ class Runner:
             result = subprocess.run([*command, '--work-dir', str(work), *extra],
                                     cwd=ROOT, capture_output=True, encoding='utf-8', errors='replace',
                                     # The game's default script deadline is for the fixed corpus.
-                                    env={**os.environ, 'SUNRISE_HARNESS_TIMEOUT': str(30 * len(scenarios) + 600)})
+                                    env={**os.environ, 'SUNSET_HARNESS_TIMEOUT': str(30 * len(scenarios) + 600)})
             (batch / f'{label}.log').write_text(result.stdout + result.stderr, encoding='utf-8')
             if result.returncode:
                 if not self.bisect_failures:
@@ -462,7 +462,7 @@ def main():
     parser.add_argument('--name', help='lowercase case name for --promote')
     parser.add_argument('--batch', type=int, default=40, help='scenarios per harness run')
     parser.add_argument('--shrink-rounds', type=int, default=6)
-    parser.add_argument('--binary', type=Path, help='an already built Sunrise game')
+    parser.add_argument('--binary', type=Path, help='an already built Sunset game')
     parser.add_argument('--work-dir', type=Path, default=lab.LOCAL / 'parity-fuzz')
     args = parser.parse_args()
     if (args.promote is None) != (args.name is None):

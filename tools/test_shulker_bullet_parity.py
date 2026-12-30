@@ -131,9 +131,9 @@ def write_turn_witness(output_path, lock, jars, input_path, rows, results, comma
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(format_turn_witness(version, rows, results), encoding='utf-8')
     oracle_sources = [
-        lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaShulkerBulletOracle.java',
-        lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaBlockUpdateOracle.java',
-        lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java',
+        lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaShulkerBulletOracle.java',
+        lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaBlockUpdateOracle.java',
+        lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java',
     ]
     input_hashes = {
         'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
@@ -146,7 +146,7 @@ def write_turn_witness(output_path, lock, jars, input_path, rows, results, comma
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_shulker_bullet_parity.py',
-        'witness_env': 'SUNRISE_SHULKER_BULLET_TURN_WITNESS',
+        'witness_env': 'SUNSET_SHULKER_BULLET_TURN_WITNESS',
         'command': command,
         'input_hashes': input_hashes,
         'outputs': {
@@ -192,13 +192,13 @@ def main():
         'rust-shulker-bullet-parity', 'VanillaShulkerBulletOracle', 'shulker_bullet_probe', make_input,
         'The real 26.3 ShulkerBullet(level, shulker, target, axis) constructor, Level.loadedAndEntityCanStandOn, '
         'and ShulkerBullet.tick rotation via ProjectileUtil.rotateTowardsMovement(this, 0.5F) including Breeze deflection.',
-        sources=[lab.ROOT / 'crates/sunrise-sim/src/mobs/shulker.rs',
-                 lab.ROOT / 'crates/sunrise-sim/src/projectiles.rs',
-                 lab.ROOT / 'crates/sunrise-level/src/collisions.rs',
-                 lab.ROOT / 'crates/sunrise-world/src/block_collision.rs',
-                 lab.ROOT / 'crates/sunrise-world/src/collision_context.rs',
-                 lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaBlockUpdateOracle.java',
-                 lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java'])
+        sources=[lab.ROOT / 'crates/sunset-sim/src/mobs/shulker.rs',
+                 lab.ROOT / 'crates/sunset-sim/src/projectiles.rs',
+                 lab.ROOT / 'crates/sunset-level/src/collisions.rs',
+                 lab.ROOT / 'crates/sunset-world/src/block_collision.rs',
+                 lab.ROOT / 'crates/sunset-world/src/collision_context.rs',
+                 lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaBlockUpdateOracle.java',
+                 lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java'])
     lock, jars, _ = base.verify_artifacts()
     build = lab.LOCAL / 'rust-shulker-bullet-parity'
     input_path = build / 'inputs.jsonl'
@@ -211,15 +211,15 @@ def main():
     turn_results = [res for _, res in turn_pairs]
     if turn_rows != turn_cases():
         raise AssertionError('Turn cases in inputs.jsonl diverged from turn_cases()')
-    # The recorded turn witness stays in .local; the Rust test reads it from SUNRISE_SHULKER_BULLET_TURN_WITNESS.
+    # The recorded turn witness stays in .local; the Rust test reads it from SUNSET_SHULKER_BULLET_TURN_WITNESS.
     write_turn_witness(
         args.witness, lock, jars, input_path, turn_rows, turn_results,
         'python3 tools/test_shulker_bullet_parity.py',
     )
     harness.run_tests(
-        ['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', '--', '--ignored', '--exact', TURN_WITNESS_TEST],
+        ['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', '--', '--ignored', '--exact', TURN_WITNESS_TEST],
         build, 'turn-witness-test', timeout=3600,
-        env={**os.environ, 'SUNRISE_SHULKER_BULLET_TURN_WITNESS': str(args.witness.resolve())})
+        env={**os.environ, 'SUNSET_SHULKER_BULLET_TURN_WITNESS': str(args.witness.resolve())})
     print(f'Shulker bullet turn witness test passed ({len(turn_rows)} cases against {args.witness})', flush=True)
 
 

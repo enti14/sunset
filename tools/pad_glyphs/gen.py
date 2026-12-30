@@ -13,7 +13,7 @@ from tools.pad_glyphs import glyphlib as G
 from tools.pad_glyphs.glyphlib import bowl, clip, minus, rect, rrect, seg, union
 from tools.pad_glyphs.pngio import write_png
 
-TEXTURES = os.path.join(HERE, '..', '..', 'crates', 'sunrise-client', 'assets', 'sunrise',
+TEXTURES = os.path.join(HERE, '..', '..', 'crates', 'sunset-client', 'assets', 'sunset',
                         'textures', 'gui', 'controller')
 OUT = sys.argv[1] if len(sys.argv) > 1 else TEXTURES
 SW = 1.50  # measured stem width: a full pixel and half the next

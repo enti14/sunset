@@ -1,6 +1,6 @@
 """The mod API surface report: what a pull request changes in what mods can name.
 
-In CI, each tree's `sunrise-stage` exports its own SDK surface. Catalog readers must match the source layout.
+In CI, each tree's `sunset-stage` exports its own SDK surface. Catalog readers must match the source layout.
 The head's tool compares the surfaces and writes the classified report to the job summary. CI compares published loops, not listed
 internals. On `pull_request`, the checkout is GitHub's merge commit, whose first parent is the base, and a dispatch
 with `pr` checks out that pull request's test merge the same way (tools/ci/pr_gate.py). CI builds
@@ -12,15 +12,15 @@ an older build cannot leave artifacts that the current snapshot doesn't describe
 Only that one commit is fetched (`--depth 1`, in CI's shallow checkout; a full clone is never fetched shallow).
 
 Locally, `--base SHA` compares this checkout against that commit exactly as CI compares against its base (the base's
-own sunrise-stage, the landed-note check, the "Base" line); tools/pr_ready.py runs it with the branch's merge base.
-Without SUNRISE_STAGE_TOOL the head's tool is built by `build_tool`: `cargo build --locked --profile test -p
-sunrise-stage --bin sunrise-stage` in this checkout, with the extra cargo arguments in $JOBS. CI's "Build the source
-stage generator" step runs `--build-tool`, which does the same, appends SUNRISE_STAGE_TOOL to $GITHUB_ENV for the
+own sunset-stage, the landed-note check, the "Base" line); tools/pr_ready.py runs it with the branch's merge base.
+Without SUNSET_STAGE_TOOL the head's tool is built by `build_tool`: `cargo build --locked --profile test -p
+sunset-stage --bin sunset-stage` in this checkout, with the extra cargo arguments in $JOBS. CI's "Build the source
+stage generator" step runs `--build-tool`, which does the same, appends SUNSET_STAGE_TOOL to $GITHUB_ENV for the
 report step, and prints the path. `--base` and `--trees` are two ways to pick the base, so they do not go together,
 and neither goes with `--build-tool`.
 
 Use --with-internals to audit listed internals too. With --trees BASE HEAD, use --build-base-tool when the generator
-changed: it always builds and uses BASE's own `sunrise-stage`, even if HEAD's could read the old sources. Only pass
+changed: it always builds and uses BASE's own `sunset-stage`, even if HEAD's could read the old sources. Only pass
 it for a whole checkout you trust: it compiles and runs BASE's code, build scripts included. The build uses the audit's
 scratch target, not the shared archive cache. Without the flag, --trees is a source-only comparison for two trees that
 use the same generator.
@@ -65,14 +65,14 @@ from tools.ci.branch_mod_api_gate import (
 from tools.ci.source_mtimes import restore_tree_mtimes
 
 ROOT = Path(__file__).resolve().parents[2]
-NOTES = "crates/sunrise-mod-vocab/changes"
-SOURCE_LAYOUT = "crates/sunrise-mod-api-gen/source-layout"
+NOTES = "crates/sunset-mod-vocab/changes"
+SOURCE_LAYOUT = "crates/sunset-mod-api-gen/source-layout"
 # Remove this audit and its gate branch after the first complete schema-3 SDK publishes.
 SCHEMA_RESET = "tools/ci/surface-schema-3-reset.json"
 # GitHub refuses a step summary over 1 MiB; the full report stays in the step log.
 # Counted in bytes of UTF-8, frame included.
 SUMMARY_LIMIT = 200_000
-# The replacement ABI export `sunrise-stage surface ... --with-replaceable-abi` writes beside its surface document.
+# The replacement ABI export `sunset-stage surface ... --with-replaceable-abi` writes beside its surface document.
 ABI_FILE = "replaceable_abi.json"
 ABI_SCHEMA = 1
 ABI_FLAG = "--with-replaceable-abi"
@@ -92,7 +92,7 @@ _STRIPPED_TOOL_ENV = frozenset({"GH_TOKEN", "GITHUB_TOKEN"})
 
 
 def _tool_env(extra: dict[str, str] | None = None) -> dict[str, str]:
-    """Environment for cargo and sunrise-stage subprocesses with API tokens stripped."""
+    """Environment for cargo and sunset-stage subprocesses with API tokens stripped."""
     env = {key: value for key, value in os.environ.items() if key not in _STRIPPED_TOOL_ENV}
     if extra:
         env.update(extra)
@@ -175,39 +175,39 @@ def base_tool(sha: str, work: Path, *, archive_name: str | None = None) -> list[
 
 
 def tree_tool(tree: Path, work: Path, target: Path) -> list[str]:
-    """Build a tree's sunrise-stage and copy it into the audit's scratch directory."""
+    """Build a tree's sunset-stage and copy it into the audit's scratch directory."""
     target = target.resolve()
     suffix = ".exe" if sys.platform == "win32" else ""  # Cargo names the program so on Windows, and Windows runs only that
     tool = work / f"base-stage-{len(list(work.glob('base-stage-*')))}{suffix}"
     built = subprocess.run(["cargo", "build", "--locked", "--profile", "test",
-                            "--bin", "sunrise-stage", "--target-dir", str(target)],
+                            "--bin", "sunset-stage", "--target-dir", str(target)],
                            cwd=tree, capture_output=True, text=True,
                            env=_tool_env({"CARGO_BUILD_BUILD_DIR": str(target)}))
     if built.returncode != 0:
-        raise RuntimeError(f"building that tree's sunrise-stage failed: {last_line(built.stderr)}")
-    shutil.copy2(target / "debug" / f"sunrise-stage{suffix}", tool)
+        raise RuntimeError(f"building that tree's sunset-stage failed: {last_line(built.stderr)}")
+    shutil.copy2(target / "debug" / f"sunset-stage{suffix}", tool)
     return [str(tool)]
 
 
 def build_tool(jobs: list[str]) -> str:
-    """The head's sunrise-stage, built in the test profile in this checkout (`jobs`: extra cargo arguments, CI's
+    """The head's sunset-stage, built in the test profile in this checkout (`jobs`: extra cargo arguments, CI's
     $JOBS), as the path of the one normal executable the compiler reports; this is the only place that picks it."""
-    built = subprocess.run(["cargo", "build", *jobs, "--locked", "--profile", "test", "-p", "sunrise-stage",
-                            "--bin", "sunrise-stage", "--message-format=json-render-diagnostics"],
+    built = subprocess.run(["cargo", "build", *jobs, "--locked", "--profile", "test", "-p", "sunset-stage",
+                            "--bin", "sunset-stage", "--message-format=json-render-diagnostics"],
                            cwd=ROOT, stdout=subprocess.PIPE, text=True, env=_tool_env())
     if built.returncode != 0:
-        raise SystemExit("building the head's sunrise-stage failed")
+        raise SystemExit("building the head's sunset-stage failed")
     artifacts = [json.loads(line) for line in built.stdout.splitlines()]
     executables = {item["executable"] for item in artifacts
                    if item.get("reason") == "compiler-artifact"
-                   and item["target"]["name"] == "sunrise-stage"
+                   and item["target"]["name"] == "sunset-stage"
                    and "bin" in item["target"]["kind"]
                    and not item["profile"]["test"] and item.get("executable")}
     if len(executables) != 1:
-        raise SystemExit(f"expected one normal sunrise-stage executable, got {executables}")
+        raise SystemExit(f"expected one normal sunset-stage executable, got {executables}")
     executable = str(Path(executables.pop()).resolve(strict=True))
     if "\r" in executable or "\n" in executable:
-        raise SystemExit("sunrise-stage executable path must not contain CR or LF")
+        raise SystemExit("sunset-stage executable path must not contain CR or LF")
     return executable
 
 
@@ -382,8 +382,8 @@ def abi_report(tool: Sequence[str], base: Path, head: Path, work: Path, *, base_
     for side, (path, why, old) in zip(("base", "head"), exports):
         if path is None:
             if strict or not old:
-                return 1, f"Replacement ABI: the {side}'s sunrise-stage could not export it ({why}).\n"
-            return 0, (f"Replacement ABI not compared: the {side}'s sunrise-stage cannot export it ({why}); "
+                return 1, f"Replacement ABI: the {side}'s sunset-stage could not export it ({why}).\n"
+            return 0, (f"Replacement ABI not compared: the {side}'s sunset-stage cannot export it ({why}); "
                        "--abi-head-tool compares with the head's analyzer.\n")
     try:
         return 0, abi_diff_text(read_abi(exports[0][0]), read_abi(exports[1][0]))
@@ -459,7 +459,7 @@ def report(tool: Sequence[str], base: Path, head: Path, work: Path, gate_on: boo
         if head_export is not None and head_export.returncode != 0:
             return 1, f"The surface export of this tree failed: {last_line(head_export.stderr)}.\n"
         if base_export is not None and (done := base_export.result()).returncode != 0:
-            return 1, f"No surface report: the head's sunrise-stage cannot read the base tree ({last_line(done.stderr)}).\n"
+            return 1, f"No surface report: the head's sunset-stage cannot read the base tree ({last_line(done.stderr)}).\n"
     note = ""
     diff_tool = tool
     for name, tree, own_tool in own_exports:
@@ -471,11 +471,11 @@ def report(tool: Sequence[str], base: Path, head: Path, work: Path, gate_on: boo
             abi_tools[name] = endpoint_tool
             own = export_surface(endpoint_tool, tree, output)
         except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
-            return 1, f"No surface report: the {name}'s own sunrise-stage could not be used: {error}.\n"
+            return 1, f"No surface report: the {name}'s own sunset-stage could not be used: {error}.\n"
         if own.returncode != 0:
-            return 1, (f"No surface report: the {name}'s own sunrise-stage could not export its tree "
+            return 1, (f"No surface report: the {name}'s own sunset-stage could not export its tree "
                        f"({last_line(own.stderr)}).\n")
-        note += f"The {name} was exported by its own sunrise-stage.\n"
+        note += f"The {name} was exported by its own sunset-stage.\n"
         reset_path = head / SCHEMA_RESET
         if landed is not None:
             schema = json.loads(output.read_text())["schema"]
@@ -528,7 +528,7 @@ def compare(tool: Sequence[str], base: Path, head: Path, work: Path, gate_on: bo
     # A base surface of another schema (one the base's own tool wrote) cannot be compared: say so, and fail.
     base_schema = f"{work / 'base.json'}: surface schema "
     if diff.returncode == 2 and base_schema in diff.stderr:
-        return 1, f"No surface report: the head's sunrise-stage cannot read the base surface ({last_line(diff.stderr)}).\n"
+        return 1, f"No surface report: the head's sunset-stage cannot read the base surface ({last_line(diff.stderr)}).\n"
     scope = "" if with_internals else (
         "CI does not compare listed internals; use surface_report.py --with-internals for a local audit.\n")
     return (0 if diff.returncode == 0 else 1), scope + diff.stdout + diff.stderr
@@ -550,7 +550,7 @@ def trusted_base_diff(
     *,
     with_internals: bool = False,
 ) -> tuple[int, str, Path | None, str | None, str | None]:
-    """Export both trees and diff them using only the base commit's sunrise-stage (no candidate waivers)."""
+    """Export both trees and diff them using only the base commit's sunset-stage (no candidate waivers)."""
     base_out = work / "trusted-base.json"
     head_out = work / "trusted-head.json"
     diff_out = work / "trusted-diff.json"
@@ -666,21 +666,21 @@ def main(argv=None) -> int:
                              "use --build-base-tool if the generator changed")
     parser.add_argument("--base", metavar="COMMIT",
                         help="compare against this commit (a sha or a ref such as origin/main) as CI compares "
-                             "against its base, including the base's own sunrise-stage (a local run)")
+                             "against its base, including the base's own sunset-stage (a local run)")
     parser.add_argument("--build-tool", action="store_true",
-                        help="only build the head's sunrise-stage (cargo arguments from $JOBS), append "
-                             "SUNRISE_STAGE_TOOL=<path> to $GITHUB_ENV when that is set, and print the path")
+                        help="only build the head's sunset-stage (cargo arguments from $JOBS), append "
+                             "SUNSET_STAGE_TOOL=<path> to $GITHUB_ENV when that is set, and print the path")
     parser.add_argument("--build-base-tool", action="store_true",
-                        help="with --trees: always build and use BASE's own sunrise-stage "
+                        help="with --trees: always build and use BASE's own sunset-stage "
                              "(runs BASE's code; a whole, trusted checkout only)")
     parser.add_argument("--abi-head-tool", action="store_true",
-                        help="export the replacement ABI of both trees with the head's sunrise-stage, "
+                        help="export the replacement ABI of both trees with the head's sunset-stage, "
                              "not each tree's own (the W5 comparison against a tree whose tool cannot export it)")
     parser.add_argument("--abi-only", action="store_true",
                         help="with --trees or --base: compare only the replacement ABI, exporting both trees "
-                             "with the head's sunrise-stage")
+                             "with the head's sunset-stage")
     parser.add_argument("--trusted-base-diff", nargs=2, metavar=("BASE_SHA", "MERGE_SHA"),
-                        help="export and diff BASE_SHA and verified test merge MERGE_SHA using only BASE_SHA's sunrise-stage")
+                        help="export and diff BASE_SHA and verified test merge MERGE_SHA using only BASE_SHA's sunset-stage")
     parser.add_argument("--expected-head-sha", metavar="HEAD_SHA",
                         help="with --trusted-base-diff: expected PR head SHA (second parent of MERGE_SHA)")
     parser.add_argument("--out-dir", type=Path,
@@ -797,7 +797,7 @@ def main(argv=None) -> int:
         print(f"Stage generator build: {int(time.monotonic() - built_at)}s")
         if environment_file := os.environ.get("GITHUB_ENV"):
             with open(environment_file, "a") as environment:
-                environment.write(f"SUNRISE_STAGE_TOOL={tool}\n")
+                environment.write(f"SUNSET_STAGE_TOOL={tool}\n")
         print(tool)
         return 0
     event = os.environ.get("EVENT", "")
@@ -819,7 +819,7 @@ def main(argv=None) -> int:
         and is_protected_mod_api_branch(base_ref)
         and is_pr_run
     )
-    tool = [os.environ.get("SUNRISE_STAGE_TOOL") or build_tool(jobs)]
+    tool = [os.environ.get("SUNSET_STAGE_TOOL") or build_tool(jobs)]
     started = time.monotonic()
     gate_on = gate(ROOT / "tools/ci/surface.toml")
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as directory:
@@ -869,7 +869,7 @@ def main(argv=None) -> int:
                 built: dict[str, Sequence[str]] = {}
 
                 def own(commit: str) -> Sequence[str]:
-                    """A commit's own sunrise-stage, built once per run: a landed note may name the base itself."""
+                    """A commit's own sunset-stage, built once per run: a landed note may name the base itself."""
                     if commit not in built:
                         built[commit] = base_tool(commit, work)
                     return built[commit]
@@ -885,7 +885,7 @@ def main(argv=None) -> int:
                         except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
                             trusted_code, trusted_text, trusted_diff, old_hash, new_hash = (
                                 1,
-                                f"Branch mod-API gate ({base_ref}): REFUSED — base sunrise-stage build failed: {error}.\n",
+                                f"Branch mod-API gate ({base_ref}): REFUSED — base sunset-stage build failed: {error}.\n",
                                 None,
                                 None,
                                 None,

@@ -215,7 +215,7 @@ use mod_api::{Hooks, PlayerRespawnedEvent, ServerHost, Text};
 
 struct WelcomeBack;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for WelcomeBack {
     fn player_respawned(&self, host: &mut dyn ServerHost, event: &mut PlayerRespawnedEvent<'_>) {
         if event.end_conquered {
@@ -304,7 +304,7 @@ well-formed HTTP(S) URI; a malformed URI or another scheme refuses the component
 `show_item` refuses `minecraft:air`; a component removal (`!id`) requires an object value.
 A translation's `fallback` and an `nbt` component's `interpret`, `plain` and
 `separator` of the wrong kind are dropped instead. An object whose only content
-key is `index` is refused, as in vanilla; Sunrise follows vanilla there. JSON
+key is `index` is refused, as in vanilla; Sunset follows vanilla there. JSON
 escapes such as `\u0041` are decoded.
 
 `host.text_to_nbt(&text)` encodes the component as vanilla's `ComponentSerialization.CODEC`
@@ -440,7 +440,7 @@ border advances. Loads and client packet application do not trigger these notifi
 
 For the weather, border and tick-rate hooks above, a nested setter can run.
 Its dispatch skips callbacks for that hook already running on the thread, not
-other eligible listeners. If a mod's callback panics, Sunrise logs the mod and
+other eligible listeners. If a mod's callback panics, Sunset logs the mod and
 hook, shows an error toast and disables just that callback for the rest of the
 session. Vetoes and hook refusals are logged each time and do not disable the
 callback. These hooks do not roll back writes a listener already made.
@@ -504,7 +504,7 @@ For mods that write blocks by other means (an editor's own section writes, a sch
 | `player.show_block(host, pos, state)` | One block update to that player alone; the world is unchanged and the real block returns when it or its chunk is next sent, so a mod sends it again while it wants it shown. The override is not remembered and does not itself acknowledge or clear pending client predictions. Refuses with `Client`, `Stale`, `NoConnection`, `UnknownState` and `PositionNotSendable { pos }` (y outside -2048..=2047, x or z outside -33554432..33554432: the packet's position wraps there). |
 | `player.place_block(host, level, pos, state, face, update_neighbour_shapes)` | `level.set_block` with a placement's flags (neighbours told and, unless `update_neighbour_shapes` is false, their shapes updated; the block entity follows that write), then `Block.setPlacedBy` (a bed gets its head, a door its upper half). `entity_place` sees the tentative states and block entities, the full `setPlacedBy` footprint, the supplied player and the staged state opposite `face` before commit. It is not vanilla's use-on and not "as player" in the full sense: no survival, obstruction, build-permission or spawn-protection check, no `placed_block` advancement or statistic, generic item-placement sound or game event, or item used. `setPlacedBy` gets no placer but can have block-specific effects. Refuses with `Client`, `Stale`, `Dead`, `StaleLevel`, `OtherLevel` (not the level in place, where the player is), `UnknownState`, `OutOfWorld { pos }`, `NotLoaded { pos }`, `Fenced` (a carrier transfer holds a directly written cell: origin, companion or callback write; neighbour updates follow the level's normal rules), `Unsettled` (the placement would summon a wither while a Host transaction is open or state is unsettled), `Unchanged` (that state already stands there or the write was refused), `Canceled` (a placement veto) and `PlacementChanged` (the hook invalidated the placement). |
 
-Where Sunrise differs from vanilla: vanilla sends and relights per edit and has no call that lights a set of chunks at once, so `relight_chunks` queues the work on the owning level's light engine (which batches worker jobs across light updates like `ThreadedLevelLightEngine`) and never stalls the server thread; `show_block` and `place_block` check the position and the state before anything runs, where vanilla's packet and `setBlock` would wrap or ignore them.
+Where Sunset differs from vanilla: vanilla sends and relights per edit and has no call that lights a set of chunks at once, so `relight_chunks` queues the work on the owning level's light engine (which batches worker jobs across light updates like `ThreadedLevelLightEngine`) and never stalls the server thread; `show_block` and `place_block` check the position and the state before anything runs, where vanilla's packet and `setBlock` would wrap or ignore them.
 
 A command usage may also name `<pos:vec3>` (`Vec3Argument.vec3()`): the point typed, delivered as `CommandArgumentValue::Vec3([f64; 3])`. A whole x or z is the block's centre (`1` is `1.5`) and y is as typed; relative and local coordinates resolve against the command's source. Fewer than three numbers, or text, is a parse error and the command does not run.
 ## Console and player limit
@@ -711,7 +711,7 @@ its declarations, and the installed inventory freezes before worlds open.
 
 These declarations populate the integrated command/statistic inventory and
 append after vanilla's IDs in LAN and client built-in registry reads, preserving
-vanilla IDs. Servers declaring custom statistics require Sunrise clients with
+vanilla IDs. Servers declaring custom statistics require Sunset clients with
 the same ordered statistic inventory; configuration rejects mismatches before
 play. Register the target before rewriting an award to it; an arbitrary
 identifier alone does not register a statistic.

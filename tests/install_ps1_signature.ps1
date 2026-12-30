@@ -1,15 +1,15 @@
-# PURPOSE: proves packaging/server/install.ps1 installs only what sunrise-verify has checked against the release's
+# PURPOSE: proves packaging/server/install.ps1 installs only what sunset-verify has checked against the release's
 # signature, and refuses everything else with a message naming the cause (docs/release-flow.md, "Signed checksums").
 # WHY: the first install on Windows used to check the signature only when OpenSSL 3 was installed (docs/security.md).
 # REFS: tests/install_sh_signature.sh (the same cases for install.sh), tools/ci/sign_release.sh (the format signed here),
-# crates/sunrise-release-sign/tests/install_ps1.rs (the daily run's driver, which builds sunrise-verify with test-key).
+# crates/sunset-release-sign/tests/install_ps1.rs (the daily run's driver, which builds sunset-verify with test-key).
 # LOGS: prints one ok/FAIL line per case; exit 1 when any case fails.
-# READS-BY: crates/sunrise-release-sign/tests/install_ps1.rs (daily, Windows), tests/test_install_ps1_signature.py
-# (skips unless SUNRISE_VERIFY_TEST_BIN is set), by hand with SUNRISE_VERIFY_TEST_BIN=<sunrise-verify.exe built with
+# READS-BY: crates/sunset-release-sign/tests/install_ps1.rs (daily, Windows), tests/test_install_ps1_signature.py
+# (skips unless SUNSET_VERIFY_TEST_BIN is set), by hand with SUNSET_VERIFY_TEST_BIN=<sunset-verify.exe built with
 # --features test-key>: pwsh -File tests/install_ps1_signature.ps1
 # ENDS-WHEN: it ends by itself; leaves nothing outside its own temporary folder.
 # Windows only, Windows PowerShell 5.1 or PowerShell 7. Needs OpenSSL 3 (to sign the throwaway releases; install.ps1
-# itself uses none) and SUNRISE_VERIFY_TEST_BIN; skips (exit 77) without them. Invoke-RestMethod and Invoke-WebRequest are replaced by fakes that serve local files, and the
+# itself uses none) and SUNSET_VERIFY_TEST_BIN; skips (exit 77) without them. Invoke-RestMethod and Invoke-WebRequest are replaced by fakes that serve local files, and the
 # user's PATH is never written, so nothing touches the network or the account.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -30,22 +30,22 @@ function Find-TestOpenSsl {
 }
 $Ssl = Find-TestOpenSsl
 if (-not $Ssl) { Write-Output "skip: OpenSSL 3 needed"; exit 77 }
-$VerifyBin = $env:SUNRISE_VERIFY_TEST_BIN
+$VerifyBin = $env:SUNSET_VERIFY_TEST_BIN
 if (-not $VerifyBin -or -not (Test-Path -LiteralPath $VerifyBin)) {
-    Write-Output "skip: SUNRISE_VERIFY_TEST_BIN (a sunrise-verify.exe built with --features test-key) needed"; exit 77
+    Write-Output "skip: SUNSET_VERIFY_TEST_BIN (a sunset-verify.exe built with --features test-key) needed"; exit 77
 }
 $VerifySha = (Get-FileHash -Algorithm SHA256 -LiteralPath $VerifyBin).Hash.ToLowerInvariant()
 
-$W = Join-Path ([IO.Path]::GetTempPath()) ("sunrise-ps1-test-" + [Guid]::NewGuid())
+$W = Join-Path ([IO.Path]::GetTempPath()) ("sunset-ps1-test-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $W | Out-Null
 # The installer always picks the x64 archive, the one these releases hold, whatever this machine is.
 $env:PROCESSOR_ARCHITECTURE = "AMD64"
 $env:PROCESSOR_ARCHITEW6432 = $null
 $SavedPath = $env:PATH
-$Asset = "sunrise-windows-x64.zip"
-$VerifierAsset = "sunrise-verify-windows-x64.exe"
+$Asset = "sunset-windows-x64.zip"
+$VerifierAsset = "sunset-verify-windows-x64.exe"
 $script:Fails = 0
-$global:SunriseTestRel = $null
+$global:SunsetTestRel = $null
 
 # The user's PATH stays as it is: the copies of install.ps1 write through this class instead of [Environment].
 Add-Type -TypeDefinition @"
@@ -60,18 +60,18 @@ public static class FakeEnvironment {
 # (OnlyTag) answers only that exact by-tag lookup, as GitHub would.
 function Invoke-RestMethod {
     param($Uri, $Headers)
-    $Only = $global:SunriseTestRel.OnlyTag
+    $Only = $global:SunsetTestRel.OnlyTag
     if ($Only -and $Uri -cne "https://api.github.com/repos/sunrise-org/sunrise/releases/tags/$Only") { throw "404 $Uri" }
-    $global:SunriseTestRel.Release
+    $global:SunsetTestRel.Release
 }
 function Invoke-WebRequest {
     param($Uri, $OutFile, [switch]$UseBasicParsing)
     $Name = ($Uri -split "/")[-1]
-    if ($Name.StartsWith("sunrise-verify-") -and
+    if ($Name.StartsWith("sunset-verify-") -and
         $Uri -cne "https://github.com/sunrise-org/sunrise/releases/download/verifier%40$($global:SunriseTestRel.VerifierVersion)/$Name") {
         throw "404 $Uri"
     }
-    $Source = Join-Path $global:SunriseTestRel.Files $Name
+    $Source = Join-Path $global:SunsetTestRel.Files $Name
     if (-not (Test-Path -LiteralPath $Source)) { throw "404 $Uri" }
     Copy-Item -LiteralPath $Source -Destination $OutFile
 }
@@ -90,13 +90,13 @@ function New-SignatureLine([string]$Dir, [string]$Tag) {
     [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $Dir "sig.bin"))) + "`n"
 }
 
-# A fake release: a zip holding sunrise-server.exe, signed for Tag with a throwaway key. A Nightly (Tag nightly) is
+# A fake release: a zip holding sunset-server.exe, signed for Tag with a throwaway key. A Nightly (Tag nightly) is
 # also signed for its own version Also (nightly-<date>-<commit>) in SHA256SUMS.v2.sig, titled as nightly-build.yml
 # titles it.
 function New-Release([string]$Dir, [string]$Tag, [string]$Also = "") {
-    New-Item -ItemType Directory -Force -Path (Join-Path $Dir "src\sunrise-server-x"), (Join-Path $Dir "files") | Out-Null
-    Write-Ascii (Join-Path $Dir "src\sunrise-server-x\sunrise-server.exe") "fake"
-    Compress-Archive -Path (Join-Path $Dir "src\sunrise-server-x") -DestinationPath (Join-Path $Dir "files\$Asset")
+    New-Item -ItemType Directory -Force -Path (Join-Path $Dir "src\sunset-server-x"), (Join-Path $Dir "files") | Out-Null
+    Write-Ascii (Join-Path $Dir "src\sunset-server-x\sunset-server.exe") "fake"
+    Compress-Archive -Path (Join-Path $Dir "src\sunset-server-x") -DestinationPath (Join-Path $Dir "files\$Asset")
     Write-Ascii (Join-Path $Dir "files\SHA256SUMS") "$(Get-Sha (Join-Path $Dir "files\$Asset"))  $Asset`n"
     & $Ssl genpkey -algorithm ed25519 -outform DER -out (Join-Path $Dir "key")
     & $Ssl pkey -inform DER -in (Join-Path $Dir "key") -pubout -outform DER -out (Join-Path $Dir "pub.der")
@@ -148,16 +148,16 @@ function Set-Installer([string]$Dir, [string]$Version, [string]$Pin) {
 }
 
 # Runs the case's install.ps1; returns @{ Ok; Out }. The verifier is the test build, which trusts the case's throwaway
-# key (SUNRISE_VERIFY_TEST_KEY, or Key); Pin and VerifierVersion replace its pin. The fake serves the verifier only
+# key (SUNSET_VERIFY_TEST_KEY, or Key); Pin and VerifierVersion replace its pin. The fake serves the verifier only
 # from release Served (by default the pinned one).
 function Invoke-Case([string]$Dir, [hashtable]$Arguments = @{}, [string]$Key = "", [string]$Pin = $VerifySha,
                      [string]$VerifierVersion = "test", [string]$Served = $VerifierVersion) {
     Set-Installer $Dir $VerifierVersion $Pin
-    $global:SunriseTestRel = [pscustomobject]@{
+    $global:SunsetTestRel = [pscustomobject]@{
         Release = $script:Releases[$Dir]; Files = Join-Path $Dir "files"; VerifierVersion = $Served
         OnlyTag = $script:OnlyTag[$Dir]
     }
-    $env:SUNRISE_VERIFY_TEST_KEY = if ($Key) { $Key } else { $script:Keys[$Dir] }
+    $env:SUNSET_VERIFY_TEST_KEY = if ($Key) { $Key } else { $script:Keys[$Dir] }
     $Ok = $true
     $Out = try {
         $Arguments.Dir = Join-Path $Dir "inst"
@@ -187,24 +187,24 @@ try {
     # 1. Good signature, a Nightly: SHA256SUMS.v2.sig signed for the version its title names.
     $d = Join-Path $W "good"; New-Release $d "nightly" $Nightly
     $r = Invoke-Case $d; Test-Case "good release installs (Nightly, signed for its own version)" $true "Release signature OK" $r
-    Test-That "nothing installed" (Test-Path (Join-Path $d "inst\current\sunrise-server.exe"))
-    Test-That "not installed as $Nightly" ($r.Out.Contains("Downloading Sunrise $Nightly "))
+    Test-That "nothing installed" (Test-Path (Join-Path $d "inst\current\sunset-server.exe"))
+    Test-That "not installed as $Nightly" ($r.Out.Contains("Downloading Sunset $Nightly "))
 
     # 2. Good signature, a stable release by its tag: looked up by exactly that tag, installed under it.
     $d = Join-Path $W "tag"; New-Release $d "26.3-0.1.0"; $script:OnlyTag[$d] = "26.3-0.1.0"
     $r = Invoke-Case $d @{ Version = "26.3-0.1.0" }; Test-Case "good release installs (stable release tag)" $true "" $r
-    Test-That "not installed as 26.3-0.1.0" (Test-Path (Join-Path $d "inst\releases\26.3-0.1.0\sunrise-server.exe"))
+    Test-That "not installed as 26.3-0.1.0" (Test-Path (Join-Path $d "inst\releases\26.3-0.1.0\sunset-server.exe"))
     # The junction's stored target may spell the temp folder differently (8.3 names), so compare by content: a file
     # written into the release must show through current.
     Set-Content -LiteralPath (Join-Path $d "inst\releases\26.3-0.1.0\marker") "26.3-0.1.0" -ErrorAction SilentlyContinue
     Test-That "current isn't 26.3-0.1.0" (Test-Path (Join-Path $d "inst\current\marker"))
-    Test-That "no sunrise-server.exe through current" (Test-Path (Join-Path $d "inst\current\sunrise-server.exe"))
+    Test-That "no sunset-server.exe through current" (Test-Path (Join-Path $d "inst\current\sunset-server.exe"))
 
     # 3. -InsecureChecksumOnly: installs on GitHub's SHA-256 with a loud warning, and needs no verifier at all.
     $d = Join-Path $W "insecure"; New-Release $d "v1.2.3"
     Remove-Item (Join-Path $d "files\$VerifierAsset"), (Join-Path $d "files\SHA256SUMS.sig"); Set-Release $d "v1.2.3" $false
     $r = Invoke-Case $d ($v + @{ InsecureChecksumOnly = $true }) "" "unpinned"; Test-Case "-InsecureChecksumOnly installs, with its warning" $true "-InsecureChecksumOnly" $r
-    Test-That "insecure: nothing installed" (Test-Path (Join-Path $d "inst\current\sunrise-server.exe"))
+    Test-That "insecure: nothing installed" (Test-Path (Join-Path $d "inst\current\sunset-server.exe"))
     $d = Join-Path $W "insecure2"; New-Release $d "v1.2.3"; $script:Releases[$d].assets[0].digest = "sha256:0000"
     $r = Invoke-Case $d ($v + @{ InsecureChecksumOnly = $true }); Test-Case "-InsecureChecksumOnly still refuses a wrong SHA-256" $false "doesn't match its SHA-256" $r
 
@@ -217,7 +217,7 @@ try {
 
     # T2. SHA256SUMS signed with another key.
     $d = Join-Path $W "wrong"; New-Release $d "v1.2.3"; $d2 = Join-Path $W "otherkey"; New-Release $d2 "v1.2.3"
-    $r = Invoke-Case $d $v $script:Keys[$d2]; Test-Case "T2 SHA256SUMS signed with another key refused" $false "signature doesn't match Sunrise's release key" $r
+    $r = Invoke-Case $d $v $script:Keys[$d2]; Test-Case "T2 SHA256SUMS signed with another key refused" $false "signature doesn't match Sunset's release key" $r
     Test-That "another key was installed" (-not (Test-Path (Join-Path $d "inst\current")))
     # T2b. Its list replaced with the tampered archive's hash, the signature kept.
     $d = Join-Path $W "sums"; New-Release $d "v1.2.3"
@@ -242,9 +242,9 @@ try {
 
     # T5. No verifier for this platform (no pin), and a verifier whose download fails.
     $d = Join-Path $W "nopin"; New-Release $d "v1.2.3"
-    $r = Invoke-Case $d $v "" "unpinned"; Test-Case "T5 no verifier for the platform refused" $false "There is no sunrise-verify for windows-x64" $r
+    $r = Invoke-Case $d $v "" "unpinned"; Test-Case "T5 no verifier for the platform refused" $false "There is no sunset-verify for windows-x64" $r
     $d = Join-Path $W "nodl"; New-Release $d "v1.2.3"; Remove-Item (Join-Path $d "files\$VerifierAsset")
-    $r = Invoke-Case $d $v; Test-Case "T5 verifier download failure refused" $false "Could not download sunrise-verify" $r
+    $r = Invoke-Case $d $v; Test-Case "T5 verifier download failure refused" $false "Could not download sunset-verify" $r
     Test-That "no verifier download was installed" (-not (Test-Path (Join-Path $d "inst\current")))
 
     # T6. A pinned verifier that can't start (not a program), right after another program exited 0: refused, never
@@ -259,12 +259,12 @@ try {
 
     # The placeholder pin refuses.
     $d = Join-Path $W "unpinned"; New-Release $d "v1.2.3"
-    $r = Invoke-Case $d $v "" $VerifySha "unpinned"; Test-Case "unpinned script refused" $false "has no pinned sunrise-verify" $r
+    $r = Invoke-Case $d $v "" $VerifySha "unpinned"; Test-Case "unpinned script refused" $false "has no pinned sunset-verify" $r
     Test-That "unpinned script was installed" (-not (Test-Path (Join-Path $d "inst\current")))
     # A verifier asked for from another release than the pinned one is not served (the fake checks the address).
     $d = Join-Path $W "elsewhere"; New-Release $d "v1.2.3"
     $r = Invoke-Case $d $v "" $VerifySha "9.9.9" "test"
-    Test-Case "verifier from another release than the pinned one not fetched" $false "Could not download sunrise-verify 9.9.9" $r
+    Test-Case "verifier from another release than the pinned one not fetched" $false "Could not download sunset-verify 9.9.9" $r
 
     # Nightly and replay cases from before.
     # N1. A Nightly with only the channel's signature (published before v2): refused, never the channel's signature.

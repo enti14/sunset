@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""launcher-bridge.yml: the draft is exactly the release sunrise-launcher's release.yml attested, by name and digest, for this tag and commit."""
+"""launcher-bridge.yml: the draft is exactly the release sunset-launcher's release.yml attested, by name and digest, for this tag and commit."""
 import argparse
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-PREDICATE = "https://playsunrise.net/attestation/launcher-release/v1"
+PREDICATE = "https://sunset.nureinfach.net/attestation/launcher-release/v1"
 # The release workflow, signing from the branch the bridge was told it built on (refs/heads/release).
 SIGNER = "https://github.com/sunrise-org/sunrise-launcher/.github/workflows/release.yml"
 

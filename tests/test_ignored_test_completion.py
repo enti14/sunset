@@ -38,7 +38,7 @@ class IgnoredTests(unittest.TestCase):
         output = target(1, "test first ... ok\n", summary(passed=1))
         with patch.object(ignored_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output)) as run, \
                 contextlib.redirect_stdout(io.StringIO()):
-            ignored_tests.run("sunrise-client", [])
+            ignored_tests.run("sunset-client", [])
         stacks = [call.kwargs["env"].get("RUST_MIN_STACK") for call in run.call_args_list if call.args[0][LIMIT:LIMIT + 2] == ["cargo", "test"]]
         self.assertTrue(stacks)
         self.assertEqual(set(stacks), {str(16 * 1024 * 1024)})
@@ -46,7 +46,7 @@ class IgnoredTests(unittest.TestCase):
     def test_daily_tests_require_a_gpu_adapter_in_cargo_and_prebuilt_binaries(self):
         output = target(1, "test gpu_case ... ok\n", summary(passed=1))
         result = subprocess.CompletedProcess([], 0, output)
-        with patch.dict(os.environ, {"SUNRISE_GPU_TESTS_REQUIRE_ADAPTER": "0"}), \
+        with patch.dict(os.environ, {"SUNSET_GPU_TESTS_REQUIRE_ADAPTER": "0"}), \
                 patch.object(ignored_tests.subprocess, "run", return_value=result) as run, \
                 patch.object(ignored_tests.ignored_shards, "workspace_members",
                              return_value={"example": ("crates/example", ".")}), \
@@ -57,8 +57,8 @@ class IgnoredTests(unittest.TestCase):
                               binaries={"lib": "/fake/example-tests"})
         commands = {tuple(call.args[0][LIMIT:])[:2]: call.kwargs["env"]
                     for call in run.call_args_list if len(call.args[0]) > LIMIT}
-        self.assertEqual(commands[("cargo", "test")]["SUNRISE_GPU_TESTS_REQUIRE_ADAPTER"], "1")
-        self.assertEqual(commands[("/fake/example-tests", "--ignored")]["SUNRISE_GPU_TESTS_REQUIRE_ADAPTER"], "1")
+        self.assertEqual(commands[("cargo", "test")]["SUNSET_GPU_TESTS_REQUIRE_ADAPTER"], "1")
+        self.assertEqual(commands[("/fake/example-tests", "--ignored")]["SUNSET_GPU_TESTS_REQUIRE_ADAPTER"], "1")
 
     def test_success_and_multiple_targets(self):
         output = target(1, "test first ... ok\n", summary(passed=1))
@@ -69,8 +69,8 @@ class IgnoredTests(unittest.TestCase):
         self.assertIn("cargo exit 0", log)
 
     def test_a_target_whose_source_is_in_another_package_folder_completes(self):
-        # sunrise-client-lib's `[[test]]` targets point at ../sunrise-client/tests/, as the daily-rows leg runs them.
-        output = ("     Running ../sunrise-client/tests/lan_bot.rs (target/debug/deps/lan_bot-0123)\nrunning 1 test\n"
+        # sunset-client-lib's `[[test]]` targets point at ../sunset-client/tests/, as the daily-rows leg runs them.
+        output = ("     Running ../sunset-client/tests/lan_bot.rs (target/debug/deps/lan_bot-0123)\nrunning 1 test\n"
                   "test synced ... ok\n" + summary(passed=1))
         result, _ = self.run_output(output)
         self.assertEqual(result, {"synced": True})
@@ -174,23 +174,23 @@ class IgnoredTests(unittest.TestCase):
                 patch.object(ignored_tests, "known_failures", return_value={}), \
                 patch.object(ignored_tests, "run", side_effect=run), contextlib.redirect_stdout(io.StringIO()):
             path = Path(folder) / "report.json"
-            self.assertEqual(ignored_tests.main(["sunrise-client#1of2"], str(path)), 1)
+            self.assertEqual(ignored_tests.main(["sunset-client#1of2"], str(path)), 1)
             report = json.loads(path.read_text())
         # Half 1 of 2 is every test whose leg of 8 is odd: legs 1, 3, 5 and 7, one process each, in that order.
         self.assertEqual(calls, [(1, 8), (3, 8), (5, 8), (7, 8)])
         self.assertEqual({item["test"] for item in report["passed"]},
                          {"batch1::test", "third::passed", "batch5::test", "batch7::test"})
-        self.assertEqual([item["shard"] for item in report["incomplete"]], ["sunrise-client#1of2"])
+        self.assertEqual([item["shard"] for item in report["incomplete"]], ["sunset-client#1of2"])
 
     def test_a_test_process_killed_for_memory_reports_signal_memory_time_and_what_still_ran(self):
-        # The shape of the first daily's sunrise-client#1of2 (run 43499359519): the library's test process killed by
+        # The shape of the first daily's sunset-client#1of2 (run 43499359519): the library's test process killed by
         # the out-of-memory killer with one test past 60 s; the later targets finished; cargo exits 101.
         stuck = "game::native_datafix_tests::a_mods_host_upgrades_old_data_and_refuses_by_name"
-        output = ("     Running unittests src/lib.rs (target/debug/deps/sunrise_client-0123)\nrunning 3 tests\n"
+        output = ("     Running unittests src/lib.rs (target/debug/deps/sunset_client-0123)\nrunning 3 tests\n"
                   "test game::a ... ok\ntest game::b ... ok\n"
                   f"test {stuck} has been running for over 60 seconds\n"
                   "error: test failed, to rerun pass `--lib`\n\nCaused by:\n  process didn't exit successfully: "
-                  "`/w/target/debug/deps/sunrise_client-0123 --include-ignored --exact` (signal: 9, SIGKILL: kill)\n"
+                  "`/w/target/debug/deps/sunset_client-0123 --include-ignored --exact` (signal: 9, SIGKILL: kill)\n"
                   + target(1, "test other::c ... ok\n", summary(passed=1)))
         gib = 32 * 1024 ** 3
         with tempfile.TemporaryDirectory() as cgroup:
@@ -206,7 +206,7 @@ class IgnoredTests(unittest.TestCase):
             with patch.object(ignored_tests, "CGROUP", Path(cgroup)), \
                     patch.object(ignored_tests.subprocess, "run", side_effect=execute), \
                     contextlib.redirect_stdout(io.StringIO()):
-                self.assertIsNone(ignored_tests.run("sunrise-client", []))
+                self.assertIsNone(ignored_tests.run("sunset-client", []))
         why = dict(ignored_tests._stopped)
         self.assertGreaterEqual(why.pop("wall_seconds"), 0)
         self.assertEqual(why, {
@@ -300,7 +300,7 @@ class IgnoredTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text())["incomplete"], [])
 
     def test_client_lib_halves_run_serially_and_preserve_failure_policy(self):
-        package = "sunrise-client-lib"
+        package = "sunset-client-lib"
         names = [f"suite::case_{n}" for n in range(20)]
         seen = []
 
@@ -318,20 +318,20 @@ class IgnoredTests(unittest.TestCase):
         self.assertIn(f"{names[0]}: failed, and isn't a known failure", log.getvalue())
 
     def test_a_test_needing_a_harness_input_is_refused_by_name_without_it(self):
-        inputs = {("example", "needs_input"): "SUNRISE_EXAMPLE_INPUT"}
+        inputs = {("example", "needs_input"): "SUNSET_EXAMPLE_INPUT"}
         with patch.dict(os.environ), patch.object(ignored_tests, "known_failures", return_value={}), \
                 patch.object(ignored_tests, "harness_inputs", return_value=inputs), \
                 patch.object(ignored_tests, "run", return_value={"other": True}) as execute, \
                 contextlib.redirect_stdout(io.StringIO()) as log:
-            os.environ.pop("SUNRISE_EXAMPLE_INPUT", None)
+            os.environ.pop("SUNSET_EXAMPLE_INPUT", None)
             self.assertEqual(ignored_tests.main(["example"]), 0)
         self.assertEqual(execute.call_args.args, ("example", ["needs_input"]))
-        self.assertIn("example needs_input: refused, needs SUNRISE_EXAMPLE_INPUT; run by the parity harness\n",
+        self.assertIn("example needs_input: refused, needs SUNSET_EXAMPLE_INPUT; run by the parity harness\n",
                       log.getvalue())
 
     def test_a_test_needing_a_harness_input_runs_and_must_pass_with_it(self):
-        inputs = {("example", "needs_input"): "SUNRISE_EXAMPLE_INPUT"}
-        with patch.dict(os.environ, {"SUNRISE_EXAMPLE_INPUT": "/input"}), \
+        inputs = {("example", "needs_input"): "SUNSET_EXAMPLE_INPUT"}
+        with patch.dict(os.environ, {"SUNSET_EXAMPLE_INPUT": "/input"}), \
                 patch.object(ignored_tests, "known_failures", return_value={}), \
                 patch.object(ignored_tests, "harness_inputs", return_value=inputs), \
                 patch.object(ignored_tests, "run", return_value={"needs_input": False}) as execute, \
@@ -351,8 +351,8 @@ class IgnoredTests(unittest.TestCase):
     def test_explicit_client_lib_selection_is_not_split_again(self):
         with patch.object(ignored_tests, "listed_entries", return_value=[]), \
                 patch.object(ignored_tests, "run", return_value={}) as execute:
-            self.assertEqual(ignored_tests.main(["sunrise-client-lib#2of3"]), 0)
-        self.assertEqual(execute.call_args.args, ("sunrise-client-lib", [], 2, 3))
+            self.assertEqual(ignored_tests.main(["sunset-client-lib#2of3"]), 0)
+        self.assertEqual(execute.call_args.args, ("sunset-client-lib", [], 2, 3))
 
     def daily_main(self, shards, rows, run, binaries=None):
         report = Path(tempfile.mkdtemp()) / "report.json"
@@ -367,31 +367,31 @@ class IgnoredTests(unittest.TestCase):
         return code, execute, log.getvalue(), json.loads(report.read_text())
 
     def test_the_daily_rows_leg_builds_the_workspace_tests_once_and_runs_what_that_build_made(self):
-        rows = [ignored_tests.Row("sunrise-relay", "a", "test:tunnel", "daily", "daily-sunrise-relay.txt", "slow"),
-                ignored_tests.Row("sunrise-core", "c", "lib", "daily", "daily-sunrise-core.txt", "slow"),
-                ignored_tests.Row("sunrise-world", "e", "test:integration", "daily", "daily-sunrise-world.txt", "slow"),
-                ignored_tests.Row("sunrise-client-lib", "f", "test:lan_bot", "daily", "daily-sunrise-client-lib.txt",
+        rows = [ignored_tests.Row("sunset-relay", "a", "test:tunnel", "daily", "daily-sunset-relay.txt", "slow"),
+                ignored_tests.Row("sunset-core", "c", "lib", "daily", "daily-sunset-core.txt", "slow"),
+                ignored_tests.Row("sunset-world", "e", "test:integration", "daily", "daily-sunset-world.txt", "slow"),
+                ignored_tests.Row("sunset-client-lib", "f", "test:lan_bot", "daily", "daily-sunset-client-lib.txt",
                                   "slow")]
-        # sunrise-world's target didn't build: its rows build and report through cargo test, as before.
-        binaries = {("sunrise-relay", "test:tunnel"): "/t/tunnel-1", ("sunrise-core", "lib"): "/t/sunrise_core-2",
-                    ("sunrise-client-lib", "test:lan_bot"): "/t/lan_bot-3"}
+        # sunset-world's target didn't build: its rows build and report through cargo test, as before.
+        binaries = {("sunset-relay", "test:tunnel"): "/t/tunnel-1", ("sunset-core", "lib"): "/t/sunset_core-2",
+                    ("sunset-client-lib", "test:lan_bot"): "/t/lan_bot-3"}
         code, execute, _, _ = self.daily_main(
             ["daily-rows"], rows, lambda package, skip, only, binaries: {name: True for name in only[1]}, binaries)
         self.assertEqual(code, 0)
         self.assertEqual(self.build_calls, 1)
         self.assertEqual({call.args[0]: call.kwargs["binaries"] for call in execute.call_args_list}, {
-            "sunrise-client-lib": None,  # its rows build at opt-level 3 (OWN_BUILD)
-            "sunrise-core": {"lib": "/t/sunrise_core-2"},
-            "sunrise-relay": {"test:tunnel": "/t/tunnel-1"},
-            "sunrise-world": None,
+            "sunset-client-lib": None,  # its rows build at opt-level 3 (OWN_BUILD)
+            "sunset-core": {"lib": "/t/sunset_core-2"},
+            "sunset-relay": {"test:tunnel": "/t/tunnel-1"},
+            "sunset-world": None,
         })
 
     def test_the_workspace_test_build_maps_each_member_target_to_its_executable(self):
-        relay = str((ignored_tests.ROOT / ignored_tests.ignored_shards.workspace_members()["sunrise-relay"][0]
+        relay = str((ignored_tests.ROOT / ignored_tests.ignored_shards.workspace_members()["sunset-relay"][0]
                      / "Cargo.toml"))
         records = [
-            {"reason": "compiler-artifact", "manifest_path": relay, "executable": "/t/sunrise_relay-1",
-             "profile": {"test": True}, "target": {"kind": ["lib"], "name": "sunrise_relay"}},
+            {"reason": "compiler-artifact", "manifest_path": relay, "executable": "/t/sunset_relay-1",
+             "profile": {"test": True}, "target": {"kind": ["lib"], "name": "sunset_relay"}},
             {"reason": "compiler-artifact", "manifest_path": relay, "executable": "/t/it-2",
              "profile": {"test": True}, "target": {"kind": ["test"], "name": "it"}},
             {"reason": "compiler-artifact", "manifest_path": relay, "executable": "/t/relay-3",
@@ -404,8 +404,8 @@ class IgnoredTests(unittest.TestCase):
         with patch.object(ignored_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, out)) as build, \
                 contextlib.redirect_stdout(io.StringIO()):
             binaries = ignored_tests.built_test_binaries()
-        self.assertEqual(binaries, {("sunrise-relay", "lib"): "/t/sunrise_relay-1",
-                                    ("sunrise-relay", "test:it"): "/t/it-2"})
+        self.assertEqual(binaries, {("sunset-relay", "lib"): "/t/sunset_relay-1",
+                                    ("sunset-relay", "test:it"): "/t/it-2"})
         command = build.call_args.args[0]
         self.assertEqual(command[:command.index("--message-format=json")], ignored_tests.WORKSPACE_TEST_BUILD)
 
@@ -427,20 +427,20 @@ class IgnoredTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()), \
                     patch.object(ignored_tests.subprocess, "run", side_effect=through_python), \
                     patch.object(ignored_tests, "workspace_features", return_value={}):
-                self.assertEqual(ignored_tests.run("sunrise-relay", [], only=(["lib"], ["a"]),
+                self.assertEqual(ignored_tests.run("sunset-relay", [], only=(["lib"], ["a"]),
                                                    binaries={"lib": str(passing)}), {"a": True})
-                self.assertIsNone(ignored_tests.run("sunrise-relay", [], only=(["lib", "test:it"], ["a", "b"]),
+                self.assertIsNone(ignored_tests.run("sunset-relay", [], only=(["lib", "test:it"], ["a", "b"]),
                                                     binaries={"lib": str(passing), "test:it": str(killed)}))
             self.assertEqual(ignored_tests._stopped["reason"], "a test process crashed")
 
     def test_daily_rows_of_a_shards_targets_must_run_and_pass_in_that_shard(self):
-        rows = [ignored_tests.Row("sunrise-world", f"slow::{name}", "lib", "daily", "daily-sunrise-world.txt", "slow")
+        rows = [ignored_tests.Row("sunset-world", f"slow::{name}", "lib", "daily", "daily-sunset-world.txt", "slow")
                 for name in ("passes", "fails", "gone")]
-        rows.append(ignored_tests.Row("sunrise-world", "it::slow", "test:integration", "daily", "daily-sunrise-world.txt", "slow"))
+        rows.append(ignored_tests.Row("sunset-world", "it::slow", "test:integration", "daily", "daily-sunset-world.txt", "slow"))
         code, execute, log, report = self.daily_main(
-            ["sunrise-world"], rows, lambda *args, **kwargs: {"slow::passes": True, "slow::fails": False})
+            ["sunset-world"], rows, lambda *args, **kwargs: {"slow::passes": True, "slow::fails": False})
         self.assertEqual(code, 1)
-        self.assertEqual(execute.call_args.args, ("sunrise-world", []))
+        self.assertEqual(execute.call_args.args, ("sunset-world", []))
         self.assertEqual(sorted((problem["test"], problem["kind"]) for problem in report["problems"]),
                          [("slow::fails", "failed"), ("slow::gone", "no-longer-runs")])
         self.assertNotIn("accepted failure", log)
@@ -449,39 +449,39 @@ class IgnoredTests(unittest.TestCase):
 
     def test_the_daily_rows_leg_runs_every_other_daily_row_by_package_and_target(self):
         rows = [
-            ignored_tests.Row("sunrise-relay", "b", "test:tunnel", "daily", "daily-sunrise-relay.txt", "slow"),
-            ignored_tests.Row("sunrise-relay", "a", "test:tunnel", "daily", "daily-sunrise-relay.txt", "slow"),
-            ignored_tests.Row("sunrise-core", "c", "lib", "daily", "daily-sunrise-core.txt", "slow"),
-            ignored_tests.Row("sunrise-world", "d", "lib", "daily", "daily-sunrise-world.txt", "slow"),
-            ignored_tests.Row("sunrise-world", "e", "test:integration", "daily", "daily-sunrise-world.txt", "slow"),
+            ignored_tests.Row("sunset-relay", "b", "test:tunnel", "daily", "daily-sunset-relay.txt", "slow"),
+            ignored_tests.Row("sunset-relay", "a", "test:tunnel", "daily", "daily-sunset-relay.txt", "slow"),
+            ignored_tests.Row("sunset-core", "c", "lib", "daily", "daily-sunset-core.txt", "slow"),
+            ignored_tests.Row("sunset-world", "d", "lib", "daily", "daily-sunset-world.txt", "slow"),
+            ignored_tests.Row("sunset-world", "e", "test:integration", "daily", "daily-sunset-world.txt", "slow"),
         ]
-        rows.append(ignored_tests.Row("sunrise-relay", "f", "lib", "daily", "daily-sunrise-relay.txt", "slow"))
-        results = {"sunrise-relay": {"a": True, "b": True, "f": True}, "sunrise-core": {},
-                   "sunrise-world": {"e": False}}
+        rows.append(ignored_tests.Row("sunset-relay", "f", "lib", "daily", "daily-sunset-relay.txt", "slow"))
+        results = {"sunset-relay": {"a": True, "b": True, "f": True}, "sunset-core": {},
+                   "sunset-world": {"e": False}}
         code, execute, _, report = self.daily_main(
             ["daily-rows"], rows, lambda package, skip, only, binaries: results[package])
         self.assertEqual(code, 1)
         # One run per package, every target of it together.
         self.assertEqual([(call.args[0], call.kwargs["only"]) for call in execute.call_args_list], [
-            ("sunrise-core", (["lib"], ["c"])),
-            ("sunrise-relay", (["lib", "test:tunnel"], ["f", "a", "b"])),
-            ("sunrise-world", (["test:integration"], ["e"])),
+            ("sunset-core", (["lib"], ["c"])),
+            ("sunset-relay", (["lib", "test:tunnel"], ["f", "a", "b"])),
+            ("sunset-world", (["test:integration"], ["e"])),
         ])
         self.assertEqual(sorted((problem["package"], problem["test"], problem["kind"]) for problem in report["problems"]),
-                         [("sunrise-core", "c", "no-longer-runs"), ("sunrise-world", "e", "failed")])
+                         [("sunset-core", "c", "no-longer-runs"), ("sunset-world", "e", "failed")])
         self.assertEqual(sorted(entry["test"] for entry in report["passed"]), ["a", "b", "f"])
 
     def test_a_daily_rows_run_selects_exactly_its_ignored_tests_of_one_target(self):
         output = target(2, "test a ... ok\ntest b ... ok\n", summary(passed=2))
         with patch.object(ignored_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output)) as execute, \
-                patch.object(ignored_tests, "workspace_features", return_value={"sunrise-relay": ["fixture", "index"]}), \
+                patch.object(ignored_tests, "workspace_features", return_value={"sunset-relay": ["fixture", "index"]}), \
                 contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(ignored_tests.run("sunrise-relay", [], only=(["lib", "test:tunnel"], ["a", "b"])),
+            self.assertEqual(ignored_tests.run("sunset-relay", [], only=(["lib", "test:tunnel"], ["a", "b"])),
                              {"a": True, "b": True})
         command = execute.call_args.args[0][LIMIT:]
         # The features the workspace build turns on, as verify compiled the test.
         self.assertEqual(command[:command.index("--")],
-                         ["cargo", "test", "-p", "sunrise-relay", "--features", "fixture,index", "--lib", "--test", "tunnel",
+                         ["cargo", "test", "-p", "sunset-relay", "--features", "fixture,index", "--lib", "--test", "tunnel",
                           "--no-fail-fast"])
         self.assertEqual(command[command.index("--") + 1:], ["--ignored", "--exact", "--test-threads=4", "a", "b"])
 
@@ -489,17 +489,17 @@ class IgnoredTests(unittest.TestCase):
         output = target(1, "test hdr::slow ... ok\n", summary(passed=1))
         with patch.object(ignored_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output)) as execute, \
                 patch.object(ignored_tests, "listed_entries", return_value=[]), contextlib.redirect_stdout(io.StringIO()):
-            ignored_tests.run("sunrise-client-gameplay", [])
+            ignored_tests.run("sunset-client-gameplay", [])
         command = execute.call_args.args[0][LIMIT:]
         self.assertEqual(command[:command.index("--")],
-                         ["cargo", "test", "-p", "sunrise-client-gameplay", "--features", "sunrise-extras", "--lib",
+                         ["cargo", "test", "-p", "sunset-client-gameplay", "--features", "sunset-extras", "--lib",
                           "--no-fail-fast"])
 
     def test_the_daily_rows_leg_runs_its_workspaces_groups(self):
-        rows = [ignored_tests.Row("sunrise-relay", "a", "test:tunnel", "daily", "daily-sunrise-relay.txt", "slow")]
+        rows = [ignored_tests.Row("sunset-relay", "a", "test:tunnel", "daily", "daily-sunset-relay.txt", "slow")]
         _, execute, _, _ = self.daily_main(["daily-rows"], rows, lambda package, skip, only, binaries: {only[1][0]: True})
         self.assertEqual([(call.args[0], call.kwargs["only"]) for call in execute.call_args_list],
-                         [("sunrise-relay", (["test:tunnel"], ["a"]))])
+                         [("sunset-relay", (["test:tunnel"], ["a"]))])
 
     def test_the_extras_off_leg_runs_its_rows_in_a_build_without_the_extras(self):
         rows = [ignored_tests.Row("pkg", "a", "lib", "daily", "daily-pkg.txt", "child-process")]
@@ -512,21 +512,21 @@ class IgnoredTests(unittest.TestCase):
                          [("pkg", (["lib"], ["a"]), ["client"])])
         output = target(1, "test a ... ok\n", summary(passed=1))
         with patch.object(ignored_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output)) as execute, \
-                patch.object(ignored_tests, "workspace_features", return_value={"sunrise-client": ["sunrise-extras"]}), \
+                patch.object(ignored_tests, "workspace_features", return_value={"sunset-client": ["sunset-extras"]}), \
                 contextlib.redirect_stdout(io.StringIO()):
-            ignored_tests.run("sunrise-client", [], only=(["lib"], ["a"]), features=["client", "audio"])
+            ignored_tests.run("sunset-client", [], only=(["lib"], ["a"]), features=["client", "audio"])
         command = execute.call_args.args[0][LIMIT:]
         self.assertEqual(command[:command.index("--")],
-                         ["cargo", "test", "-p", "sunrise-client", "--no-default-features", "--features", "client,audio", "--lib",
+                         ["cargo", "test", "-p", "sunset-client", "--no-default-features", "--features", "client,audio", "--lib",
                           "--no-fail-fast"])
 
     def test_a_package_that_needs_something_built_gets_it_before_its_daily_tests(self):
         output = target(1, "test holder::tests::slow ... ok\n", summary(passed=1))
-        prepare = ignored_tests.ignored_shards.PREPARE["sunrise-mod-package"]
+        prepare = ignored_tests.ignored_shards.PREPARE["sunset-mod-package"]
         self.assertEqual(prepare[-2:], ["--example", "holder_actor"])
         with patch.object(ignored_tests.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, output)) as execute, \
                 patch.object(ignored_tests, "workspace_features", return_value={}), contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(ignored_tests.run("sunrise-mod-package", [], only=(["lib"], ["holder::tests::slow"])),
+            self.assertEqual(ignored_tests.run("sunset-mod-package", [], only=(["lib"], ["holder::tests::slow"])),
                              {"holder::tests::slow": True})
         self.assertEqual(execute.call_args_list[0].args[0], prepare)
         self.assertEqual(execute.call_args_list[1].args[0][LIMIT:LIMIT + 2], ["cargo", "test"])
@@ -537,8 +537,8 @@ class IgnoredTests(unittest.TestCase):
                              return_value=subprocess.CompletedProcess([], 101, "error: private build text\n")) as execute, \
                 patch.object(ignored_tests, "workspace_features", return_value={}), \
                 contextlib.redirect_stdout(io.StringIO()):
-            self.assertIsNone(ignored_tests.run("sunrise-mod-package", [], only=(["lib"], ["holder::tests::slow"])))
-            self.assertEqual((Path(private) / "sunrise-mod-package.build.log").read_text(), "error: private build text\n")
+            self.assertIsNone(ignored_tests.run("sunset-mod-package", [], only=(["lib"], ["holder::tests::slow"])))
+            self.assertEqual((Path(private) / "sunset-mod-package.build.log").read_text(), "error: private build text\n")
         self.assertEqual(execute.call_count, 1)
         self.assertEqual(ignored_tests._stopped["reason"], "what the tests need could not be built")
 
@@ -652,7 +652,7 @@ def leg_names(count=2):
 class Legs(unittest.TestCase):
     def test_worldgen_shard_optimizes_listing_and_execution_without_changing_parent(self):
         output = target(1, "test suite::a ... ok\n", summary(passed=1))
-        for package, optimization in [("sunrise-client-lib", "3"), ("example", "0")]:
+        for package, optimization in [("sunset-client-lib", "3"), ("example", "0")]:
             with self.subTest(package=package), patch.dict(os.environ, CARGO_PROFILE_TEST_OPT_LEVEL="0"):
                 calls = []
 
@@ -669,10 +669,10 @@ class Legs(unittest.TestCase):
                 self.assertEqual(os.environ["CARGO_PROFILE_TEST_OPT_LEVEL"], "0")
 
     def test_shard_names(self):
-        self.assertEqual(ignored_tests.parse_shard("sunrise-client#2of3"), ("sunrise-client", 2, 3))
-        self.assertEqual(ignored_tests.parse_shard("sunrise-client-lib"), ("sunrise-client-lib", None, None))
+        self.assertEqual(ignored_tests.parse_shard("sunset-client#2of3"), ("sunset-client", 2, 3))
+        self.assertEqual(ignored_tests.parse_shard("sunset-client-lib"), ("sunset-client-lib", None, None))
         with self.assertRaises(SystemExit):
-            ignored_tests.parse_shard("sunrise-client#3of2")
+            ignored_tests.parse_shard("sunset-client#3of2")
 
     def test_every_test_is_in_exactly_one_leg(self):
         for index in range(500):

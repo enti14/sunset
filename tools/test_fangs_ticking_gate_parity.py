@@ -4,8 +4,8 @@
 Runs VanillaCommandExecOracle (via tools/test_command_exec_parity.py --record-fangs-ticking-witness)
 to record fangs_ominous_spawner_ticking_gate.json and meta.json into
 .local/witness/<version>/fangs_ticking_gate/ (gitignored). Unless --record-only / --record is given,
-runs the two sunrise-client witness tests through lab.parity_fixtures() with
-SUNRISE_FANGS_TICKING_GATE_WITNESS pointing at the recorded file.
+runs the two sunset-client witness tests through lab.parity_fixtures() with
+SUNSET_FANGS_TICKING_GATE_WITNESS pointing at the recorded file.
 
   test_fangs_ticking_gate_parity.py [--prepare] [--record-only|--record] [--filter SUBSTRING] [--resources DIR]
 """
@@ -32,7 +32,7 @@ def main():
     parser.add_argument('--record-only', '--record', dest='record_only', action='store_true',
                         help='record the vanilla witness and meta.json into .local without running Rust tests')
     parser.add_argument('--filter', default='')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     build = lab.LOCAL / 'fangs-ticking-gate-parity'
@@ -74,16 +74,16 @@ def main():
             sys.exit(f'{name} failed: see {path}')
         return path
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-fangs-ticking-gate-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-fangs-ticking-gate-') as tmp:
         scratch = Path(tmp)
         binary = lab.parity_fixtures()
         for idx, test in enumerate(chosen):
             test_dir = scratch / f'test-{idx}'
             test_dir.mkdir()
-            homes = {k: test_dir / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+            homes = {k: test_dir / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
             env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-            env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-            env['SUNRISE_FANGS_TICKING_GATE_WITNESS'] = str(witness.resolve())
+            env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+            env['SUNSET_FANGS_TICKING_GATE_WITNESS'] = str(witness.resolve())
             # Run each witness test in a fresh process so process-global registries stay isolated.
             log = run([binary, test, '--exact', '--ignored', '--nocapture'], f'rust-{idx}', cwd=test_dir, env=env)
             if '1 passed; 0 failed' not in log.read_text(encoding='utf-8'):

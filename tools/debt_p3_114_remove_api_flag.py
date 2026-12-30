@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1] / "crates"
-resolver = root / "sunrise-mod-package/src/dependencies.rs"
+resolver = root / "sunset-mod-package/src/dependencies.rs"
 source = resolver.read_text()
 for pattern in (
     r"^    NoApi \{\n.*?^    \},\n",
@@ -23,7 +23,7 @@ source = source.replace("fn malformed_and_no_api()", "fn malformed_dependency_is
 
 updates = {resolver: source}
 for file in ("api.rs", "contract.rs", "discover.rs", "registry_compile.rs"):
-    path = root / "sunrise-native-build/src" / file
+    path = root / "sunset-native-build/src" / file
     updates[path] = path.read_text()
 for path, text in updates.items():
     updates[path], count = re.subn(

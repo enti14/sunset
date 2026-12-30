@@ -74,7 +74,7 @@ class MirrorCheckout:
 MANIFEST = {
     "version": 1,
     "mirror": [
-        {"launcher": "smod", "sources": ["crates/sunrise-mod-package/src"], "surface": "sha256:a"},
+        {"launcher": "smod", "sources": ["crates/sunset-mod-package/src"], "surface": "sha256:a"},
         {"launcher": "proxy", "sources": [], "note": "only in the launcher"},
     ],
 }

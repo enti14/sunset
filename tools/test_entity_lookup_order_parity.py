@@ -36,9 +36,9 @@ def main():
         lock['minecraft']['java_major'])
     vanilla = subprocess.check_output([
         'java', '-cp', str(classes) + os.pathsep + dependencies,
-        'dev.sunriselab.parity.VanillaEntityLookupOrderOracle'], text=True)
+        'dev.sunsetlab.parity.VanillaEntityLookupOrderOracle'], text=True)
     rust = h.run_tests([
-        'cargo', 'test', '-p', 'sunrise-sim', '--lib',
+        'cargo', 'test', '-p', 'sunset-sim', '--lib',
         'store::entity_store::turn_change_tests::lookup_iteration_preserves_insertion_order_not_id_or_family_order',
         '--', '--exact', '--nocapture'], build, 'rust')
     expected, actual = snapshots(vanilla), snapshots(rust)

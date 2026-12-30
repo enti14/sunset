@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What a client answers when a server probes it, vanilla 26.3's client and a Sunrise build side by side.
+"""What a client answers when a server probes it, vanilla 26.3's client and a Sunset build side by side.
 
 A vanilla 26.3 dedicated server has no plugin to send probes, so the logging proxy (tools/net_capture.py) writes them
 into the server's stream, once the client is in the state each belongs to, and records what the client sends back. The
@@ -7,7 +7,7 @@ probes' answers are the clients' serverbound packets after each injected one; th
 server never sees a packet it did not expect.
 
   python3 tools/join_probe.py record vanilla --out .local/join-probe/vanilla
-  python3 tools/join_probe.py record sunrise --bin $PWD/.local/bin-official --out .local/join-probe/official
+  python3 tools/join_probe.py record sunset --bin $PWD/.local/bin-official --out .local/join-probe/official
   python3 tools/join_probe.py diff .local/join-probe/vanilla .local/join-probe/official
 
 Scenarios (`--scenario`), with the probes each sends (expected serverbound reply in brackets):
@@ -15,13 +15,13 @@ Scenarios (`--scenario`), with the probes each sends (expected serverbound reply
   - login: custom_query [custom_query_answer, no payload].
   - configuration: ping [pong], store_cookie then cookie_request [cookie_response with the stored bytes],
     minecraft:register, minecraft:unregister, unknown channel (`probe:unknown`), custom_report_details.
-  - play: ping [pong], minecraft:register, and an oak sign holding a vanilla translation key, two Sunrise lang
+  - play: ping [pong], minecraft:register, and an oak sign holding a vanilla translation key, two Sunset lang
     keys, and a vanilla keybind, opened in the sign editor and closed with Escape [sign_update].
 - `sign2`:
-  - play: a second oak sign holding a Sunrise keybind, an unknown translation key with fallback, a nested
-    `chat.type.text` translation with keybind/Sunrise args, and plain text, opened and closed with Escape [sign_update].
-- `sunrise-signals`:
-  - configuration: `sunrise:payloads` Query and server brand `sunrise` (which make a Sunrise client announce
+  - play: a second oak sign holding a Sunset keybind, an unknown translation key with fallback, a nested
+    `chat.type.text` translation with keybind/Sunset args, and plain text, opened and closed with Escape [sign_update].
+- `sunset-signals`:
+  - configuration: `sunset:payloads` Query and server brand `sunset` (which make a Sunset client announce
     more, and are meant to).
 - `transfer`:
   - configuration: store_cookie then `transfer` back to this proxy's 127.0.0.1 port, capturing the client's
@@ -31,7 +31,7 @@ Outputs (`client.log`, `capture.jsonl`, `all.json`, and `diff` / `--md` tables, 
 lines) are derived from the vanilla client: keep every output under `.local/` and never commit, attach, or paste
 them publicly. Only probe names and same/different belong in a public report; `--md` is for local reading.
 
-`diff` exits 0 when every probe matches and 1 whenever any row differs (expected for `sunrise-signals`).
+`diff` exits 0 when every probe matches and 1 whenever any row differs (expected for `sunset-signals`).
 """
 import argparse
 import contextlib
@@ -56,15 +56,15 @@ from tools.vanilla_wire_e2e import PROPERTIES  # noqa: E402
 SIGN = (2, -40, 2)
 LINES = [
     {'translate': 'key.sneak'},
-    {'translate': 'sunrise.mods.screen.sunrise.authors'},
-    {'translate': 'sunrise.pages.mods'},
+    {'translate': 'sunset.mods.screen.sunset.authors'},
+    {'translate': 'sunset.pages.mods'},
     {'keybind': 'key.jump'},
     # Four lines is the sign's limit: the next probe is a second sign.
 ]
 LINES_2 = [
-    {'keybind': 'key.sunrise.zoom'},
+    {'keybind': 'key.sunset.zoom'},
     {'translate': 'no.such.key', 'fallback': 'fallback text'},
-    {'translate': 'chat.type.text', 'with': [{'keybind': 'key.attack'}, {'translate': 'sunrise.extras.own_name_tag'}]},
+    {'translate': 'chat.type.text', 'with': [{'keybind': 'key.attack'}, {'translate': 'sunset.extras.own_name_tag'}]},
     {'text': 'plain'},
 ]
 
@@ -157,10 +157,10 @@ def plan(scenario, port, oak_sign_state=None, sign_block_entity=None):
             ('configuration', 'store_cookie', string('probe:cookie') + varint(5) + b'hello'),
             ('configuration', 'transfer', string('127.0.0.1') + varint(port)),
         ])]
-    if scenario == 'sunrise-signals':
+    if scenario == 'sunset-signals':
         return [(('configuration', 'select_known_packs'), [
-            ('configuration', 'custom_payload', payload('sunrise:payloads', b'\x00\x01')),
-            ('configuration', 'custom_payload', payload('minecraft:brand', string('sunrise'))),
+            ('configuration', 'custom_payload', payload('sunset:payloads', b'\x00\x01')),
+            ('configuration', 'custom_payload', payload('minecraft:brand', string('sunset'))),
         ])]
     if oak_sign_state is None or sign_block_entity is None:
         oak_sign_state, sign_block_entity = sign_protocol_ids()
@@ -177,14 +177,14 @@ def plan(scenario, port, oak_sign_state=None, sign_block_entity=None):
             ('configuration', 'store_cookie', string('probe:cookie') + varint(5) + b'hello'),
             ('configuration', 'cookie_request', string('probe:cookie')),
             ('configuration', 'custom_payload',
-             payload('minecraft:register', b'sunrise:payloads\0horizon:payloads\0minecraft:brand\0probe:x')),
+             payload('minecraft:register', b'sunset:payloads\0horizon:payloads\0minecraft:brand\0probe:x')),
             ('configuration', 'custom_payload', payload('minecraft:unregister', b'probe:x')),
             ('configuration', 'custom_payload', payload('probe:unknown', b'\x01\x02')),
             ('configuration', 'custom_report_details', varint(1) + string('probe') + string('detail')),
         ]),
         (('play', 'chunk_batch_finished'), [
             ('play', 'ping', struct.pack('>i', 0x5678)),
-            ('play', 'custom_payload', payload('minecraft:register', b'sunrise:payloads\0probe:x')),
+            ('play', 'custom_payload', payload('minecraft:register', b'sunset:payloads\0probe:x')),
             ('play', 'block_update', position(*SIGN) + varint(oak_sign_state)),
             ('play', 'block_entity_data', position(*SIGN) + varint(sign_block_entity) + sign_nbt(LINES)),
             ('play', 'open_sign_editor', position(*SIGN) + b'\x01'),
@@ -248,7 +248,7 @@ def record(args):
     with contextlib.ExitStack() as stack:
         work = Path(tempfile.mkdtemp(prefix='join-probe-'))
         stack.callback(shutil.rmtree, work, ignore_errors=True)
-        for var, sub in (('SUNRISE_HOME', 'home'), ('SUNRISE_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
+        for var, sub in (('SUNSET_HOME', 'home'), ('SUNSET_LAUNCHER_HOME', 'launcher'), ('XDG_DATA_HOME', 'data'),
                          ('XDG_CONFIG_HOME', 'config')):
             (work / 'servers' / sub).mkdir(parents=True)
             os.environ[var] = str(work / 'servers' / sub)
@@ -283,7 +283,7 @@ def record(args):
             stack.callback(game.quit)
             game('connect', address, PLAYER)
             stack.callback(game, 'disconnect', ok=False)
-        last = {'sunrise-signals': 'custom_payload', 'transfer': 'transfer'}.get(args.scenario, 'open_sign_editor')
+        last = {'sunset-signals': 'custom_payload', 'transfer': 'transfer'}.get(args.scenario, 'open_sign_editor')
         expected_injected = sum(len(packets) for _, packets in steps)
         deadline = time.time() + 240
         finished = False
@@ -373,7 +373,7 @@ def diff(args):
     by_a = {key: (label, replies) for key, label, replies in a}
     by_b = {key: (label, replies) for key, label, replies in b}
     order = list(dict.fromkeys([key for key, _, _ in a] + [key for key, _, _ in b]))
-    rows = ['| probe | vanilla | sunrise |', '|---|---|---|']
+    rows = ['| probe | vanilla | sunset |', '|---|---|---|']
     differences = 0
     for key in order:
         left = by_a.get(key)
@@ -400,10 +400,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
     r = sub.add_parser('record')
-    r.add_argument('client', choices=['vanilla', 'sunrise'])
+    r.add_argument('client', choices=['vanilla', 'sunset'])
     r.add_argument('--bin', default=str(lab.cargo_target() / 'fast'))
     r.add_argument('--out', required=True)
-    r.add_argument('--scenario', choices=['base', 'sign2', 'sunrise-signals', 'transfer'], default='base')
+    r.add_argument('--scenario', choices=['base', 'sign2', 'sunset-signals', 'transfer'], default='base')
     d = sub.add_parser('diff')
     d.add_argument('a')
     d.add_argument('b')

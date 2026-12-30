@@ -1,0 +1,4 @@
+{
+  "sunset.extras.auto_reconnect": "Automatické opätovné pripojenie",
+  "sunset.extras.auto_reconnect.tooltip": "Opätovne sa pripojí k serveru po strate spojenia alebo reštarte, nikdy nie po kopnutí alebo zákaze."
+}

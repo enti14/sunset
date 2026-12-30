@@ -1,4 +1,4 @@
-"""Run one Sunrise gate job from the sealed Sunny runtime against the staged worktree."""
+"""Run one Sunset gate job from the sealed Sunny runtime against the staged worktree."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 
 POLICY_ROOT = Path(__file__).resolve().parents[2]
-PR_INPUT = Path("/run/sunny/sunrise-pr.json")
+PR_INPUT = Path("/run/sunny/sunset-pr.json")
 RUST = "1.99.1"
 HOST = "x86_64-unknown-linux-gnu"
 WINDOWS = "x86_64-pc-windows-gnu"
@@ -67,20 +67,20 @@ def lint(rust):
         return formatted
     cargo = ("cargo", "clippy", "--locked", "--keep-going")
     native = py("ci/check_warnings", *cargo, "--workspace", "--all-targets")
-    server = py("ci/check_warnings", *cargo, "--target-dir", "target/server-lint", "-p", "sunrise-client",
-                "-p", "sunrise-game", "-p", "sunrise-mod-host", "--all-targets", "--no-default-features")
+    server = py("ci/check_warnings", *cargo, "--target-dir", "target/server-lint", "-p", "sunset-client",
+                "-p", "sunset-game", "-p", "sunset-mod-host", "--all-targets", "--no-default-features")
     vanilla = subprocess.check_output(
         ["python3", "-c", 'import sys; sys.path.insert(0, "tools"); import lab; print(" ".join(lab.VANILLA_GAME))'],
         text=True,
     ).split()
-    extras = py("ci/check_warnings", *cargo, "--target-dir", "target/server-lint", "-p", "sunrise-game",
+    extras = py("ci/check_warnings", *cargo, "--target-dir", "target/server-lint", "-p", "sunset-game",
                 "--all-targets", *vanilla)
     boundary = native and py("ci/check_api_boundary", "--generated-root", "target/debug/build")
 
     sdk_env = os.environ.copy()
     sdk_env.pop("CARGO_ENCODED_RUSTFLAGS", None)
     sdk_env.update(RUSTFLAGS="-C prefer-dynamic", CFLAGS_x86_64_pc_windows_gnu="-Wall -Wextra -Wno-unknown-pragmas")
-    sdk = ("cargo", "check", "--keep-going", "--locked", "-p", "sunrise-mod-host", "--lib", "--profile", "release")
+    sdk = ("cargo", "check", "--keep-going", "--locked", "-p", "sunset-mod-host", "--lib", "--profile", "release")
     host = py("ci/check_warnings", *sdk, "--target-dir", "target/sdk-check", "--target", HOST, env=sdk_env)
     windows = py("ci/check_warnings", *sdk, "--target-dir", "target/sdk-check-windows", "--target", WINDOWS,
                  "--features", "system-allocator", "--config", "profile.release.lto=false", env=sdk_env)
@@ -141,7 +141,7 @@ exit 1
 def verify(rust, base, scratch):
     if not rust:
         return True
-    env = os.environ | {"SUNRISE_TEST_RUSTC_WRAPPER": os.environ["RUSTC_WRAPPER"],
+    env = os.environ | {"SUNSET_TEST_RUSTC_WRAPPER": os.environ["RUSTC_WRAPPER"],
                         "RUSTC_WRAPPER": str(Path("tools/ci/test-compile-lock.sh").resolve())}
     built = run("bash", "-c", BUILD_RETRY, "verify-core-build", *CORE, env=env)
     run("python3", "tools/ci/cargo_timings.py", "target/cargo-timings/cargo-timing.html")
@@ -154,7 +154,7 @@ def verify(rust, base, scratch):
     surface = False
     if stage:
         key, tool = stage_env.read_text(encoding="utf-8").rstrip("\n").split("=", 1)
-        if key != "SUNRISE_STAGE_TOOL" or "\n" in tool:
+        if key != "SUNSET_STAGE_TOOL" or "\n" in tool:
             raise ValueError("invalid source stage tool output")
         surface = py("ci/surface_report", "--base", base, env=os.environ | {key: tool})
     docs = run("cargo", "test", "--locked", "--no-fail-fast", "--profile", "test", "--workspace", "--doc")
@@ -182,7 +182,7 @@ def main():
             version = subprocess.check_output(["rustc", "--version"], text=True)
             if not version.startswith(f"rustc {RUST} "):
                 raise ValueError(f"expected Rust {RUST} in the sealed runtime")
-        with TemporaryDirectory(prefix="sunrise-gate-") as directory:
+        with TemporaryDirectory(prefix="sunset-gate-") as directory:
             scratch = Path(directory)
             os.environ.update(RUNNER_TEMP=directory, SCCACHE_SERVER_UDS=str(scratch / "sccache.sock"),
                               RUSTC_WRAPPER=str(Path("tools/ci/compiler-cache.sh").resolve()))
@@ -196,7 +196,7 @@ def main():
                 return int(not lint(rust))
             os.environ.update(VK_ICD_FILENAMES="/nonexistent/no-vulkan-in-verify.json",
                               VK_DRIVER_FILES="/nonexistent/no-vulkan-in-verify.json",
-                              WGPU_BACKEND="vulkan", SUNRISE_GPU_TESTS_REQUIRE_ADAPTER="1")
+                              WGPU_BACKEND="vulkan", SUNSET_GPU_TESTS_REQUIRE_ADAPTER="1")
             if job == "verify":
                 return int(not verify(rust, base, scratch))
             body = scratch / "body.md"

@@ -30,7 +30,7 @@ class DedicatedServerConventionTagsTest(unittest.TestCase):
             'minecraft:item': {'c:ingots/iron'},
             'minecraft:worldgen/structure': {'c:hidden_from_village'},
         }
-        sunrise = [
+        sunset = [
             'config minecraft:update_tags 3 registries',
             'config-tags minecraft:banner_pattern 1 aaa',
             'config-tags minecraft:block 300 bbb',
@@ -39,7 +39,7 @@ class DedicatedServerConventionTagsTest(unittest.TestCase):
             'config-extra-tags minecraft:item c:ingots/iron',
             'config minecraft:finish_configuration',
         ]
-        filtered, errors = check_convention_tags(sunrise, expected_tags=expected)
+        filtered, errors = check_convention_tags(sunset, expected_tags=expected)
         self.assertEqual(errors, [])
         self.assertEqual(
             filtered,
@@ -56,11 +56,11 @@ class DedicatedServerConventionTagsTest(unittest.TestCase):
         expected = {
             'minecraft:block': {'c:ores', 'c:stones'},
         }
-        sunrise = [
+        sunset = [
             'config-tags minecraft:block 300 bbb',
             'config-extra-tags minecraft:block c:ores',
         ]
-        _, errors = check_convention_tags(sunrise, expected_tags=expected)
+        _, errors = check_convention_tags(sunset, expected_tags=expected)
         self.assertEqual(
             errors,
             ['error: minecraft:block missing built-in convention tags: c:stones'],
@@ -70,18 +70,18 @@ class DedicatedServerConventionTagsTest(unittest.TestCase):
         expected = {
             'minecraft:item': {'c:ingots/iron'},
         }
-        sunrise = [
+        sunset = [
             'config-tags minecraft:banner_pattern 1 aaa',
             'config-tags minecraft:item 236 ccc',
             'config-extra-tags minecraft:banner_pattern rogue:banner',
-            'config-extra-tags minecraft:item c:ingots/iron sunrise:extra',
+            'config-extra-tags minecraft:item c:ingots/iron sunset:extra',
         ]
-        _, errors = check_convention_tags(sunrise, expected_tags=expected)
+        _, errors = check_convention_tags(sunset, expected_tags=expected)
         self.assertEqual(
             errors,
             [
                 'error: minecraft:banner_pattern sent unexpected non-minecraft tags: rogue:banner',
-                'error: minecraft:item sent unexpected non-minecraft tags: sunrise:extra',
+                'error: minecraft:item sent unexpected non-minecraft tags: sunset:extra',
             ],
         )
 

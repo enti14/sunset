@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """verify-static's guard of the renderer-out window: the files below run inside `Renderer::render`'s frame hooks,
-where `Game::render` has taken `Game::renderer` out of the game (sunrise#5858), so they reach the GPU through
+where `Game::render` has taken `Game::renderer` out of the game (sunset#5858), so they reach the GPU through
 `Game::mod_gpu()` and never through `self.renderer`, `self.client.renderer`, `self.game.renderer`, or
 `self.game.client.renderer`.
 
@@ -15,11 +15,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GUARDED = (
-    "crates/sunrise-client-gameplay/src/game/modding/native_custom_geometry.rs",
-    "crates/sunrise-client-gameplay/src/game/host/draw.rs",
-    "crates/sunrise-client-gameplay/src/game/host/draw_client.rs",
+    "crates/sunset-client-gameplay/src/game/modding/native_custom_geometry.rs",
+    "crates/sunset-client-gameplay/src/game/host/draw.rs",
+    "crates/sunset-client-gameplay/src/game/host/draw_client.rs",
     # The deleted gameplay-common copy had no draw code of its own.
-    "crates/sunrise-client-gameplay/src/game/modding/native_block_entity_draw.rs",
+    "crates/sunset-client-gameplay/src/game/modding/native_block_entity_draw.rs",
 )
 ACCESS = re.compile(r"\bself\s*\.\s*(?:game\s*\.\s*)?(?:client\s*\.\s*)?renderer\b")
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)

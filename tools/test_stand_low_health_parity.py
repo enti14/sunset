@@ -3,8 +3,8 @@
 
 Compiles and runs VanillaCommandExecOracle against the pinned 26.3 server jar on JDK 25 using
 the stand_low_health corpus (tools/stand_command_hurt_corpus.py), writes stand_low_health.tsv
-and meta.json into .local/witness/<version>/stand_low_health/, and then runs the sunrise-client
-witness fixture through lab.parity_fixtures() with SUNRISE_STAND_LOW_HEALTH_WITNESS.
+and meta.json into .local/witness/<version>/stand_low_health/, and then runs the sunset-client
+witness fixture through lab.parity_fixtures() with SUNSET_STAND_LOW_HEALTH_WITNESS.
 
   test_stand_low_health_parity.py [--prepare] [--record-only] [--resources DIR] [--witness-dir DIR]
 """
@@ -108,7 +108,7 @@ def main():
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--record-only', '--record', action='store_true', dest='record_only',
                         help='record the vanilla witness into .local without running the Rust fixture')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--witness-dir', type=Path, default=None,
                         help='override the witness output directory (default: .local/witness/<version>/stand_low_health)')
     args = parser.parse_args()
@@ -147,7 +147,7 @@ def main():
             sys.exit(f'{name} failed ({result.returncode}): see {path}\n{tail}')
         return path
 
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
     deps = os.pathsep.join(map(str, libraries))
     run(oracle_harness.javac_test_command(java_major, str(jars['server']) + os.pathsep + deps, classes, oracle),
         'compile-java')
@@ -159,7 +159,7 @@ def main():
     oracle_cmd = [
         'java', '-Xmx3G', '-Duser.timezone=UTC',
         '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-        'dev.sunriselab.parity.VanillaCommandExecOracle',
+        'dev.sunsetlab.parity.VanillaCommandExecOracle',
         vanilla_dir / 'universe', script_path, raw_output, SEED,
     ]
     run(oracle_cmd, 'java', cwd=vanilla_dir)
@@ -178,12 +178,12 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_stand_low_health_parity.py',
-        'witness_env': 'SUNRISE_STAND_LOW_HEALTH_WITNESS',
+        'witness_env': 'SUNSET_STAND_LOW_HEALTH_WITNESS',
         'command': [str(part) for part in oracle_cmd],
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
             'server.jar': lab.digest(jars['server'], 'sha256'),
-            'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java': lab.digest(oracle, 'sha256'),
+            'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java': lab.digest(oracle, 'sha256'),
             'tools/stand_command_hurt_corpus.py': lab.digest(lab.ROOT / 'tools/stand_command_hurt_corpus.py', 'sha256'),
             'script.jsonl': lab.digest(script_path, 'sha256'),
         },
@@ -199,12 +199,12 @@ def main():
         return
 
     binary = lab.parity_fixtures()
-    with tempfile.TemporaryDirectory(prefix='sunrise-stand-low-health-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-stand-low-health-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_STAND_LOW_HEALTH_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_STAND_LOW_HEALTH_WITNESS'] = str(witness.resolve())
         log = run([binary, TEST_NAME, '--exact', '--ignored', '--nocapture'], 'rust-test', cwd=scratch, env=env)
         if '1 passed; 0 failed' not in log.read_text(encoding='utf-8'):
             sys.exit(f'expected 1 passed; 0 failed for {TEST_NAME} in {log}')

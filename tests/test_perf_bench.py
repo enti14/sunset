@@ -185,7 +185,7 @@ class ProfileCaptureTests(unittest.TestCase):
         recorded = {"profiling": {"recording": True, "threads": "main", "gpu": "off", "complete": True}}
         unrecorded = {"profiling": {"recording": False, "complete": False}}
         with mock.patch.object(pb, "scene_list", return_value=[("village",)]), \
-                mock.patch.object(pb, "run_sunrise", side_effect=[recorded, unrecorded]), \
+                mock.patch.object(pb, "run_sunset", side_effect=[recorded, unrecorded]), \
                 mock.patch.object(pb, "game_figures", return_value={}), \
                 mock.patch.object(pb, "judge") as judge, contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(ValueError, "profiling differs"):
@@ -210,8 +210,8 @@ class PerfBenchStatsTests(unittest.TestCase):
         self.assertEqual(s["histogram"][HISTOGRAM_EDGES_MS.index(100)], 9)
         self.assertEqual(s["histogram"][-1], 1, "1000 ms and over")
 
-    def test_same_figures_as_sunrise_bench(self):
-        # crates/sunrise-bench's frame_figures_and_histogram test, value for value.
+    def test_same_figures_as_sunset_bench(self):
+        # crates/sunset-bench's frame_figures_and_histogram test, value for value.
         s = frames("flight", 0, [2.0] * 998 + [20.0, 1500.0])
         self.assertEqual((s["seconds"], s["low_1pct_fps"], s["low_01pct_fps"]), (3.516, 6.51, 0.667))
         self.assertEqual((s["histogram"][2], s["histogram"][13], s["histogram"][23]), (998, 1, 1))
@@ -231,9 +231,9 @@ class PerfBenchStatsTests(unittest.TestCase):
         from tools.perf_bench import SIZES, parse_sizes, size_label
         self.assertEqual(parse_sizes("1280x720,1920X1080"), [(1280, 720), (1920, 1080)])
         self.assertEqual(SIZES, [(1280, 720), (1920, 1080)])
-        self.assertEqual(size_label("sunrise-m4", 1280, 720), "sunrise-m4")
-        self.assertEqual(size_label("sunrise-m4", 1920, 1080), "sunrise-m4-1080p")
-        self.assertEqual(size_label("sunrise-m4", 2560, 1080), "sunrise-m4-2560x1080")
+        self.assertEqual(size_label("sunset-m4", 1280, 720), "sunset-m4")
+        self.assertEqual(size_label("sunset-m4", 1920, 1080), "sunset-m4-1080p")
+        self.assertEqual(size_label("sunset-m4", 2560, 1080), "sunset-m4-2560x1080")
 
     def test_one_options_file_sets_the_render_distance(self):
         self.assertEqual(OPTIONS["renderDistance"].format(distance=16), "16")
@@ -317,7 +317,7 @@ class WaitLoadedTests(unittest.TestCase):
         self.assertAlmostEqual(self.run_script(busy + quiet), 1.0, places=6)
 
     def test_a_quiet_start_is_not_a_load(self):
-        # Right after a teleport Sunrise reports steady counts and nothing queued for 1.5 s before it loads:
+        # Right after a teleport Sunset reports steady counts and nothing queued for 1.5 s before it loads:
         # with a target the clock runs on until the chunks are there and the meshing has gone quiet.
         idle = [self.status(3, 0, stages=0) for _ in range(30)]
         loading = [self.status(30 * (i + 1), 500 * i, stages=500) for i in range(20)]
@@ -350,7 +350,7 @@ class PortabilityTests(unittest.TestCase):
         args = argparse.Namespace(offscreen=False, settle=2.0, label="x")
         run["profiling"] = {"recording": True, "threads": "main", "gpu": "off", "startup": False, "complete": True}
         run["capture"] = "one.hzperf"
-        r = pb.report(args, 8, [run], {"name": "sunrise-client"})
+        r = pb.report(args, 8, [run], {"name": "sunset-client"})
         self.assertEqual(r["captures"], ["one.hzperf"])
         self.assertEqual(r["conditions"]["profiling"], run["profiling"])
         self.assertNotIn("load_avg_1m", r["conditions"])
@@ -434,12 +434,12 @@ class PortabilityTests(unittest.TestCase):
         from pathlib import Path
         from tools.perf_bench import release_version
         with tempfile.TemporaryDirectory() as tmp:
-            log = Path(tmp) / "sunrise-rd8.log"
-            log.write_text("Sunrise v0.2.97\nload assets: 1.29s\n")
+            log = Path(tmp) / "sunset-rd8.log"
+            log.write_text("Sunset v0.2.97\nload assets: 1.29s\n")
             self.assertEqual(release_version(log), "v0.2.97")
-            log.write_text("Sunrise nightly-2026-10-28-0c02067\n")
+            log.write_text("Sunset nightly-2026-10-28-0c02067\n")
             self.assertEqual(release_version(log), "nightly-2026-10-28-0c02067")
-            for dev in ("Sunrise 0.1.0\n", "Sunrise v0.2.97 (client 0.1.0)\n"):
+            for dev in ("Sunset 0.1.0\n", "Sunset v0.2.97 (client 0.1.0)\n"):
                 log.write_text(dev)
                 self.assertIsNone(release_version(log))
             self.assertIsNone(release_version(Path(tmp) / "missing.log"))
@@ -525,9 +525,9 @@ class StressSceneTests(unittest.TestCase):
 
 
 class CompareTests(unittest.TestCase):
-    def test_paired_matches_sunrise_bench(self):
+    def test_paired_matches_sunset_bench(self):
         from tools.perf_bench import paired
-        # crates/sunrise-bench's the_decided_vectors, value for value.
+        # crates/sunset-bench's the_decided_vectors, value for value.
         z = [0.0] * 8
         up = [float(v) for v in range(1, 9)]
         cases = [
@@ -673,15 +673,15 @@ class CompareTests(unittest.TestCase):
             args = argparse.Namespace(graphics=["fog:false", "gpuCulling:true"], resource_pack=[str(tmp / "Relief")],
                                       shader_pack=str(tmp / "golden"))
             lines, env = game_folder_extras(args, game)
-            self.assertEqual((game / "sunrise-graphics.txt").read_text(), "fog:false\ngpuCulling:true\n")
+            self.assertEqual((game / "sunset-graphics.txt").read_text(), "fog:false\ngpuCulling:true\n")
             self.assertEqual((game / "options.txt").read_text(), 'renderDistance:8\nresourcePacks:["vanilla","file/Relief"]\n')
             self.assertEqual(lines, 'resourcePacks:["vanilla","file/Relief"]\n')
             self.assertTrue((game / "resourcepacks/Relief/pack.mcmeta").exists())
             self.assertTrue((game / "shaderpacks/golden").is_dir())
-            self.assertEqual(env, {"SUNRISE_SHADER_PACK": "golden"})
+            self.assertEqual(env, {"SUNSET_SHADER_PACK": "golden"})
             zipped = tmp / "fresh"
             zipped.mkdir()
             (zipped / "options.txt").write_text("")
             args.shader_pack, args.resource_pack, args.graphics = str(tmp / "dusk.zip"), None, None
-            self.assertEqual(game_folder_extras(args, zipped), ("", {"SUNRISE_SHADER_PACK": "dusk.zip"}))
+            self.assertEqual(game_folder_extras(args, zipped), ("", {"SUNSET_SHADER_PACK": "dusk.zip"}))
             self.assertTrue((zipped / "shaderpacks/dusk.zip").is_file())

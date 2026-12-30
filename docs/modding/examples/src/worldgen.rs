@@ -23,7 +23,7 @@ pub mod terrain {
     }
     #[derive(Default)]
     pub struct TerrainMod;
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for TerrainMod {
         fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
             let stone = registrar.block_key("minecraft:stone");
@@ -63,7 +63,7 @@ pub mod biome_source {
     }
     #[derive(Default)]
     pub struct ChaosMod;
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for ChaosMod {
         fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
             registrar.register_biome_source("chaos", Chaos);
@@ -190,7 +190,7 @@ pub mod structures {
     }
     #[derive(Default)]
     pub struct StructureMod;
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for StructureMod {
         fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
             let material = registrar.block_key(MATERIAL);
@@ -259,7 +259,7 @@ pub mod features {
 
     #[derive(Default)]
     pub struct FeatureMod;
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for FeatureMod {
         fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
             let log = registrar.block_key("minecraft:oak_log");

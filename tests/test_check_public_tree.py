@@ -95,13 +95,13 @@ class CommercialDenylistTests(unittest.TestCase):
 
     def test_a_removed_crate_or_launcher_page_in_the_tree_fails(self):
         cases = [
-            "crates/sunrise-cosmetics/Cargo.toml",
-            "crates/sunrise-client/src/game/cosmetics.rs",
-            "crates/sunrise-client/src/game/interface/cosmetics/emotes.rs",
-            "crates/sunrise-gameplay-common/src/game/cosmetics.rs",
-            "crates/sunrise-gameplay/src/game/interface/cosmetics/emotes.rs",
-            "crates/sunrise-client-gameplay/src/game/cosmetics/wheel.rs",
-            "crates/sunrise-official-servers/src/lib.rs",
+            "crates/sunset-cosmetics/Cargo.toml",
+            "crates/sunset-client/src/game/cosmetics.rs",
+            "crates/sunset-client/src/game/interface/cosmetics/emotes.rs",
+            "crates/sunset-gameplay-common/src/game/cosmetics.rs",
+            "crates/sunset-gameplay/src/game/interface/cosmetics/emotes.rs",
+            "crates/sunset-client-gameplay/src/game/cosmetics/wheel.rs",
+            "crates/sunset-official-servers/src/lib.rs",
         ]
         for path in cases:
             with self.subTest(path=path), TemporaryDirectory() as directory:
@@ -113,10 +113,10 @@ class CommercialDenylistTests(unittest.TestCase):
 
     def test_kept_paths_and_nearby_names_are_allowed(self):
         allowed = [
-            "crates/sunrise-official/Cargo.toml",
+            "crates/sunset-official/Cargo.toml",
             "docs/cosmetics.md",
-            "crates/sunrise-client/src/game/interface/names.rs",
-            # Starling keeps its own launcher/ tree (check_public_tree.py REMOVED_TREE).
+            "crates/sunset-client/src/game/interface/names.rs",
+            # Sunset keeps its own launcher/ tree (check_public_tree.py REMOVED_TREE).
             "launcher/src/main.rs",
             "launcher/src/wardrobe.rs",
         ]
@@ -128,10 +128,10 @@ class CommercialDenylistTests(unittest.TestCase):
     def test_a_removed_path_only_in_history_does_not_fail(self):
         with TemporaryDirectory() as directory:
             self.repo(directory, [
-                ("crates/sunrise-cosmetics/Cargo.toml", "old\n"),
+                ("crates/sunset-cosmetics/Cargo.toml", "old\n"),
                 ("readme.md", "ok\n"),
             ])
-            git(directory, "rm", "-q", "crates/sunrise-cosmetics/Cargo.toml")
+            git(directory, "rm", "-q", "crates/sunset-cosmetics/Cargo.toml")
             git(directory, "commit", "-qm", "removed")
             self.assertEqual(check(directory).returncode, 0)
             history = check(directory, "--history")

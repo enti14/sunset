@@ -124,7 +124,7 @@ class ConceptPages(unittest.TestCase):
     def test_stale_repository_and_book_site_urls_are_refused(self):
         for url in ("https://github.com/arismoko/horizon",
                     "https://github.com/horizon-rust/horizon/blob/main/docs/x.md",
-                    "https://arismoko.github.io/sunrise/start/",
+                    "https://arismoko.github.io/sunset/start/",
                     "https://horizon-rust.github.io/sunrise/",
                     "https://sunrise-org.github.io/sunrise/start/first-mod.html",
                     "https://github.com/horizon-rust/horizon-mods/releases/download/x/y.hmod",
@@ -138,7 +138,7 @@ class ConceptPages(unittest.TestCase):
                     "https://github.com/horizon-rust/horizon-mixins/blob/main/docs/mixin-api.md",
                     "https://github.com/sunrise-org/sunrise-mods/releases/download/x/y.smod",
                     "https://sunrise-org.github.io/sunrise-mods/icons/coords_hud.png",
-                    "https://playsunrise.net/docs/modding/start/first-mod",
+                    "https://sunset.nureinfach.net/docs/modding/start/first-mod",
                     "https://github.com/OWNER/REPO/releases/download/<tag>/<name>"):
             with self.subTest(url=url):
                 pages.validate(f"[x]({url})", "concepts/parts/a-item.md", self.src, {})
@@ -292,7 +292,7 @@ class BookSourceGuards(unittest.TestCase):
         rendered = (self.html / name).with_suffix(".html")
         rendered.parent.mkdir(parents=True, exist_ok=True)
         rendered.write_text(
-            f'<html><body><h1 class="menu-title">Sunrise Modding</h1><main>{body}</main></body></html>',
+            f'<html><body><h1 class="menu-title">Sunset Modding</h1><main>{body}</main></body></html>',
             encoding="utf-8",
         )
 

@@ -127,7 +127,7 @@ For replacing or wrapping a HUD status layer, see [HUD drawing](hud-drawing.md).
 Call `canvas.fluid(&fluid_stack, [x, y, w, h])` to fill a rectangle with a fluid, as a tank gauge
 or a recipe viewer's fluid slot does. It draws the still sprite and tint the fluid has as an
 item's fluid layer and in the world: a registered fluid model's still sprite, else the sprite its
-look (`data/<mod>/sunrise/fluid/<name>.json`) names, else water's, times the look's tint made
+look (`data/<mod>/sunset/fluid/<name>.json`) names, else water's, times the look's tint made
 opaque (white for a sprite with no tint). Vanilla water draws `block/water_still` times
 `0xFF3F76E4`, lava `block/lava_still` untinted. The sprite tiles at its own pixel size from the
 top left and the last column and row are cut. The fill is one draw over the part the scissor

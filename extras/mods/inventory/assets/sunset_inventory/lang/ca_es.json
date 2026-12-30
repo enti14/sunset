@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Controls de retocs del ratolí",
+  "sunset_inventory.category.sorting": "Botons d'ordenació",
+  "sunset_inventory.setting.mouse_tweaks": "Controls de retocs del ratolí",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Arrossegueu amb la dreta en col·loqueu un per ranura, l'arrossegar amb l'esquerra recull l'element retingut, Maj + arrossegueu amb l'esquerra mou cada ranura.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "La roda de desplaçament mou els elements",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Avall envia un element de la ranura a l'altre costat, cap amunt en torna un.",
+  "sunset_inventory.setting.sort": "Botons d'ordenació",
+  "sunset_inventory.setting.sort.tooltip": "Ordena l'inventari, els cofres, els barrils, els cofres ender i les caixes shulker en ordre de pestanyes creatives, fusionant les piles.",
+  "sunset_inventory.setting.sort_key": "Clau d'ordenació",
+  "sunset_inventory.setting.sort_key.tooltip": "Ordena la part sota el cursor. Feu clic i, a continuació, premeu una tecla; La fugida ho deslliga."
+}

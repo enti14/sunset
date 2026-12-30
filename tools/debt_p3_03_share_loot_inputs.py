@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORLD = "crates/sunrise-world/src/"
-ITEMS = "crates/sunrise-items/src/items.rs"
+WORLD = "crates/sunset-world/src/"
+ITEMS = "crates/sunset-items/src/items.rs"
 REPLACEMENTS = {
     WORLD + "loot.rs": [
         (

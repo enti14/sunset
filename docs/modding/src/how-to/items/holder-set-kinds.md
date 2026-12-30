@@ -2,7 +2,7 @@
 
 Any mod can register a custom holder set kind in `neoforge:holder_set_type` (`HOLDER_SET_TYPES_REGISTRY`,
 NeoForge's `HolderSetType` / `ICustomHolderSet`). Once registered, any mod or datapack can write
-`{"type": "<ns>:<name>", ...}` wherever Sunrise reads a holder set: loot predicates and functions,
+`{"type": "<ns>:<name>", ...}` wherever Sunset reads a holder set: loot predicates and functions,
 enchantment fields, worldgen biome/block/fluid/structure predicates, and `HolderSet` fields in
 mod-declared datapack registries.
 
@@ -58,6 +58,6 @@ preserving first-occurrence order. Returning an empty `Vec` produces a valid emp
 - Every call into a custom kind runs under its owning mod's panic fence: a panic fails the current
   load with a diagnostic naming the mod and kind and disables that owner's callbacks rather than
   crashing the server or client.
-- `neoforge:holder_set_type` syncs during configuration. Sunrise peers receive custom holder-set
-  objects in synced `RegistryData` and rebind them atomically on `UpdateTags`; non-Sunrise peers
+- `neoforge:holder_set_type` syncs during configuration. Sunset peers receive custom holder-set
+  objects in synced `RegistryData` and rebind them atomically on `UpdateTags`; non-Sunset peers
   receive vanilla-readable resolved holder lists.

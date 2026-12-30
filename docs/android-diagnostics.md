@@ -11,7 +11,7 @@ Reports stay on the device; export and sharing are explicit actions.
   The report includes p50/p95/p99/max and completed sample counts from their
   rolling 15-sample window. It adds overhead and requires GPU timestamp support;
   absent timings mean unavailable data, not zero cost. Readback is asynchronous.
-- **Export diagnostic ZIP** packages bounded tails of Starling's existing
+- **Export diagnostic ZIP** packages bounded tails of Sunset's existing
   `logs/latest.log`, `logs/previous.log` and crash reports, session checkpoints,
   Android exit history and retained performance reports. It uses the same logger
   and panic reporter as the game.
@@ -44,13 +44,13 @@ traces contribute only a bounded crashed-thread summary to the ZIP; register and
 memory dumps remain private. No replacement signal handler is installed.
 
 The game library carries a BuildId, and every CI build keeps the same library
-unstripped as the `starling-symbols-<abi>` artifact (90 days). To read the
-`libsunrise_android.so` frames of a tombstone summary, take the artifact of the
+unstripped as the `sunset-symbols-<abi>` artifact (90 days). To read the
+`libsunset_android.so` frames of a tombstone summary, take the artifact of the
 build whose BuildId matches and run, with the NDK's tools:
 
 ```sh
-llvm-readelf -n libsunrise_android-symbols.so        # its Build ID, to match the summary's
-llvm-addr2line -f -C -e libsunrise_android-symbols.so 0x312e71c 0x30b30c4
+llvm-readelf -n libsunset_android-symbols.so        # its Build ID, to match the summary's
+llvm-addr2line -f -C -e libsunset_android-symbols.so 0x312e71c 0x30b30c4
 ```
 
 The addresses are the summary's `pc` values. Release libraries have no line
@@ -68,8 +68,8 @@ arbitrary third-party log text cannot be guaranteed free of private data. Nothin
 is uploaded automatically. CPU spans nest, worker totals overlap and GPU timings
 arrive late: these numbers identify correlations, not proof of lock contention.
 
-This port reuses Sunrise Android's existing diagnostics, exit-history, tombstone
-and performance recorder code. It adapts them to Starling's logging, streaming
+This port reuses Sunset Android's existing diagnostics, exit-history, tombstone
+and performance recorder code. It adapts them to Sunset's logging, streaming
 workers, GPU timers, translation keys and in-game settings. It does not add an
 automatic backend benchmark, change the selected graphics API or add a 32-bit APK.
 
@@ -87,9 +87,9 @@ The installer checks the prepared schema, tables and auxiliary assets, including
 sounds, before activating resources. It keeps the previous resource folder until
 the new folder is published and restores it if publication fails. Retrying after
 a failed load resets the loader generation so the finished installation can reach
-the title screen instead of staying at **Starting Starling**.
+the title screen instead of staying at **Starting Sunset**.
 
-Starling generates its resource tables with Java exporters on the device. The
+Sunset generates its resource tables with Java exporters on the device. The
 older Android fork downloaded pre-generated engine tables instead, so their
 preparation times are not directly comparable. Download concurrency alone does
 not remove the exporter work. Public source trees and APKs do not contain

@@ -1,6 +1,6 @@
 # Shader scene suite
 
-`tools/shader_scenes.py` photographs fixed views with two Sunrise builds, base and head, on the same world, scenes,
+`tools/shader_scenes.py` photographs fixed views with two Sunset builds, base and head, on the same world, scenes,
 pack and options, and compares every picture pixel for pixel at full resolution. Both sides must draw on the same
 renderer with the same prepared resources (the report checks both). Run one build as both base and head first (A
 against A): when every view is equal, that build writes the same bytes every run on this machine, and a pixel that
@@ -15,9 +15,9 @@ resources, so it is a developer tool, not a CI job; its own logic is tested by `
 python3 tools/shader_scenes.py run --out OUT --base-bin-dir BASE --head-bin-dir HEAD --pack PACKS/BSL_v10.1.8.zip
 ```
 
-`BASE` and `HEAD` are folders holding a build's `sunrise-client` and `sunrise-ctl`
-(`cargo build --profile fast -p sunrise-game --bin sunrise-client -p sunrise-client-lib --bin sunrise-ctl`, then
-copy both out of the target folder). Each side drives its game with its own `sunrise-ctl`.
+`BASE` and `HEAD` are folders holding a build's `sunset-client` and `sunset-ctl`
+(`cargo build --profile fast -p sunset-game --bin sunset-client -p sunset-client-lib --bin sunset-ctl`, then
+copy both out of the target folder). Each side drives its game with its own `sunset-ctl`.
 
 1. `world`: the base build creates the world from the scene's seed, visits every view so its chunks exist, goes back
    to the first view and quits, which saves it. The save is published only when every view loaded, the camera
@@ -32,10 +32,10 @@ copy both out of the target folder). Each side drives its game with its own `sun
    entities; the copy is hashed and must be the save its `generation.json` records, or the capture is refused.
 2. `capture --side base` and `--side head`: for each pack (`run` always adds `none`, no pack), a game with scratch
    home and XDG folders inside `OUT/<side>/<pack>/`, the scene's `options.txt` (its `version` line is the
-   `data_version` of the prepared resources' `sunrise-resources.json`, and the tool sets `chatVisibility:0` and
+   `data_version` of the prepared resources' `sunset-resources.json`, and the tool sets `chatVisibility:0` and
    `lang:en_us`, which the pack evidence below reads the chat through; a scene can't set them, nor the
-   `send_command_feedback` gamerule) and `sunrise-graphics.txt`, a copy of
-   the world and the pack copied into its `shaderpacks/`. The game runs with `SUNRISE_STILL=1`, which freezes the
+   `send_command_feedback` gamerule) and `sunset-graphics.txt`, a copy of
+   the world and the pack copied into its `shaderpacks/`. The game runs with `SUNSET_STILL=1`, which freezes the
    world before its first tick and makes what the frame shows of time follow the world's ticks
    ([docs/agent-control.md](../../docs/agent-control.md#repeatable-screenshots)). It runs the gamerules,
    `gamemode spectator @a` and `tick freeze`, hides the HUD (F1), then for each view places the camera, waits until
@@ -50,7 +50,7 @@ copy both out of the target folder). Each side drives its game with its own `sun
 `--jobs N` (default 2) runs that many games at once, each with its own folders, display and socket, so a base and a
 head game run side by side; it also sets how many pictures are compared at once. `--base-env KEY=VALUE` and
 `--head-env KEY=VALUE` (or `capture --env`) set a variable in one side's game environment; the variables the tool
-sets itself (the scratch home, launcher home and XDG folders, `SUNRISE_STILL`, `SUNRISE_SHADER_PACK`, the display,
+sets itself (the scratch home, launcher home and XDG folders, `SUNSET_STILL`, `SUNSET_SHADER_PACK`, the display,
 no audio or self-update, `PERF_BENCH_TRACE`) are refused there, and set after any `--env` value. The steps also run on
 their own (`world --bin-dir`, `capture --side --bin-dir`, `compare`), with the same `--out`.
 
@@ -62,7 +62,7 @@ default), so no window opens on your desktop and the picture size doesn't depend
 
 `scenes.json`: a seed, the picture size, the capture clock (`frames`, default 64, and `step_ms`, default 50),
 pinned options (`options`: `options.txt` lines; `graphicsPreset:"custom"` among them, since without it a first start
-applies a preset's distances), pinned Sunrise graphics settings (`graphics`: `sunrise-graphics.txt` lines;
+applies a preset's distances), pinned Sunset graphics settings (`graphics`: `sunset-graphics.txt` lines;
 `screenshot-sequence` needs far terrain, TAA, frame generation and the shadow cache off, and chunk fade 0 in
 `options`), gamerules, the settle times and the views. A view is a `name` (`[a-z0-9_]+`, also its picture's file
 name), a `dimension` (`overworld`, `the_nether`, `the_end`), the feet position `pos`, `yaw` and `pitch`, an optional
@@ -71,12 +71,12 @@ chunks are loaded (blocks to place, mobs to summon, with their facing given and 
 and an optional `settle_seconds` of its own. `python3 tools/shader_scenes.py check` validates it and prints every
 command each view sends. It refuses what the game would not take as written: a `pos` outside where `tp` may
 teleport (`Level.isInSpawnableBounds`), a pinned `renderDistance`, `simulationDistance` or `fov` the game's
-options reader would not keep (`crates/sunrise-level/src/options_file.rs`), and a wait longer than Python's
+options reader would not keep (`crates/sunset-level/src/options_file.rs`), and a wait longer than Python's
 `time.sleep` takes.
 
 A view waits `settle_seconds` after it is loaded, or `move_settle_seconds` when the camera moved from the previous
 view: the server sends the time once a second, and a capture taken while it lands is refused and taken again. With
-the world frozen under `SUNRISE_STILL=1`, rain and thunder show at their full level at once, so a weather change needs
+the world frozen under `SUNSET_STILL=1`, rain and thunder show at their full level at once, so a weather change needs
 no thaw. Leaving the End while frozen keeps the dragon fight's boss bar, and its world fog, in other dimensions
 (vanilla drops it only when the fight scans for players, which needs the End to tick), so the scene file refuses a
 first view in the End and any view after an End view in another dimension: End views go last.
@@ -102,7 +102,7 @@ first view in the End and any view after an End view in another dimension: End v
   against it goes in before that view's capture: a game that stops answering later keeps both.
 - A view whose setup did not run fully (skipped, or a command failed) leaves the world unlike the other side's:
   every view after it is invalid.
-- The pack, for each capture: Sunrise loads a pack when the world opens and again at each change of dimension, and
+- The pack, for each capture: Sunset loads a pack when the world opens and again at each change of dimension, and
   logs each load that finishes (`shader pack <name>: N programs`) or fails (`... turned off: why`). The log is read
   in order with each teleport's feedback line (`[CHAT] Teleported <who> to x, y, z`), which the client logs after
   applying the move. Only the camera player's lines count: the name of the first line at the first view's position,
@@ -124,11 +124,11 @@ first view in the End and any view after an End view in another dimension: End v
   settings or the window change while it draws), which must be the staged one, or no pack for `none`.
 - A capture's picture is hashed (sha256) as soon as its reply says it is written, and recorded in `run.json` with
   the view's checks. Each run records the world generation and its save's digest, the scene hash, the sha256 of the
-  staged pack (hashed from the copy the game loads) and of the `sunrise-client` it ran, a digest of the prepared
+  staged pack (hashed from the copy the game loads) and of the `sunset-client` it ran, a digest of the prepared
   resources (every file's relative name and sha256, through linked folders, and each further path a linked folder
   is reached by, taken again for each game), the
   renderer the game picked (GPU, vendor, driver, device type
-  and graphics backend, from `sunrise-ctl status`) and the environment its `--env` set.
+  and graphics backend, from `sunset-ctl status`) and the environment its `--env` set.
 - `compare` takes a view only from a record that carries the view's checks (its `problems`, a list) with none,
   names the view's own picture (`<view>.png`) and its sha256, whose file is there with that sha256 and is a whole
   PNG of the scene's size (one IHDR, first), and only when both sides were taken in the same world and save, for
@@ -139,7 +139,7 @@ first view in the End and any view after an End view in another dimension: End v
   compared. `run` compares the packs it ran and only those; `compare` on its own compares every run folder under
   `OUT`.
 - When a game stops answering, the run's note names each process and what it was doing before the tool's cleanup
-  (the `gamescope` wrapper: running, or exited with its status; the `sunrise-client` in it: running or gone; on
+  (the `gamescope` wrapper: running, or exited with its status; the `sunset-client` in it: running or gone; on
   Linux, the launch: running while any process it started is alive) and after it. A note that can't be read says
   so; it never keeps the game from being stopped.
 - On Linux each game runs under `tools/shader_scenes_supervise.py`, a child subreaper: every process the launch
@@ -171,7 +171,7 @@ A side's folder for a pack, the world and the report are never overwritten unles
 mark), and the first two only with `--replace`. Nothing is written, truncated or removed through a symbolic link
 inside `OUT`, nor through a path with `..` in it: a linked `OUT/base`, `OUT/head`, pack folder, mark, `OUT/world` (or its `generations/` or
 `current.json`), `OUT/build` or `OUT/report` is refused before anything changes (`OUT` itself may be a link: the
-tool resolves it once). Outside `OUT`: Sunrise's control socket in a fresh `/tmp/ssc-*`
+tool resolves it once). Outside `OUT`: Sunset's control socket in a fresh `/tmp/ssc-*`
 folder (a socket path must stay short), removed after the run.
 
 Packs are zips or folders named with `--pack`. They are copied into each game's `shaderpacks/` and loaded; the tool

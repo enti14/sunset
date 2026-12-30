@@ -30,8 +30,8 @@ def main():
                lab.ROOT / 'Cargo.lock', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/integration_env.py',
-               lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaNativeEntityMovesOracle.java',
-               lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/ParityData.java']
+               lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaNativeEntityMovesOracle.java',
+               lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/ParityData.java']
     sources += sorted((lab.ROOT / 'crates').rglob('*.rs'))
     hashes = base.source_hashes(sources)
     expected = rows(golden)
@@ -45,10 +45,10 @@ def main():
                          [fixture, output], side)
         assert rows(output) == expected, f'{side}: committed outcomes differ from vanilla'
     executable = lab.parity_fixtures()
-    with tempfile.TemporaryDirectory(prefix='sunrise-move-properties-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-move-properties-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        for key in ('XDG_CACHE_HOME', 'TMPDIR', 'SUNRISE_LAUNCHER_TRASH',
-                    'SUNRISE_LAUNCHER_CLIPBOARD', 'SUNRISE_LAUNCHER_DESKTOP'):
+        for key in ('XDG_CACHE_HOME', 'TMPDIR', 'SUNSET_LAUNCHER_TRASH',
+                    'SUNSET_LAUNCHER_CLIPBOARD', 'SUNSET_LAUNCHER_DESKTOP'):
             directory = Path(scratch) / key
             directory.mkdir()
             env[key] = str(directory)

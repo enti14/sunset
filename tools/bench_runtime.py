@@ -15,7 +15,7 @@ from tools import lab, process_tree
 EXE = '.exe' if os.name == 'nt' else ''
 # Which console queries each server has; a figure it lacks is reported as UNSUPPORTED, one it has but never answers fails the run.
 SERVERS = {
-    'sunrise': {'gametime': True, 'tick_query': True},
+    'sunset': {'gametime': True, 'tick_query': True},
     'vanilla': {'gametime': True, 'tick_query': True},
     'pumpkin': {'gametime': True, 'tick_query': False},
 }
@@ -131,7 +131,7 @@ def profile_delay(window_seconds, profile_seconds):
 
 
 def parse_profile_output(lines):
-    """Path, recorded seconds and tick count from `sunrise-server report`'s output."""
+    """Path, recorded seconds and tick count from `sunset-server report`'s output."""
     path = seconds = ticks = None
     for line in lines:
         stripped = line.strip()
@@ -150,7 +150,7 @@ def report_command(exe, scratch, seconds):
 
 
 def start_profile(exe, scratch, seconds):
-    env = lab.game_env(SUNRISE_HOME=scratch / 'sunrise-home')
+    env = lab.game_env(SUNSET_HOME=scratch / 'sunset-home')
     return subprocess.Popen(report_command(exe, scratch, seconds), cwd=scratch, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                             encoding='utf-8', errors='replace', env=env)
@@ -182,7 +182,7 @@ def find_capture(scratch, reported_path):
 
 
 def finish_profile(proc, start_error, scratch, destination, requested_seconds):
-    """Waits for `sunrise-server report`, copies the capture into --out and returns the report entry."""
+    """Waits for `sunset-server report`, copies the capture into --out and returns the report entry."""
     if start_error is not None:
         return {'recording': False, 'error': start_error}
     if proc is None:
@@ -193,17 +193,17 @@ def finish_profile(proc, start_error, scratch, destination, requested_seconds):
     except subprocess.TimeoutExpired:
         proc.kill()
         proc.communicate()
-        return {'recording': True, 'error': f'sunrise-server report timed out after {timeout} s'}
+        return {'recording': True, 'error': f'sunset-server report timed out after {timeout} s'}
     except OSError as e:
         return {'recording': True, 'error': str(e)}
     if proc.returncode != 0:
         detail = (stderr or stdout or '').strip().splitlines()
         suffix = f': {detail[-1]}' if detail else ''
-        return {'recording': True, 'error': f'sunrise-server report exited with {proc.returncode}{suffix}'}
+        return {'recording': True, 'error': f'sunset-server report exited with {proc.returncode}{suffix}'}
     parsed = parse_profile_output(stdout.splitlines())
     source = find_capture(scratch, parsed['path'])
     if source is None:
-        return {'recording': True, 'error': 'sunrise-server report finished without a capture file'}
+        return {'recording': True, 'error': 'sunset-server report finished without a capture file'}
     try:
         shutil.copy2(source, destination)
     except OSError as e:
@@ -291,7 +291,7 @@ class Server:
         self.lines = []
         self.lock = threading.Lock()
         self.log = log_path.open('w', encoding='utf-8')
-        env = env or lab.game_env(SUNRISE_HOME=directory / 'sunrise-home')
+        env = env or lab.game_env(SUNSET_HOME=directory / 'sunset-home')
         self.process = process_tree.popen([str(c) for c in command], cwd=directory, stdin=subprocess.PIPE,
                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                           encoding='utf-8', errors='replace', env=env)

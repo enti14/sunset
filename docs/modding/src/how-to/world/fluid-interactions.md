@@ -51,8 +51,8 @@ reported for its mod: its `test` counts as false, and its `interact` stops where
 
 ## As data
 
-Or as one file per interaction, `data/<mod id>/sunrise/fluid_interaction/<name>.json`, loaded
-with the mod's content (as `data/<mod id>/sunrise/fluid/` is) and not reloaded with data packs:
+Or as one file per interaction, `data/<mod id>/sunset/fluid_interaction/<name>.json`, loaded
+with the mod's content (as `data/<mod id>/sunset/fluid/` is) and not reloaded with data packs:
 
 ```json
 {
@@ -118,11 +118,11 @@ fluid beside it make?) without running the interaction on a level that records i
 
 - NeoForge runs its registry only on `neighborChanged`; `onPlace`, which covers a fluid spreading
   into a cell, keeps vanilla's hard-coded lava check. So there a mod's interaction waits for a
-  later neighbour update. Sunrise runs the table at both moments.
+  later neighbour update. Sunset runs the table at both moments.
 - NeoForge has no pure read: a mod that wants to know the result has to run the interaction against
   a level that records writes. `fluid_interaction_result` answers it from the table entries
   directly; a handler reads and writes the live level, so the read passes over it.
-- NeoForge's `FluidPlaceBlockEvent` ignores cancellation; Sunrise's `fluid_place_block` can
+- NeoForge's `FluidPlaceBlockEvent` ignores cancellation; Sunset's `fluid_place_block` can
   veto, as it already does.
 
 Lava flowing down into water making stone (`LavaFluid.spreadTo`) is a different vanilla rule and

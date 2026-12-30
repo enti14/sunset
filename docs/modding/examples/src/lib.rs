@@ -17,7 +17,7 @@ struct Mod {
 // ANCHOR_END: counter
 
 // ANCHOR: tick_hook
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Mod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         if let Ok(key) =

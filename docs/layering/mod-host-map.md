@@ -26,7 +26,7 @@ The checker's canonical-path membership is case-sensitive by design.
 
 ## Strands and their proposals
 
-**Loading (phase 1): move.** `mod_list.rs`, package reading (`sunrise-mod-package`), and the dependency order go to `sunrise-mod-host`. `entry::main_with` mixes them with engine
+**Loading (phase 1): move.** `mod_list.rs`, package reading (`sunset-mod-package`), and the dependency order go to `sunset-mod-host`. `entry::main_with` mixes them with engine
 startup and takes `ModEntry`, `NativeSlot` and `BuiltMod`: it splits into an engine start that takes what the host
 loaded through one registration call, and the host's load step that runs before it. The engine keeps one start call.
 
@@ -40,13 +40,13 @@ that stay use them.
 
 **Module discovery: none.** The game's modules are plain `mod` items in `game.rs`, so no module list is generated.
 
-**Attachments: stay in the engine (phase 4 dropped).** Attachment storage lives in `sunrise-mod-runtime`, which is
-already an engine-layer crate, so moving it buys no layering. `sunrise-world`'s dependency on `sunrise-mod-runtime`
-had no use in code and is removed in phase 0. `sunrise-protocol` uses `attachments::{AttachmentSync, Holder}` in one
+**Attachments: stay in the engine (phase 4 dropped).** Attachment storage lives in `sunset-mod-runtime`, which is
+already an engine-layer crate, so moving it buys no layering. `sunset-world`'s dependency on `sunset-mod-runtime`
+had no use in code and is removed in phase 0. `sunset-protocol` uses `attachments::{AttachmentSync, Holder}` in one
 file.
 
 **Content and render (phase 5): engine-owned render slots.** The render geometry moves into the engine, and the
-render places move onto the engine-owned slot table; mod-render keeps the adapters. `sunrise-client-render` has five mod dependencies
+render places move onto the engine-owned slot table; mod-render keeps the adapters. `sunset-client-render` has five mod dependencies
 (`-mod-api`, `-mod-api-macros`, `-mod-package`, `-mod-render`, `-mod-runtime`).
 
 **Hooks (phase 6): not built.** The hook bodies under `game/native_hooks/` and most of `game/modding/` are `impl Game`
@@ -63,35 +63,35 @@ vocabulary crate.
 ## The mod API's vocabulary: can it sit below the engine?
 
 The question (#2534): could the engine keep one mod dependency, on a crate that holds only the mod API's vocabulary
-and dispatch table, the way it depends on `sunrise-hooks`? The vocabulary table at the end gives the per-file
-answer for `sunrise-mod-api` (non-test files). Summary:
+and dispatch table, the way it depends on `sunset-hooks`? The vocabulary table at the end gives the per-file
+answer for `sunset-mod-api` (non-test files). Summary:
 
 - **Plain already:** 772 of 944 files (24,619 lines): types, traits and functions with no generator include, no
-  `unsafe`, no process state and no crate path besides `sunrise-core`.
-- **Blocker 1, the derive and attribute macros:** 150 files use `sunrise-mod-api-macros` (517 `Wire` derives, 86
-  `host_area`, 1 `__subscriptions`). In 137 of them it is the only blocker. Relayering `sunrise-mod-api-macros` to the engine layer clears them.
-- **Blocker 2, the build script:** `build.rs` runs `sunrise-mod-api-gen`. The generator writes the hook vocabulary itself: `mod_api_generated.rs` (events,
+  `unsafe`, no process state and no crate path besides `sunset-core`.
+- **Blocker 1, the derive and attribute macros:** 150 files use `sunset-mod-api-macros` (517 `Wire` derives, 86
+  `host_area`, 1 `__subscriptions`). In 137 of them it is the only blocker. Relayering `sunset-mod-api-macros` to the engine layer clears them.
+- **Blocker 2, the build script:** `build.rs` runs `sunset-mod-api-gen`. The generator writes the hook vocabulary itself: `mod_api_generated.rs` (events,
   `HookId`, `Hooks`, Parts traits, the dispatch functions; about 680 types, no `unsafe`, no state),
   `mod_api_generated_host.rs` (the `Host` traits), `wire_generated.rs`, the export lists and `parts_modules.rs`.
-- **Not vocabulary; it stays in `sunrise-mod-api` or goes to the host:** `profiler.rs` (`unsafe`, state), `content/crash.rs` (panic
+- **Not vocabulary; it stays in `sunset-mod-api` or goes to the host:** `profiler.rs` (`unsafe`, state), `content/crash.rs` (panic
   marks), `content/registry_keys.rs`, `world/{phase,reload,server_reload}.rs`, `client/client_reload.rs`,
   `parts/*` (installed Parts tables) and `testing/`. `runtime.rs` is the dispatch table and belongs with the
   vocabulary. Whether the generated dispatch functions also need the Parts tables (`parts/shared.rs`) is open:
   the split's first step settles it by compiling.
-- **Other crates:** `sunrise-mod-runtime` (engine layer; attachments, registry keys, subscribers: 63 references in
-  17 files) can stay a dependency of a crate below the engine. `sunrise-mod-package` is declared, but nothing in
+- **Other crates:** `sunset-mod-runtime` (engine layer; attachments, registry keys, subscribers: 63 references in
+  17 files) can stay a dependency of a crate below the engine. `sunset-mod-package` is declared, but nothing in
   the source uses it: remove it.
-- **Engine types in the surface:** `exports/sunrise_core.rs` and `exports/sunrise_world.rs` re-export
-  `sunrise-core` types (`Identifier`, `Compound`, `Tag`, `LegacyRandom`, `BoundingBox`...) and
-  `sunrise-mod-runtime` attachment types. Both crates sit below the engine, so this doesn't block a split. It is
+- **Engine types in the surface:** `exports/sunset_core.rs` and `exports/sunset_world.rs` re-export
+  `sunset-core` types (`Identifier`, `Compound`, `Tag`, `LegacyRandom`, `BoundingBox`...) and
+  `sunset-mod-runtime` attachment types. Both crates sit below the engine, so this doesn't block a split. It is
   the same exposure as today.
 
-**A clean split is possible** with `sunrise-mod-api-macros` and `sunrise-mod-api-gen` moved to the engine layer
+**A clean split is possible** with `sunset-mod-api-macros` and `sunset-mod-api-gen` moved to the engine layer
 (or committed generator output instead of the last), the dead
-`sunrise-mod-package` dependency removed, and the state-bearing files above kept out. The edges it needs:
-`sunrise-mod-vocab` (engine) → `sunrise-core`, `sunrise-mod-runtime`, `sunrise-mod-api-macros`, and as a build
-dependency `sunrise-mod-api-gen`; then `sunrise-mod-api` (platform) → `sunrise-mod-vocab`, re-exporting it, so mods
-keep the `mod_api::` paths; the engine → `sunrise-mod-vocab` replacing `-mod-api`, `-mod-api-macros` and part of
+`sunset-mod-package` dependency removed, and the state-bearing files above kept out. The edges it needs:
+`sunset-mod-vocab` (engine) → `sunset-core`, `sunset-mod-runtime`, `sunset-mod-api-macros`, and as a build
+dependency `sunset-mod-api-gen`; then `sunset-mod-api` (platform) → `sunset-mod-vocab`, re-exporting it, so mods
+keep the `mod_api::` paths; the engine → `sunset-mod-vocab` replacing `-mod-api`, `-mod-api-macros` and part of
 `-mod-api-gen`. Whether the engine's uses outside the host stay within the vocabulary is shown in the
 "what they need of `mod_api`" table: the `more` tier (45 files) is what a split must still route through the host.
 

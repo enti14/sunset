@@ -26,7 +26,7 @@ pub mod dynamic_panel {
     #[derive(Default)]
     struct PanelHud;
 
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for PanelHud {
         fn render_gui_post(&self, _: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
             // The whole image (`tex` is its size), stretched over 128 by 64 GUI pixels.
@@ -57,7 +57,7 @@ pub mod inline_images {
     #[derive(Default)]
     struct StarImages;
 
-    #[mod_api::sunrise_mod]
+    #[mod_api::sunset_mod]
     impl Hooks for StarImages {
         fn substitute_inline_images(
             &self,

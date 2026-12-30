@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Présence Discord",
+  "sunset.extras.discord_presence.tooltip": "Affiche « Joue à Sunset » sur votre profil Discord tant que Discord fonctionne : menus, solo ou multijoueur, la dimension et le temps de jeu. Jamais le nom d'un monde ni l'adresse d'un serveur."
+}

@@ -248,7 +248,7 @@ Use `PieceContext` to work directly within the chunk:
   active. A panic in `bounding_box` or `beardifier` skips only that piece; a panic in
   `add_additional_save_data` discards the partial saved tag.
 
-Entities remain in the generating chunk until it joins the world. Keep the `"sunrise:finalize"`
+Entities remain in the generating chunk until it joins the world. Keep the `"sunset:finalize"`
 byte carried by structure-template entities to request `Mob.finalizeSpawn` with the `STRUCTURE`
 reason when the game loads the entity.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Times sunrise_core::modified_utf8 against HotSpot's DataOutputStream.writeUTF and DataInputStream.readUTF, with the
+"""Times sunset_core::modified_utf8 against HotSpot's DataOutputStream.writeUTF and DataInputStream.readUTF, with the
 method of Isloka's math kits: placement-averaged copies, fresh JVMs and bootstrap confidence intervals. See README.md.
 """
 import argparse
@@ -14,7 +14,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-MODULE = ROOT / "crates/sunrise-core/src/modified_utf8.rs"
+MODULE = ROOT / "crates/sunset-core/src/modified_utf8.rs"
 BUILD = ROOT / ".local/modified-utf8-kit"
 OPS = ["encode", "decode"]
 SETS = [f"{mix}-{n}" for mix in ("ascii", "latin", "cjk", "emoji") for n in (8, 64, 1024)]
@@ -106,7 +106,7 @@ def generate(copies, fill):
     (rust / "src").mkdir(parents=True)
     shutil.copyfile(HERE / "rust/Cargo.toml", rust / "Cargo.toml")
     shutil.copyfile(HERE / "rust/src/main.rs", rust / "src/main.rs")
-    lines = ["//! Written by run.py: byte-identical copies of sunrise_core::modified_utf8, each with its own loops.",
+    lines = ["//! Written by run.py: byte-identical copies of sunset_core::modified_utf8, each with its own loops.",
              "use std::hint::black_box;", ""]
     for c in range(copies):
         d = rust / "src/copies" / f"c{c}"
@@ -204,7 +204,7 @@ def confidence(kit, java, classes, pin, inputs, starts, per_start, rows, rng):
             return [json.loads(line) for line in lines]
 
         for start in range(starts):
-            jvm = subprocess.Popen([str(a) for a in (*pin, java, "-cp", classes, "dev.sunriselab.parity.Mutf8Bench", op, set_name, inputs,
+            jvm = subprocess.Popen([str(a) for a in (*pin, java, "-cp", classes, "dev.sunsetlab.parity.Mutf8Bench", op, set_name, inputs,
                                                      per_start, "stepped")],
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
@@ -260,7 +260,7 @@ def main():
     classes.mkdir(exist_ok=True)
     java = args.java
     javac = str(Path(java).with_name("javac")) if os.sep in java else "javac"
-    run(javac, "-d", classes, ROOT / "mods/sunrise/src/test/java/dev/sunriselab/parity/Mutf8Bench.java")
+    run(javac, "-d", classes, ROOT / "mods/sunset/src/test/java/dev/sunsetlab/parity/Mutf8Bench.java")
     cpu, why = pick_cpu()
     pin = ["taskset", "-c", str(cpu)] if shutil.which("taskset") else []
     log(f"pinned to CPU {cpu}: {why}" if pin else "not pinned (no taskset)")

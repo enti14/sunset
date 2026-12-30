@@ -3,7 +3,7 @@
 A client mod that bakes its own images (a panel, a gauge, glyphs from its own font, a map, a schematic view) creates
 each one under a name and draws it by that name. This is vanilla's `DynamicTexture`: Java registers one with
 `TextureManager.register(id, texture)`, sends its pixels with `DynamicTexture.upload()`, draws it with
-`GuiGraphics.blit(id, ...)` and frees it with `TextureManager.release(id)`. In Sunrise each one is a GPU texture of its
+`GuiGraphics.blit(id, ...)` and frees it with `TextureManager.release(id)`. In Sunset each one is a GPU texture of its
 own, `RGBA8_UNORM` (never sRGB, as vanilla's dynamic textures and block atlas are UNORM), sampled nearest with repeat
 by the GUI as `DynamicTexture` does; there is no choice of format or GUI sampler. It has one mip level unless you ask for
 more with `mip_levels`. (A mod render pipeline that wants another filter, or the other mip levels, picks them in its own

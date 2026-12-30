@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 
-client = Path("crates/sunrise-client")
+client = Path("crates/sunset-client")
 for path in (*sorted((client / "src/lan").rglob("*.rs")), client / "tests/lan_bot.rs"):
     old = path.read_text()
     text = re.sub(

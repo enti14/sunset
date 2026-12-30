@@ -7,7 +7,7 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 for name in subprocess.check_output(
-    ["git", "ls-files", "crates/sunrise-client/src"], cwd=root, text=True
+    ["git", "ls-files", "crates/sunset-client/src"], cwd=root, text=True
 ).splitlines():
     if not name.endswith(".rs"):
         continue

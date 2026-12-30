@@ -160,4 +160,4 @@ has itself.
 A `minecraft:crafting_shaped` recipe matches both its written pattern and the
 horizontally mirrored one by default. Set `"mirrored": false` on the recipe to
 match only the written orientation; the key defaults to `true`. Vanilla ignores
-the key and still mirrors the pattern, so opting out is a Sunrise extension.
+the key and still mirrors the pattern, so opting out is a Sunset extension.

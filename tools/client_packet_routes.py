@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from tools import input_recording
 
 PLAYER = "Steve"
-# The opponent of the PvP routes: tools/client_packet_parity.py joins it as sunrise-bots --behaviour stand.
+# The opponent of the PvP routes: tools/client_packet_parity.py joins it as sunset-bots --behaviour stand.
 OPPONENT = "Opp0"
 OPPONENT_PARKED = f"tp {OPPONENT} 76.5 101 180.5 0 0"
 FLOOR = 100

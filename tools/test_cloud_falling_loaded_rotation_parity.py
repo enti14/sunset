@@ -4,8 +4,8 @@
 Compiles and runs VanillaCommandExecOracle on the cloud and falling-block loaded Rotation corpus group
 against the pinned server jar, writing cloud_falling_loaded_rotation.json and meta.json into
 .local/witness/<version>/cloud_falling_loaded_rotation/ (gitignored). Unless --record / --record-only
-is given, runs the sunrise-client parity fixture via lab.parity_fixtures() with
-SUNRISE_CLOUD_FALLING_ROTATION_WITNESS pointing at the recorded witness file.
+is given, runs the sunset-client parity fixture via lab.parity_fixtures() with
+SUNSET_CLOUD_FALLING_ROTATION_WITNESS pointing at the recorded witness file.
 
   test_cloud_falling_loaded_rotation_parity.py [--prepare] [--record] [--resources DIR]
 """
@@ -37,7 +37,7 @@ def main():
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--record', '--record-only', dest='record_only', action='store_true',
                         help='record the vanilla witness into .local/witness/<version>/cloud_falling_loaded_rotation/ and exit')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     if args.prepare:
@@ -54,7 +54,7 @@ def main():
     witness_dir.mkdir(parents=True, exist_ok=True)
     witness_path = witness_dir / 'cloud_falling_loaded_rotation.json'
 
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
     dependency_path = os.pathsep.join(map(str, libraries))
 
     def run(command, name, cwd=lab.ROOT, env=None):
@@ -113,7 +113,7 @@ def main():
     java_cmd = [
         'java', '-Xmx3G', '-Duser.timezone=UTC',
         '-cp', os.pathsep.join([str(classes), str(jars['server']), dependency_path]),
-        'dev.sunriselab.parity.VanillaCommandExecOracle',
+        'dev.sunsetlab.parity.VanillaCommandExecOracle',
         str(vanilla_dir / 'universe'), str(script_path), str(vanilla_out), str(SEED),
     ]
     run(java_cmd, 'java', cwd=vanilla_dir)
@@ -140,7 +140,7 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_ver,
         'harness': 'tools/test_cloud_falling_loaded_rotation_parity.py',
-        'witness_env': 'SUNRISE_CLOUD_FALLING_ROTATION_WITNESS',
+        'witness_env': 'SUNSET_CLOUD_FALLING_ROTATION_WITNESS',
         'oracle': oracle.relative_to(lab.ROOT).as_posix(),
         'command': java_cmd,
         'input_hashes': {
@@ -162,12 +162,12 @@ def main():
         print(f'Recorded {version} cloud/falling_block loaded Rotation witness into {witness_dir}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-loaded-rotation-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-loaded-rotation-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_CLOUD_FALLING_ROTATION_WITNESS'] = str(witness_path.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_CLOUD_FALLING_ROTATION_WITNESS'] = str(witness_path.resolve())
         binary = lab.parity_fixtures()
         log = run([binary, TEST, '--exact', '--ignored', '--nocapture'], 'rust', cwd=scratch, env=env)
         if '1 passed; 0 failed' not in log.read_text(encoding='utf-8'):

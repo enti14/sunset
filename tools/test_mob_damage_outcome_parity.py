@@ -203,7 +203,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--work-dir', type=Path, default=lab.LOCAL / RECORDING)
     parser.add_argument('--reference-only', action='store_true')
-    parser.add_argument('--binary', type=Path, help='use an already built Sunrise game')
+    parser.add_argument('--binary', type=Path, help='use an already built Sunset game')
     args = parser.parse_args()
     work = args.work_dir.resolve()
     work.mkdir(parents=True, exist_ok=False)
@@ -214,7 +214,7 @@ def main():
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     install_pack(work / 'universe/harness', jars['server'])
     classes = work / 'classes'
-    oracle = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+    oracle = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
     oracle_harness.run_logged(
         oracle_harness.javac_test_command(lock['minecraft']['java_major'], dependencies, classes, oracle),
         work, 'javac',
@@ -222,7 +222,7 @@ def main():
     vanilla = work / 'vanilla.jsonl'
     oracle_harness.java_run(work, classes, dependencies, 'VanillaCommandExecOracle',
                             [work / 'universe', script, vanilla, '1'], 'java',
-                            jvm=['-Dsunrise.parity.flat=true'])
+                            jvm=['-Dsunset.parity.flat=true'])
     expected = observed(vanilla, fields)
     if not (expected['inner_guard/Health'] == expected['inner_guard/before/health']
             and expected['inner_guard/HurtTime'] > expected['inner_guard/before/hurt_time']):
@@ -240,13 +240,13 @@ def main():
     binary = args.binary
     if binary is None:
         oracle_harness.run_logged(['cargo', 'build', '--locked', '--profile', 'fast',
-                                   '-p', 'sunrise-game', '--bin', 'sunrise-client', *lab.VANILLA_GAME], work, 'build')
-        binary = lab.binary(lab.cargo_target() / 'fast', 'sunrise-client')
+                                   '-p', 'sunset-game', '--bin', 'sunset-client', *lab.VANILLA_GAME], work, 'build')
+        binary = lab.binary(lab.cargo_target() / 'fast', 'sunset-client')
     scratch = work / 'native'
     install_pack(scratch / 'saves/harness', jars['server'])
     native = work / 'native.jsonl'
-    env = lab.game_env(SUNRISE_COMMAND_SCRIPT=script, SUNRISE_COMMAND_OUTPUT=native,
-                       SUNRISE_PLAYER_NAME='Player', SUNRISE_API_DISCOVERY='http://127.0.0.1:9/')
+    env = lab.game_env(SUNSET_COMMAND_SCRIPT=script, SUNSET_COMMAND_OUTPUT=native,
+                       SUNSET_PLAYER_NAME='Player', SUNSET_API_DISCOVERY='http://127.0.0.1:9/')
     with (work / 'native.log').open('w', encoding='utf-8') as log:
         status = run_game([str(binary.resolve(strict=True)), '--resources', str(lab.RESOURCES),
                            '--world', 'harness', '--seed', '1', '--radius', '4'],

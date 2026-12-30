@@ -39,11 +39,11 @@ pub fn slot_caption(host: &dyn ClientHost, slot: &Slot) -> Option<String> {
     }
 }
 
-pub const MISSING: &str = "sunrise.radial.missing";
-pub const WHY_MISSING: &str = "sunrise.radial.why.missing";
-pub const RELEASE_STICK: &str = "sunrise.radial.release_stick";
-pub const NEXT: &str = "sunrise.radial.next";
-pub const EMPTY: &str = "sunrise.radial.empty";
+pub const MISSING: &str = "sunset.radial.missing";
+pub const WHY_MISSING: &str = "sunset.radial.why.missing";
+pub const RELEASE_STICK: &str = "sunset.radial.release_stick";
+pub const NEXT: &str = "sunset.radial.next";
+pub const EMPTY: &str = "sunset.radial.empty";
 
 pub fn icon(action: RadialAction) -> Icon {
     match action {
@@ -86,13 +86,13 @@ pub fn toggle_state(
     action: RadialAction,
     toggles: Toggles,
 ) -> Option<(&'static str, &'static str)> {
-    const FIRST: &str = "sunrise.radial.state.first_person";
-    const BACK: &str = "sunrise.radial.state.third_person_back";
-    const FRONT: &str = "sunrise.radial.state.third_person_front";
-    const SHOWN: &str = "sunrise.radial.state.shown";
-    const HIDDEN: &str = "sunrise.radial.state.hidden";
-    const ON: &str = "sunrise.radial.state.on";
-    const OFF: &str = "sunrise.radial.state.off";
+    const FIRST: &str = "sunset.radial.state.first_person";
+    const BACK: &str = "sunset.radial.state.third_person_back";
+    const FRONT: &str = "sunset.radial.state.third_person_front";
+    const SHOWN: &str = "sunset.radial.state.shown";
+    const HIDDEN: &str = "sunset.radial.state.hidden";
+    const ON: &str = "sunset.radial.state.on";
+    const OFF: &str = "sunset.radial.state.off";
     match action {
         RadialAction::TogglePerspective => Some(match toggles.view {
             View::FirstPerson => (FIRST, BACK),
@@ -178,8 +178,8 @@ const HOTBAR: [f32; 2] = [182.0, 22.0];
 
 // ---------------------------------------------------------------- motion
 
-const QUICK: [f32; 4] = sunrise_theme::QUICK.curve;
-const MOVE: [f32; 4] = sunrise_theme::MOVE.curve;
+const QUICK: [f32; 4] = sunset_theme::QUICK.curve;
+const MOVE: [f32; 4] = sunset_theme::MOVE.curve;
 
 pub const OPEN: Tween = Tween::new(Duration::from_millis(90), QUICK);
 pub const OPEN_SCALE: f32 = 0.94;

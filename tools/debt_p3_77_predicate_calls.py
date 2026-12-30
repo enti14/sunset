@@ -11,10 +11,10 @@ import re
 
 root = Path(__file__).resolve().parents[1]
 files = {
-    "crates/sunrise-client/src/game/blocks/block_edits.rs": (2, 0),
-    "crates/sunrise-client/src/game/modding/api_values/block_edit.rs": (3, 0),
-    "crates/sunrise-client/src/game/native_hooks/extend_poi_types.rs": (4, 1),
-    "crates/sunrise-mod-vocab/src/state_predicate/tests.rs": (5, 2),
+    "crates/sunset-client/src/game/blocks/block_edits.rs": (2, 0),
+    "crates/sunset-client/src/game/modding/api_values/block_edit.rs": (3, 0),
+    "crates/sunset-client/src/game/native_hooks/extend_poi_types.rs": (4, 1),
+    "crates/sunset-mod-vocab/src/state_predicate/tests.rs": (5, 2),
 }
 
 for path, expected in files.items():

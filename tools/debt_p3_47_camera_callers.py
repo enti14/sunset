@@ -9,13 +9,13 @@ CAMERA_EVENT = [
     ("*event.yaw", "event.yaw"),
 ]
 CHANGES = {
-    "crates/sunrise-client/src/game/native_hooks/camera_type.rs": CAMERA_EVENT
+    "crates/sunset-client/src/game/native_hooks/camera_type.rs": CAMERA_EVENT
     + [("*event.roll", "event.roll")],
-    "crates/sunrise-mod-host/examples/native_gui_overlay_probe.rs": CAMERA_EVENT,
-    "crates/sunrise-client-render/fixtures/world_views.rs": [
+    "crates/sunset-mod-host/examples/native_gui_overlay_probe.rs": CAMERA_EVENT,
+    "crates/sunset-client-render/fixtures/world_views.rs": [
         ("85.0, 0.0, 0.0, glam::Mat4::IDENTITY", "85.0, 0.0, 0.0, 0.0, glam::Mat4::IDENTITY")
     ],
-    "crates/sunrise-client-render/examples/audio_bench.rs": [
+    "crates/sunset-client-render/examples/audio_bench.rs": [
         ("            angle,\n            0.0,", "            [-angle.to_radians().sin(), 0.0, angle.to_radians().cos()],\n            [0.0, 1.0, 0.0],"),
         ("set_listener([100.0, 64.0, 200.0], 0.0, 0.0)",
          "set_listener([100.0, 64.0, 200.0], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0])"),

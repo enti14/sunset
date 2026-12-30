@@ -6,7 +6,7 @@ Part of #2587. The vocabulary owns process state as listed below and forbids uns
 
 Crash detail buffers, profiling, borrowed resource scopes, static-string storage, retained fluids,
 package/phase/registration snapshots, live authoring requests, concrete Part registrars and diagnostic
-warning history belong to `sunrise-mod-api`. The engine interface retains dispatch routing, enabled
+warning history belong to `sunset-mod-api`. The engine interface retains dispatch routing, enabled
 bits, installed/per-game lookup tables, set-once callback sockets, one crash-owner `Cell`, and the
 named immutable caches below. Ordinary installed key and Part reads never call an authoring service.
 Registration callbacks are consulted only while the API-owned activity counter is nonzero.
@@ -23,14 +23,14 @@ inside inline modules are refused because Rust resolves them from an inline-modu
 the file's directory. Conditional path routing and module-declaring generated macros are refused
 instead of being skipped.
 Every listed generated OUT_DIR input is token-checked before write by
-`sunrise-mod-api-gen`: no unlisted static declarations (including macro metavariables), unsafe,
+`sunset-mod-api-gen`: no unlisted static declarations (including macro metavariables), unsafe,
 unsafe lint suppression, or further includes. The generated immutable ABI hash is checked against
 this same inventory by exact name and type; nested state is refused. Lifetimes and string literals are not declarations. The trusted
 Wire derive supplies codecs, not state; the crate's unsafe lint applies to its expansion as well.
 Ownership reasons are reviewed permissions,
 not generated from newly discovered declarations. The table is generated from those permissions.
 
-Source paths below are relative to `crates/sunrise-mod-vocab/src`; `@generated/` identifies an
+Source paths below are relative to `crates/sunset-mod-vocab/src`; `@generated/` identifies an
 OUT_DIR file checked by the generator before writing it.
 
 | File and item | Type | Ownership | Reason |
@@ -49,21 +49,21 @@ OUT_DIR file checked by the generator before writing it.
 | `client/widgets_label.rs::default_font::FONT` | `OnceLock<Option<Identifier>>` | immutable lookup cache | The default GUI font identifier parsed once on first use; it never changes after initialization. |
 | `content/arm_pose.rs::TEST_POSES` | `std::cell::Cell<Option<&'static[PoseInfo]>>` | Parts lookup table | Thread-local test lookup of installed Parts metadata by engine-issued slot. |
 | `content/crash.rs::CURRENT_CRASH_OWNER` | `Cell<CrashOwner>` | crash owner | Call and frame ownership stay local to avoid indirect callbacks on every subscribed dispatch; the same cell identifies contained attachment callback panics. |
-| `content/registry_keys.rs::ENCHANTMENTS` | `std::sync::LazyLock<std::sync::RwLock<Option<sunrise_mod_runtime::registry_keys::Names>>,>` | Parts lookup table | Resolved engine registry identity lookup, replaced on registry reload; it stores installed slot mappings, not authoring requests. |
-| `content/registry_keys.rs::resolved_block_keys::EMPTY` | `std::sync::OnceLock<Arc<sunrise_mod_runtime::block_definitions::Blocks>>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
-| `content/registry_keys.rs::resolved_entity_types::EMPTY` | `std::sync::OnceLock<sunrise_mod_runtime::registry_keys::EntityTypes>` | immutable cache | Empty or set-once resolved registry lookup with living type metadata when no installed Parts inventory supplies one. |
-| `content/registry_keys.rs::resolved_items::EMPTY` | `std::sync::OnceLock<sunrise_mod_runtime::registry_keys::Names>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
-| `content/registry_keys.rs::resolved_menus::EMPTY` | `std::sync::RwLock<Option<sunrise_mod_runtime::registry_keys::Names>>` | Parts lookup table | Fallback menu identity lookup before Parts are installed. Installed loads own their menu tables, including fixture registration epochs. |
-| `content/registry_keys.rs::share_blocks::SHARED` | `std::sync::Mutex<Vec<Arc<sunrise_mod_runtime::block_definitions::Blocks>>>` | test-support | Test installations retain one resolved block table per distinct payload, shared by full equality, so repeated fixtures do not each keep a copy; production builds keep their one install's own table. |
+| `content/registry_keys.rs::ENCHANTMENTS` | `std::sync::LazyLock<std::sync::RwLock<Option<sunset_mod_runtime::registry_keys::Names>>,>` | Parts lookup table | Resolved engine registry identity lookup, replaced on registry reload; it stores installed slot mappings, not authoring requests. |
+| `content/registry_keys.rs::resolved_block_keys::EMPTY` | `std::sync::OnceLock<Arc<sunset_mod_runtime::block_definitions::Blocks>>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
+| `content/registry_keys.rs::resolved_entity_types::EMPTY` | `std::sync::OnceLock<sunset_mod_runtime::registry_keys::EntityTypes>` | immutable cache | Empty or set-once resolved registry lookup with living type metadata when no installed Parts inventory supplies one. |
+| `content/registry_keys.rs::resolved_items::EMPTY` | `std::sync::OnceLock<sunset_mod_runtime::registry_keys::Names>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
+| `content/registry_keys.rs::resolved_menus::EMPTY` | `std::sync::RwLock<Option<sunset_mod_runtime::registry_keys::Names>>` | Parts lookup table | Fallback menu identity lookup before Parts are installed. Installed loads own their menu tables, including fixture registration epochs. |
+| `content/registry_keys.rs::share_blocks::SHARED` | `std::sync::Mutex<Vec<Arc<sunset_mod_runtime::block_definitions::Blocks>>>` | test-support | Test installations retain one resolved block table per distinct payload, shared by full equality, so repeated fixtures do not each keep a copy; production builds keep their one install's own table. |
 | `content/registry_keys.rs::share_names::SHARED` | `std::sync::Mutex<Vec<Names>>` | test-support | Test installations retain one registry key table per distinct payload, shared by full equality, so repeated fixtures do not each keep a copy; compiled only for tests and the testing feature, so production builds hold no pool. |
 | `dispatch_scope.rs::BACKEND` | `OnceLock<Option<Backend>>` | set-once socket | Set-once platform callback registration; mutable platform storage lives above the engine. |
 | `item/item_stack.rs::INSTANCE_IDENTITY_COMPONENTS` | `std::sync::OnceLock<Vec<String>>` | set-once socket | Frozen sorted list of custom component IDs registered with per_stack_instance_identity, installed once during register_components so mod_api::ItemStack::split strips them on a partial split. |
 | `parts/attachment_types.rs::attachment_sync_projection::COMPONENTS` | `std::cell::RefCell<[String;2]>` | scratch buffer | Per-thread conversion buffers for one attachment's namespace and name while a pairing packet is projected; emptied and refilled on each call, holding no state between calls. |
-| `parts/block_entities.rs::resolved_block_entity_types::EMPTY` | `OnceLock<sunrise_mod_runtime::registry_keys::Names>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
+| `parts/block_entities.rs::resolved_block_entity_types::EMPTY` | `OnceLock<sunset_mod_runtime::registry_keys::Names>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
 | `parts/blocks.rs::LISTEN_SCOPE` | `RefCell<Option<ListenScope>>` | Parts lookup table | Per-thread listen snapshot a tick phase's worker answers routing questions from, in force only for the phase's work. |
 | `parts/datapack_registries.rs::PROCESS_DECLARATIONS` | `OnceLock<Vec<DatapackRegistryDeclaration>>` | test-support | Compiled only under cfg(any(test, feature = "testing")), never in a production build. Set once with installed datapack-registry declarations so connection tests on other threads can look them up; holds no live authoring requests. |
-| `parts/effects.rs::resolved_effects::EMPTY` | `OnceLock<sunrise_mod_runtime::registry_keys::Effects>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
-| `parts/fluids.rs::resolved_fluids::EMPTY` | `OnceLock<sunrise_mod_runtime::registry_keys::Names>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
+| `parts/effects.rs::resolved_effects::EMPTY` | `OnceLock<sunset_mod_runtime::registry_keys::Effects>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
+| `parts/fluids.rs::resolved_fluids::EMPTY` | `OnceLock<sunset_mod_runtime::registry_keys::Names>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
 | `parts/registration_access.rs::install_input::EPOCHS` | `std::sync::atomic::AtomicU64` | monotonic counter | Names each Parts installation with a number no later installation reuses, so a registry identity never depends on an installation's address. |
 | `parts/shared.rs::GAME_PARTS` | `RefCell<GamePartsLookup>` | Parts lookup table | Per-game lookup table and its world/thread validity context, replaced when world tags change. |
 | `parts/shared.rs::INSTALLED` | `OnceLock<Installed>` | Parts lookup table | Frozen installed Parts inventory used by engine dispatch and registry lookups. |
@@ -73,7 +73,7 @@ OUT_DIR file checked by the generator before writing it.
 | `parts/shared.rs::WORLDGEN_GENERATION` | `AtomicU64` | Parts lookup table | Generation of the published worldgen Part table, read without its lock. |
 | `parts/shared.rs::WORLDGEN_PARTS` | `RwLock<(u64,Option<Arc<Parts>>)>` | Parts lookup table | Part table the server published for world generation, with its generation, replaced at world open and /reload. |
 | `parts/shared.rs::WORLDGEN_TABLE` | `RefCell<Option<(u64,Option<Arc<Parts>>)>>` | Parts lookup table | Per-thread handle on the published worldgen Part table and its generation. |
-| `parts/shared.rs::requested_keys::EMPTY` | `LazyLock<sunrise_mod_runtime::registry_keys::Requests>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
+| `parts/shared.rs::requested_keys::EMPTY` | `LazyLock<sunset_mod_runtime::registry_keys::Requests>` | immutable cache | Empty or set-once resolved registry lookup returned when no installed Parts inventory supplies one. |
 | `runtime.rs::ACTIVE_LISTENERS` | `std::cell::RefCell<Vec<(usize,&'staticstr)>>` | reentrancy guard | Per-thread stack of active non-reentrant hook callbacks so reentering the same listener for the same hook is refused. |
 | `runtime.rs::HOOK_DISPATCH_DEPTH` | `std::cell::Cell<u32>` | dispatch table | Thread-local depth of active hook panic-containment guards. The crash hook defers only while this call is inside a guarded native dispatch. |
 | `runtime.rs::ISOLATED_FAILURES` | `std::cell::Cell<u64>` | dispatch table | Per-thread count of trapped listener failures; owning decide/fire/apply actions compare it to decide whether to abort tentative Host writes. |

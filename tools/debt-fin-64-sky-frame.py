@@ -12,7 +12,7 @@ values = {
     "false,": "false,",
     "frame.sky_blocked,": "frame.sky_pass,",
     "f.sky_blocked,": "f.sky_pass,",
-    "sunrise_client::fog::sky_pass_skipped(": "false,",
+    "sunset_client::fog::sky_pass_skipped(": "false,",
 }
 paths = subprocess.check_output(
     ["git", "grep", "-l", "sky_blocked:", "--", "*.rs"], text=True

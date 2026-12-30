@@ -4,10 +4,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
-    "crates/sunrise-world/src/loot.rs",
-    "crates/sunrise-world/tests/native_load_hooks.rs",
-    "crates/sunrise-items/src/items.rs",
-    "crates/sunrise-gameplay-common/src/game/native_hooks/shared.rs",
+    "crates/sunset-world/src/loot.rs",
+    "crates/sunset-world/tests/native_load_hooks.rs",
+    "crates/sunset-items/src/items.rs",
+    "crates/sunset-gameplay-common/src/game/native_hooks/shared.rs",
 ]
 
 for name in PATHS:

@@ -1,7 +1,7 @@
-# Sunrise: a map for agents
+# Sunset: a map for agents
 
 Minecraft: Java Edition 26.3 rewritten in Rust (wgpu). Vanilla is the specification wherever it has the
-feature: Sunrise behaves and looks bit-exactly like it on the same machine, while its code is free to differ
+feature: Sunset behaves and looks bit-exactly like it on the same machine, while its code is free to differ
 ([CONTRIBUTING.md](CONTRIBUTING.md#vanilla-first)). Read [CONTRIBUTING.md](CONTRIBUTING.md) once;
 this page tells you where things are.
 Feature → files → harness for the most-changed areas: [docs/architecture.md](docs/architecture.md).
@@ -11,18 +11,18 @@ Feature → files → harness for the most-changed areas: [docs/architecture.md]
 - **Never commit Mojang's files**: game jars, assets, decompiled source, prepared resources (`.local/`).
   `tools/check_public_tree.py` rejects them; `git config core.hooksPath .githooks` runs it on commit.
 - **Keep your runs away from real player data.** Any game or launcher you start gets fresh `mktemp -d`
-  folders in `SUNRISE_HOME` (logs, crash reports, telemetry consent, recordings; not saves), `SUNRISE_LAUNCHER_HOME`, `XDG_DATA_HOME` and
-  `XDG_CONFIG_HOME`, plus `SUNRISE_LAUNCHER_NO_SELF_UPDATE=1` and `SUNRISE_NO_AUDIO=1`. Saves, `options.txt` and
+  folders in `SUNSET_HOME` (logs, crash reports, telemetry consent, recordings; not saves), `SUNSET_LAUNCHER_HOME`, `XDG_DATA_HOME` and
+  `XDG_CONFIG_HOME`, plus `SUNSET_LAUNCHER_NO_SELF_UPDATE=1` and `SUNSET_NO_AUDIO=1`. Saves, `options.txt` and
   caches go in the game folder, by default the working directory: start the game from a scratch folder with
   `--game-dir` pointing at it, or they land in the repo root, hidden by `.gitignore`. For the
-  launcher, `SUNRISE_LAUNCHER_TRASH`, `SUNRISE_LAUNCHER_CLIPBOARD` and `SUNRISE_LAUNCHER_DESKTOP` pointing into the scratch home. Never write to
-  `~/.local/share/{applications,sunrise,sunrise-launcher}` or `~/.local/bin`.
+  launcher, `SUNSET_LAUNCHER_TRASH`, `SUNSET_LAUNCHER_CLIPBOARD` and `SUNSET_LAUNCHER_DESKTOP` pointing into the scratch home. Never write to
+  `~/.local/share/{applications,sunset,sunset-launcher}` or `~/.local/bin`.
 - **Mark what an agent posts.** A PR body starts with `> 🤖 Opened by <login>'s AI agent` and a blank line, where
   `<login>` is the GitHub account the PR is opened from (`gh api user --jq .login`). Issues say "Filed by", reviews
   "Review by". Every comment starts with `🤖 Agent:`. That line is the only mark: commits carry no
   `Co-Authored-By:` and PR bodies no "Generated with" line.
 - Everything players run is Rust. Python/Java only for dev tools and harness drivers in `tools/`.
-- Sunrise-only features follow [docs/design-system.md](docs/design-system.md) and are off by default where
+- Sunset-only features follow [docs/design-system.md](docs/design-system.md) and are off by default where
   they would change the vanilla look.
 - One concern per PR, at whatever size it needs; no line limit. Labels: `feature` (players get something new), `skip-release` (they see no
   change), none for a fix. Agents never add `release-now`: the maintainer decides it. Merges reach players through the
@@ -46,8 +46,8 @@ Feature → files → harness for the most-changed areas: [docs/architecture.md]
 - **Controllers reach what registers.** Draw controls with a registering helper (`ui::button`, `settings_shell::foot_button`); `graphics_style::button` and `screen_draw::button` only paint, and registering one part of a screen ends its crosshair, so register all of it.
 - **Render passes keep HDR's light.** A pass that reads, filters or redraws the world's picture (upscaling,
   anti-aliasing, sharpening, frame generation, post effects, captures) follows [docs/hdr-passes.md](docs/hdr-passes.md).
-- **Vanilla's arithmetic, randomness, data, order and decoding have one owner each.** Use `sunrise_core::mth` for `Mth`
-  and `sunrise_core::jmath` for `Math`, never std float math or a local angle wrap. Draw randomness from a named owner
+- **Vanilla's arithmetic, randomness, data, order and decoding have one owner each.** Use `sunset_core::mth` for `Mth`
+  and `sunset_core::jmath` for `Math`, never std float math or a local angle wrap. Draw randomness from a named owner
   (`EntityRandom`, `LevelRandom` and their siblings), borrowed with `get`/`get_mut`: owners have no `Deref`, and a
   fresh entity takes `fresh_entity_random()`. Read vanilla tag and id lists from data, not literals. Use a Java
   collection port where order is observable and mark each map or set `ORDER:` or `LOOKUP`. A decoder refuses bad
@@ -61,14 +61,14 @@ Feature → files → harness for the most-changed areas: [docs/architecture.md]
 
 ## Which side code goes on
 
-- **Server** (`sunrise-gameplay`) decides outcomes and owns world writes, ticking, commands, saving, entity tracking, and the LAN and dedicated host.
-- **Client** (`sunrise-client-gameplay`) renders, handles screens and input, plays sounds, applies packets, and predicts only what vanilla's client predicts. The server's answer wins. Vanilla uses `ClientLevel`/`MultiPlayerGameMode` and `ServerLevel`/`ServerPlayerGameMode`.
-- **Common** (`sunrise-gameplay-common` or a lower crate) holds shared types, pure reads, and block and item logic both sides run.
-- **Shell** (`sunrise-client`) owns startup and wiring for both sides and tests that need both. Put gameplay in the crate that owns it.
+- **Server** (`sunset-gameplay`) decides outcomes and owns world writes, ticking, commands, saving, entity tracking, and the LAN and dedicated host.
+- **Client** (`sunset-client-gameplay`) renders, handles screens and input, plays sounds, applies packets, and predicts only what vanilla's client predicts. The server's answer wins. Vanilla uses `ClientLevel`/`MultiPlayerGameMode` and `ServerLevel`/`ServerPlayerGameMode`.
+- **Common** (`sunset-gameplay-common` or a lower crate) holds shared types, pure reads, and block and item logic both sides run.
+- **Shell** (`sunset-client`) owns startup and wiring for both sides and tests that need both. Put gameplay in the crate that owns it.
 - **Dependencies point down.** The side crates cannot reach each other, even indirectly, and lower crates cannot reach either side or the shell. The `--no-default-features` server binary omits the client crates. Check `sides` in `tools/layers.json`, `tools/check_layers.py`, and the manifest checks in `tools/ci/check_gameplay_layers.py`.
 - When the client needs a server function, extract the shared part into common or a lower crate, or have the server send the result through a packet, level event, or the tracker. Keep client state on the client. Server logic uses its own world, player and connection state and receives player input in packets.
 - Use `ServerHost` for server writes, `ClientHost` for client writes, and `Host` for shared reads ([Mod API](#mod-api-the-clean-break)).
-- Put server, client and shared tests in their owning crates. Use the shell's `crates/sunrise-client/src/cut_layout/` for tests that need a joined pair. Server-configuration tests must compile with the client feature off.
+- Put server, client and shared tests in their owning crates. Use the shell's `crates/sunset-client/src/cut_layout/` for tests that need a joined pair. Server-configuration tests must compile with the client feature off.
 - `cfg(test)` applies only to the crate under test. Use `cfg(any(test, feature = "test-support"))` for helpers linked by another crate's tests and enable `test-support` in the consuming crate's dev-dependency.
 - Carry a platform gate (`#[cfg(target_os = …)]`) with a module's declaration and re-exports.
 - Set shared startup inputs in both the window launcher and the dedicated start, including the vanilla resource root used to load the language file.
@@ -79,18 +79,18 @@ Before opening a PR that touches gameplay crates, run both lint commands from `.
 ```sh
 python3 tools/ci/check_warnings.py cargo clippy --keep-going --workspace --all-targets
 python3 tools/ci/check_warnings.py cargo clippy --keep-going --target-dir target/server-lint \
-  -p sunrise-client -p sunrise-game -p sunrise-mod-host --all-targets --no-default-features
+  -p sunset-client -p sunset-game -p sunset-mod-host --all-targets --no-default-features
 ```
 
 ## Mod API: the clean break
 
-Sunrise (sunrise-org/sunrise) is where the native mod API is built: hooks, the `Host`, handles, Parts,
+Sunset (sunrise-org/sunrise) is where the native mod API is built: hooks, the `Host`, handles, Parts,
 attachments and mod loading. The mod API is taking **one clean
 break**, and every change to it follows these rules. Reviews block a PR that breaks any of them.
 
 - **No compatibility paths.** No aliases, shims, deprecated names, migration or fallback code, version
   gates, or "kept for old mods" branches. Old mods rebuild; the compiler says what moved. Removing an old
-  path updates every caller, the catalog, docs, tests and sunrise-machine-sample in the same change.
+  path updates every caller, the catalog, docs, tests and sunset-machine-sample in the same change.
 - **One hook per moment.** A hook with a NeoForge 26.3 counterpart takes its name, side and full contract.
   Two hooks at the same vanilla call site (including `_v1`/`_v2` pairs) merge into that one, and the old
   one is deleted, not kept beside it. A veto before an action and a notice after it are separate moments
@@ -108,7 +108,7 @@ break**, and every change to it follows these rules. Reviews block a PR that bre
   scheduling are small service traits reached from `Host`; attachments live on handles. Don't add a
   method to `Host` that has a natural receiver.
 - **One dependency model.** Mods declare required and optional dependencies in `[dependencies]` in
-  `sunrise-mod.toml`, using semver constraints on manifest versions. The game dispatches in dependency
+  `sunset-mod.toml`, using semver constraints on manifest versions. The game dispatches in dependency
   order. Native mods link through Cargo; a library mod can publish functions and statics to its
   dependents, which share one copy of the library.
 - **Native binaries target the exact game build.** The loader checks the build ID a native mod was built
@@ -126,7 +126,7 @@ break**, and every change to it follows these rules. Reviews block a PR that bre
 
 ## Don't lose time
 
-Where agent time goes: reading code, compiling `sunrise-client`, waiting in loops, and work someone else had
+Where agent time goes: reading code, compiling `sunset-client`, waiting in loops, and work someone else had
 already done.
 
 - **Check nobody else is on it.** Before you write code, look at the issue's linked pull requests and run
@@ -134,12 +134,12 @@ already done.
 - **Find code with the map, not by reading.** Start from [docs/agent-code-map.md](docs/agent-code-map.md) and
   `python3 tools/port_ledger.py where Class.method`. Read the function you change and its callers, not whole
   files.
-- **Compile cheaply while you work.** `cargo check -p <crate>` after an edit. Run the checks at the end with `pr_ready.py` and use both CI lint commands above for gameplay changes. `cargo clippy -p sunrise-client` and `cargo build -p sunrise-client` are the
+- **Compile cheaply while you work.** `cargo check -p <crate>` after an edit. Run the checks at the end with `pr_ready.py` and use both CI lint commands above for gameplay changes. `cargo clippy -p sunset-client` and `cargo build -p sunset-client` are the
   slowest commands here: never after every edit, and build the game only when you need to run it.
 - **Don't wait in loops.** Start a long command in the background and carry on, or wait for it once. No
   `sleep` or `until grep` polling of builds, harnesses or CI.
 - **One test per changed behaviour.** None for a refactor or a file move, none that reads source text, and no
-  harness where vanilla has nothing to compare (Sunrise's own features). Performance work is proven by the area's
+  harness where vanilla has nothing to compare (Sunset's own features). Performance work is proven by the area's
   bit-exact harnesses (add one first if none covers the code) and a before/after benchmark.
 - **A red check isn't always yours.** When `verify` fails in a test your change can't reach, say so in the pull
   request and move on; don't hunt it.
@@ -182,13 +182,13 @@ python3 tools/pr_ready.py                  # self-check; paste its block in the 
 python3 tools/pr_ready.py --quick          # list affected harnesses without running them
 cargo test -p <owning-crate> --lib <module>::tests::   # unit tests for one area
 cargo test --workspace --lib --bins --tests          # CI's unit-test targets (run --doc separately)
-cargo test -p sunrise-sim --lib mod_content::tests:: -- --ignored   # prepared-data content-root tests
-cargo build --profile fast -p sunrise-game        # optimized, quick to link: use it to play or run lan_e2e
+cargo test -p sunset-sim --lib mod_content::tests:: -- --ignored   # prepared-data content-root tests
+cargo build --profile fast -p sunset-game        # optimized, quick to link: use it to play or run lan_e2e
 python3 tools/parity.py --changed origin/main       # the harnesses your branch can affect (CI's parity job)
 python3 tools/parity.py --changed-files paths.txt --list   # which harnesses cover these files, without running them
 python3 tools/parity.py mob_ai sculk       # named harnesses
 python3 tools/lan_e2e.py --check chest     # two real games over LAN (server-thread host)
-python3 tools/agent_control_e2e.py         # sunrise-ctl / MCP end to end
+python3 tools/agent_control_e2e.py         # sunset-ctl / MCP end to end
 python3 tools/lang_coverage.py --summary   # one line per language: how many keys it carries and what it misses
 python3 tools/lang_coverage.py --summary --show-keys   # the same, then the keys behind the counts
 ```
@@ -197,13 +197,13 @@ python3 tools/lang_coverage.py --summary --show-keys   # the same, then the keys
   every resource, queue, device and instance, including GPU-owning workers (join them before unlocking).
   Helpers returning GPU objects leave the guard with their caller; helpers returning only CPU data may
   own it themselves, without another outer guard. CPU-only tests need no guard. Run renderer coverage
-  with `cargo test -p sunrise-client-render --lib -- gfx::`; no global serial-test flag.
-- For a player-facing change, drive the game once with `sunrise-ctl` (launch, the action, a `state` or `screenshot`)
+  with `cargo test -p sunset-client-render --lib -- gfx::`; no global serial-test flag.
+- For a player-facing change, drive the game once with `sunset-ctl` (launch, the action, a `state` or `screenshot`)
   and report the result in the PR's "Tried in game" line; never claim it when it was not run.
-- Harnesses and the game need `.local/` (`minecraft/`, `sunrise-client/26.3`, `datagen/`, `tools/`): see [docs/parity-workflow.md](docs/parity-workflow.md). Fresh git worktrees start without `.local/`; symlink `.local/{minecraft,sunrise-client,datagen}` read-only from an existing prepared checkout instead of re-running `sunrise-prepare`. Without local vanilla data, `pr_ready.py --quick` lists affected harnesses for CI instead of running them.
-- Checking PRs: keep one warm worktree and move it between heads with `git checkout --detach <sha>`. Never share one `CARGO_TARGET_DIR` between worktrees (build-script outputs like `sunrise-mod-api-gen`'s can collide), and preserve the warm `target/` when cleaning (don't `git clean -x` or `-X` it away).
+- Harnesses and the game need `.local/` (`minecraft/`, `sunset-client/26.3`, `datagen/`, `tools/`): see [docs/parity-workflow.md](docs/parity-workflow.md). Fresh git worktrees start without `.local/`; symlink `.local/{minecraft,sunset-client,datagen}` read-only from an existing prepared checkout instead of re-running `sunset-prepare`. Without local vanilla data, `pr_ready.py --quick` lists affected harnesses for CI instead of running them.
+- Checking PRs: keep one warm worktree and move it between heads with `git checkout --detach <sha>`. Never share one `CARGO_TARGET_DIR` between worktrees (build-script outputs like `sunset-mod-api-gen`'s can collide), and preserve the warm `target/` when cleaning (don't `git clean -x` or `-X` it away).
 - Run `python3 tools/ci/format_scan.py` for Cargo formatting and per-file checks on included Rust sources.
-- Drive the game: `target/fast/sunrise-ctl --socket $PWD/ctl.sock launch --world W --creative --offscreen --wait --resources $PWD/.local/sunrise-client/26.3` (looks for `sunrise-client` beside `sunrise-ctl` before falling back to a launcher install and forwards extra game arguments), then `sunrise-ctl --socket … state|keys|turn|command|screenshot|quit` ([docs/sunrise-ctl-commands.md](docs/sunrise-ctl-commands.md)).
+- Drive the game: `target/fast/sunset-ctl --socket $PWD/ctl.sock launch --world W --creative --offscreen --wait --resources $PWD/.local/sunset-client/26.3` (looks for `sunset-client` beside `sunset-ctl` before falling back to a launcher install and forwards extra game arguments), then `sunset-ctl --socket … state|keys|turn|command|screenshot|quit` ([docs/sunset-ctl-commands.md](docs/sunset-ctl-commands.md)).
 - Full local CI static-check list, `--pull-request-merge`, `surface_report.py`, `changes/*.toml`, fixture/probe details, and build-profile rules: [docs/agent-checks.md](docs/agent-checks.md).
 
 ## Vanilla reference
@@ -216,7 +216,7 @@ python3 tools/lang_coverage.py --summary --show-keys   # the same, then the keys
   `python3 tools/rea_vanilla.py method net.minecraft.world.level.block.DispenserBlock dispenseFrom`.
 - A harness runs the oracle against the real 26.3 jars and the Rust probe on the same inputs, then compares
   their JSON. Oracle runs are cached by `tools/parity_shim.py`; `--fresh` reruns them.
-- Match vanilla's `Math` results with `sunrise_core::jmath`, and vanilla's RNG with `sunrise_core::random`:
+- Match vanilla's `Math` results with `sunset_core::jmath`, and vanilla's RNG with `sunset_core::random`:
   random draws must happen in vanilla's order, in performance work too ([CONTRIBUTING.md](CONTRIBUTING.md#vanilla-first)).
 
 ## Traps
@@ -227,19 +227,19 @@ python3 tools/lang_coverage.py --summary --show-keys   # the same, then the keys
 - **Drop order matters.** Keep `player_autosaves` before `session_lock` in Server `game.rs` and
   `game/server_side.rs` so writes finish while the world is locked. Render `streaming.rs` aborts generation
   on `MeshStreamer` drop and leaves its `ChunkStreamer` to drain saves. Pool `Registration` waits for
-  running jobs (`crates/sunrise-threads/src/jobs.rs`).
+  running jobs (`crates/sunset-threads/src/jobs.rs`).
 - **A search for a method on the concrete type can miss its definition.** Check Common extension traits,
   macros and included fragments. Search field names without the receiver to catch accesses through
   `self.common`, wrappers and multiline chains.
 - **Render dirtiness is consumed.** Render `streaming.rs` drains `World.dirty_sections` during mesh
   processing. Check authoritative block publication through the server's block log and tracker.
-- **Mod API contracts live in the vocabulary.** Use rustdoc in `crates/sunrise-mod-vocab/src/` for
+- **Mod API contracts live in the vocabulary.** Use rustdoc in `crates/sunset-mod-vocab/src/` for
   timing and isolation guarantees.
 
 ## Docs worth knowing
 
 [docs/parity-workflow.md](docs/parity-workflow.md) (runner, gate, shards, scopes) ·
-[docs/native-client.md](docs/native-client.md) (options, controls, sunrise-ctl) ·
+[docs/native-client.md](docs/native-client.md) (options, controls, sunset-ctl) ·
 [docs/server-levels.md](docs/server-levels.md) (levels per dimension) ·
 [docs/status.md](docs/status.md) (what is ported) · [docs/known-issues.md](docs/known-issues.md) ·
 [docs/release-flow.md](docs/release-flow.md) · [docs/README.md](docs/README.md) (index).

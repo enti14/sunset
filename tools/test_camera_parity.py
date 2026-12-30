@@ -14,7 +14,7 @@ driven tick by tick and frame by frame with identical scripted states.
 Also records the 26.3 camera-entity witnesses into .local/witness/<version>/camera/
 (VanillaCameraParityOracle, VanillaCameraOracle, VanillaHudOracle,
 VanillaSetCameraOracle, VanillaCameraDrawOracle, VanillaTeamRulesOracle) and runs
-the sunrise-client-render and sunrise-client camera parity tests against them."""
+the sunset-client-render and sunset-client camera parity tests against them."""
 import argparse
 import json
 import os
@@ -407,7 +407,7 @@ def record_camera_witnesses(lock, jars, libraries, build):
             client_jar_sha256=client_sha,
             java_version=java_ver,
             command='python3 tools/test_camera_parity.py',
-            oracle='mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCameraParityOracle.java',
+            oracle='mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCameraParityOracle.java',
         ),
         **parity_data,
     ), indent=2) + '\n', encoding='utf-8')
@@ -549,14 +549,14 @@ def record_camera_witnesses(lock, jars, libraries, build):
     ))
 
     return {
-        'SUNRISE_CAMERA_PARITY_WITNESS': str(parity_path.resolve()),
-        'SUNRISE_CAMERA_MOUNT_WITNESS': str(mount_path.resolve()),
-        'SUNRISE_HUD_CAMERA_WITNESS': str(hud_out.resolve()),
-        'SUNRISE_SET_CAMERA_WITNESS': str(set_path.resolve()),
-        'SUNRISE_REMOTE_CAMERA_SLEEPING_DIR': str(sleeping_dir.resolve()),
-        'SUNRISE_CAMERA_DRAW_WITNESS': str(draw_path.resolve()),
-        'SUNRISE_CAMERA_DEATH_WITNESS': str(death_path.resolve()),
-        'SUNRISE_NAME_TAG_CAMERA_WITNESS': str(name_tag_path.resolve()),
+        'SUNSET_CAMERA_PARITY_WITNESS': str(parity_path.resolve()),
+        'SUNSET_CAMERA_MOUNT_WITNESS': str(mount_path.resolve()),
+        'SUNSET_HUD_CAMERA_WITNESS': str(hud_out.resolve()),
+        'SUNSET_SET_CAMERA_WITNESS': str(set_path.resolve()),
+        'SUNSET_REMOTE_CAMERA_SLEEPING_DIR': str(sleeping_dir.resolve()),
+        'SUNSET_CAMERA_DRAW_WITNESS': str(draw_path.resolve()),
+        'SUNSET_CAMERA_DEATH_WITNESS': str(death_path.resolve()),
+        'SUNSET_NAME_TAG_CAMERA_WITNESS': str(name_tag_path.resolve()),
     }
 
 
@@ -591,7 +591,7 @@ def build_test_binary(build, package, target_name, env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record-only', action='store_true')
     args = parser.parse_args()
     scope = ('Real Camera.tick, tickFov, alignWithEntity (setRotation quaternion and forwards/up/left basis, move, '
@@ -609,7 +609,7 @@ def main():
     if not args.record_only:
         harness.differential(
             'rust-camera-parity', 'VanillaCameraOracle', 'camera_probe', make_cases, scope,
-            sources=[lab.ROOT / 'crates/sunrise-client-render/src/camera.rs'])
+            sources=[lab.ROOT / 'crates/sunset-client-render/src/camera.rs'])
 
     lock, jars, _ = base.verify_artifacts()
     libraries = baking.client_libraries()
@@ -620,13 +620,13 @@ def main():
         print(f'wrote camera witnesses under {lab.LOCAL / "witness" / lock["minecraft"]["version"] / "camera"}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-camera-parity-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-camera-parity-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216', **witness_env)
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
 
-        render_bin = build_test_binary(build, 'sunrise-client-render', 'sunrise_client_render', env)
+        render_bin = build_test_binary(build, 'sunset-client-render', 'sunset_client_render', env)
         render_log = run_logged(
             [render_bin, '--ignored', '--exact', *RENDER_WITNESS_TESTS], build, 'render-tests', cwd=scratch, env=env,
         )

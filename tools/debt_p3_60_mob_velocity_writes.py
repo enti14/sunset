@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src/mobs"
+ROOT = Path(__file__).resolve().parents[1] / "crates/sunset-client/src/mobs"
 # Limit the rewrite to Entity.move and the selected travel branch and its tail.
 REGIONS = {
     "living.rs": {

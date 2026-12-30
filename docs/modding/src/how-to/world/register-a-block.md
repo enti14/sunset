@@ -2,7 +2,7 @@
 
 Declare the block in Rust and ship its models and textures in the same mod's
 `assets/` folder. Start with the [native template](../../start/first-mod.md).
-This example uses the mod ID `mymod` in `sunrise-mod.toml`. If your ID is different,
+This example uses the mod ID `mymod` in `sunset-mod.toml`. If your ID is different,
 replace `mymod` in both the paths and the file contents.
 
 ## Declare the block
@@ -15,7 +15,7 @@ use mod_api::{self, Block, BlocksEvent, Hooks, RegistrationContext};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::sunrise_mod]
+#[mod_api::sunset_mod]
 impl Hooks for Mod {
     fn blocks(&self, _: &RegistrationContext, event: &mut BlocksEvent<'_>) {
         let tile = Block::new("mymod:blue_tile", "minecraft:stone");
@@ -75,7 +75,7 @@ in the inventory and in hand:
 }
 ```
 
-Start the mod with `cargo sunrise-mod run --resources <prepared-folder>` and try
+Start the mod with `cargo sunset-mod run --resources <prepared-folder>` and try
 `/give @s mymod:blue_tile` in a world with commands enabled. Check the item in
 your inventory and the block after placing it. If the block still looks like stone,
 check that the blockstate is in the right namespace; without its own blockstate it

@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, oracle_harness as harness, test_rust_parity as base, test_model_baking_parity as baking
 
-PARITY = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity'
+PARITY = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity'
 TEST = 'cut_layout::game::client_side::spawner_client_tick_tests::client_ticks_match_the_vanilla_cases'
 COMMITTED = lab.ROOT / 'docs/parity/block-entity-client-ticks.jsonl'
 NAME = 'block_entity_client_tick'
@@ -232,7 +232,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--filter', default='')
     parser.add_argument('--write', action='store_true', help=f'write {COMMITTED.relative_to(lab.ROOT)} again')
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     chosen = [c for c in cases() if args.filter in c['name']]
     if not chosen:
@@ -263,7 +263,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', dependencies, '-d', classes,
          PARITY / 'ParityData.java', PARITY / 'VanillaBlockEntityClientTickOracle.java'], 'compile-java')
     run(['java', '-Xmx1G', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.sunriselab.parity.VanillaBlockEntityClientTickOracle', inputs, build / 'vanilla.jsonl'], 'vanilla')
+         'dev.sunsetlab.parity.VanillaBlockEntityClientTickOracle', inputs, build / 'vanilla.jsonl'], 'vanilla')
     vanilla = [json.loads(l) for l in (build / 'vanilla.jsonl').read_text().splitlines()]
     assert len(vanilla) == len(chosen), (len(vanilla), len(chosen))
     notes = []
@@ -276,15 +276,15 @@ def main():
     rows = [{'case': c, 'vanilla': hashlib.sha256(canonical(v).encode()).hexdigest()} for c, v in zip(chosen, vanilla)]
     if args.write:
         COMMITTED.write_text(''.join(json.dumps(r, separators=(',', ':')) + '\n' for r in rows))
-    with tempfile.TemporaryDirectory(prefix='sunrise-client-tick-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-client-tick-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        # The client variant (built as the vanilla game: no Extras): only it holds sunrise-client's fixtures.
+        # The client variant (built as the vanilla game: no Extras): only it holds sunset-client's fixtures.
         binaries = [lab.parity_fixtures()]
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_CLIENT_TICK_CASES'] = str(inputs)
-        env['SUNRISE_CLIENT_TICK_OUT'] = str(build / 'rust.jsonl')
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_CLIENT_TICK_CASES'] = str(inputs)
+        env['SUNSET_CLIENT_TICK_OUT'] = str(build / 'rust.jsonl')
         text = harness.run_tests([binaries[0], TEST, '--exact', '--ignored', '--nocapture'], build, 'game',
                                  timeout=3600, outputs=[build / 'rust.jsonl'], cwd=scratch, env=env)
         assert '1 passed; 0 failed' in text, 'the game test did not run'
@@ -317,9 +317,9 @@ def first_difference(vanilla, rust):
                 return f'tick {t} leaves the level random elsewhere'
             at = next((i for i, (a, b) in enumerate(zip(vt[field], rt[field])) if a != b),
                       min(len(vt[field]), len(rt[field])))
-            return f'tick {t} {field} differ from entry {at} ({len(vt[field])} vanilla, {len(rt[field])} Sunrise)'
+            return f'tick {t} {field} differ from entry {at} ({len(vt[field])} vanilla, {len(rt[field])} Sunset)'
     if len(vanilla) != len(rust):
-        return f'{len(vanilla)} vanilla ticks, {len(rust)} Sunrise ticks'
+        return f'{len(vanilla)} vanilla ticks, {len(rust)} Sunset ticks'
     return None
 
 

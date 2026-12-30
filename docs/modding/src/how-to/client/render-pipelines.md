@@ -5,7 +5,7 @@ its handle, and submit quads through a `WorldDrawContext` (in `submit_custom_geo
 a debug renderer). This is the counterpart of NeoForge's `RegisterRenderPipelinesEvent`: you
 write vanilla-style GLSL core shaders (`.vsh` and `.fsh`), optionally reusing an existing vertex
 shader such as `minecraft:core/position_tex_color`, and the game translates them via
-`sunrise-glsl` and builds every GPU object.
+`sunset-glsl` and builds every GPU object.
 
 ## 1. Write the shaders
 
@@ -47,7 +47,7 @@ When writing a custom `.vsh`, declare any subset of the vertex attributes by van
 | `Projection` | `#include <minecraft:projection.glsl>` | View projection (`ProjMat`, reversed 0..1 depth; `RENDERPEARL_DEPTH_IS_ZERO_TO_ONE` is always defined). |
 | `DynamicTransforms` | `#include <minecraft:dynamictransforms.glsl>` | `ModelViewMat` (camera rotation), `TextureMat` (identity), `ColorModulator` (white), `ModelOffset` (zero). |
 | `Fog` | `#include <minecraft:fog.glsl>` | Frame fog (`FogColor`, environmental and render-distance starts/ends, sky and cloud ends). |
-| `Sampler0` / `sampleSprite` | `#include <sunrise:pipeline_sprite.glsl>` | Sprite atlas and `vec4 sampleSprite(vec2 uv)` when `.textured(...)` is set. |
+| `Sampler0` / `sampleSprite` | `#include <sunset:pipeline_sprite.glsl>` | Sprite atlas and `vec4 sampleSprite(vec2 uv)` when `.textured(...)` is set. |
 
 ### Colour space
 
@@ -59,7 +59,7 @@ coverage to `[0, 1]`).
 
 ### Crash and memory containment bounds
 
-Because Sunrise translates untrusted GLSL in-process with naga rather than handing raw text to
+Because Sunset translates untrusted GLSL in-process with naga rather than handing raw text to
 the GPU driver, expanded shader stages are checked against crash-containment bounds before naga
 parses them: 1 MiB expanded bytes, include depth 16 (1,024 pastes, 8 MiB scanned), at most 200
 chained binary/member/index operators in one expression, and at most 200 nested brackets,
@@ -136,15 +136,15 @@ shader is refused, or the GPU rejects it. The game never panics over a pipeline'
 
 ### Checking shaders before you run the game
 
-`cargo sunrise-mod check`, run in the mod's folder, translates and validates every GLSL core
-shader program under `assets/<namespace>/shaders/core/` with the same `sunrise-mod-pipeline`
+`cargo sunset-mod check`, run in the mod's folder, translates and validates every GLSL core
+shader program under `assets/<namespace>/shaders/core/` with the same `sunset-mod-pipeline`
 layer the game uses, including SPIR-V (Vulkan), Metal (MSL), and DirectX 12 (HLSL) backend
 translation checks.
 
-When `SUNRISE_RESOURCES` is set, it must point to a prepared 26.3 resources directory (an invalid
+When `SUNSET_RESOURCES` is set, it must point to a prepared 26.3 resources directory (an invalid
 or missing path is refused rather than falling back to stubs); `minecraft:` includes and vertex
 shaders are read directly from it without stub fallback. When no prepared resources directory is
-selected, the tool uses Sunrise-written interface-only stubs for `minecraft:*` includes and
+selected, the tool uses Sunset-written interface-only stubs for `minecraft:*` includes and
 standard vertex shaders so every interface error is still caught offline; the game's resource load
 remains the authority. Because the tool does not execute your Rust registration
 code, a `.fsh` with no `.vsh` beside it is checked against `minecraft:core/position_tex_color`,
@@ -224,12 +224,12 @@ atlas holds it, and `minecraft:item/diamond` names an item sprite. Animated spri
 animation. A textured pipeline samples a rectangle of the atlas; it does not sample a standalone
 texture file.
 
-In the fragment shader, include `<sunrise:pipeline_sprite.glsl>` and call `sampleSprite(uv)`:
+In the fragment shader, include `<sunset:pipeline_sprite.glsl>` and call `sampleSprite(uv)`:
 
 ```glsl
 #version 330
 #include <minecraft:dynamictransforms.glsl>
-#include <sunrise:pipeline_sprite.glsl>
+#include <sunset:pipeline_sprite.glsl>
 
 in vec2 texCoord0;
 in vec4 vertexColor;
@@ -257,7 +257,7 @@ cause and resolves to `Invalid`:
 | `NotASpriteKey` | The id names a file (a `textures/` path or a `.png` name), not a sprite key |
 
 A pipeline without `.textured(…)` binds neither `Sampler0` nor `SpriteRect`: referencing either
-(or including `<sunrise:pipeline_sprite.glsl>`) refuses the shader with a note naming
+(or including `<sunset:pipeline_sprite.glsl>`) refuses the shader with a note naming
 `RenderPipeline::textured`.
 
 ## Storage buffers
@@ -381,7 +381,7 @@ Pipelines that need pack-defined programs, preprocessor defines, an auxiliary de
 per-frame pack uniforms attach an optional `.pack_binding(PackBinding::new()...)`. Startup refuses
 invalid GLSL identifiers, reserved Iris/OptiFine sampler/image/uniform names, and cross-mod or
 namespace collisions across samplers, uniforms, defines, and depth-target IDs. A pack binding also
-cannot declare `SUNRISE_HDR` or `SUNRISE_HDR_TONEMAP_PACK`, which the engine defines itself, even
+cannot declare `SUNSET_HDR` or `SUNSET_HDR_TONEMAP_PACK`, which the engine defines itself, even
 when HDR is not served.
 
 During a world draw hook, feed declared per-frame pack uniforms with
@@ -399,7 +399,7 @@ and rendering the world (always `false` on the title screen, matching `IrisApi.i
 call `host.shader_pack_active()`.
 
 `host.render_assets().shader_pack_block_id(state)` gives the active `shaders/` pack's `block.properties`
-integer id (`mc_Entity`) for a block state, as Sunrise's shader-pack loader maps it: the id the
+integer id (`mc_Entity`) for a block state, as Sunset's shader-pack loader maps it: the id the
 engine's own terrain carries for it, which a mod writes into its vertices so waving, emissive, water
 or translucent blocks shade like terrain. It is `None` unless a `shaders/` pack is loaded and
 rendering (the title screen and a pack still loading included), under a native pack, when the pack
@@ -480,13 +480,13 @@ event.register(
   lacks it, the pipeline (or modifier variant) is refused.
 - Depth is a `DepthState` (`compare`, `write`, `depth_bias_constant`, `depth_bias_slope_scale`) in
   `PipelineState::depth_stencil`. `.depth(WorldDepth)` is the coarse form (`Tested` is
-  `DepthCompare::GreaterEqual` over Sunrise's reversed depth, `ThroughWalls` is `Always`);
+  `DepthCompare::GreaterEqual` over Sunset's reversed depth, `ThroughWalls` is `Always`);
   `.depth_compare`, `.depth_bias(constant, slope_scale)` and `.depth_stencil(Option<DepthState>)`
   set it exactly. `.depth_stencil(None)` declares a depthless pipeline.
 - `PipelineBlend::Custom(BlendFunction)` takes separate colour and alpha equations (factors and
   `BlendOp`), with vanilla's presets as `BlendFunction` constants. `ConstantColor`,
   `ConstantAlpha` and their one-minus forms are refused when the pipeline is registered, because
-  Sunrise sets no blend constant and a shader pack's blend table has no such factor.
+  Sunset sets no blend constant and a shader pack's blend table has no such factor.
 - `.color_target(index, Some(ColorTargetState))` configures one of up to 8 colour targets, and
   `None` leaves it unused. Every blended target must use the same blend function.
 - `.topology(PrimitiveTopology)` picks how vertices form primitives. `pipeline_quads` only draws
@@ -624,7 +624,7 @@ for `RenderLevelStage::OitTranslucent(stage)` via `PrepareRenderBuffersContext::
 and draw the returned `PreparedWorldDraw` in `render_level_stage`. Submitting an `Opaque` pipeline
 or one without `.order_independent()` to `OitTranslucent` returns
 `PipelineDrawError::Pipeline(RenderPipelineError::Invalid)` and logs once per mod and pipeline.
-`cargo sunrise-mod check` validates all three OIT variants using prepared resources or Sunrise's
+`cargo sunset-mod check` validates all three OIT variants using prepared resources or Sunset's
 interface-only `oit.glsl` stub.
 
 ## Compute pipelines

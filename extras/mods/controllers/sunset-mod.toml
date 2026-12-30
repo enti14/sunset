@@ -1,0 +1,8 @@
+id = "sunset_controllers"
+name = "Sunset Controllers"
+version = "0.1.0"
+description = "Gamepad input, DualSense feedback, radial menu, gameplay guide, and on-screen keyboard."
+authors = ["The Sunset contributors"]
+license = "PolyForm Shield 1.0.0"
+side = "client"
+builtin = true

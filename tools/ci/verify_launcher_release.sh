@@ -15,13 +15,13 @@ listed=$(awk '{print $2}' "$dir/SHA256SUMS" | sed 's/^\*//' | sort)
 present=$(cd "$dir" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | grep -vx -e SHA256SUMS -e SHA256SUMS.sig -e SHA256SUMS.launcher.sig | sort)
 [[ "$listed" == "$present" ]] || { echo "$dir holds other files than SHA256SUMS lists: listed [$listed], present [$present]" >&2; exit 1; }
 while read -r name; do
-  [[ "$name" =~ ^sunrise-launcher-[A-Za-z0-9._-]+$ ]] || { echo "SHA256SUMS lists $name, not a launcher file" >&2; exit 1; }
+  [[ "$name" =~ ^sunset-launcher-[A-Za-z0-9._-]+$ ]] || { echo "SHA256SUMS lists $name, not a launcher file" >&2; exit 1; }
 done <<< "$listed"
 (cd "$dir" && sha256sum --check --strict --quiet SHA256SUMS) || { echo "$dir: a file doesn't match SHA256SUMS" >&2; exit 1; }
 [[ -n "$tag" ]] || { echo "$dir: every file is SHA256SUMS's and matches it"; exit 0; }
 
 # A vX.Y.Z tag is the launcher repository's own release; launcher@X.Y.Z is this repository's, what launchers from before the split check.
-if [[ "$tag" =~ ^v$number\.$number\.$number$ ]]; then prefix="sunrise-launcher release"
+if [[ "$tag" =~ ^v$number\.$number\.$number$ ]]; then prefix="sunset-launcher release"
 elif [[ "$tag" =~ ^launcher@$number\.$number\.$number$ ]]; then prefix="horizon release"
 else echo "$tag is neither vX.Y.Z nor launcher@X.Y.Z" >&2; exit 1; fi
 mapfile -t trusted < <(grep -v '^[[:space:]]*\(#\|$\)' "$keys" || true)

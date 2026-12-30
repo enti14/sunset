@@ -6,9 +6,9 @@ of motions, pitches and (for the fox) its jumping flag; DragonSittingScanningPha
 with its scan's player at a set of places, from a set of yaws, yRotA values and head positions;
 and Entity.lookAt(FEET) to a set of offsets, including straight up and down and the eye itself.
 Recorded witnesses and meta.json are written into .local/witness/<version>/mob_turn/ (gitignored).
-Sunrise runs the production fox Pounce and dolphin Jump goal ticks (sunrise-sim), and the
-dragon's scanning turn and the client's look-at rotation (sunrise-parity-fixtures) against that
-directory through SUNRISE_MOB_TURN_WITNESS_DIR. Every case is a fresh observation on both sides,
+Sunset runs the production fox Pounce and dolphin Jump goal ticks (sunset-sim), and the
+dragon's scanning turn and the client's look-at rotation (sunset-parity-fixtures) against that
+directory through SUNSET_MOB_TURN_WITNESS_DIR. Every case is a fresh observation on both sides,
 and each of the four outputs must be complete.
 """
 import argparse
@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from tools import lab, oracle_harness as harness, test_rust_parity as base, integration_env
 
 OUTPUTS = {'fox.txt': 13 * 3 * 2, 'dolphin.txt': 13 * 3, 'dragon.txt': 7 * 5 * 3 * 2, 'look_at.txt': 36}
-WITNESS_ENV = 'SUNRISE_MOB_TURN_WITNESS_DIR'
+WITNESS_ENV = 'SUNSET_MOB_TURN_WITNESS_DIR'
 LIB_TESTS = [
     'mobs::fox::pounce_turn_tests::the_pounce_turn_matches_the_pinned_oracle',
     'mobs::dolphin::jump_turn_tests::the_jump_turn_matches_the_pinned_oracle',
@@ -44,7 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--record', '--record-only', dest='record', action='store_true',
                         help='record the witness files and meta.json into .local without running Rust')
     args = parser.parse_args()
@@ -59,10 +59,10 @@ def main():
     rust.mkdir(exist_ok=True)
     for name in OUTPUTS:
         (rust / name).unlink(missing_ok=True)
-    java_root = lab.ROOT / 'mods/sunrise/src/test/java'
-    oracle = java_root / 'dev/sunriselab/parity/VanillaTurnOracle.java'
-    parity_data = java_root / 'dev/sunriselab/parity/ParityData.java'
-    block_update_oracle = java_root / 'dev/sunriselab/parity/VanillaBlockUpdateOracle.java'
+    java_root = lab.ROOT / 'mods/sunset/src/test/java'
+    oracle = java_root / 'dev/sunsetlab/parity/VanillaTurnOracle.java'
+    parity_data = java_root / 'dev/sunsetlab/parity/ParityData.java'
+    block_update_oracle = java_root / 'dev/sunsetlab/parity/VanillaBlockUpdateOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
@@ -71,7 +71,7 @@ def main():
                        build, 'compile-java')
     oracle_cmd = ['java', '-Xmx1G', '-Djava.awt.headless=true', '-cp',
                   str(classes) + os.pathsep + dependencies,
-                  'dev.sunriselab.parity.VanillaTurnOracle', server]
+                  'dev.sunsetlab.parity.VanillaTurnOracle', server]
     harness.run_logged(oracle_cmd, build, 'server')
 
     witness_dir = lab.LOCAL / 'witness' / version / 'mob_turn'
@@ -117,25 +117,25 @@ def main():
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-core/src/geometry/trig.rs',
-               lab.ROOT / 'crates/sunrise-core/src/jmath.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs/fox.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs/dolphin.rs',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/mobs/dragon.rs',
-               lab.ROOT / 'crates/sunrise-gameplay-common/src/game/network/remote/mod.rs',
-               lab.ROOT / 'crates/sunrise-client/src/cut_layout/game/network/remote/client_read_tests.rs',
+               lab.ROOT / 'crates/sunset-core/src/geometry/trig.rs',
+               lab.ROOT / 'crates/sunset-core/src/jmath.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs/fox.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs/dolphin.rs',
+               lab.ROOT / 'crates/sunset-gameplay/src/game/mobs/dragon.rs',
+               lab.ROOT / 'crates/sunset-gameplay-common/src/game/network/remote/mod.rs',
+               lab.ROOT / 'crates/sunset-client/src/cut_layout/game/network/remote/client_read_tests.rs',
                parity_data, block_update_oracle]
     hashes = base.source_hashes(sources)
-    with tempfile.TemporaryDirectory(prefix='sunrise-mob-turn-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-mob-turn-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         env.update(
-            SUNRISE_TEST_RESOURCES=str(resources),
-            SUNRISE_TURN_OUTPUT_DIR=str(rust),
+            SUNSET_TEST_RESOURCES=str(resources),
+            SUNSET_TURN_OUTPUT_DIR=str(rust),
             **{WITNESS_ENV: str(witness_dir.resolve())},
         )
         env.setdefault('CARGO_BUILD_JOBS', '1')
         env.setdefault('RUST_TEST_THREADS', '2')
-        harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib',
+        harness.run_tests(['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib',
                             '--', '--ignored', '--exact', *LIB_TESTS], build, 'rust-lib', env=env,
                            outputs=[rust / 'fox.txt', rust / 'dolphin.txt'])
         harness.run_tests([lab.parity_fixtures(), '--ignored', '--exact', *CLIENT_TESTS],

@@ -32,99 +32,99 @@ class ParityRunnerTests(unittest.TestCase):
         self.assertEqual(parity.artifacts_of(["cargo", "build", "--example", "d"]), [["example", "d", "dev", [], True]])
 
     def test_the_test_profile_builds_into_devs_folder(self):
-        # lab.parity_fixtures() builds sunrise-parity-fixtures with --profile test: its dep-info is under debug/.
-        self.assertEqual(parity.artifact_path("bin", "sunrise-parity-fixtures", "test"),
-                         parity.TARGET / "debug" / "sunrise-parity-fixtures")
+        # lab.parity_fixtures() builds sunset-parity-fixtures with --profile test: its dep-info is under debug/.
+        self.assertEqual(parity.artifact_path("bin", "sunset-parity-fixtures", "test"),
+                         parity.TARGET / "debug" / "sunset-parity-fixtures")
         self.assertEqual(parity.artifact_path("example", "probe", "fast"), parity.TARGET / "fast" / "examples" / "probe")
 
     def test_artifacts_keep_the_package_and_feature_selection(self):
         self.assertEqual(parity.artifacts_of(["cargo", "build", "--locked", "--profile=fast", "-j", "4", "--package",
-                                              "sunrise-client", "--bins", "-F", "x"]),
-                         [["bins", "", "fast", ["-p", "sunrise-client", "--features", "x"], False]])
-        self.assertEqual(parity.artifacts_of(["cargo", "build", "--release", "-p", "sunrise-world", "--bin=sunrise-world"]),
-                         [["bin", "sunrise-world", "release", ["-p", "sunrise-world"], False]])
+                                              "sunset-client", "--bins", "-F", "x"]),
+                         [["bins", "", "fast", ["-p", "sunset-client", "--features", "x"], False]])
+        self.assertEqual(parity.artifacts_of(["cargo", "build", "--release", "-p", "sunset-world", "--bin=sunset-world"]),
+                         [["bin", "sunset-world", "release", ["-p", "sunset-world"], False]])
 
     def test_a_build_into_another_target_folder_is_rebuilt_there(self):
         # lab.extras_game: a harness that tests an Extra builds the game with its extras into a folder of its own.
-        command = ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-game", "-p", "sunrise-client-lib",
+        command = ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-game", "-p", "sunset-client-lib",
                    "--bins", "--target-dir", ".local/parity-target/extras"]
         artifacts = parity.artifacts_of(command)
-        self.assertEqual(artifacts, [["bins", "", "fast", ["-p", "sunrise-game", "-p", "sunrise-client-lib", "--target-dir",
+        self.assertEqual(artifacts, [["bins", "", "fast", ["-p", "sunset-game", "-p", "sunset-client-lib", "--target-dir",
                                                            ".local/parity-target/extras"], False]])
         self.assertEqual(parity.prebuild_commands(artifacts), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-game", "-p", "sunrise-client-lib",
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-game", "-p", "sunset-client-lib",
              "--target-dir", ".local/parity-target/extras", "--bins"]])
 
     def test_a_game_build_recorded_without_its_variant_is_not_prebuilt(self):
         # From before the harnesses named the vanilla build or the extras' folder: it would put the game with its
         # extras where the vanilla harnesses run theirs.
-        old = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunrise-game", "--bin", "sunrise-client"])
-        vanilla = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunrise-game", "--bin", "sunrise-client",
+        old = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunset-game", "--bin", "sunset-client"])
+        vanilla = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunset-game", "--bin", "sunset-client",
                                        "--no-default-features", "--features", "audio"])
-        official = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunrise-official", "--bins"])
-        world = parity.artifacts_of(["cargo", "build", "--release", "-p", "sunrise-world", "--bin", "sunrise-world"])
+        official = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunset-official", "--bins"])
+        world = parity.artifacts_of(["cargo", "build", "--release", "-p", "sunset-world", "--bin", "sunset-world"])
         self.assertEqual(parity.prebuild_commands(old + official + vanilla + world), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-game", "--no-default-features", "--features",
-             "audio", "--bin", "sunrise-client"],
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-world", "--bin", "sunrise-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-game", "--no-default-features", "--features",
+             "audio", "--bin", "sunset-client"],
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-world", "--bin", "sunset-world"],
         ])
 
     def test_a_build_into_another_checkouts_folder_is_not_prebuilt(self):
         # frame_identity's base revision, built in a worktree of its own with the folder relative to it: from the
         # repository root the same command would build this checkout's sources.
-        base = parity.artifacts_of(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-game", "--bin",
-                                    "sunrise-client", "--target-dir", "../target-base"])
+        base = parity.artifacts_of(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-game", "--bin",
+                                    "sunset-client", "--target-dir", "../target-base"])
         self.assertEqual(parity.prebuild_commands(base), [])
 
     def test_prebuild_follows_a_moved_target_without_losing_features(self):
-        selection = ["-p", "sunrise-client", "--no-default-features", "--features", "sunrise-client/rng-trace"]
+        selection = ["-p", "sunset-client", "--no-default-features", "--features", "sunset-client/rng-trace"]
         artifacts = [["example", "client_probe", "fast", selection, True],
-                     ["bin", "sunrise-ctl", "fast", selection, False]]
-        packages = {("example", "client_probe"): "sunrise-client-lib", ("bin", "sunrise-ctl"): "sunrise-client-lib"}
+                     ["bin", "sunset-ctl", "fast", selection, False]]
+        packages = {("example", "client_probe"): "sunset-client-lib", ("bin", "sunset-ctl"): "sunset-client-lib"}
         commands = parity.prebuild_commands(artifacts, packages)
         self.assertEqual(len(commands), 2)
         for command in commands:
             self.assertEqual(command[:5], ["cargo", "build", "--locked", "--profile", "fast"])
             self.assertEqual(command[5:5 + len(selection)], selection)
-            self.assertEqual(command[5 + len(selection):7 + len(selection)], ["-p", "sunrise-client-lib"])
+            self.assertEqual(command[5 + len(selection):7 + len(selection)], ["-p", "sunset-client-lib"])
         self.assertEqual(artifacts[0][3], selection)
 
     def test_old_broad_client_selections_include_the_moved_targets(self):
-        packages = {("bin", "sunrise-client"): "sunrise-client", ("bin", "sunrise-ctl"): "sunrise-client-lib",
-                    ("example", "client_probe"): "sunrise-client-lib"}
+        packages = {("bin", "sunset-client"): "sunset-client", ("bin", "sunset-ctl"): "sunset-client-lib",
+                    ("example", "client_probe"): "sunset-client-lib"}
         for flag in ["--bins", "--examples"]:
-            command = ["cargo", "build", "-p", "sunrise-client", "--no-default-features", flag]
+            command = ["cargo", "build", "-p", "sunset-client", "--no-default-features", flag]
             artifacts = parity.artifacts_of(command)
             before = [list(artifact[3]) for artifact in artifacts]
             self.assertEqual(parity.prebuild_commands(artifacts, packages),
-                             [["cargo", "build", "--locked", "--profile", "dev", "-p", "sunrise-client",
-                               "--no-default-features", "-p", "sunrise-client-lib", flag]])
+                             [["cargo", "build", "--locked", "--profile", "dev", "-p", "sunset-client",
+                               "--no-default-features", "-p", "sunset-client-lib", flag]])
             self.assertEqual([artifact[3] for artifact in artifacts], before)
 
     def test_prebuild_repeats_each_harness_selection(self):
         artifacts = [
-            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunrise-world", "--example", "a"]),
-            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunrise-world", "--example", "b"]),
-            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunrise-world", "--bin", "sunrise-world"]),
-            *parity.artifacts_of(["cargo", "build", "--release", "--bin", "sunrise-world"]),
-            *parity.artifacts_of(["cargo", "run", "--profile", "fast", "-p", "sunrise-client", "--example", "c"]),
-            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunrise-world", "--example", "renamed"]),
+            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunset-world", "--example", "a"]),
+            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunset-world", "--example", "b"]),
+            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunset-world", "--bin", "sunset-world"]),
+            *parity.artifacts_of(["cargo", "build", "--release", "--bin", "sunset-world"]),
+            *parity.artifacts_of(["cargo", "run", "--profile", "fast", "-p", "sunset-client", "--example", "c"]),
+            *parity.artifacts_of(["cargo", "build", "--release", "-p", "sunset-world", "--example", "renamed"]),
             ["example", "old", "release"],  # recorded before selections were kept: its own crate's -p
             ["example", "unknown", "release"],  # no longer in the workspace: left to its harness
         ]
-        packages = {("example", "a"): "sunrise-world", ("example", "b"): "sunrise-world", ("example", "c"): "sunrise-client",
-                    ("bin", "sunrise-world"): "sunrise-world", ("example", "old"): "sunrise-world"}
+        packages = {("example", "a"): "sunset-world", ("example", "b"): "sunset-world", ("example", "c"): "sunset-client",
+                    ("bin", "sunset-world"): "sunset-world", ("example", "old"): "sunset-world"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-client", "--example", "c"],
-            ["cargo", "build", "--locked", "--profile", "release", "--bin", "sunrise-world"],
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-world", "--bin", "sunrise-world"],
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-world", "--example", "a", "--example", "b",
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-client", "--example", "c"],
+            ["cargo", "build", "--locked", "--profile", "release", "--bin", "sunset-world"],
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-world", "--bin", "sunset-world"],
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-world", "--example", "a", "--example", "b",
              "--example", "old"],
         ])
 
     def test_a_probe_binary_depends_only_on_the_probes_it_ran(self):
         commands = [["/t/release/examples/world_probe", "a_fixture", "/dir"],
-                    ["cargo", "run", "-p", "sunrise-client", "--example", "client_probe", "--", "b_fixture"]]
+                    ["cargo", "run", "-p", "sunset-client", "--example", "client_probe", "--", "b_fixture"]]
         self.assertEqual(parity.probes_run(commands), {"a_fixture", "b_fixture"})
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
             probe = Path(temp, "crates/w/examples/probe")
@@ -153,24 +153,24 @@ class ParityRunnerTests(unittest.TestCase):
         ]), {"a_fixture", "b_fixture"})
 
     def test_records_of_the_shared_probe_name_build_their_crates_probe(self):
-        record = {"dependencies": ["crates/sunrise-world/examples/probe/a_fixture.rs", "crates/sunrise-world/src/lib.rs"],
-                  "artifacts": [["example", "probe", "release", ["-p", "sunrise-client"], True],
+        record = {"dependencies": ["crates/sunset-world/examples/probe/a_fixture.rs", "crates/sunset-world/src/lib.rs"],
+                  "artifacts": [["example", "probe", "release", ["-p", "sunset-client"], True],
                                 ["example", "probe", "release"],  # no selection: the crate of its probe sources
-                                ["example", "probe", "release", ["-p", "sunrise-core", "-p", "sunrise-world"], True],
-                                ["bin", "sunrise-world", "release", ["-p", "sunrise-world"], False]]}
+                                ["example", "probe", "release", ["-p", "sunset-core", "-p", "sunset-world"], True],
+                                ["bin", "sunset-world", "release", ["-p", "sunset-world"], False]]}
         artifacts = parity.recorded_artifacts(record)
-        self.assertEqual(artifacts, [["example", "client_probe", "release", ["-p", "sunrise-client"], True],
+        self.assertEqual(artifacts, [["example", "client_probe", "release", ["-p", "sunset-client"], True],
                                      ["example", "world_probe", "release"],
-                                     ["example", "world_probe", "release", ["-p", "sunrise-core", "-p", "sunrise-world"], True],
-                                     ["bin", "sunrise-world", "release", ["-p", "sunrise-world"], False]])
-        packages = {("example", "client_probe"): "sunrise-client", ("example", "world_probe"): "sunrise-world",
-                    ("bin", "sunrise-world"): "sunrise-world"}
+                                     ["example", "world_probe", "release", ["-p", "sunset-core", "-p", "sunset-world"], True],
+                                     ["bin", "sunset-world", "release", ["-p", "sunset-world"], False]])
+        packages = {("example", "client_probe"): "sunset-client", ("example", "world_probe"): "sunset-world",
+                    ("bin", "sunset-world"): "sunset-world"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-client", "--example", "client_probe"],
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-core", "-p", "sunrise-world",
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-client", "--example", "client_probe"],
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-core", "-p", "sunset-world",
              "--example", "world_probe"],
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-world", "--bin", "sunrise-world"],
-            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunrise-world", "--example", "world_probe"],
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-world", "--bin", "sunset-world"],
+            ["cargo", "build", "--locked", "--profile", "release", "-p", "sunset-world", "--example", "world_probe"],
         ])
         self.assertEqual(parity.recorded_artifacts({"artifacts": [["example", "probe", "release"]]}),
                          [["example", "probe", "release"]])  # no crate to tell: left to its harness
@@ -272,9 +272,9 @@ class ParityRunnerTests(unittest.TestCase):
         executor._log.assert_called_once()
 
     def test_a_hosts_excludes_are_skipped_when_it_runs_parity_itself(self):
-        config = {"hosts": {"playsunrise": {"exclude": {"remote_fireworks": "starved"}}, "macmini": {"exclude": {}}}}
+        config = {"hosts": {"playsunset": {"exclude": {"remote_fireworks": "starved"}}, "macmini": {"exclude": {}}}}
         with mock.patch.object(parity.sys, "platform", "linux"):
-            self.assertEqual(parity.platform_skips(config, "playsunrise"), {"remote_fireworks": "starved"})
+            self.assertEqual(parity.platform_skips(config, "playsunset"), {"remote_fireworks": "starved"})
             self.assertEqual(parity.platform_skips(config, "macmini"), {})
             self.assertEqual(parity.platform_skips(config, "elsewhere"), {})
 
@@ -450,27 +450,27 @@ class DependencyPathTests(unittest.TestCase):
                 mock.patch.object(parity, "STATE_DIR", Path(temp).resolve() / "state"):
             root = Path(temp).resolve()
             files = {
-                "crates/sunrise-sim/Cargo.toml": '[package]\nname = "sunrise-sim"\n[dependencies]\n'
-                                                 'sunrise-core = { path = "../sunrise-core" }\n',
-                "crates/sunrise-sim/src/lib.rs": "mod mobs;\n#[cfg(test)]\nmod mobs_tests;\n",
-                "crates/sunrise-sim/src/mobs.rs": "pub fn turn() {}\n",
-                "crates/sunrise-sim/src/mobs_tests.rs": "#[test]\nfn it_turns() { crate::mobs::turn(); }\n",
-                "crates/sunrise-core/Cargo.toml": '[package]\nname = "sunrise-core"\n',
-                "crates/sunrise-core/src/lib.rs": "pub fn core() {}\n",
+                "crates/sunset-sim/Cargo.toml": '[package]\nname = "sunset-sim"\n[dependencies]\n'
+                                                 'sunset-core = { path = "../sunset-core" }\n',
+                "crates/sunset-sim/src/lib.rs": "mod mobs;\n#[cfg(test)]\nmod mobs_tests;\n",
+                "crates/sunset-sim/src/mobs.rs": "pub fn turn() {}\n",
+                "crates/sunset-sim/src/mobs_tests.rs": "#[test]\nfn it_turns() { crate::mobs::turn(); }\n",
+                "crates/sunset-core/Cargo.toml": '[package]\nname = "sunset-core"\n',
+                "crates/sunset-core/src/lib.rs": "pub fn core() {}\n",
                 "crates/probes/Cargo.toml": '[package]\nname = "probes"\n',
                 "crates/probes/src/lib.rs": "pub fn probe() {}\n",
                 "crates/probes/examples/probe_x.rs": "fn main() { probes::probe(); }\n",
                 "crates/other/Cargo.toml": '[package]\nname = "other"\n',
                 "crates/other/src/lib.rs": "pub fn other() {}\n",
-                "crates/sunrise-client-lib/Cargo.toml": '[package]\nname = "sunrise-client-lib"\n[lib]\n'
-                                                        'path = "../sunrise-client/src/client_lib.rs"\n',
-                "crates/sunrise-client/Cargo.toml": '[package]\nname = "sunrise-client"\n[dependencies]\n'
-                                                    'sunrise-core = { path = "../sunrise-core" }\n',
-                "crates/sunrise-client/src/client_lib.rs": "mod net;\n",
-                "crates/sunrise-client/src/net.rs": "pub fn login() {}\n",
-                "crates/sunrise-client/src/cases.rs": 'pub const CASES: &str =\n'
+                "crates/sunset-client-lib/Cargo.toml": '[package]\nname = "sunset-client-lib"\n[lib]\n'
+                                                        'path = "../sunset-client/src/client_lib.rs"\n',
+                "crates/sunset-client/Cargo.toml": '[package]\nname = "sunset-client"\n[dependencies]\n'
+                                                    'sunset-core = { path = "../sunset-core" }\n',
+                "crates/sunset-client/src/client_lib.rs": "mod net;\n",
+                "crates/sunset-client/src/net.rs": "pub fn login() {}\n",
+                "crates/sunset-client/src/cases.rs": 'pub const CASES: &str =\n'
                                                       '    include_str!("../tests/fixtures/cases.json");\n',
-                "crates/sunrise-client/tests/fixtures/cases.json": "[]\n",
+                "crates/sunset-client/tests/fixtures/cases.json": "[]\n",
                 "tools/test_libtest_parity.py": "", "tools/test_mixed_parity.py": "", "tools/test_clientlib_parity.py": "",
             }
             for name, text in files.items():
@@ -479,23 +479,23 @@ class DependencyPathTests(unittest.TestCase):
             deps = parity.TARGET / "debug" / "deps"
             deps.mkdir(parents=True)
             # Use a workspace-relative fixture path and run outcome() from outside root to verify ROOT anchoring.
-            sim = [root / "crates/sunrise-sim/src" / name for name in ("lib.rs", "mobs.rs", "mobs_tests.rs")] + [
-                "crates/sunrise-client/tests/fixtures/cases.json"]
-            (deps / "sunrise_sim-0123abcd.d").write_text(f"{deps}/sunrise_sim-0123abcd: {' '.join(map(str, sim))}\n")
+            sim = [root / "crates/sunset-sim/src" / name for name in ("lib.rs", "mobs.rs", "mobs_tests.rs")] + [
+                "crates/sunset-client/tests/fixtures/cases.json"]
+            (deps / "sunset_sim-0123abcd.d").write_text(f"{deps}/sunset_sim-0123abcd: {' '.join(map(str, sim))}\n")
             examples = parity.TARGET / "debug" / "examples"
             examples.mkdir(parents=True)
             # The probe also links a source of the data file's crate that names the file but isn't reached.
             probe = [root / "crates/probes/examples/probe_x.rs", root / "crates/probes/src/lib.rs",
-                     root / "crates/sunrise-client/src/cases.rs"]
+                     root / "crates/sunset-client/src/cases.rs"]
             (examples / "probe_x.d").write_text(f"{examples}/probe_x: {' '.join(map(str, probe))}\n")
-            libtest = ["cargo", "test", "--locked", "-p", "sunrise-sim", "--lib", "--", "mobs_tests::it_turns", "--exact"]
+            libtest = ["cargo", "test", "--locked", "-p", "sunset-sim", "--lib", "--", "mobs_tests::it_turns", "--exact"]
             traces = {"libtest": [libtest],
                       "mixed": [["cargo", "build", "-p", "probes", "--example", "probe_x"],
                                 [str(examples / "probe_x")], libtest],
                       # A library whose sources sit in another package's folder, and no dep-info of its own yet.
-                      "clientlib": [["cargo", "test", "-p", "sunrise-client-lib", "--lib", "--", "net::tests::x"]]}
-            crates = {"libtest": ["sunrise-core", "sunrise-sim"], "mixed": ["sunrise-core", "sunrise-sim"],
-                      "clientlib": ["sunrise-client", "sunrise-client-lib", "sunrise-core"]}
+                      "clientlib": [["cargo", "test", "-p", "sunset-client-lib", "--lib", "--", "net::tests::x"]]}
+            crates = {"libtest": ["sunset-core", "sunset-sim"], "mixed": ["sunset-core", "sunset-sim"],
+                      "clientlib": ["sunset-client", "sunset-client-lib", "sunset-core"]}
             found, records = {}, {}
             with tempfile.TemporaryDirectory() as outside:
                 saved_cwd = os.getcwd()
@@ -510,24 +510,24 @@ class DependencyPathTests(unittest.TestCase):
                             records[name] = parity.outcome(name, found[name], False, 1.0, trace)
                         self.assertEqual(records[name]["libtest_crates"], crates[name])
                         self.assertIn("libtest_inputs", records[name])
-                        self.assertIn("crates/sunrise-core/src/lib.rs", records[name]["dependencies"])
-                        said = warnings.getvalue().count("no dep-info for sunrise-client-lib")
+                        self.assertIn("crates/sunset-core/src/lib.rs", records[name]["dependencies"])
+                        said = warnings.getvalue().count("no dep-info for sunset-client-lib")
                         self.assertEqual(said, 1 if name == "clientlib" else 0)
                 finally:
                     os.chdir(saved_cwd)
-            self.assertEqual(records["mixed"]["libtest_inputs"], ["crates/sunrise-client/tests/fixtures/cases.json"])
+            self.assertEqual(records["mixed"]["libtest_inputs"], ["crates/sunset-client/tests/fixtures/cases.json"])
             self.assertEqual(records["clientlib"]["libtest_inputs"], [])
-            for changed, selected in (("crates/sunrise-sim/src/mobs_tests.rs", {"libtest", "mixed"}),
-                                      ("crates/sunrise-core/src/lib.rs", {"libtest", "mixed", "clientlib"}),
-                                      ("crates/sunrise-client/src/net.rs", {"clientlib"}),
-                                      ("crates/sunrise-client/tests/fixtures/cases.json", {"libtest", "mixed", "clientlib"}),
+            for changed, selected in (("crates/sunset-sim/src/mobs_tests.rs", {"libtest", "mixed"}),
+                                      ("crates/sunset-core/src/lib.rs", {"libtest", "mixed", "clientlib"}),
+                                      ("crates/sunset-client/src/net.rs", {"clientlib"}),
+                                      ("crates/sunset-client/tests/fixtures/cases.json", {"libtest", "mixed", "clientlib"}),
                                       ("crates/other/src/lib.rs", set())):
                 with self.subTest(changed):
                     self.assertEqual(parity.affected_harnesses(found, records, {changed}), selected)
             # Legacy v2 lib-test records omitting libtest_inputs still keep non-Rust dependency hits.
             legacy = {name: {k: v for k, v in rec.items() if k != "libtest_inputs"} for name, rec in records.items()}
             self.assertEqual(
-                parity.affected_harnesses(found, legacy, {"crates/sunrise-client/tests/fixtures/cases.json"}),
+                parity.affected_harnesses(found, legacy, {"crates/sunset-client/tests/fixtures/cases.json"}),
                 {"libtest", "mixed", "clientlib"},
             )
 
@@ -576,12 +576,12 @@ class DependencyPathTests(unittest.TestCase):
                 mock.patch.object(parity, "STATE_DIR", Path(temp, "state")), \
                 mock.patch.dict(parity.FIXTURE_VARIANTS, {f"{parity.FIXTURE_BINARY}-no-default-features": "lean"}):
             root = Path(temp)
-            marker = root / "crates/sunrise-mod-api-gen/source-layout"
+            marker = root / "crates/sunset-mod-api-gen/source-layout"
             marker.parent.mkdir(parents=True)
             marker.write_text("split")
             owners = ["fixture-common", "fixture-server", "fixture-client"]
             paths = {owner: f"crates/{owner}/src/lib.rs" for owner in owners}
-            dispatcher = "crates/sunrise-parity-fixtures/src/main.rs"
+            dispatcher = "crates/sunset-parity-fixtures/src/main.rs"
             for path in (*paths.values(), dispatcher):
                 (root / path).parent.mkdir(parents=True)
                 (root / path).write_text("fn run() {}")
@@ -601,7 +601,7 @@ class DependencyPathTests(unittest.TestCase):
                                               ("client", "client", "legacy::render")):
                 record = {"record_version": parity.RECORD_VERSION, "status": "pass", "fixture_record_version": parity.FIXTURE_RECORD_VERSION,
                           "fixture_ownership": True, "fixture_runs": parity.fixture_runs([
-                              [f"sunrise-parity-fixtures-{suffix}", selector, "--exact"],
+                              [f"sunset-parity-fixtures-{suffix}", selector, "--exact"],
                           ]), "dependencies": [], "artifacts": []}
                 coverage = parity.fixture_coverage(record, roles)
                 self.assertIn(roles[variant]["fixtures"][selector], coverage[1])
@@ -630,7 +630,7 @@ class DependencyPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
             found = {"probe": Path(temp, "tools/test_probe_parity.py")}
             for path in ("crates/w/examples/probe.rs", "crates/w/src/bin/probe.rs",
-                         "mods/sunrise/src/test/java/Oracle.java"):
+                         "mods/sunset/src/test/java/Oracle.java"):
                 with self.subTest(path=path), mock.patch.object(parity, "changed_files", return_value={path}):
                     records = {"probe": {"dependencies": [path.replace("/", "\\")]}}
                     self.assertEqual(parity.changed_harnesses(found, records, "main"), {"probe"})
@@ -644,12 +644,12 @@ class DependencyPathTests(unittest.TestCase):
                 mock.patch.object(parity, "STATE_DIR", Path(temp, "state")):
             root = Path(temp)
             files = {
-                "crates/sunrise-world/Cargo.toml": '[package]\nname = "sunrise-world"\n'
+                "crates/sunset-world/Cargo.toml": '[package]\nname = "sunset-world"\n'
                                                    '\n[[example]]\nname = "world_probe"\npath = "examples/probe.rs"\n',
-                "crates/sunrise-world/src/lib.rs": "pub mod used;\npub mod unused;\n",
-                "crates/sunrise-world/src/used.rs": "pub fn f() {}\n",
-                "crates/sunrise-world/src/unused.rs": "pub fn f() {}\n",
-                "crates/sunrise-world/examples/probe.rs": "fn main() { sunrise_world::used::f(); }\n",
+                "crates/sunset-world/src/lib.rs": "pub mod used;\npub mod unused;\n",
+                "crates/sunset-world/src/used.rs": "pub fn f() {}\n",
+                "crates/sunset-world/src/unused.rs": "pub fn f() {}\n",
+                "crates/sunset-world/examples/probe.rs": "fn main() { sunset_world::used::f(); }\n",
             }
             for path, text in files.items():
                 target = root / path
@@ -659,8 +659,8 @@ class DependencyPathTests(unittest.TestCase):
             dependencies[1] += "#keep:used"
             record = {"record_version": parity.RECORD_VERSION, "dependencies": dependencies, "artifacts": [["example", "probe", "release"]]}
             found = {"probe": root / "tools/test_probe_parity.py"}
-            for path, expected in (("crates/sunrise-world/src/used.rs", {"probe"}),
-                                   ("crates/sunrise-world/src/unused.rs", set())):
+            for path, expected in (("crates/sunset-world/src/used.rs", {"probe"}),
+                                   ("crates/sunset-world/src/unused.rs", set())):
                 with self.subTest(path=path):
                     self.assertEqual(parity.affected_harnesses(found, {"probe": record}, {path}), expected)
             self.assertEqual(record["dependencies"], dependencies)
@@ -895,7 +895,7 @@ class OracleReuseTests(unittest.TestCase):
         release.write_text('JAVA_VERSION="25.0.2"\n')
         self.assertEqual(self.oracle(), 2)
         self.new_checkout()
-        self.env["JAVA_TOOL_OPTIONS"] = "-Dsunrise.seed=2"
+        self.env["JAVA_TOOL_OPTIONS"] = "-Dsunset.seed=2"
         self.assertEqual(self.oracle(), 3)
         self.new_checkout()
         self.assertEqual(self.oracle(), 3)  # the same JDK and options as the last run: replayed
@@ -926,7 +926,7 @@ class OracleReuseTests(unittest.TestCase):
         self.env["PARITY_ORACLE_KEEP"] = str(keep)
         order = self.bin.parent / "order.txt"
         order.write_text("first")
-        self.env["SUNRISE_ORDER"] = str(order)
+        self.env["SUNSET_ORDER"] = str(order)
         self.assertEqual(self.oracle(), 1)
         self.assertEqual(self.oracle(), 1)
         # The same argv, other bytes behind the variable: neither tier replays.
@@ -1296,10 +1296,10 @@ class RerunTests(unittest.TestCase):
 
 class RunnerSetupTests(unittest.TestCase):
     def test_a_harness_without_records_prebuilds_what_its_script_builds(self):
-        probe = ["cargo", "build", "--profile", "fast", "-p", "sunrise-world", "--example", "world_probe"]
-        game = ["cargo", "build", "--profile", "fast", "-p", "sunrise-game", "--bin", "sunrise-client",
+        probe = ["cargo", "build", "--profile", "fast", "-p", "sunset-world", "--example", "world_probe"]
+        game = ["cargo", "build", "--profile", "fast", "-p", "sunset-game", "--bin", "sunset-client",
                 "--no-default-features"]
-        recorded = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunrise-block", "--example", "b"])
+        recorded = parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "sunset-block", "--example", "b"])
         builds = {"tools/test_food_parity.py": [probe, game, probe], "tools/test_loot_parity.py": [probe]}
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "SHARED", Path(temp)), \
                 mock.patch("tools.ci.check_parity_harness_builds.harness_builds", create=True,
@@ -1311,10 +1311,10 @@ class RunnerSetupTests(unittest.TestCase):
         self.assertEqual(built_by, {"food": [world, client], "loot": [*recorded, world]})
         self.assertEqual(artifacts, [world, client, *recorded])
         self.assertEqual(parity.prebuild_commands(artifacts), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-block", "--example", "b"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-game", "--no-default-features", "--bin",
-             "sunrise-client"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-world", "--example", "world_probe"]])
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-block", "--example", "b"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-game", "--no-default-features", "--bin",
+             "sunset-client"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-world", "--example", "world_probe"]])
 
     def test_local_jobs_default_to_half_the_threads(self):
         environment = {key: value for key, value in os.environ.items()
@@ -1327,10 +1327,10 @@ class RunnerSetupTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"PARITY_SHARED": "/ci/shared", "XDG_CACHE_HOME": "/xdg"}):
             self.assertEqual(parity.default_shared_dir(), Path("/ci/shared"))
         with mock.patch.dict(os.environ, {"PARITY_SHARED": "", "XDG_CACHE_HOME": "/xdg"}):
-            self.assertEqual(parity.default_shared_dir(), Path("/xdg/sunrise-parity/shared"))
+            self.assertEqual(parity.default_shared_dir(), Path("/xdg/sunset-parity/shared"))
         with mock.patch.dict(os.environ, {"PARITY_SHARED": "", "XDG_CACHE_HOME": ""}), \
                 mock.patch.object(parity.Path, "home", return_value=Path("/home/someone")):
-            self.assertEqual(parity.default_shared_dir(), Path("/home/someone/.cache/sunrise-parity/shared"))
+            self.assertEqual(parity.default_shared_dir(), Path("/home/someone/.cache/sunset-parity/shared"))
 
     def test_harness_builds_share_the_profiles_and_fresh_runs_reuse_nothing(self):
         stale = {"PARITY_FRESH": "1", "PARITY_WORLD_CACHE": "/old", "PARITY_SHIM_CACHE": "/old"}
@@ -1387,7 +1387,7 @@ class RunnerSetupTests(unittest.TestCase):
 
 
 class SoloTests(unittest.TestCase):
-    """Harnesses driving game windows run alone on a small machine (playsunrise's 4-CPU runner)."""
+    """Harnesses driving game windows run alone on a small machine (playsunset's 4-CPU runner)."""
 
     def executor(self, running):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(parity, "STATE_DIR", Path(tmp)):
@@ -1419,16 +1419,16 @@ class SoloTests(unittest.TestCase):
 
 class ClashTests(unittest.TestCase):
     """On Windows, harnesses that build one program with different selections don't run at once."""
-    PACKAGES = {("bin", "sunrise-client"): "sunrise-client", ("bin", "sunrise-ctl"): "sunrise-client-lib",
-                ("example", "client_probe"): "sunrise-client-lib"}
-    SERVER = ["bin", "sunrise-client", "fast", ["-p", "sunrise-client"], False]
-    BOTH = ["bins", "", "fast", ["-p", "sunrise-client", "-p", "sunrise-client-lib"], False]
-    PROBE = ["example", "client_probe", "dev", ["-p", "sunrise-client-lib"], True]
+    PACKAGES = {("bin", "sunset-client"): "sunset-client", ("bin", "sunset-ctl"): "sunset-client-lib",
+                ("example", "client_probe"): "sunset-client-lib"}
+    SERVER = ["bin", "sunset-client", "fast", ["-p", "sunset-client"], False]
+    BOTH = ["bins", "", "fast", ["-p", "sunset-client", "-p", "sunset-client-lib"], False]
+    PROBE = ["example", "client_probe", "dev", ["-p", "sunset-client-lib"], True]
 
     def test_a_run_naming_every_bin_builds_those_of_its_packages(self):
         self.assertEqual(parity.executables([self.BOTH], self.PACKAGES), {
-            ("bin", "sunrise-client", "fast"): (("-p", "sunrise-client", "-p", "sunrise-client-lib"), False),
-            ("bin", "sunrise-ctl", "fast"): (("-p", "sunrise-client", "-p", "sunrise-client-lib"), False)})
+            ("bin", "sunset-client", "fast"): (("-p", "sunset-client", "-p", "sunset-client-lib"), False),
+            ("bin", "sunset-ctl", "fast"): (("-p", "sunset-client", "-p", "sunset-client-lib"), False)})
 
     def test_another_selection_of_a_running_harness_program_waits(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(parity, "STATE_DIR", Path(tmp)):
@@ -1437,7 +1437,7 @@ class ClashTests(unittest.TestCase):
             "server": [self.SERVER], "same": [self.SERVER, self.PROBE], "both": [self.BOTH], "probe": [self.PROBE],
             "python_only": []}.items()}
         local.running = {"server": {}}
-        self.assertFalse(local.accepts("both"))  # it would relink sunrise-client.exe while "server" runs it
+        self.assertFalse(local.accepts("both"))  # it would relink sunset-client.exe while "server" runs it
         self.assertTrue(local.accepts("same"))  # Cargo finds it fresh
         self.assertTrue(local.accepts("probe"))
         self.assertTrue(local.accepts("python_only"))
@@ -1454,8 +1454,8 @@ if __name__ == "__main__":
 
 class WorkspaceManifestTests(unittest.TestCase):
     """A crate split's Cargo.toml and Cargo.lock changes don't select every harness; a dependency change still does."""
-    CLIENT = '[package]\nname = "sunrise-client"\n\n[dependencies]\nserde = "1"\nwgpu = { version = "27", features = ["x"] }\n'
-    LOCK = ('version = 4\n\n[[package]]\nname = "sunrise-client"\nversion = "0.1.0"\ndependencies = [\n "serde",\n]\n\n'
+    CLIENT = '[package]\nname = "sunset-client"\n\n[dependencies]\nserde = "1"\nwgpu = { version = "27", features = ["x"] }\n'
+    LOCK = ('version = 4\n\n[[package]]\nname = "sunset-client"\nversion = "0.1.0"\ndependencies = [\n "serde",\n]\n\n'
             '[[package]]\nname = "serde"\nversion = "1.0.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n')
 
     def verdict(self, base, head):
@@ -1470,45 +1470,45 @@ class WorkspaceManifestTests(unittest.TestCase):
             return parity.workspace_only_manifests(set(head) | set(base), "base")
 
     def test_a_crate_split_is_left_out(self):
-        command = '[package]\nname = "sunrise-command"\n\n[dependencies]\nserde = "1"\nsunrise-core = { path = "../sunrise-core" }\n'
-        client = self.CLIENT + 'sunrise-command = { path = "../sunrise-command" }\n'
-        lock = self.LOCK.replace('[[package]]\nname = "serde"', '[[package]]\nname = "sunrise-command"\nversion = "0.1.0"\n\n'
+        command = '[package]\nname = "sunset-command"\n\n[dependencies]\nserde = "1"\nsunset-core = { path = "../sunset-core" }\n'
+        client = self.CLIENT + 'sunset-command = { path = "../sunset-command" }\n'
+        lock = self.LOCK.replace('[[package]]\nname = "serde"', '[[package]]\nname = "sunset-command"\nversion = "0.1.0"\n\n'
                                  '[[package]]\nname = "serde"')
-        base = {"Cargo.toml": '[workspace]\nmembers = ["crates/sunrise-client"]\nresolver = "2"\n',
-                "crates/sunrise-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
-        head = {"Cargo.toml": '[workspace]\nmembers = ["crates/sunrise-client", "crates/sunrise-command"]\nresolver = "2"\n',
-                "crates/sunrise-client/Cargo.toml": client, "crates/sunrise-command/Cargo.toml": command, "Cargo.lock": lock}
+        base = {"Cargo.toml": '[workspace]\nmembers = ["crates/sunset-client"]\nresolver = "2"\n',
+                "crates/sunset-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
+        head = {"Cargo.toml": '[workspace]\nmembers = ["crates/sunset-client", "crates/sunset-command"]\nresolver = "2"\n',
+                "crates/sunset-client/Cargo.toml": client, "crates/sunset-command/Cargo.toml": command, "Cargo.lock": lock}
         self.assertEqual(self.verdict(base, head), set(head))
 
     def test_a_dependency_change_still_counts(self):
-        base = {"crates/sunrise-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
-        bumped = {"crates/sunrise-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK.replace("1.0.1", "1.0.2")}
+        base = {"crates/sunset-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
+        bumped = {"crates/sunset-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK.replace("1.0.1", "1.0.2")}
         self.assertEqual(self.verdict(base, bumped), set())
-        feature = {"crates/sunrise-client/Cargo.toml": self.CLIENT.replace('["x"]', '["x", "y"]')}
-        self.assertEqual(self.verdict({"crates/sunrise-client/Cargo.toml": self.CLIENT}, feature), set())
+        feature = {"crates/sunset-client/Cargo.toml": self.CLIENT.replace('["x"]', '["x", "y"]')}
+        self.assertEqual(self.verdict({"crates/sunset-client/Cargo.toml": self.CLIENT}, feature), set())
         resolver = {"Cargo.toml": '[workspace]\nmembers = ["a"]\nresolver = "3"\n'}
         self.assertEqual(self.verdict({"Cargo.toml": '[workspace]\nmembers = ["a"]\nresolver = "2"\n'}, resolver), set())
 
     def test_a_feature_of_a_workspace_crate_counts_through_its_sources(self):
-        items = '[package]\nname = "sunrise-items"\n\n[features]\ntest-support = []\n'
-        client = self.CLIENT + '\n[dev-dependencies]\nsunrise-items = { path = "../sunrise-items", features = ["test-support"] }\n'
-        head = {"crates/sunrise-items/Cargo.toml": items, "crates/sunrise-client/Cargo.toml": client,
-                "crates/sunrise-items/src/lib.rs": '#[cfg(feature = "test-support")]\npub fn for_tests() {}\n'}
-        base = {"crates/sunrise-client/Cargo.toml": self.CLIENT}
+        items = '[package]\nname = "sunset-items"\n\n[features]\ntest-support = []\n'
+        client = self.CLIENT + '\n[dev-dependencies]\nsunset-items = { path = "../sunset-items", features = ["test-support"] }\n'
+        head = {"crates/sunset-items/Cargo.toml": items, "crates/sunset-client/Cargo.toml": client,
+                "crates/sunset-items/src/lib.rs": '#[cfg(feature = "test-support")]\npub fn for_tests() {}\n'}
+        base = {"crates/sunset-client/Cargo.toml": self.CLIENT}
         # The new crate's files are all changed, the code the feature gates with them.
-        self.assertEqual(self.verdict(base, head), {"crates/sunrise-items/Cargo.toml", "crates/sunrise-client/Cargo.toml"})
+        self.assertEqual(self.verdict(base, head), {"crates/sunset-items/Cargo.toml", "crates/sunset-client/Cargo.toml"})
         # Turning on a feature of a crate whose gated code didn't change selects as before.
-        world = '[package]\nname = "sunrise-world"\n\n[features]\nextra = ["more"]\nmore = []\n'
+        world = '[package]\nname = "sunset-world"\n\n[features]\nextra = ["more"]\nmore = []\n'
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
-            Path(temp, "crates/sunrise-world/src").mkdir(parents=True)
-            Path(temp, "crates/sunrise-world/Cargo.toml").write_text(world)
-            Path(temp, "crates/sunrise-world/src/lib.rs").write_text('#[cfg(feature = "more")]\nfn x() {}\n')
-            self.assertFalse(parity.feature_sources_changed("sunrise-world", "extra", {"crates/sunrise-client/Cargo.toml"}))
-            self.assertTrue(parity.feature_sources_changed("sunrise-world", "extra", {"crates/sunrise-world/src/lib.rs"}))
-            self.assertFalse(parity.feature_sources_changed("sunrise-nothing", "extra", set()))
+            Path(temp, "crates/sunset-world/src").mkdir(parents=True)
+            Path(temp, "crates/sunset-world/Cargo.toml").write_text(world)
+            Path(temp, "crates/sunset-world/src/lib.rs").write_text('#[cfg(feature = "more")]\nfn x() {}\n')
+            self.assertFalse(parity.feature_sources_changed("sunset-world", "extra", {"crates/sunset-client/Cargo.toml"}))
+            self.assertTrue(parity.feature_sources_changed("sunset-world", "extra", {"crates/sunset-world/src/lib.rs"}))
+            self.assertFalse(parity.feature_sources_changed("sunset-nothing", "extra", set()))
         # A feature that reaches an external package counts.
-        optional = {"crates/sunrise-client/Cargo.toml": self.CLIENT + '\n[features]\nfast = ["wgpu/x"]\n'}
-        self.assertEqual(self.verdict({"crates/sunrise-client/Cargo.toml": self.CLIENT}, optional), set())
+        optional = {"crates/sunset-client/Cargo.toml": self.CLIENT + '\n[features]\nfast = ["wgpu/x"]\n'}
+        self.assertEqual(self.verdict({"crates/sunset-client/Cargo.toml": self.CLIENT}, optional), set())
 
     def test_external_feature_sources_are_not_discarded(self):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):

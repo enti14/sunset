@@ -1,6 +1,6 @@
 # modified UTF-8 kit
 
-Times `sunrise_core::modified_utf8` (`crates/sunrise-core/src/modified_utf8.rs`) against HotSpot's
+Times `sunset_core::modified_utf8` (`crates/sunset-core/src/modified_utf8.rs`) against HotSpot's
 `DataOutputStream.writeUTF` and `DataInputStream.readUTF`, the JDK's modified UTF-8, with the method of Isloka's math
 kits. Bit parity is the job of `tools/test_modified_utf8_parity.py`; this kit only checks that its copies agree.
 
@@ -58,4 +58,4 @@ allocation (a counting allocator counts them; decode allocates each string it re
 
 - `run.py`: the driver; it writes the bench crate to `.local/modified-utf8-kit/rust/` (`copies.rs`, `copies/`)
 - `rust/`: the bench program (`gen`, `check`, `bench`) and its manifest
-- `mods/sunrise/src/test/java/dev/sunriselab/parity/Mutf8Bench.java`: the JVM side
+- `mods/sunset/src/test/java/dev/sunsetlab/parity/Mutf8Bench.java`: the JVM side

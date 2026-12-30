@@ -1,4 +1,4 @@
-"""pull_request_target workflows run main's code only (Sunrise's condition for allowing the event, 2026-11-16).
+"""pull_request_target workflows run main's code only (Sunset's condition for allowing the event, 2026-11-16).
 
 Such a job gets a token that can write and the repository's secrets, even for a fork's pull request. So every
 checkout in it is main's (`ref: main`, this repository), no step checks out or switches to another commit, and no

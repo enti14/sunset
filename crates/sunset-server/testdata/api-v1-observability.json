@@ -1,0 +1,129 @@
+{
+  "status_stopped": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": {
+      "phase": "stopped",
+      "version": "0.1.0",
+      "pid": "<dynamic>",
+      "uptime_seconds": "<dynamic>",
+      "engine_pid": null,
+      "engine_uptime_seconds": null,
+      "crashes": 2,
+      "last_crash": "exit status: 1",
+      "sample": {
+        "t": 200,
+        "rss_bytes": 536870912,
+        "cpu_percent": 12.5,
+        "game": {
+          "tps": 19.9,
+          "target_tps": 20.0,
+          "mspt": { "average": 8.25, "p50": 7.0, "p95": 12.5, "p99": 18.0 },
+          "players": [{ "name": "Alex" }, { "name": "Steve" }],
+          "max_players": 20,
+          "chunks": 321
+        }
+      },
+      "update": null
+    }
+  },
+  "logs_all": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": { "next": 2, "lines": ["first line", "second line"] }
+  },
+  "logs_since": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": { "next": 2, "lines": ["second line"] }
+  },
+  "logs_invalid_since": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": { "next": 2, "lines": ["first line", "second line"] }
+  },
+  "metrics_all": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": {
+      "samples": [
+        { "t": 100, "game": { "tps": 20.0 } },
+        {
+          "t": 200,
+          "rss_bytes": 536870912,
+          "cpu_percent": 12.5,
+          "game": {
+            "tps": 19.9,
+            "target_tps": 20.0,
+            "mspt": { "average": 8.25, "p50": 7.0, "p95": 12.5, "p99": 18.0 },
+            "players": [{ "name": "Alex" }, { "name": "Steve" }],
+            "max_players": 20,
+            "chunks": 321
+          }
+        }
+      ]
+    }
+  },
+  "metrics_since": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": {
+      "samples": [
+        {
+          "t": 200,
+          "rss_bytes": 536870912,
+          "cpu_percent": 12.5,
+          "game": {
+            "tps": 19.9,
+            "target_tps": 20.0,
+            "mspt": { "average": 8.25, "p50": 7.0, "p95": 12.5, "p99": 18.0 },
+            "players": [{ "name": "Alex" }, { "name": "Steve" }],
+            "max_players": 20,
+            "chunks": 321
+          }
+        }
+      ]
+    }
+  },
+  "metrics_invalid_since": {
+    "status": 200,
+    "content_type": "application/json",
+    "headers": [],
+    "body": {
+      "samples": [
+        { "t": 100, "game": { "tps": 20.0 } },
+        {
+          "t": 200,
+          "rss_bytes": 536870912,
+          "cpu_percent": 12.5,
+          "game": {
+            "tps": 19.9,
+            "target_tps": 20.0,
+            "mspt": { "average": 8.25, "p50": 7.0, "p95": 12.5, "p99": 18.0 },
+            "players": [{ "name": "Alex" }, { "name": "Steve" }],
+            "max_players": 20,
+            "chunks": 321
+          }
+        }
+      ]
+    }
+  },
+  "prometheus_stopped": {
+    "status": 200,
+    "content_type": "text/plain; version=0.0.4",
+    "headers": [],
+    "body": "# HELP sunset_up 1 while the game runs and answers\n# TYPE sunset_up gauge\nsunset_up 0\n# HELP sunset_supervisor_uptime_seconds Seconds since sunset-server started\n# TYPE sunset_supervisor_uptime_seconds gauge\nsunset_supervisor_uptime_seconds <dynamic>\n# HELP sunset_crashes Game crashes since sunset-server started\n# TYPE sunset_crashes gauge\nsunset_crashes 2\n# HELP sunset_tps Ticks per second over the last 5 seconds\n# TYPE sunset_tps gauge\nsunset_tps 19.9\n# HELP sunset_tps_target The tick rate the game aims for (/tick rate)\n# TYPE sunset_tps_target gauge\nsunset_tps_target 20\n# HELP sunset_mspt Milliseconds per tick: the average and the percentiles /tick query reports\n# TYPE sunset_mspt gauge\nsunset_mspt{stat=\"average\"} 8.25\nsunset_mspt{stat=\"p50\"} 7\nsunset_mspt{stat=\"p95\"} 12.5\nsunset_mspt{stat=\"p99\"} 18\n# HELP sunset_players_online Players online\n# TYPE sunset_players_online gauge\nsunset_players_online 2\n# HELP sunset_players_max max-players\n# TYPE sunset_players_max gauge\nsunset_players_max 20\n# HELP sunset_chunks_loaded Chunks loaded\n# TYPE sunset_chunks_loaded gauge\nsunset_chunks_loaded 321\n# HELP sunset_memory_rss_bytes The game process's resident memory\n# TYPE sunset_memory_rss_bytes gauge\nsunset_memory_rss_bytes 536870912\n# HELP sunset_cpu_percent The game process's CPU use (100 = one core)\n# TYPE sunset_cpu_percent gauge\nsunset_cpu_percent 12.5\n"
+  },
+  "prometheus_running": {
+    "status": 200,
+    "content_type": "text/plain; version=0.0.4",
+    "headers": [],
+    "body": "# HELP sunset_up 1 while the game runs and answers\n# TYPE sunset_up gauge\nsunset_up 1\n# HELP sunset_supervisor_uptime_seconds Seconds since sunset-server started\n# TYPE sunset_supervisor_uptime_seconds gauge\nsunset_supervisor_uptime_seconds <dynamic>\n# HELP sunset_crashes Game crashes since sunset-server started\n# TYPE sunset_crashes gauge\nsunset_crashes 2\n# HELP sunset_tps Ticks per second over the last 5 seconds\n# TYPE sunset_tps gauge\nsunset_tps 19.9\n# HELP sunset_tps_target The tick rate the game aims for (/tick rate)\n# TYPE sunset_tps_target gauge\nsunset_tps_target 20\n# HELP sunset_mspt Milliseconds per tick: the average and the percentiles /tick query reports\n# TYPE sunset_mspt gauge\nsunset_mspt{stat=\"average\"} 8.25\nsunset_mspt{stat=\"p50\"} 7\nsunset_mspt{stat=\"p95\"} 12.5\nsunset_mspt{stat=\"p99\"} 18\n# HELP sunset_players_online Players online\n# TYPE sunset_players_online gauge\nsunset_players_online 2\n# HELP sunset_players_max max-players\n# TYPE sunset_players_max gauge\nsunset_players_max 20\n# HELP sunset_chunks_loaded Chunks loaded\n# TYPE sunset_chunks_loaded gauge\nsunset_chunks_loaded 321\n# HELP sunset_memory_rss_bytes The game process's resident memory\n# TYPE sunset_memory_rss_bytes gauge\nsunset_memory_rss_bytes 536870912\n# HELP sunset_cpu_percent The game process's CPU use (100 = one core)\n# TYPE sunset_cpu_percent gauge\nsunset_cpu_percent 12.5\n"
+  }
+}

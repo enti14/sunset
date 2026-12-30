@@ -13,13 +13,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NATIVE_HOOKS = Path("crates/sunrise-client/src/game/native_hooks")
-FIXTURES = Path("crates/sunrise-mod-api-gen/dispatch-tests/src/fixtures")
+NATIVE_HOOKS = Path("crates/sunset-client/src/game/native_hooks")
+FIXTURES = Path("crates/sunset-mod-api-gen/dispatch-tests/src/fixtures")
 
 # Exact bytes at the Part 2 baseline (99c5682ffe6). The API fixture only
 # declares and re-exports the broadcast's TicketValidation stand-in.
 DELETE = {
-    Path("crates/sunrise-mod-vocab/src/hooks/validate_tickets.rs"):
+    Path("crates/sunset-mod-vocab/src/hooks/validate_tickets.rs"):
         "ac1b7c18b232dddf9d435820ec91805efe6f894cecaaabe3ccf277faa07c579d",
     NATIVE_HOOKS / "validate_tickets.rs":
         "35bda20415d78ea59b0d3a324dfd0e13ed79e693163b096614f0a67e4d7128a4",

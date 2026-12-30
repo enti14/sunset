@@ -8,8 +8,8 @@ CommonGame::new
 ServerGame::new
 ClientGame::new
 
-# The prepared-data game fixtures (crates/sunrise-gameplay*/src/game/**, crates/sunrise-client-gameplay/src/game/**,
-# crates/sunrise-client/src/cut_layout/game/**): they read SUNRISE_TEST_RESOURCES and build a game instance.
+# The prepared-data game fixtures (crates/sunset-gameplay*/src/game/**, crates/sunset-client-gameplay/src/game/**,
+# crates/sunset-client/src/cut_layout/game/**): they read SUNSET_TEST_RESOURCES and build a game instance.
 with_game
 with_game_at
 with_game_of
@@ -22,7 +22,7 @@ with_packet_game
 with_command_game
 with_client_game
 
-# A test run again in a fresh child of its own test executable (crates/sunrise-gameplay-common/src/game.rs and
+# A test run again in a fresh child of its own test executable (crates/sunset-gameplay-common/src/game.rs and
 # game/modding/native_entity_refs.rs): a game's process-wide state, so the child is a game process.
 in_own_process
 run_fresh_cases

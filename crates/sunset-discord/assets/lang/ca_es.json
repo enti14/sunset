@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Presència enriquida de Discord",
+  "sunset.extras.discord_presence.tooltip": "Mostra Playing Sunset al teu perfil de Discord mentre s'executa Discord: menús, un jugador o multijugador, la dimensió i el temps jugat. Mai el nom d'un món ni l'adreça d'un servidor."
+}

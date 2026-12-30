@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab
 
-GATE = os.environ.get('SUNRISE_SCENE_GATE')  # optional script that exits 0 when the machine is free to run
+GATE = os.environ.get('SUNSET_SCENE_GATE')  # optional script that exits 0 when the machine is free to run
 PROPERTIES = {
     'online-mode': 'false', 'level-seed': '12345', 'level-type': 'minecraft\\:flat', 'generate-structures': 'false',
     'gamemode': 'survival', 'difficulty': 'normal', 'view-distance': '4', 'simulation-distance': '4',
@@ -271,7 +271,7 @@ class Server:
         lines = self.run(commands)
         if require_sync and not any(line.endswith(']: digest-sync done') for line in lines):
             diagnostics = '\n'.join(line for line in lines if 'digest-sync' in line)
-            raise SystemExit(f'digest-sync failed. Use a sunrise-client binary built with state-digest.\n{diagnostics}')
+            raise SystemExit(f'digest-sync failed. Use a sunset-client binary built with state-digest.\n{diagnostics}')
 
     def game_time(self):
         for line in reversed(self.run(['time query gametime'])):
@@ -299,15 +299,15 @@ def hold_gate():
 
 def scratch_env(home, digest, detail):
     folders = {}
-    for key in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         path = home / key.lower()
         path.mkdir(parents=True, exist_ok=True)
         folders[key] = path
-    env = lab.game_env(**folders, SUNRISE_TEST_SEEDS='1', DISPLAY=':99')
+    env = lab.game_env(**folders, SUNSET_TEST_SEEDS='1', DISPLAY=':99')
     if digest:
-        env['SUNRISE_STATE_DIGEST'] = str(digest)
+        env['SUNSET_STATE_DIGEST'] = str(digest)
     if detail:
-        env['SUNRISE_STATE_DIGEST_DETAIL'] = '1'
+        env['SUNSET_STATE_DIGEST_DETAIL'] = '1'
     return env
 
 

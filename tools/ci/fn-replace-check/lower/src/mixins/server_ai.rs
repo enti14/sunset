@@ -2,7 +2,7 @@ fn server_ai(m: &Mob, synced: MobSyncedRef<'_>) -> ::core::ops::ControlFlow<Cont
     static SEEN: std::sync::Once = std::sync::Once::new();
     SEEN.call_once(|| fnr_lower::note("HEAD mobs::ai::server_ai_step"));
     let named =
-        |wanted: &str| synced.custom_name() == Some(&sunrise_core::nbt::Tag::String(wanted.into()));
+        |wanted: &str| synced.custom_name() == Some(&sunset_core::nbt::Tag::String(wanted.into()));
     // The piglin summoned as `fnr_cancel` has its step cancelled; after 40 steps it notes whether the brain, `ANGRY_AT` and zombification count held.
     if named("fnr_cancel") {
         static FIRST: std::sync::Mutex<Option<(i32, i32, i32, u32)>> = std::sync::Mutex::new(None);

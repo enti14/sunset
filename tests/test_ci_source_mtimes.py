@@ -221,7 +221,7 @@ cargo() { printf '%s\n' "$PWD" "$CARGO_TARGET_DIR" "$CARGO_BUILD_BUILD_DIR" "$CA
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory).resolve()
             head, base = folder / "head", folder / "base"
-            bench = Path("crates/sunrise-client-render/examples/pack_load_bench.rs")
+            bench = Path("crates/sunset-client-render/examples/pack_load_bench.rs")
             for tree, contents in ((head, "head bench"), (base, "base bench")):
                 (tree / bench).parent.mkdir(parents=True)
                 (tree / bench).write_text(contents)

@@ -1,6 +1,6 @@
 """tools/shader_scenes.py's two safety rules: nothing it writes or removes leaves --out through a symbolic link, and
 stopping a game ends every process the launch started within a bounded time (real processes, small scripts standing
-in for gamescope, Sunrise and sunrise-ctl; no game is started)."""
+in for gamescope, Sunset and sunset-ctl; no game is started)."""
 import argparse
 import contextlib
 import io
@@ -274,7 +274,7 @@ if middle == 0:
 os.waitpid(middle, 0)
 ready("wrapper")
 """
-# sunrise-ctl: `hello` and `wait-ready` answer (an error with ANSWER=error) once the stand-ins WAIT_FOR names are
+# sunset-ctl: `hello` and `wait-ready` answer (an error with ANSWER=error) once the stand-ins WAIT_FOR names are
 # ready; `quit` answers
 # an error, or with QUIT=hang never answers and ignores SIGTERM.
 CTL = READY + """import json, os, signal, sys, time
@@ -340,8 +340,8 @@ class Launches(unittest.TestCase):
     def game(self, display="headless", **env):
         bins = self.tmp / "bin"
         bins.mkdir()
-        self.script("bin/sunrise-client", CHILD, executable=True)
-        self.script("bin/sunrise-ctl", CTL, executable=True)
+        self.script("bin/sunset-client", CHILD, executable=True)
+        self.script("bin/sunset-ctl", CTL, executable=True)
         (self.tmp / "run" / "game").mkdir(parents=True)
         game = ss.Game(argparse.Namespace(resources=str(self.tmp), display=display),
                        ss.parse_scenes(base.scene(load_timeout_seconds=1)), self.tmp / "run", bins,
@@ -499,7 +499,7 @@ class ShutdownTests(Launches):
         def popen(command, *a, **k):
             started = real_popen(command, *a, **k)
             if "quit" in command:
-                # The reply's timeout starts only once the hanging sunrise-ctl is ready.
+                # The reply's timeout starts only once the hanging sunset-ctl is ready.
                 self.wait_ready("ctl")
             return started
         with mock.patch.object(ss, "QUIT_REPLY_WAIT", 0.5):
@@ -508,7 +508,7 @@ class ShutdownTests(Launches):
             started_at = time.monotonic()
             with mock.patch.object(ss.subprocess, "Popen", popen):
                 game.__exit__(None, None, None)
-        # The quit's reply wait, the killed sunrise-ctl's exit (at most KILL_WAIT), then the bounded stop.
+        # The quit's reply wait, the killed sunset-ctl's exit (at most KILL_WAIT), then the bounded stop.
         self.assertLess(time.monotonic() - started_at, 0.5 + self.KILL + self.BOUND)
         self.assertEqual(len(self.stop_took), 1)
         self.assertTrue(self.gone("ctl"))
@@ -539,7 +539,7 @@ class UnsupervisedShutdownTests(Launches):
         self.assertEqual(len(self.stop_took), 1)
         self.assertLess(self.stop_took[0], self.QUIT + self.TERM + self.KILL + 1.0)
         self.assertEqual(game.proc.returncode, -signal.SIGKILL)
-        self.assertEqual(game.after_cleanup, {"sunrise-client": {"pid": game.proc.pid, "status": -signal.SIGKILL}})
+        self.assertEqual(game.after_cleanup, {"sunset-client": {"pid": game.proc.pid, "status": -signal.SIGKILL}})
 
 
 class DiagnosticTests(unittest.TestCase):
@@ -616,11 +616,11 @@ class DiagnosticTests(unittest.TestCase):
         with mock.patch.object(sv, "pidfds_work", return_value=False):
             self.assertFalse(ss.supervised())
 
-    def test_a_sunrise_ctl_that_is_never_reaped_is_waited_for_with_a_deadline(self):
-        ctl = mock.Mock(communicate=mock.Mock(side_effect=subprocess.TimeoutExpired("sunrise-ctl", 0.1)))
+    def test_a_sunset_ctl_that_is_never_reaped_is_waited_for_with_a_deadline(self):
+        ctl = mock.Mock(communicate=mock.Mock(side_effect=subprocess.TimeoutExpired("sunset-ctl", 0.1)))
         with mock.patch.object(ss.subprocess, "Popen", return_value=ctl), \
                 self.assertRaises(subprocess.TimeoutExpired):
-            ss.Sunrise("ctl", "sock", {})("quit", check=False, timeout=0.1)
+            ss.Sunset("ctl", "sock", {})("quit", check=False, timeout=0.1)
         ctl.kill.assert_called_once_with()
         self.assertEqual(ctl.communicate.call_args_list, [mock.call(timeout=0.1), mock.call(timeout=ss.KILL_WAIT)])
 

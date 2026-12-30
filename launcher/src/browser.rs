@@ -1,30 +1,30 @@
 //! The mod browser's sources: search Modrinth (CurseForge support is coming soon) for what
-//! Sunrise loads, say how well each result runs, and download a file only after its checksum
+//! Sunset loads, say how well each result runs, and download a file only after its checksum
 //! matches (docs/mod-browser.md).
 //!
-//! Offered: Java mods (Fabric, NeoForge, Forge), whose content Sunrise ports and whose jar is
+//! Offered: Java mods (Fabric, NeoForge, Forge), whose content Sunset ports and whose jar is
 //! checked before install ([`java`]), modpacks (imported and ported), resource packs
 //! (`resourcepacks/`) and data packs (into a world, [`installed::install_datapack`]). Java code
-//! itself doesn't run in Sunrise (docs/modding/src/how-to/content-mods.md).
+//! itself doesn't run in Sunset (docs/modding/src/how-to/content-mods.md).
 pub mod curseforge;
 pub mod details;
 pub mod download;
-pub mod sunrise;
+pub mod sunset;
 pub mod images;
 pub mod installed;
 pub mod java;
 pub mod java_instance;
 pub mod modrinth;
 
-pub use sunrise_mod_package::install_lock::{lock_home, try_lock_home, HomeLockGuard};
+pub use sunset_mod_package::install_lock::{lock_home, try_lock_home, HomeLockGuard};
 
 use serde::{Deserialize, Serialize};
 
-/// The Minecraft version Sunrise plays: the pinned version, so a port's regenerated
-/// `crates/sunrise-core/src/version.rs` moves it with everything else (docs/version-ports.md).
-pub const GAME: &str = sunrise_platform::version::VERSION_ID;
+/// The Minecraft version Sunset plays: the pinned version, so a port's regenerated
+/// `crates/sunset-core/src/version.rs` moves it with everything else (docs/version-ports.md).
+pub const GAME: &str = sunset_platform::version::VERSION_ID;
 
-/// What a project is, as far as Sunrise is concerned.
+/// What a project is, as far as Sunset is concerned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Kind {
@@ -32,7 +32,7 @@ pub enum Kind {
     Modpack,
     /// A Java mod: its content is ported ([`java`]).
     Mod,
-    /// One of Sunrise's own shader packs (`.sshader`, docs/shaders.md), from Sunrise's registry
+    /// One of Sunset's own shader packs (`.sshader`, docs/shaders.md), from Sunset's registry
     /// only.
     Shader,
     /// A data pack: it goes into one world's `datapacks/` (`crate::datapacks`).
@@ -75,8 +75,8 @@ impl Kind {
 pub enum SourceId {
     Modrinth,
     CurseForge,
-    /// Sunrise's own registry of reviewed mods, modpacks and resource packs ([`sunrise`]).
-    Sunrise,
+    /// Sunset's own registry of reviewed mods, modpacks and resource packs ([`sunset`]).
+    Sunset,
 }
 
 impl SourceId {
@@ -84,29 +84,29 @@ impl SourceId {
         match self {
             SourceId::Modrinth => "Modrinth",
             SourceId::CurseForge => "CurseForge",
-            SourceId::Sunrise => "Sunrise",
+            SourceId::Sunset => "Sunset",
         }
     }
 
     /// The source a list names after the author ("from {source}") for project `id`: Modrinth and
-    /// CurseForge always, Sunrise's registry only for Sunrise's own projects
-    /// ([`sunrise::official`]), so a contributor's project reads "by <author>" alone.
+    /// CurseForge always, Sunset's registry only for Sunset's own projects
+    /// ([`sunset::official`]), so a contributor's project reads "by <author>" alone.
     pub fn shown_for(self, id: &str) -> Option<&'static str> {
         match self {
-            SourceId::Sunrise if !sunrise::is_official(id) => None,
+            SourceId::Sunset if !sunset::is_official(id) => None,
             _ => Some(self.label()),
         }
     }
 }
 
-/// How well a project runs in Sunrise.
+/// How well a project runs in Sunset.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Support {
-    /// Made for the version Sunrise plays, and Sunrise reads everything it uses.
+    /// Made for the version Sunset plays, and Sunset reads everything it uses.
     Works,
     /// It loads, with the limit said.
     Partial(String),
-    /// It can't run in Sunrise: never offered for install.
+    /// It can't run in Sunset: never offered for install.
     No(String),
 }
 
@@ -177,7 +177,7 @@ pub struct FileRef {
     pub name: String,
     pub size: u64,
     pub sha512: Option<String>,
-    /// What Sunrise's registry lists.
+    /// What Sunset's registry lists.
     pub sha256: Option<String>,
     pub sha1: Option<String>,
     pub primary: bool,
@@ -278,15 +278,15 @@ pub trait Source: Send + Sync {
 
 /// What the launcher says wherever CurseForge would be.
 pub const CURSEFORGE_SOON: &str = "CurseForge support is coming soon.";
-/// What another source answers for shader packs: Sunrise's own are on its registry only.
-pub const SHADERS_ON_SUNRISE: &str =
-    "Sunrise's shader packs are on Sunrise's registry: pick Sunrise.";
+/// What another source answers for shader packs: Sunset's own are on its registry only.
+pub const SHADERS_ON_SUNSET: &str =
+    "Sunset's shader packs are on Sunset's registry: pick Sunset.";
 
-/// The sources this launcher uses: Modrinth and Sunrise's registry. CurseForge support is coming
+/// The sources this launcher uses: Modrinth and Sunset's registry. CurseForge support is coming
 /// soon: its API needs a paid key, so no search or install goes to it; `curseforge` is kept for
 /// then.
 pub fn sources() -> Vec<Box<dyn Source>> {
-    vec![Box::new(modrinth::Modrinth), Box::new(sunrise::Registry)]
+    vec![Box::new(modrinth::Modrinth), Box::new(sunset::Registry)]
 }
 
 /// The source of that id, when this launcher can use it.
@@ -294,14 +294,14 @@ pub fn source(id: SourceId) -> Option<Box<dyn Source>> {
     sources().into_iter().find(|s| s.id() == id)
 }
 
-/// How well a project of `kind` made for `game_versions` and `loaders` runs in Sunrise.
+/// How well a project of `kind` made for `game_versions` and `loaders` runs in Sunset.
 pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Support {
-    if loaders.iter().any(|l| l == sunrise::LOADER) {
-        // Made for Sunrise and reviewed: it runs when it is for the version Sunrise plays.
+    if loaders.iter().any(|l| l == sunset::LOADER) {
+        // Made for Sunset and reviewed: it runs when it is for the version Sunset plays.
         return match newest_release(game_versions)
             .filter(|_| !game_versions.iter().any(|v| v == GAME))
         {
-            Some(other) => Support::No(format!("Made for Sunrise on {other}.")),
+            Some(other) => Support::No(format!("Made for Sunset on {other}.")),
             None => Support::Works,
         };
     }
@@ -319,9 +319,9 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
             }
         }
         Kind::Modpack => {
-            Support::Partial("Sunrise runs the mods it can port, from your own downloads.".into())
+            Support::Partial("Sunset runs the mods it can port, from your own downloads.".into())
         }
-        Kind::Shader => Support::No("Not one of Sunrise's own shader packs.".into()),
+        Kind::Shader => Support::No("Not one of Sunset's own shader packs.".into()),
         Kind::DataPack => {
             let made_for = match newest_release(game_versions) {
                 _ if game_versions.iter().any(|v| v == GAME) => String::new(),
@@ -336,7 +336,7 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
             } else if !game_versions.iter().any(|v| portable_version(v)) {
                 let newest = newest_release(game_versions).unwrap_or("an unknown version");
                 Support::No(format!(
-                    "Made for {newest}: Sunrise ports mods made for 1.21 and later."
+                    "Made for {newest}: Sunset ports mods made for 1.21 and later."
                 ))
             } else {
                 Support::Partial(
@@ -347,11 +347,11 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
     }
 }
 
-/// What a data pack does in Sunrise today, said before install; the install says it for the
+/// What a data pack does in Sunset today, said before install; the install says it for the
 /// pack's own files (`crate::datapacks::coverage`).
 pub fn datapack_support() -> &'static str {
     crate::i18n::tr(
-        "Sunrise runs a data pack's functions, function tags, predicates, item modifiers, recipes, loot tables, advancements, villager trades, damage types, most tags and most worldgen (biomes, features, structures, dimensions). Other files, such as world presets, are not read yet.",
+        "Sunset runs a data pack's functions, function tags, predicates, item modifiers, recipes, loot tables, advancements, villager trades, damage types, most tags and most worldgen (biomes, features, structures, dimensions). Other files, such as world presets, are not read yet.",
     )
 }
 
@@ -390,7 +390,7 @@ pub fn pick(kind: Kind, versions: &[Version], everything: bool) -> Option<&Versi
         .filter(|v| v.blocked.is_none() && v.file().is_some());
     if versions
         .iter()
-        .any(|v| v.loaders.iter().any(|l| l == sunrise::LOADER))
+        .any(|v| v.loaders.iter().any(|l| l == sunset::LOADER))
     {
         return usable.find(|v| v.game_versions.iter().any(|g| g == GAME));
     }

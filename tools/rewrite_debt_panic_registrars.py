@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 
-GAME = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src/game"
+GAME = Path(__file__).resolve().parents[1] / "crates/sunset-client/src/game"
 NATIVE = GAME / "native_hooks"
 # hook suffix -> (argument, registrar trait, concrete owner)
 REGISTRARS = {
@@ -61,7 +61,7 @@ def reload_hud_and_tickets(bridge):
     rewrite_staged_calls((
         ("add_client_reload_listeners", "listeners", "ClientReloadListeners", "mod_api::ClientListenerRegistry", ""),
         ("add_server_reload_listeners", "listeners", "ServerReloadListeners", "mod_api::ServerListenerRegistry", ""),
-        ("register_gui_layers", "layers", "GuiLayerRegistrar", "sunrise_client::gui_layers::GuiLayers", "context, "),
+        ("register_gui_layers", "layers", "GuiLayerRegistrar", "sunset_client::gui_layers::GuiLayers", "context, "),
         ("validate_tickets", "validation", "mod_api::TicketValidation", "mod_api::world::mod_chunk_tickets::ControllerTickets", "dimension, controller, "),
     ), bridge)
     if not bridge:
@@ -74,7 +74,7 @@ def reload_hud_and_tickets(bridge):
         "mod_api::dispatch_add_client_reload_listeners(&StartupClientHost, |listen| {\n            listeners.register_listener(listen);\n        });",
         path,
     ))
-    path = GAME.parents[2] / "sunrise-mod-api/src/load_state.rs"
+    path = GAME.parents[2] / "sunset-mod-api/src/load_state.rs"
     path.write_text(replace(
         path.read_text(),
         "dispatch_add_server_reload_listeners(&host, &mut ServerListenerRegistry::new());",

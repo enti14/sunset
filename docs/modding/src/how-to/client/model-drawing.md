@@ -71,7 +71,7 @@ submitted. Use the holder's current level entity ID and logical `Hand::Main`
 or `Hand::Off`, not the left or right arm:
 
 ```rust,ignore
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl ItemPart for ChargedTint {
     fn held_item_tint(
         &self,
@@ -300,7 +300,7 @@ material. Copies with a colour other than white, hidden faces, a model with tran
 instead of drawn as GPU instances; GPU-routed copies past GPU buffer room also fall back to CPU baking.
 `overlay` (the hurt tint) has no effect on a copy on the translucent or block state model route, including any
 opaque faces it holds. `color` (the whole baked block model, multiplied at draw time) and `hidden_faces` (a
-cull mask the caller supplies) are Sunrise's options for mod copies.
+cull mask the caller supplies) are Sunset's options for mod copies.
 
 `block_state_model(state)` (on `RenderAssets`) resolves a `BlockState` as one model: the parts
 its blockstate file selects for its properties, weighted alternatives at the fixed seed
@@ -489,7 +489,7 @@ draw.fluid_box(&tank.stack, [0.125, 0.0625, 0.125, 0.875, level, 0.875], options
 ```
 
 - The stack's fluid is `minecraft:water`, `minecraft:lava` or any fluid with a look
-  (`data/<mod>/sunrise/fluid/<name>.json`: `sprite`, `tint`; [fluid looks](../content-mods/fluid-container-models.md)
+  (`data/<mod>/sunset/fluid/<name>.json`: `sprite`, `tint`; [fluid looks](../content-mods/fluid-container-models.md)
   holds the format). A stack with components is drawn like one without: they change neither the
   sprite nor the tint, so a mod colours a potion-like stack with `with_argb` from its own
   components. A registered fluid with no look or a missing sprite falls back to
@@ -521,7 +521,7 @@ and ignoring stack components), or `None` for an empty (`amount == 0` or `minecr
 unresolved fluid, before the blocks atlas is loaded, or on restricted client hosts without
 fluid-render state (such as client-side `entity_entering_section`). `look.sprite` is the stitched
 **blocks-atlas** key (`block/water_still`, a mod look's stitched `sprite` — including checkerboard
-fallback entries stitched under that ID when the texture failed to load — `sunrise:flat_color`, or
+fallback entries stitched under that ID when the texture failed to load — `sunset:flat_color`, or
 `missingno` when no look or blocks-atlas entry exists), usable directly with
 `host.texture_sprites(&[&look.sprite])` (to obtain a `SpriteRef` for `WorldDrawn::block_sprites`),
 not with `quad` or `cube` (which look up the 2D GUI/HUD atlas). `fluid_look` clones the cached

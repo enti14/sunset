@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check teleport hooks through real Game actors and the owning mob tick loop.
 
-This is a Sunrise hook integration proof, not an independent vanilla oracle.
+This is a Sunset hook integration proof, not an independent vanilla oracle.
 The teleport_consume, pearl_death, pearl_wind_charge and mob_ai harnesses
 separately cover the shared vanilla algorithms and gameplay consumers.
 """
@@ -44,15 +44,15 @@ def main():
         matches = [line.removesuffix(': test') for line in listed.splitlines()
                    if line.endswith('::' + case + ': test')]
         assert len(matches) == 1, (case, matches)
-        with tempfile.TemporaryDirectory(prefix='sunrise-mob-item-teleports-') as scratch:
+        with tempfile.TemporaryDirectory(prefix='sunset-mob-item-teleports-') as scratch:
             env = integration_env.game_environment(os.environ, scratch)
-            env['SUNRISE_TEST_RESOURCES'] = str(lab.RESOURCES)
+            env['SUNSET_TEST_RESOURCES'] = str(lab.RESOURCES)
             result = harness.run_tests([executable, matches[0], '--exact', '--ignored', '--test-threads=1',
                                         '--nocapture'], build, case, cwd=scratch, env=env)
         assert re.search(r'^test result: ok\. 1 passed;', result, re.MULTILINE), result
         passed.append(matches[0])
     base.ensure_sources_unchanged(sources, hashes)
-    lab.write_json(report, dict(schema=1, sunrise_only=True, resource_tests=len(passed),
+    lab.write_json(report, dict(schema=1, sunset_only=True, resource_tests=len(passed),
         cases=passed, source_hashes=hashes,
         rust_test_executable_sha256=lab.digest(Path(executable), 'sha256'),
         scope='Player captured API stack count, damage and components, cancellation RNG prefix '

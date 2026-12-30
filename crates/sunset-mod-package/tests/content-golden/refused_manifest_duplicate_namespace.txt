@@ -1,0 +1,5 @@
+manifest:
+refused: sunset-mod.toml: namespace workshop is listed twice
+
+icon:
+unavailable

@@ -64,7 +64,7 @@ struct QuartzFixture {
     lightning: ParticleKey,
 }
 
-#[mod_api::sunrise_part]
+#[mod_api::sunset_part]
 impl BlockPart for QuartzFixture {
     fn animate_tick(&self, host: &mut dyn ClientHost, event: &mut AnimateTickEvent<'_>) {
         if event.random.next_float() < 0.98 {

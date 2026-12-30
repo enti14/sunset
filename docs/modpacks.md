@@ -1,14 +1,14 @@
-# Modpacks: porting any pack to Sunrise
+# Modpacks: porting any pack to Sunset
 
 Goal (Ludovic, 2026-10-16): **support modpacks like All the Mods 10 far better than Minecraft
 does, and be able to port any of them.** "Better" is measured: pack load time, RAM, FPS, TPS
 and world-generation speed against the same pack on NeoForge or Fabric. "Any of them" means a
 pipeline, not a list of hand ports. It takes a pack as players download it and produces native
-Sunrise mods. The pipeline is AI agents in dependency order, each port checked against the
+Sunset mods. The pipeline is AI agents in dependency order, each port checked against the
 original mod running in a dev-only Java instance.
 
 This page is the design. It builds on [mods.md](modding/src/how-to/content-mods.md) (content mods, native mods, and
-why Java jars cannot run in Sunrise, so we port instead). The ATM10 inventory behind the numbers below is
+why Java jars cannot run in Sunset, so we port instead). The ATM10 inventory behind the numbers below is
 [modpacks/atm10-mods.csv](modpacks/atm10-mods.csv).
 
 ## In one picture
@@ -56,11 +56,11 @@ was downloaded.
 | Class | What it is | Port? | ATM10 |
 |---|---|---|---:|
 | **content** | adds or changes gameplay: blocks, items, machines, mobs, worldgen, magic | yes: carry-over or agent | **287** |
-| **library** | APIs and code shared by other mods (Architectury, Curios, GeckoLib, Kotlin for Forge, Balm...) | no: maps to Sunrise's own code or a native mod | **80** |
+| **library** | APIs and code shared by other mods (Architectury, Curios, GeckoLib, Kotlin for Forge, Balm...) | no: maps to Sunset's own code or a native mod | **80** |
 | **integration** | glue between two other mods (JEI plugins, AE2 ↔ Mekanism, Create add-on wiring) | after both sides are ported | **44** |
 | **client-ui** | client-only screens, HUDs, tooltips, maps, recipe viewers | yes: client API, or built in | **32** |
 | **other** | pack tooling and engine features: KubeJS, Almost Unified, shader mods, CTM, crash/version tools | no: folded into the pipeline or the engine | **25** |
-| **performance** | Sodium, FerriteCore, ModernFix, ImmediatelyFast, spark, AI and recipe speed-ups | no: Sunrise is the replacement | **16** |
+| **performance** | Sodium, FerriteCore, ModernFix, ImmediatelyFast, spark, AI and recipe speed-ups | no: Sunset is the replacement | **16** |
 | **server-only** | admin and server features: ranks, essentials, backups, claims, spawn control | yes: server API | **11** |
 | | | | **495** |
 
@@ -90,7 +90,7 @@ Class by tier:
 What this says:
 
 - **A quarter of ATM10 needs no port at all** (125: libraries, performance mods, pack tooling).
-  Sunrise's renderer and simulation replace the performance mods. Libraries become API
+  Sunset's renderer and simulation replace the performance mods. Libraries become API
   features: Curios becomes accessory slots, GeckoLib an animated-model format, Patchouli,
   Modonomicon and GuideME a guide-book reader, the config libraries a config schema.
 - **68 mods are data tier.** They are the structure packs (YUNG's, Moog's, Formations, CTOV,
@@ -133,7 +133,7 @@ derivative work. These rules are part of the pipeline, not advice to users:
    Minecraft's own files: nothing is redistributed.
 2. **The licence is recorded per mod** in the inventory (`license` from `mods.toml` or
    `fabric.mod.json`, plus Modrinth's SPDX id where one exists) and travels with the port into
-   its `sunrise-mod.toml` (`ported-from = { id, version, license, url }`).
+   its `sunset-mod.toml` (`ported-from = { id, version, license, url }`).
 3. **Publishing needs permission.** A port can go into a mod index, the launcher browser or a
    server's download list only if its licence allows redistributing derivatives (permissive,
    or copyleft with the port under the same licence and its source published) or the author
@@ -143,7 +143,7 @@ derivative work. These rules are part of the pipeline, not advice to users:
 4. **Mod code never enters this repository, and only MIT code is read.** Mod jars, Java oracle
    builds with mod code, and ports of mods we have no permission to publish all live outside the
    repo: in the user's pipeline work directory, or for our own development in
-   `~/code/sunrise-parity/modports/` (dev-only, never pushed). The code of a mod whose licence
+   `~/code/sunset-parity/modports/` (dev-only, never pushed). The code of a mod whose licence
    is not MIT is never decompiled, read, quoted or paraphrased, by people or agents; its port
    is written only from the mod's observed behaviour (the oracle and the harness), its own data
    files and its public documentation. A mod under the MIT licence, as recorded in the
@@ -151,15 +151,15 @@ derivative work. These rules are part of the pipeline, not advice to users:
    the original copyright notice and licence text. The repository holds the pipeline, the API,
    metadata (ids, names, versions, licences, counts) and test fixtures we write ourselves.
 
-   **Starling** (this fork) narrows the rule by licence: a mod whose code is MIT, or under another
+   **Sunset** (this fork) narrows the rule by licence: a mod whose code is MIT, or under another
    licence that allows copying and modifying it, may be read and its code ported, with its
    copyright and licence notice kept beside what came from it (`licenses/`). Create's code is
    MIT (its assets are All Rights Reserved and stay out). Mods under any other licence keep
    rule 4 as written.
 
    A port whose code may be shared but whose assets may not ships without them, and the game
-   fetches them on the player's device from the mod's own file on Modrinth (Starling,
-   `sunrise_mods::fetch`), as `prepare` gets Minecraft's from Mojang. The manifest names the
+   fetches them on the player's device from the mod's own file on Modrinth (Sunset,
+   `sunset_mods::fetch`), as `prepare` gets Minecraft's from Mojang. The manifest names the
    file by its SHA-512 and the folders the game takes from it:
 
    ```toml
@@ -220,9 +220,9 @@ A content mod (`.smod`) carries `assets/` and `data/` and no code:
 
 ```
 ruby.smod
-├── sunrise-mod.toml          id = "ruby", side = "both" (the build adds api and capabilities)
-├── data/ruby/sunrise/block/ruby_block.json
-├── data/ruby/sunrise/item/ruby.json
+├── sunset-mod.toml          id = "ruby", side = "both" (the build adds api and capabilities)
+├── data/ruby/sunset/block/ruby_block.json
+├── data/ruby/sunset/item/ruby.json
 ├── data/ruby/recipe/ruby_block.json            (26.3 data-pack formats)
 ├── data/ruby/loot_table/blocks/ruby_block.json
 ├── data/minecraft/tags/block/mineable/pickaxe.json   (adds to a vanilla tag)
@@ -269,12 +269,12 @@ the content root is rejected. Leave the map out to keep the template default.
 
 Most decoration and resource blocks are vanilla classes with other numbers: Macaw's doors are
 `DoorBlock`s, XTones are full cubes, ore sets are `DropExperienceBlock`s. So templates cover the
-data tier without code. Templates also give mod blocks every behaviour Sunrise already
+data tier without code. Templates also give mod blocks every behaviour Sunset already
 implements and the harnesses already check. Items work the same way (`"template":
 "minecraft:diamond"`, overriding `max_stack_size`, `rarity`, `crafting_remainder` and any
 data component in `components`; a block's item takes `components` too).
 
-A block shaped unlike its template declares its own shape (Starling): `"properties": {"shape":
+A block shaped unlike its template declares its own shape (Sunset): `"properties": {"shape":
 [[0, 6, 0, 16, 10, 16], [5, 0, 5, 11, 16, 11]]}`, boxes in sixteenths as model elements are
 (-16 to 32: a block out at most), made for a state facing up (or along y) and turned to each
 state's `facing`, else its `axis`, as Create's shapers are. Its outline and collision are
@@ -283,8 +283,8 @@ chain's template, a crushing wheel that is a whole block but lets its neighbours
 
 
 A block that keeps items of its own declares the **machine** it is, `"machine": "depot" |
-"basin" | "belt" | "burner" | "funnel" | "chute"` (Starling, `machines.json` in the root): its block entity
-is a tag the chunk saves (its id its block's), sent to the players near with a Starling-only
+"basin" | "belt" | "burner" | "funnel" | "chute"` (Sunset, `machines.json` in the root): its block entity
+is a tag the chunk saves (its id its block's), sent to the players near with a Sunset-only
 block entity type, and its items drop when it breaks (game/machine_entities.rs). Hoppers put into
 a depot, a millstone, a basin or a saw and take from their outputs. A `funnel` (its states'
 `facing`, `extracting` and `powered`) faces away from the inventory behind it: it puts what comes
@@ -297,8 +297,8 @@ the inventory above or landing on it to the one below, the chute it leads into, 
 (game/chutes.rs). A block may also declare `models`, more models the game draws for it in the
 order its machine names them (a blaze burner's blaze, rods and flame: `block-models.json`).
 
-A block can also be a **kinetic part** (Starling: rotation passed from block to block, as
-Create's; `sunrise_client::kinetics`): `"kinetic": { "part": "shaft" | "cogwheel" |
+A block can also be a **kinetic part** (Sunset: rotation passed from block to block, as
+Create's; `sunset_client::kinetics`): `"kinetic": { "part": "shaft" | "cogwheel" |
 "large_cogwheel" | "gearbox" | "motor" | "crank" | "drill" | "crushing_wheel" | "millstone" |
 "press" | "mixer" | "fan" | "water_wheel" | "clutch" | "gearshift" | "belt" | "saw" | "bearing" |
 "arm", "rpm": 16,
@@ -326,7 +326,7 @@ them (game/processing.rs, basins.rs, fans.rs). A `water_wheel` is a source the w
 it turns, 8 RPM; a `clutch` breaks and a `gearshift` reverses its axle while powered. `head` and
 `pole` name the models a press or a mixer moves down as it works. A `saw` facing sideways cuts the
 wood, leaves and plants it faces as a drill does and fells the tree above, which tips over away
-from it and breaks where it lands (Starling: Create breaks it standing); facing up it is an
+from it and breaks where it lands (Sunset: Create breaks it standing); facing up it is an
 axle across it (its `axis_along_first`) cutting the items put on it (`create:cutting`, the
 stonecutter's recipes, and the wood recipes Create makes as the game loads), its `models` the
 blade's: sideways running, reversed and still, then upright (game/saws.rs). A `bearing` (a
@@ -355,25 +355,25 @@ How the game loads them, without touching vanilla's path:
   when its Java original ships them so (`namespaces = ["kaisyn", "towns_and_towers"]` for Towns
   and Towers, mod id `t_and_t`; docs/modding/src/how-to/content-mods.md). No namespace has two owners: a mod whose id or
   listed namespace another mod that is on already owns is left out, with both named in the log.
-  `sunrise-port-pack` avoids that inside a pack: a namespace two carried mods both claim (YUNG's
+  `sunset-port-pack` avoids that inside a pack: a namespace two carried mods both claim (YUNG's
   structure mods all ship files under `yungsapi`, the namespace of YUNG's API, whose own jar isn't
   carried) is left to none of them, and its files stay outside. The launcher applies the game's
   rule before it starts a pack (`pipeline::loadable`) and lists what it left off.
 - Generated tables are built on the first start with a set of mods and kept for later starts. A stamp
-  (`sunrise-mod-content.stamp`) hashes the game executable, the base tables and every mod file's
-  size and mtime. Adding, removing or editing a mod, or a new build of Sunrise, rebuilds it. For
+  (`sunset-mod-content.stamp`) hashes the game executable, the base tables and every mod file's
+  size and mtime. Adding, removing or editing a mod, or a new build of Sunset, rebuilds it. For
   ATM10's 40 data-tier mods the build takes about a minute of the first start on a busy machine.
 - **Worldgen.** Mods' structures, structure sets, template pools, processor lists, configured and
   placed features join the `worldgen/*.json` bundles. Structure templates are loaded lazily from
   their original `data/<ns>/structure/` entries. Their biome tags are merged into `worldgen/biome_tags.json`, minus
-  the biomes and tags Sunrise does not have. Mod biomes, noise and density functions are not
+  the biomes and tags Sunset does not have. Mod biomes, noise and density functions are not
   carried yet.
 - **Limits.** Chunk sections size their global palette to the registry: 16 bits for vanilla's
   35,723 states (the same chunks, saves and packets as before), one more bit each time content
   mods double it, up to 2^20 states (1,048,576). Past that the content root is refused with the
   states per mod. ATM10's 42 carried mods take the registry to 193,762 states (18 bits). On the
   network the width is the registry's: unchanged for vanilla clients as long as no content mod
-  is on, wider only between Sunrises that share the same mods; a Sunrise with content mods still
+  is on, wider only between Sunsets that share the same mods; a Sunset with content mods still
   reads a vanilla server's 16-bit chunks. Block sprites fill texture arrays of 2048 layers, eight
   at most (16,384; vanilla takes 1,250, identical textures share a layer; ATM10's 42 take 9,790).
 - **Broken mod files load as vanilla loads them.** A blockstate definition that does not bind
@@ -386,15 +386,15 @@ How the game loads them, without touching vanilla's path:
 - Not in 0.2: worlds opened without a mod they used (vanilla turns unknown blocks into air; we
   will ask first), vanilla ids redefined by a mod (refused).
 
-## The pipeline: `sunrise-port-pack`
+## The pipeline: `sunset-port-pack`
 
-A Rust tool in this repo (`crates/sunrise-port-pack`, a CLI the launcher also calls), modelled
+A Rust tool in this repo (`crates/sunset-port-pack`, a CLI the launcher also calls), modelled
 on the version-port pipeline (`tools/version_port.py`: detect, diff, regen, harnesses, report,
 publish). Each step reads and writes files in a work directory, so it can be rerun, resumed and
 inspected:
 
 ```
-<work>/                       ~/.sunrise/ports/<pack-slug>/ for players; ~/code/sunrise-parity/modports/ for us
+<work>/                       ~/.sunset/ports/<pack-slug>/ for players; ~/code/sunset-parity/modports/ for us
 ├── pack.json                 normalised import
 ├── inventory.json            per mod: metadata, licence, census, class, tier, deps, layer
 ├── jars/                     the user's own jars (copied or linked from their instance), never uploaded
@@ -413,18 +413,18 @@ them all for what a player's machine can port (content mods of the data tier), a
 launcher's "Import modpack" does:
 
 ```
-cargo run -p sunrise-port-pack -- import ~/Downloads/pack.mrpack ~/.sunrise/ports/pack
-cargo run -p sunrise-port-pack -- inventory ~/.sunrise/ports/pack     # --offline reuses modrinth.json
-cargo run -p sunrise-port-pack -- fetch ~/.sunrise/ports/pack         # the portable mods' jars, or name them
+cargo run -p sunset-port-pack -- import ~/Downloads/pack.mrpack ~/.sunset/ports/pack
+cargo run -p sunset-port-pack -- inventory ~/.sunset/ports/pack     # --offline reuses modrinth.json
+cargo run -p sunset-port-pack -- fetch ~/.sunset/ports/pack         # the portable mods' jars, or name them
 #   --from <folder>: copy the player's own jars (an installed instance, a downloads folder)
-cargo run -p sunrise-port-pack -- carry ~/.sunrise/ports/pack         # content mods with a jar, or name them
-#   --resources <prepared root>: only templates Sunrise's tables have
-cargo run -p sunrise-port-pack -- report ~/.sunrise/ports/pack        # coverage.json and coverage.md
-cargo run -p sunrise-port-pack -- events ~/.sunrise/ports/pack/jars   # NeoForge events the mods listen to, and their hooks
-cargo run -p sunrise-port-pack -- port ~/Downloads/pack.zip ~/.sunrise/ports/pack [--from <folder>] [--resources <root>]
-cargo run -p sunrise-port-pack -- port-work ~/.sunrise/ports/pack      # the port step alone, on an imported folder
-cargo run -p sunrise-port-pack -- status ~/.sunrise/ports/pack         # what the folder holds, as the launcher shows it
-cargo run -p sunrise-port-pack -- profile ~/.sunrise/ports/pack        # the staged resource packs into the profile's home
+cargo run -p sunset-port-pack -- carry ~/.sunset/ports/pack         # content mods with a jar, or name them
+#   --resources <prepared root>: only templates Sunset's tables have
+cargo run -p sunset-port-pack -- report ~/.sunset/ports/pack        # coverage.json and coverage.md
+cargo run -p sunset-port-pack -- events ~/.sunset/ports/pack/jars   # NeoForge events the mods listen to, and their hooks
+cargo run -p sunset-port-pack -- port ~/Downloads/pack.zip ~/.sunset/ports/pack [--from <folder>] [--resources <root>]
+cargo run -p sunset-port-pack -- port-work ~/.sunset/ports/pack      # the port step alone, on an imported folder
+cargo run -p sunset-port-pack -- status ~/.sunset/ports/pack         # what the folder holds, as the launcher shows it
+cargo run -p sunset-port-pack -- profile ~/.sunset/ports/pack        # the staged resource packs into the profile's home
 ```
 
 ### Versions of carried mods
@@ -435,7 +435,7 @@ A manifest's `version` must be semver, and a Java jar's version often isn't. The
 as `0.0.0+unresolved.<the jar's version, with characters outside [0-9A-Za-z-.] replaced by '-'>`. The jar's original
 string stays in the manifest's header comment. Dependency resolution never lets a
 `0.0.0+unresolved.…` version satisfy a requirement, `*` and `=0.0.0` included: the port report says that the mod's version couldn't be read, and it
-must be set by hand in the carried `sunrise-mod.toml` before anything can depend on the mod.
+must be set by hand in the carried `sunset-mod.toml` before anything can depend on the mod.
 
 ### Data packs in mod jars
 
@@ -470,7 +470,7 @@ conflicting and unsupported entries; they also appear in `coverage.json` and `co
 reported as partial, not as a rendering-verified port. Shader packs are reported as pending conversion.
 Old import folders without this report still open.
 
-`sunrise-port-pack profile <work>` copies staged packs into `<work>/home/resourcepacks/`; the launcher runs it on
+`sunset-port-pack profile <work>` copies staged packs into `<work>/home/resourcepacks/`; the launcher runs it on
 import, port and launch. It preserves any
 existing profile pack as a whole, including edits inside a directory pack, and lists name/content conflicts.
 `<work>/profile-resourcepacks.json` records those results. A profile with resource packs and no carried mods can
@@ -502,7 +502,7 @@ events a mod listens to and the capabilities it uses. A listener is an `@Subscri
 parameter, or a method reference or lambda that takes one event
 (`NeoForge.EVENT_BUS.addListener(this::onTick)`). It looks each name up in the hook catalog's
 `neoforge` names, generated at build time from the Rust hook declarations (see the
-[hook notes](https://playsunrise.net/docs/modding/reference/hook-notes)). An optional JSON
+[hook notes](https://sunset.nureinfach.net/docs/modding/reference/hook-notes)). An optional JSON
 file with `hooks` entries containing `name` and `neoforge` can replace those labels for a report.
 Over a folder of jars it ranks the names by how many mods use them. Each name gets one of eight answers:
 
@@ -513,19 +513,19 @@ Over a folder of jars it ranks the names by how many mods use them. Each name ge
   registries or the item component a port writes instead;
 - mod API: no hook, but another part of the mod API, and the answer names the `Registrar` method a
   mod calls from `Hooks::register` or the capability key it asks and answers by;
-- load phases: a mod-loading event Sunrise has no hook for by design, and the answer says where a
+- load phases: a mod-loading event Sunset has no hook for by design, and the answer says where a
   port does that work instead;
 - no hook: nothing in the game would fire one, and the answer says why;
 - none.
 
 The load-phase events follow the modding book's
-[load phases](https://playsunrise.net/docs/modding/concepts/load-phases).
+[load phases](https://sunset.nureinfach.net/docs/modding/concepts/load-phases).
 `FMLCommonSetupEvent`'s work goes in `Hooks::register`, then the first server reload.
 `FMLLoadCompleteEvent`'s goes after the initial config and before `server_about_to_start`.
 `FMLDedicatedServerSetupEvent`'s goes in `server_about_to_start`, when its `dedicated` flag is set.
 `FMLConstructModEvent`'s goes in `Hooks::register`: the book doesn't name the event, and
 Registration is the first phase it gives a mod declarations in.
-`InterModEnqueueEvent` and `InterModProcessEvent` carried `InterModComms` messages. A Sunrise
+`InterModEnqueueEvent` and `InterModProcessEvent` carried `InterModComms` messages. A Sunset
 dependent calls the library directly instead, after it in dependency order.
 
 Names NeoForge changed after 1.21.1 (`Capabilities.ItemHandler`, `Capabilities.FluidHandler`,
@@ -559,7 +559,7 @@ On ATM10's 498 jars (2026-11-05, 8 s), 416 of 497 mods listen to events or use c
 uses of 326 names. Upstream's catalog at that date had a hook for 23% of those uses, and 43% once
 horizon-rust/horizon#9924 labelled 32 core hooks. The most used names with no hook are mod setup and registration
 (`FMLClientSetupEvent` 208 mods, `RegisterPayloadHandlersEvent` 180,
-`RegisterCapabilitiesEvent` 162, `RegisterMenuScreensEvent` 143), which a Sunrise mod does its own
+`RegisterCapabilitiesEvent` 162, `RegisterMenuScreensEvent` 143), which a Sunset mod does its own
 way. After those come `ClientTickEvent.Post` and `.Pre` (95, 46), `RenderLevelStageEvent` (81) and
 `ClientPlayerNetworkEvent.LoggingOut` and `.LoggingIn` (53, 35).
 
@@ -602,7 +602,7 @@ Blocks and items come from the NeoForge oracle when `<work>/oracle/facts.json` e
 every block the mod registers gets the vanilla template of the same vanilla class and states
 whose shapes, sounds, set type and wood type match best, with the mod's own hardness, blast
 resistance, light, tool need, friction, map colour and sounds as overrides. `--resources
-<prepared>` limits templates to blocks Sunrise's tables have. `carry-report.json` lists, per
+<prepared>` limits templates to blocks Sunset's tables have. `carry-report.json` lists, per
 block, what the template does not reproduce (other shapes, sounds no vanilla block has, a class
 of its own), and the blocks left out: those whose vanilla class has no vanilla block with the
 same states (Macaw's garage doors, multi-part gates). An item of a vanilla tool or armour class
@@ -648,7 +648,7 @@ Per jar, without decompiling:
   the vanilla classes they target; whether the jar has code beyond its data.
 - **Census of classes:** the superclass names in the class files (constant pool only): how
   many block entities, menus, screens, entities, renderers, recipe serializers, payload types.
-- **Known mods:** a reviewed table in the repo (id → class, tier, Sunrise equivalent: "sodium:
+- **Known mods:** a reviewed table in the repo (id → class, tier, Sunset equivalent: "sodium:
   performance, built in", "jei: client-ui, recipe viewer as a native mod") wins over heuristics. It
   starts with ATM10's 495 rows.
 
@@ -671,14 +671,14 @@ API feature exists. Cycles (rare: optional mutual integrations) are broken at op
 Mechanical, the same for every mod, and no agent:
 
 1. Extract `assets/` and `data/` from the jar into `mods/<id>/carry/`.
-2. **Upgrade to 26.3.** ATM10 is 1.21.1 and Sunrise is 26.3. Item models moved to `items/`
+2. **Upgrade to 26.3.** ATM10 is 1.21.1 and Sunset is 26.3. Item models moved to `items/`
    (1.21.4), recipe ingredients and results changed shape (1.21.2), some definitions moved to
    files of their own, and some registries and tags were renamed. The upgrader is a table of these changes generated from
    vanilla's own datafixers and pack-format notes, applied per file. A file it cannot upgrade
    is listed, not guessed.
 3. **Registrations.** Block and item ids registered in Java code are read from the oracle
    (step 6): its facts exporter writes each mod block state's hardness, sounds, shapes, light,
-   map colour and class chain. These are the same exporters that produce Sunrise's vanilla
+   map colour and class chain. These are the same exporters that produce Sunset's vanilla
    `gameplay-facts.json`, run on the modded game. The class chain picks the template (a
    `DoorBlock` → a vanilla door). Without an oracle, the blockstate's property set gives the
    template (`facing, half, hinge, open, powered` is a door), with the template's numbers.
@@ -710,15 +710,15 @@ Two cases the oracle fills in:
     list, feature or pool. Carry rewrites them (#816; 1,005 files in 17 of ATM10's mods).
   - **Placement rules** (#821 in carry). Repurposed Structures' and Moog's spreads keep a
     minimum distance from the world origin and away from other sets (named by a structure set
-    tag). Carry writes these under `sunrise:min_distance_from_world_origin` and
-    `sunrise:exclusion_zone`, and the game reads them. Vanilla data has none of the keys. Moog's
+    tag). Carry writes these under `sunset:min_distance_from_world_origin` and
+    `sunset:exclusion_zone`, and the game reads them. Vanilla data has none of the keys. Moog's
     also spreads its structures 1.65 times as far apart as its files say, which carry applies.
   - **Mo' Structures** (LGPL-3.0; 38 files). Its `mostructures:generic` is vanilla's jigsaw
     that starts only where the terrain under the 5×5 chunks around it varies by no more than
     its `heightRange`, a start rule of its own: carry writes the ones with no range (-1) as
     `minecraft:jigsaw` and lists the rest as unsupported. Its placement `mostructures:type` takes spacing and
     separation from the mod's config, not its files; carry writes the config's defaults
-    (keyed by `config_key`) and the sets it avoids within 3 chunks as `sunrise:exclusion_zone`
+    (keyed by `config_key`) and the sets it avoids within 3 chunks as `sunset:exclusion_zone`
     with `"their_zones": false`: like the mod, the game tests those sets by their spread and
     frequency alone, not by their own exclusion zones. Its two block-ageing processors
     (`jungle_rot_processor`, `simple_cobblestone`, 3 uses) are still dropped, as is its
@@ -743,7 +743,7 @@ Two cases the oracle fills in:
       become the game's additions when the mods their load conditions name are ported along. Its
       `limited` and `guaranteed` pool elements stay intact (#4923).
     - In Java, Lithostitched also lays out every jigsaw structure its own way (`lithostitched:jigsaw`,
-      carried as vanilla's jigsaw). Sunrise keeps vanilla's layouts, so structure layouts differ
+      carried as vanilla's jigsaw). Sunset keeps vanilla's layouts, so structure layouts differ
       from the Java pack's for the same seed (their positions do not).
   - **Namespaces besides the mod id.** Towns and Towers (mod id `t_and_t`) ships all 60 of its
     structures under `kaisyn` and `towns_and_towers`, which carry used to leave in `outside/`.
@@ -767,12 +767,12 @@ Two cases the oracle fills in:
     Frog" were granted on the first dive into the sea, and its boat recipes' "in water"
     criteria).
   - **Big templates** (#838). Vanilla reads structure templates with no limit on their tag
-    count; Sunrise now does too (`nbt::Limits::templates`). Seven of ATM10's 8,962 carried
+    count; Sunset now does too (`nbt::Limits::templates`). Seven of ATM10's 8,962 carried
     templates are past the old 1,000,000-tag cap: YUNG's monument start, four When Dungeons
     Arise main pieces and two Nullscape pieces. They used to load as empty templates, so their
     structures never started.
   - **Additions to other sets and pools** (#832 in the game, #833 in carry). A set or pool file
-    holding `sunrise:add_to` appends its entries to the sets or pools it names (docs/modding/src/how-to/content-mods.md).
+    holding `sunset:add_to` appends its entries to the sets or pools it names (docs/modding/src/how-to/content-mods.md).
     Carry writes these from lithostitched's `add_structure_set_entries` and
     `add_template_pool_elements` modifiers whose load conditions hold for the mods ported
     along, and from CTOV's Java registration: its 21 village types and 11 outposts join
@@ -781,8 +781,8 @@ Two cases the oracle fills in:
     `yungsapi:yung_single_element` elements need YUNG's API itself, a mod that registers that
     structure type and lays its starts out from its pools through the engine's jigsaw assembly
     with its own depth and reach. Carry lists them as unsupported. YUNG's placements become
-    `sunrise:` keys on a random spread: `sunrise:exclusion_zone` for the enhanced exclusion
-    zone, `sunrise:avoid_biomes` for the temples' ocean and river search, `sunrise:ring_sections`
+    `sunset:` keys on a random spread: `sunset:exclusion_zone` for the enhanced exclusion
+    zone, `sunset:avoid_biomes` for the temples' ocean and river search, `sunset:ring_sections`
     for Better Strongholds' rings.
   - **Repurposed Structures' and Moog's jigsaw structures.** Both lay their jigsaws out with
     their own assembler (`PieceLimitedJigsawManager`: piece caps, required pieces, burying, the
@@ -792,7 +792,7 @@ Two cases the oracle fills in:
     jigsaw pieces (`attach_jigsaw` in docs/modding/src/how-to/world/structure-types.md).
   - **Enhanced terrain adaptation.** YUNG's API and MoogsStructureLib add a kernel of their
     own to the Beardifier: its own size and falloff, carving or burying above and below each
-    piece's floor. Carry writes a pool element's own as `sunrise:enhanced_terrain_adaptation`
+    piece's floor. Carry writes a pool element's own as `sunset:enhanced_terrain_adaptation`
     (docs/modding/src/how-to/content-mods.md), and the game sums it after vanilla's terrain
     density.
 
@@ -833,7 +833,7 @@ budget allows:
   documentation. Never its code, unless the mod is MIT-licensed (rule 4 under Licences): then
   the agent may read its source and must keep its copyright notice and licence text.
 - **Output:** a native mod, a horizon-mixins bundle started from
-  [sunrise-native-mod-template](https://github.com/horizon-rust/horizon-native-mod-template), and its `.smod`.
+  [sunset-native-mod-template](https://github.com/horizon-rust/horizon-native-mod-template), and its `.smod`.
 - **Loop:** write → build → run the harness → read the differences → fix, until the harness
   passes or the agent reports what blocks it. Usually that is a place in the game's code the
   mixins can't reach yet, which becomes an issue ("needs a scheduled-tick hook point"), the way version ports
@@ -845,14 +845,14 @@ budget allows:
 
 ### 6. The Java oracle and per-mod harnesses
 
-The oracle is **dev-only**, like Sunrise's vanilla oracles in `tools/`: the pack's own
+The oracle is **dev-only**, like Sunset's vanilla oracles in `tools/`: the pack's own
 Minecraft version (1.21.1 for ATM10) with NeoForge or Fabric, the mod and its dependencies,
 plus a small exporter mod (written by us, never shipped to players). It runs headless and is
 driven over a socket, as the vanilla oracles are.
 
 A **harness per mod**, generated from the tier:
 
-| Tier | What is compared, oracle vs Sunrise with the port |
+| Tier | What is compared, oracle vs Sunset with the port |
 |---|---|
 | data | every registered block state's facts (hardness, sounds, shapes, light, map colour, drops via loot), every item's facts, every recipe's result for its inputs, loot table outputs over fixed seeds, tags; structure placement over fixed seeds and chunks |
 | logic | scripted interactions: place, use, break, tick N times; the world diff and the inventories after each step |
@@ -866,12 +866,12 @@ through the step-4 upgrader and compares only the mod's own ids and effects.
 
 ```
 python3 tools/neoforge_oracle.py export --jars <mods> --deps <their libraries> --out <work>/oracle/facts.json
-cargo run -p sunrise-port-pack -- carry <work> --resources .local/sunrise-client/26.3
+cargo run -p sunset-port-pack -- carry <work> --resources .local/sunset-client/26.3
 python3 tools/mod_port_harness.py --work <work>      # or --jars/--deps to export first
 ```
 
 - `tools/neoforge_oracle.py` installs a NeoForge server (21.1.259, ATM10's) under
-  `.local/neoforge-oracle/`, builds the exporter mod in `mods/sunrise/src/neoforge-oracle/` (our code, dev
+  `.local/neoforge-oracle/`, builds the exporter mod in `mods/sunset/src/neoforge-oracle/` (our code, dev
   only), starts the server headless with the jars and writes, for every block of the mods'
   namespaces and every vanilla block: the class chain, states, per-state hardness, light, tool
   need, map colour, sounds, outline and collision shapes; drops for hand, diamond tools, shears
@@ -880,8 +880,8 @@ python3 tools/mod_port_harness.py --work <work>      # or --jars/--deps to expor
   modifiers, enchantability and repair items; armour's slot, defense, toughness, knockback resistance,
   equip sound and texture layers), recipes (type, result, count, resolved ingredients) and tags. One run
   with the seven mods below takes about 30 s.
-- `crates/sunrise-client/examples/mod_port_probe.rs` builds the content root from the carried
-  mods and dumps what Sunrise's loaders make of the same blocks, drops, recipes and tags.
+- `crates/sunset-client/examples/mod_port_probe.rs` builds the content root from the carried
+  mods and dumps what Sunset's loaders make of the same blocks, drops, recipes and tags.
 - `tools/mod_port_harness.py` compares them per mod (blocks, properties, sounds, shapes, drops,
   placement against the template's in the oracle, vanilla tags, recipes, items) and writes
   `<work>/mods/<id>/harness/result.json`. It maps 1.21.1 sound events to 26.3's through the
@@ -925,12 +925,12 @@ the self-drop tables it registers in code (step 4).
 Plus the licence summary (how many ports could be published) and, for a pack, "playable?":
 whether every required content mod is ported or partial with its blocks and items present.
 
-`sunrise-port-pack report <work>` writes the per-mod rows and the class, tier and licence totals from the inventory, each mod's `carry-report.json`
+`sunset-port-pack report <work>` writes the per-mod rows and the class, tier and licence totals from the inventory, each mod's `carry-report.json`
 and its harness result. A data-tier mod is **ported** when its harness is green and nothing was
 left out (blocks with a class of their own are counted and named, since facts cannot show
 their extra code); **partial** with the failing checks, the blocks left out and what the
 templates miss; **not yet** with the API tier it waits for, or the dependency; **not needed**
-for libraries, performance mods, pack tooling and what Sunrise has built in. Unclassified mods
+for libraries, performance mods, pack tooling and what Sunset has built in. Unclassified mods
 (the 20 CurseForge-only rows the reviewed table only guesses) count as not yet. A mod made for
 1.20 or older (its `recipes/` and `loot_tables/` folders named as before 1.21, which 26.3 does
 not read) is carried with its data files moved to 1.21's folder names (`recipe/`, `loot_table/`,
@@ -976,65 +976,65 @@ Terrarium License; nothing is published.
 
 ## Measuring "10x"
 
-`tools/perf_bench.py` already measures Sunrise against vanilla and vanilla with performance
+`tools/perf_bench.py` already measures Sunset against vanilla and vanilla with performance
 mods on the same machine, world and camera path ([benchmark.md](benchmark.md)). With
 `--game neoforge --mod-jars <dir> --deps <dir>` it runs the mods on their own loader (NeoForge
 21.1.259 for ATM10, installed under `.local/neoforge-oracle`, `-Xmx2G` like the launcher),
 driven by the same steps through a dev-only NeoForge port of the bench mod
-(`mods/sunrise/src/neoforge-bench`). `--game sunrise --port-work <work>` loads a work folder's
-carried-over mods into Sunrise. A whole pack (`--pack`, its recommended JVM arguments) is next.
+(`mods/sunset/src/neoforge-bench`). `--game sunset --port-work <work>` loads a work folder's
+carried-over mods into Sunset. A whole pack (`--pack`, its recommended JVM arguments) is next.
 
-| Metric | How | Sunrise side |
+| Metric | How | Sunset side |
 |---|---|---|
 | **Load time** | start → title screen; start → in a fresh world, every chunk around the spawn drawn | the same with the ported pack's `.smod`s enabled |
 | **RAM** | peak and steady RSS of the process, sampled 4 times a second from outside (the whole JVM for Java) | the whole process |
 | **FPS** | the four flight scenes: mean, 1 % and 0.1 % lows, p99 frame time | same |
-| **TPS / MSPT** | a fixed server-load world: N loaded chunks with the pack's machines and mobs placed by the harness fixtures; mean and p99 milliseconds per tick over 60 s (NeoForge: `/neoforge tps` and spark; Sunrise: the integrated server's tick times, which today feed only the debug chart, exposed through `sunrise-ctl`) | same fixture, the ported content |
-| **World generation** | chunks per second pregenerating a fixed square (Chunky on NeoForge; Sunrise gets a pregeneration command for this) with the pack's worldgen | same |
+| **TPS / MSPT** | a fixed server-load world: N loaded chunks with the pack's machines and mobs placed by the harness fixtures; mean and p99 milliseconds per tick over 60 s (NeoForge: `/neoforge tps` and spark; Sunset: the integrated server's tick times, which today feed only the debug chart, exposed through `sunset-ctl`) | same fixture, the ported content |
+| **World generation** | chunks per second pregenerating a fixed square (Chunky on NeoForge; Sunset gets a pregeneration command for this) with the pack's worldgen | same |
 | **Disk and download** | install size of the pack against its `.smod`s | |
 
 Two comparisons, both published:
 
-1. **Same content.** NeoForge with only the mods Sunrise has ported (plus their dependencies)
-   against Sunrise with those ports. Content matches, so this is the honest ratio.
+1. **Same content.** NeoForge with only the mods Sunset has ported (plus their dependencies)
+   against Sunset with those ports. Content matches, so this is the honest ratio.
 2. **What players run today.** The full pack on NeoForge as a reference row, labelled as
-   such, beside Sunrise's partial pack. This is not a like-for-like ratio.
+   such, beside Sunset's partial pack. This is not a like-for-like ratio.
 
 "10x" is claimed per metric only where the same-content ratio reaches it over the repeats'
 confidence interval. Other ratios are reported as they come out. Caveat (in every report):
-the pack runs Minecraft 1.21.1 and Sunrise runs 26.3, so the vanilla parts differ by a few
+the pack runs Minecraft 1.21.1 and Sunset runs 26.3, so the vanilla parts differ by a few
 versions.
 
 ### Measured: six ported mods against the same mods on NeoForge
 
 Cloud Glass, Factory Blocks, Glassential, Macaw's Fences, Paths and Trapdoors (Doors left out:
 with Trapdoors it passes the block states chunks hold, see Limits), carried over and loaded as
-dev mods in Sunrise, against their jars plus Architectury and Fusion on NeoForge 21.1.259.
+dev mods in Sunset, against their jars plus Architectury and Fusion on NeoForge 21.1.259.
 Mac mini M4 Pro, 1280x720, seed 1234, the four flight scenes, 2 games per row, 2026-10-17.
 Means; FPS is the mean of the four scenes. "Title" is start to title screen, "world" start to
 a fresh world drawn around the spawn, "scene load" a teleport to every chunk drawn.
 
 | RD | game | title s | world s | scene load s | FPS | RSS steady / peak MB | load avg |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 8 | Sunrise + 6 mods | 9.8 | 16.2 | 4.0 | 122 | 2,644 / 2,771 | 32 |
+| 8 | Sunset + 6 mods | 9.8 | 16.2 | 4.0 | 122 | 2,644 / 2,771 | 32 |
 | 8 | NeoForge + 6 mods | 19.5 | 50.0 | 30.2 | 72 | 2,325 / 2,592 | 56 |
-| 8 | Sunrise | 5.0 | 11.0 | 4.0 | 124 | 1,559 / 1,629 | 51 |
+| 8 | Sunset | 5.0 | 11.0 | 4.0 | 124 | 1,559 / 1,629 | 51 |
 | 8 | NeoForge | 12.8 | 36.1 | 21.9 | 104 | 2,334 / 2,558 | 30 |
-| 16 | Sunrise + 6 mods | 10.8 | 27.0 | 11.3 | 90 | 2,925 / 3,032 | 40 |
+| 16 | Sunset + 6 mods | 10.8 | 27.0 | 11.3 | 90 | 2,925 / 3,032 | 40 |
 | 16 | NeoForge + 6 mods | 26.4 | 82.5 | 64.3 | 25 | 3,016 / 3,519 | 45 |
-| 16 | Sunrise | 3.5 | 10.0 | 7.4 | 119 | 1,732 / 1,871 | 56 |
+| 16 | Sunset | 3.5 | 10.0 | 7.4 | 119 | 1,732 / 1,871 | 56 |
 | 16 | NeoForge | 16.9 | 73.7 | 43.2 | 36 | 2,748 / 3,425 | 48 |
 
-Same content, Sunrise against NeoForge: the world is ready 3.1x sooner at 8 chunks and 3.1x at
+Same content, Sunset against NeoForge: the world is ready 3.1x sooner at 8 chunks and 3.1x at
 16, the title screen 2.0x and 2.4x sooner, and the flights run 1.7x and 3.6x the frames. RAM is
-not lower: Sunrise's steady RSS grows 1.1 GB with the mods (61,816 block states against
+not lower: Sunset's steady RSS grows 1.1 GB with the mods (61,816 block states against
 vanilla's 35,723; the per-state tables are the next thing to measure), while the JVM stays
 inside its 2 GB heap. Caveats, so none of this is a "10x" claim yet: other sessions and CI
 runners kept the machine's load average between 30 and 56 on 14 threads, so the confidence
-intervals are as wide as the means (`perf_bench.py --table`); Sunrise's frames are paced near
-the display's 144 Hz at 8 chunks; Sunrise's title time includes building the content overlay
+intervals are as wide as the means (`perf_bench.py --table`); Sunset's frames are paced near
+the display's 144 Hz at 8 chunks; Sunset's title time includes building the content overlay
 (about 5 s for six mods; it was rebuilt on every start then, and is kept for later starts now);
-and the pack runs 1.21.1 against Sunrise's 26.3.
+and the pack runs 1.21.1 against Sunset's 26.3.
 A quiet rerun with more games is the next measurement.
 
 **Where the RAM goes (2026-10-17).** RSS overstates it on macOS. `ps` counts pages the allocator
@@ -1045,14 +1045,14 @@ games per row:
 
 | game | RSS steady MB | footprint steady MB |
 |---|---:|---:|
-| Sunrise | 1,598-1,636 | 1,277-1,295 |
-| Sunrise + 6 mods | 2,996-3,052 | 1,736-1,869 |
+| Sunset | 1,598-1,636 | 1,277-1,295 |
+| Sunset + 6 mods | 2,996-3,052 | 1,736-1,869 |
 
 So the six mods cost about 0.5 GB of footprint, not 1.1-1.4 GB. ATM10's 42 mods (193,762
 states) take the game to 7.7 GB RSS but 3.9 GB footprint. The rest is startup garbage the
 allocator keeps.
 
-`crates/sunrise-client/examples/resource_memory.rs` breaks it down per loader: the live heap
+`crates/sunset-client/examples/resource_memory.rs` breaks it down per loader: the live heap
 (a counting allocator), each step's peak, RSS and the footprint. Live heap after every loader,
 vanilla against ATM10's 42 mods:
 
@@ -1101,12 +1101,12 @@ game each, load average 80-125 on 14 threads; `--warm` measures a later start:
 
 | game | title / world s | RSS steady / peak MB | footprint steady / peak MB |
 |---|---|---|---|
-| Sunrise before #756 (every start) | 81.1 / 102.8 | 4,008 / 4,164 | 2,368 / 2,554 |
-| Sunrise, first start | 105.2 / 128.8 | 3,795 / 3,993 | 2,306 / 2,560 |
-| **Sunrise, later starts** | **21.6 / 33.7** | **2,629 / 2,935** | **2,445 / 2,731** |
+| Sunset before #756 (every start) | 81.1 / 102.8 | 4,008 / 4,164 | 2,368 / 2,554 |
+| Sunset, first start | 105.2 / 128.8 | 3,795 / 3,993 | 2,306 / 2,560 |
+| **Sunset, later starts** | **21.6 / 33.7** | **2,629 / 2,935** | **2,445 / 2,731** |
 | NeoForge + 40 mods | 53.2 / 119.9 | 3,099 / 3,203 | 3,304 / 3,381 |
 
-On later starts, Sunrise uses 15 % less RSS and 26 % less footprint than NeoForge with the
+On later starts, Sunset uses 15 % less RSS and 26 % less footprint than NeoForge with the
 same mods. It reaches the title 2.5x sooner and the world 3.6x sooner, and its flights ran at
 93-233 FPS against NeoForge's 27-62. The first start is slower than NeoForge's to the title,
 because it builds the content root once. One game per row on a loaded machine is not a
@@ -1116,11 +1116,11 @@ benchmark; a quiet rerun with repeats is still to do.
 
 ### Three packs through the mod browser, measured
 
-2026-10-22, Mac mini M4 Pro (offscreen, a debug launcher, release-profile `sunrise-port-pack` and game), while
+2026-10-22, Mac mini M4 Pro (offscreen, a debug launcher, release-profile `sunset-port-pack` and game), while
 other sessions kept the CPU at 85 to 93 %, so times are upper bounds. The two Modrinth packs were imported with
-`sunrise-launcher mods install <slug>` (the browser's Import), ATM10 from its CurseForge zip with `modpack import`
+`sunset-launcher mods install <slug>` (the browser's Import), ATM10 from its CurseForge zip with `modpack import`
 (CurseForge support is coming soon), then each ported with `--resources` for 26.3 and opened as a survival
-world with every ported mod on (sunrise-ctl `launch --dev-mod ...`, from a scratch script).
+world with every ported mod on (sunset-ctl `launch --dev-mod ...`, from a scratch script).
 
 | Pack | Files | Import | Port | Ported mods | Coverage | Declared | World load (resources) | Crashes |
 |---|---|---|---|---|---|---|---|---|

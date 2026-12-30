@@ -1,0 +1,4 @@
+{
+  "sunset.extras.discord_presence": "Discord rig tilstedeværelse",
+  "sunset.extras.discord_presence.tooltip": "Viser Playing Sunset på din Discord-profil, mens Discord kører: menuer, single player eller multiplayer, dimensionen og spilletid. Aldrig en verdens navn eller en servers adresse."
+}

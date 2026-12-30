@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-GAME = Path(__file__).resolve().parents[1] / "crates/sunrise-client/src/game"
+GAME = Path(__file__).resolve().parents[1] / "crates/sunset-client/src/game"
 
 
 def replace(file, *edits):
@@ -48,7 +48,7 @@ replace(
 replace(
     "mobs/creatures/mod.rs",
     ("if let Some(m) = self.mobs.iter_mut().find(|m| m.id == mob) {\n                        m.damage(", "if let Some(index) = self.mob_index.find(&self.mobs, mob) {\n                        self.mobs[index].damage("),
-    ("sunrise_client::mobs::Damage::of(kind),\n                        );", "sunrise_client::mobs::Damage::of(kind),\n                        );\n                        self.finish_mob_damage_at(index);"),
+    ("sunset_client::mobs::Damage::of(kind),\n                        );", "sunset_client::mobs::Damage::of(kind),\n                        );\n                        self.finish_mob_damage_at(index);"),
     ("self.remember_mob_player_credit(id);\n                }\n            }\n            // Parrot", "self.remember_mob_player_credit(id);\n                }\n                self.finish_mob_damage_at(index);\n            }\n            // Parrot"),
 )
 replace(

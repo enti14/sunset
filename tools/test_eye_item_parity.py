@@ -4,8 +4,8 @@
 Runs VanillaCommandExecOracle on the `summoned eye of ender` command group via
 tools/test_command_exec_parity.py --record-eye-item-witness (going through tools/parity_shim.py
 when invoked by tools/parity.py), writing eye_item.tsv and meta.json into
-.local/witness/<version>/eye_item/, then runs the sunrise-client parity fixture against that
-witness via SUNRISE_EYE_ITEM_WITNESS (#2357).
+.local/witness/<version>/eye_item/, then runs the sunset-client parity fixture against that
+witness via SUNSET_EYE_ITEM_WITNESS (#2357).
 
   test_eye_item_parity.py [--prepare] [--record | --record-only] [--work-dir DIR] [--resources DIR]
 """
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab, test_rust_parity as base
 
-ORACLE = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java'
+ORACLE = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java'
 DRIVER = lab.ROOT / 'tools/test_command_exec_parity.py'
 CORPUS = lab.ROOT / 'tools/command_exec_corpus.py'
 TEST = 'cut_layout::game::server_side::commands::data::eye_item_tests::a_summoned_eye_saves_its_normalised_item_live_and_after_a_reload'
@@ -50,7 +50,7 @@ def main():
                         help='only record the vanilla witness and meta.json into .local')
     parser.add_argument('--work-dir', type=Path, help='isolated scratch output directory')
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('SUNRISE_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('SUNSET_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
 
     if args.prepare:
@@ -81,13 +81,13 @@ def main():
         'java_major': lock['minecraft']['java_major'],
         'java_version': java_version_string(),
         'harness': 'tools/test_eye_item_parity.py',
-        'oracle': 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java',
-        'witness_env': 'SUNRISE_EYE_ITEM_WITNESS',
+        'oracle': 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java',
+        'witness_env': 'SUNSET_EYE_ITEM_WITNESS',
         'command': [str(part) for part in record_cmd],
         'input_hashes': {
             'research-lock.json': lab.digest(lab.LOCK, 'sha256'),
             'server.jar': lab.digest(jars['server'], 'sha256'),
-            'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaCommandExecOracle.java': lab.digest(ORACLE, 'sha256'),
+            'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaCommandExecOracle.java': lab.digest(ORACLE, 'sha256'),
             'tools/command_exec_corpus.py': lab.digest(CORPUS, 'sha256'),
             'tools/test_command_exec_parity.py': lab.digest(DRIVER, 'sha256'),
             'tools/test_eye_item_parity.py': lab.digest(Path(__file__).resolve(), 'sha256'),
@@ -101,12 +101,12 @@ def main():
         print(f'Recorded eye_item witness into {witness_dir}')
         return
 
-    with tempfile.TemporaryDirectory(prefix='sunrise-eye-item-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='sunset-eye-item-') as tmp:
         scratch = Path(tmp)
-        homes = {k: scratch / k for k in ('SUNRISE_HOME', 'SUNRISE_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {k: scratch / k for k in ('SUNSET_HOME', 'SUNSET_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, RUST_MIN_STACK='16777216')
-        env['SUNRISE_TEST_RESOURCES'] = str(args.resources.resolve())
-        env['SUNRISE_EYE_ITEM_WITNESS'] = str(witness.resolve())
+        env['SUNSET_TEST_RESOURCES'] = str(args.resources.resolve())
+        env['SUNSET_EYE_ITEM_WITNESS'] = str(witness.resolve())
         binary = lab.parity_fixtures()
         log = run_logged([binary, TEST, '--exact', '--ignored', '--nocapture'], build, 'rust', cwd=scratch, env=env)
         if '1 passed; 0 failed' not in log.read_text(encoding='utf-8'):

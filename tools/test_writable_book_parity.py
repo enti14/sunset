@@ -5,8 +5,8 @@ VanillaWritableBookOracle runs the real 26.3 WritableBookContent.CODEC,
 ItemStack.OPTIONAL_STREAM_CODEC, ItemStack.isSameItemSameComponents, and
 BookEditScreen's Done button (saveChanges) on the pinned client jar, writing
 writable_book.json and meta.json into .local/witness/<version>/writable_book/.
-The sunrise-items and sunrise-client parity tests read that witness through
-SUNRISE_WRITABLE_BOOK_WITNESS.
+The sunset-items and sunset-client parity tests read that witness through
+SUNSET_WRITABLE_BOOK_WITNESS.
 """
 import argparse
 import json
@@ -50,7 +50,7 @@ def record_witness(build):
         "harness": "tools/test_writable_book_parity.py",
         "oracle": oracle_path.relative_to(lab.ROOT).as_posix(),
         "command": "python3 tools/test_writable_book_parity.py",
-        "witness_env": "SUNRISE_WRITABLE_BOOK_WITNESS",
+        "witness_env": "SUNSET_WRITABLE_BOOK_WITNESS",
         "input_hashes": {
             "research-lock.json": lab.digest(lab.LOCK, "sha256"),
             "client.jar": lab.digest(jars["client"], "sha256"),
@@ -70,18 +70,18 @@ def main():
     parser.add_argument("--record", "--record-only", action="store_true",
                         help="Run only the vanilla 26.3 JVM oracle and write the witness under .local/witness/.")
     parser.add_argument("--resources", type=Path,
-                        default=Path(os.environ.get("SUNRISE_TEST_RESOURCES", lab.RESOURCES)))
+                        default=Path(os.environ.get("SUNSET_TEST_RESOURCES", lab.RESOURCES)))
     args = parser.parse_args()
-    build = Path(os.environ.get("SUNRISE_WRITABLE_BOOK_PARITY_DIR", lab.LOCAL / "writable-book-parity"))
+    build = Path(os.environ.get("SUNSET_WRITABLE_BOOK_PARITY_DIR", lab.LOCAL / "writable-book-parity"))
     build.mkdir(parents=True, exist_ok=True)
     witness = record_witness(build)
     if args.record:
         print(f"Recorded vanilla writable book witness: {witness}")
         return
     oracle_harness.run_tests(
-        ["cargo", "test", "--locked", "-p", "sunrise-items", "--lib", "--", "--ignored", "--exact", ITEMS_TEST],
+        ["cargo", "test", "--locked", "-p", "sunset-items", "--lib", "--", "--ignored", "--exact", ITEMS_TEST],
         build, "rust-items",
-        env=lab.game_env(SUNRISE_WRITABLE_BOOK_WITNESS=witness.resolve()),
+        env=lab.game_env(SUNSET_WRITABLE_BOOK_WITNESS=witness.resolve()),
     )
     if f"test {ITEMS_TEST} ... ok" not in (build / "rust-items.log").read_text(encoding="utf-8"):
         raise AssertionError(f"Rust witness replay did not run: {ITEMS_TEST}")
@@ -89,8 +89,8 @@ def main():
         [lab.parity_fixtures(), CLIENT_TEST, "--ignored", "--exact"],
         build, "rust-client",
         env=lab.game_env(
-            SUNRISE_TEST_RESOURCES=args.resources.resolve(),
-            SUNRISE_WRITABLE_BOOK_WITNESS=witness.resolve(),
+            SUNSET_TEST_RESOURCES=args.resources.resolve(),
+            SUNSET_WRITABLE_BOOK_WITNESS=witness.resolve(),
         ),
     )
     if f"test {CLIENT_TEST} ... ok" not in (build / "rust-client.log").read_text(encoding="utf-8"):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare native raider metadata changes with Sunrise's tracker, wire codec and client."""
+"""Compare native raider metadata changes with Sunset's tracker, wire codec and client."""
 import itertools
 import os
 from pathlib import Path
@@ -35,12 +35,12 @@ def main():
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/integration_env.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/sunrise-gameplay/src/game/network/lan/mod.rs',
-               lab.ROOT / 'crates/sunrise-client-gameplay/src/game/network/remote_mob_data.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs/raider.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/mobs.rs',
-               lab.ROOT / 'crates/sunrise-sim/src/lan/entity.rs',
-               lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaRaiderCelebrationOracle.java']
+               lab.ROOT / 'crates/sunset-gameplay/src/game/network/lan/mod.rs',
+               lab.ROOT / 'crates/sunset-client-gameplay/src/game/network/remote_mob_data.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs/raider.rs',
+               lab.ROOT / 'crates/sunset-sim/src/mobs.rs',
+               lab.ROOT / 'crates/sunset-sim/src/lan/entity.rs',
+               lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaRaiderCelebrationOracle.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'
@@ -50,9 +50,9 @@ def main():
                                                      {'client': client}, libraries, lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaRaiderCelebrationOracle',
                      [inputs, build / 'client.txt'], 'client')
-    with tempfile.TemporaryDirectory(prefix='sunrise-raider-parity-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='sunset-raider-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(SUNRISE_RAIDER_SYNC_INPUT=str(inputs), SUNRISE_RAIDER_SYNC_OUTPUT=str(build / 'rust.txt'))
+        env.update(SUNSET_RAIDER_SYNC_INPUT=str(inputs), SUNSET_RAIDER_SYNC_OUTPUT=str(build / 'rust.txt'))
         harness.run_tests([lab.parity_fixtures(),
                             'game::client_side::remote_mob_data::tests::raider_celebration_parity_fixture',
                             '--exact', '--ignored'], build, 'rust', env=env)
@@ -64,7 +64,7 @@ def main():
         client_jar_sha256=lab.digest(client, 'sha256'), input_sha256=input_hash,
         matched_output_lines=matched, output_sha256=lab.digest(build / 'rust.txt', 'sha256'),
         scope='Native Raider setters, spawn non-default values and dirty metadata for all six types, '
-              'compared with production Sunrise metadata generation, entity tracking, encoded packets and client apply. '
+              'compared with production Sunset metadata generation, entity tracking, encoded packets and client apply. '
               'Covers joining while celebrating, repeated values and clearing the flag. '
               'Raid AI, rendered arm geometry and a live network transport are not exercised.'))
     print(f'{matched} raider metadata sequences match the pinned client: {report}', flush=True)

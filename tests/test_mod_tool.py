@@ -24,26 +24,26 @@ class ToolFoldersTests(unittest.TestCase):
     def test_the_folders_are_the_workspace_crates_the_tool_builds_with_and_no_others(self):
         metadata = {
             "workspace_root": "/w",
-            "workspace_members": ["cargo-sunrise-mod", "lib", "build-helper", "only-tests", "unrelated"],
-            "packages": [package(n) for n in ("cargo-sunrise-mod", "lib", "build-helper", "only-tests", "unrelated",
+            "workspace_members": ["cargo-sunset-mod", "lib", "build-helper", "only-tests", "unrelated"],
+            "packages": [package(n) for n in ("cargo-sunset-mod", "lib", "build-helper", "only-tests", "unrelated",
                                               "registry-crate")],
             "resolve": {"nodes": [
-                node("cargo-sunrise-mod", [("lib", None), ("build-helper", "build"), ("only-tests", "dev"),
+                node("cargo-sunset-mod", [("lib", None), ("build-helper", "build"), ("only-tests", "dev"),
                                            ("registry-crate", None)]),
                 node("lib", [("registry-crate", None)]),
                 node("build-helper", []), node("only-tests", []), node("unrelated", []), node("registry-crate", []),
             ]},
         }
         self.assertEqual(mod_tool.crates(metadata),
-                         ["crates/build-helper", "crates/cargo-sunrise-mod", "crates/lib"])
+                         ["crates/build-helper", "crates/cargo-sunset-mod", "crates/lib"])
 
     @unittest.skipUnless(shutil.which("cargo"), "needs cargo")
     def test_the_real_workspace_names_the_tool_and_its_package_crates(self):
         folders = mod_tool.crates()
-        self.assertIn("crates/cargo-sunrise-mod", folders)
-        self.assertIn("crates/sunrise-native-build", folders)
-        self.assertIn("crates/sunrise-mod-package", folders)
-        self.assertNotIn("crates/sunrise-client", folders)
+        self.assertIn("crates/cargo-sunset-mod", folders)
+        self.assertIn("crates/sunset-native-build", folders)
+        self.assertIn("crates/sunset-mod-package", folders)
+        self.assertNotIn("crates/sunset-client", folders)
 
     def test_the_build_inputs_follow_the_imports_of_the_program_that_builds_the_tool(self):
         import tempfile
@@ -77,7 +77,7 @@ class ToolFoldersTests(unittest.TestCase):
         self.assertEqual(document["tag"], "mod-tool")
         self.assertIsInstance(document["native_contract"], int)
         self.assertIsInstance(document["release_contract"], int)
-        number = (ROOT / "crates/sunrise-mod-package/src/sdk/package-format").read_text().split()[0]
+        number = (ROOT / "crates/sunset-mod-package/src/sdk/package-format").read_text().split()[0]
         self.assertEqual(document["package_format"], int(number))
         self.assertEqual(document["schema"], 1)
 
@@ -136,7 +136,7 @@ class WorkflowTests(unittest.TestCase):
         )
         self.assertLess(guard_index, upload_index)
         guard = steps[guard_index]
-        self.assertIn("--template native --sunrise", guard["run"])
+        self.assertIn("--template native --sunset", guard["run"])
         self.assertIn('"$tool" build', guard["run"])
 
 

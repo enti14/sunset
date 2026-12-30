@@ -14,9 +14,9 @@ from tools import bench
 
 
 def args(**kw):
-    base = dict(server=['sunrise'], seed=777, view_distance=8, pre_generated=None, pumpkin_config=None, exe='pumpkin',
+    base = dict(server=['sunset'], seed=777, view_distance=8, pre_generated=None, pumpkin_config=None, exe='pumpkin',
                 jar='server.jar', heap='2g', bots=5, behaviour='mixed', warmup=1, seconds=60, join_every=0.5, spread=0,
-                bots_bin='sunrise-bots', bots_arg=[], save_world=None, profile=None, no_profile=False,
+                bots_bin='sunset-bots', bots_arg=[], save_world=None, profile=None, no_profile=False,
                 start_timeout=1, scratch_dir=None, raw_ticks=False, server_commit=None)
     base.update(kw)
     return types.SimpleNamespace(**base)
@@ -38,7 +38,7 @@ class ParserTests(unittest.TestCase):
 
     def test_a_server_without_a_query_reports_it_as_unsupported(self):
         self.assertFalse(bench.SERVERS['pumpkin']['tick_query'])
-        self.assertTrue(all(bench.SERVERS[k].values() for k in ('sunrise', 'vanilla')))
+        self.assertTrue(all(bench.SERVERS[k].values() for k in ('sunset', 'vanilla')))
         run = bench.summarize('pumpkin', args(), None, [], [], None, 60, {}, 1.0, 100)
         self.assertEqual((run['tps'], run['mspt']['p99'], run['mspt_worst_p99'], run['tick_queries']), ('unsupported',) * 4)
         self.assertIn('| TPS | unsupported |', bench.table([run]))
@@ -46,7 +46,7 @@ class ParserTests(unittest.TestCase):
 
     def test_a_supported_query_is_measured_and_none_is_omitted(self):
         ticks = [{'average': 10.0, 'p50': 9.0, 'p95': 15.0, 'p99': 20.0}]
-        run = bench.summarize('sunrise', args(), ticks, [], [], (1000, 2200), 60, {}, 1.0, 100)
+        run = bench.summarize('sunset', args(), ticks, [], [], (1000, 2200), 60, {}, 1.0, 100)
         self.assertEqual((run['tps'], run['mspt']['p99'], run['tick_queries']), (20.0, 20.0, 1))
 
     def test_ask_raises_when_the_console_gives_no_parseable_answer(self):
@@ -202,7 +202,7 @@ class SetupTests(unittest.TestCase):
 
 class TableTests(unittest.TestCase):
     def test_table_marks_missing_numbers(self):
-        run = {'server': 'sunrise', 'bots': 5, 'tps': 20.0, 'mspt': {'average': 3.0, 'p99': 9.0},
+        run = {'server': 'sunset', 'bots': 5, 'tps': 20.0, 'mspt': {'average': 3.0, 'p99': 9.0},
                'bytes_per_player_second': None, 'join_ms': {'p50': 80, 'worst': 120}}
         text = bench.table([run, {'server': 'pumpkin', 'error': 'no start\nmore'}])
         self.assertIn('| TPS | 20.0 |', text)
@@ -278,7 +278,7 @@ class ReferenceTests(unittest.TestCase):
             driver.close.assert_called_once()
             driver.finish.assert_not_called()
             self.assertFalse(saved.exists())
-            self.assertFalse(list(out.glob('sunrise-bench-*')))
+            self.assertFalse(list(out.glob('sunset-bench-*')))
 
     def test_paired_verdict_requires_matching_work_noise_and_run_orders(self):
         def bot_work(name, moves=6, **extra):
@@ -494,7 +494,7 @@ class ReferenceTests(unittest.TestCase):
             return 1280, arrived
 
         gametime, window, ticks, _, _, _, _ = bench.measure_window(
-            FakeServer(), bench.SERVERS['sunrise'], 10, clock=lambda: now[0], sleep=sleep,
+            FakeServer(), bench.SERVERS['sunset'], 10, clock=lambda: now[0], sleep=sleep,
             usage_fn=lambda pid: None, read_start=read_start, read_end=read_end,
         )
         self.assertEqual(gametime, (1000, 1280))
@@ -524,7 +524,7 @@ class ReferenceTests(unittest.TestCase):
             return (100_000_000, now[0] - 100.0)
 
         _, _, ticks, rss, cpu, _, _ = bench.measure_window(
-            FakeServer(), bench.SERVERS['sunrise'], 3, clock=lambda: now[0],
+            FakeServer(), bench.SERVERS['sunset'], 3, clock=lambda: now[0],
             sleep=lambda dt: now.__setitem__(0, now[0] + dt), usage_fn=slow_usage,
         )
         self.assertEqual(ticks, [])
@@ -542,7 +542,7 @@ class ReferenceTests(unittest.TestCase):
                     return (50_000_000, (clock_ref[0] - 200.0) * 0.5)
 
                 _, window_s, ticks_s, rss_s, cpu_s, _, _ = bench.measure_window(
-                    FakeServer(), bench.SERVERS['sunrise'], seconds, clock=lambda r=now_s: r[0],
+                    FakeServer(), bench.SERVERS['sunset'], seconds, clock=lambda r=now_s: r[0],
                     sleep=lambda dt, r=now_s: r.__setitem__(0, r[0] + dt), usage_fn=fast_usage,
                 )
                 self.assertEqual(window_s, float(seconds))
@@ -649,15 +649,15 @@ class ReferenceTests(unittest.TestCase):
 
             driver = FakeDriver()
             engine_json = json.dumps({'program': 'engine', 'resources': str(out), 'resources_pending': False, 'env': {}})
-            (out / 'sunrise-resources.json').write_text('{}')
-            with mock.patch.object(bench, 'prepare', return_value=['sunrise-server']), \
+            (out / 'sunset-resources.json').write_text('{}')
+            with mock.patch.object(bench, 'prepare', return_value=['sunset-server']), \
                  mock.patch.object(bench, 'file_identity', return_value={'path': 'x', 'sha256': 'h'}), \
                  mock.patch.object(bench.subprocess, 'run',
                                    return_value=types.SimpleNamespace(stdout=engine_json)), \
                  mock.patch.object(bench, 'Server', return_value=FakeServer()), \
                  mock.patch.object(bench, 'wait_for_port'), \
                  mock.patch.object(bench, 'BotDriver', return_value=driver):
-                result = bench.run_once('sunrise', args(bots=2, warmup=1, seconds=1, raw_ticks=True,
+                result = bench.run_once('sunset', args(bots=2, warmup=1, seconds=1, raw_ticks=True,
                                                         scratch_dir=out), out)
             self.assertNotIn('error', result)
             # Every bot is opped so Phase A can drain each bot's own TCP connection.
@@ -731,7 +731,7 @@ class ProfileTests(unittest.TestCase):
             return fake_proc
 
         gametime, window, ticks, rss, cpu, proc, err = bench.measure_window(
-            FakeServer(), bench.SERVERS['sunrise'], 40, profile=30,
+            FakeServer(), bench.SERVERS['sunset'], 40, profile=30,
             start_profile_fn=start_profile, clock=lambda: now[0], sleep=sleep, usage_fn=lambda pid: None,
         )
         self.assertEqual(gametime, (0, 800))
@@ -746,7 +746,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_capture_is_opt_in_and_accepts_windows_without_a_fixed_margin(self):
         with tempfile.TemporaryDirectory() as tmp:
-            bots = Path(tmp) / 'sunrise-bots'
+            bots = Path(tmp) / 'sunset-bots'
             bots.touch()
             self.assertEqual(bench.check(args(bots_bin=bots, seconds=1)), (None, None))
             self.assertEqual(bench.check(args(bots_bin=bots, seconds=30, profile=30)), (30, None))
@@ -779,7 +779,7 @@ class ProfileTests(unittest.TestCase):
                 def communicate(self, timeout=None):
                     return stdout, ''
 
-            dest = out / 'sunrise-50.hzperf'
+            dest = out / 'sunset-50.hzperf'
             entry = bench.finish_profile(FakeProc(), None, scratch, dest, 30)
             self.assertEqual(entry, {'recording': True, 'path': str(dest), 'seconds': 30.0, 'ticks': 600})
             self.assertEqual(dest.read_bytes(), b'hzperf-bytes')
@@ -791,8 +791,8 @@ class ProfileTests(unittest.TestCase):
                 def communicate(self, timeout=None):
                     return f'Recording for 30 s...\n(no summary: bad)\nSaved {capture} (the file stays on your computer)\n', ''
 
-            minimal = bench.finish_profile(MinimalProc(), None, scratch, out / 'sunrise-5.hzperf', 30)
-            self.assertEqual(minimal, {'recording': True, 'path': str(out / 'sunrise-5.hzperf'),
+            minimal = bench.finish_profile(MinimalProc(), None, scratch, out / 'sunset-5.hzperf', 30)
+            self.assertEqual(minimal, {'recording': True, 'path': str(out / 'sunset-5.hzperf'),
                                        'seconds': None, 'ticks': None})
 
     def test_profile_failure_and_table_rows(self):
@@ -800,7 +800,7 @@ class ProfileTests(unittest.TestCase):
             returncode = 1
 
             def communicate(self, timeout=None):
-                return '', 'sunrise-server: no server is running\n'
+                return '', 'sunset-server: no server is running\n'
 
         class TimedOutProc:
             returncode = None
@@ -808,7 +808,7 @@ class ProfileTests(unittest.TestCase):
 
             def communicate(self, timeout=None):
                 if not self.killed:
-                    raise subprocess.TimeoutExpired(['sunrise-server'], timeout)
+                    raise subprocess.TimeoutExpired(['sunset-server'], timeout)
                 return '', ''
 
             def kill(self):
@@ -816,30 +816,30 @@ class ProfileTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            failed = bench.finish_profile(FailingProc(), None, tmp, tmp / 'sunrise-5.hzperf', 30)
+            failed = bench.finish_profile(FailingProc(), None, tmp, tmp / 'sunset-5.hzperf', 30)
             self.assertTrue(failed['recording'])
             self.assertIn('no server is running', failed['error'])
             timed = TimedOutProc()
-            timed_entry = bench.finish_profile(timed, None, tmp, tmp / 'sunrise-5.hzperf', 30)
+            timed_entry = bench.finish_profile(timed, None, tmp, tmp / 'sunset-5.hzperf', 30)
             self.assertTrue(timed.killed)
             self.assertTrue(timed_entry['recording'])
             self.assertIn('timed out', timed_entry['error'])
-            spawn_failed = bench.finish_profile(None, 'missing binary', tmp, tmp / 'sunrise-5.hzperf', 30)
+            spawn_failed = bench.finish_profile(None, 'missing binary', tmp, tmp / 'sunset-5.hzperf', 30)
             self.assertEqual(spawn_failed, {'recording': False, 'error': 'missing binary'})
 
-        base = {'server': 'sunrise', 'bots': 50, 'tps': 20.0, 'mspt': {'average': 12.0, 'p99': 25.0},
+        base = {'server': 'sunset', 'bots': 50, 'tps': 20.0, 'mspt': {'average': 12.0, 'p99': 25.0},
                 'mspt_worst_p99': 30.0, 'rss_mb': {'mean': 512.0}, 'cpu_percent': 80.0,
                 'bytes_per_player_second': None, 'join_ms': {'p50': 50, 'worst': 90}, 'start_seconds': 3.5}
         mixed_table = bench.table([
-            dict(base, profile={'recording': True, 'path': '/out/sunrise-50.hzperf', 'seconds': 40.0, 'ticks': 800}),
+            dict(base, profile={'recording': True, 'path': '/out/sunset-50.hzperf', 'seconds': 40.0, 'ticks': 800}),
             dict(base, server='vanilla', profile={'recording': False, 'reason': 'unsupported'}),
             dict(base, server='pumpkin', profile={'recording': False, 'reason': 'unsupported'}),
         ])
-        self.assertIn('| Profile | /out/sunrise-50.hzperf (40.0 s, 800 ticks) | unsupported | unsupported |', mixed_table)
+        self.assertIn('| Profile | /out/sunset-50.hzperf (40.0 s, 800 ticks) | unsupported | unsupported |', mixed_table)
 
         fail_table = bench.table([dict(base, profile=failed)])
         self.assertIn('| TPS | 20.0 |', fail_table)
-        self.assertIn('| Profile | failed: sunrise-server report exited with 1: sunrise-server: no server is running |',
+        self.assertIn('| Profile | failed: sunset-server report exited with 1: sunset-server: no server is running |',
                       fail_table)
 
         off_table = bench.table([dict(base, profile={'recording': False, 'reason': 'disabled'})])
@@ -850,10 +850,10 @@ class ProfileTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            bots = tmp / 'sunrise-bots'
+            bots = tmp / 'sunset-bots'
             bots.write_text('')
             out = tmp / 'out'
-            argv = ['--server', 'sunrise', '--exe', 'sunrise-server', '--bots-bin', str(bots), '--out', str(out)]
+            argv = ['--server', 'sunset', '--exe', 'sunset-server', '--bots-bin', str(bots), '--out', str(out)]
             with mock.patch.object(bench, 'run_once', return_value=dict(base, profile=failed)):
                 buf = io.StringIO()
                 with contextlib.redirect_stdout(buf):
@@ -865,7 +865,7 @@ class ProfileTests(unittest.TestCase):
             self.assertIn('| Profile | failed:', buf.getvalue())
 
             with mock.patch.object(bench, 'run_once', return_value=dict(
-                    base, profile={'recording': True, 'path': str(out / 'sunrise-50.hzperf'), 'seconds': 40.0, 'ticks': 800})):
+                    base, profile={'recording': True, 'path': str(out / 'sunset-50.hzperf'), 'seconds': 40.0, 'ticks': 800})):
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(bench.main(argv), 0)
 

@@ -51,10 +51,10 @@ def main():
             raise RuntimeError((build / (name + '.log')).read_text()[-4000:])
 
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', dependencies, '-d', classes,
-         lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaTranslucencyOracle.java'], 'compile-java')
+         lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaTranslucencyOracle.java'], 'compile-java')
     vanilla, rust = build / 'vanilla.jsonl', build / 'rust.jsonl'
-    run(['java', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunriselab.parity.VanillaTranslucencyOracle', inputs, vanilla], 'vanilla')
-    run(['cargo', 'run', '--quiet', '--locked', '--profile', args.profile, '-p', 'sunrise-client-lib', '--example', 'client_probe', '--', 'translucency_fixture', inputs, rust], 'rust')
+    run(['java', '-cp', str(classes) + os.pathsep + dependencies, 'dev.sunsetlab.parity.VanillaTranslucencyOracle', inputs, vanilla], 'vanilla')
+    run(['cargo', 'run', '--quiet', '--locked', '--profile', args.profile, '-p', 'sunset-client-lib', '--example', 'client_probe', '--', 'translucency_fixture', inputs, rust], 'rust')
     expected = [json.loads(line) for line in vanilla.read_text().splitlines()]
     actual = [json.loads(line) for line in rust.read_text().splitlines()]
     assert len(expected) == len(actual), 'case count differs'

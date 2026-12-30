@@ -89,7 +89,7 @@ const SCREEN_KEY_ROLES: &[(&str, Action)] = &[
     ("gui.back", Action::Back),
     ("gui.cancel", Action::Cancel),
     ("gui.no", Action::Cancel),
-    ("sunrise.options.undo", Action::Apply),
+    ("sunset.options.undo", Action::Apply),
     ("gui.apply", Action::Apply),
     ("menu.options", Action::Options),
     ("menu.quit", Action::Exit),

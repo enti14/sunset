@@ -66,9 +66,9 @@ def main():
     build = lab.LOCAL / 'protocol-strings-parity'
     build.mkdir(parents=True, exist_ok=True)
     (build / 'report.json').unlink(missing_ok=True)
-    source = lab.ROOT / 'mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaProtocolStringsOracle.java'
-    sources = [source, lab.ROOT / 'crates/sunrise-protocol/src/buf.rs',
-               lab.ROOT / 'crates/sunrise-protocol/examples/protocol_strings_probe.rs',
+    source = lab.ROOT / 'mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaProtocolStringsOracle.java'
+    sources = [source, lab.ROOT / 'crates/sunset-protocol/src/buf.rs',
+               lab.ROOT / 'crates/sunset-protocol/examples/protocol_strings_probe.rs',
                lab.ROOT / 'tools/test_protocol_strings_parity.py']
     tested = base.source_hashes(sources)
     count = 0
@@ -83,8 +83,8 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
          '-d', classes, source], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + cp,
-         'dev.sunriselab.parity.VanillaProtocolStringsOracle', build / 'inputs.txt', build / 'java.txt'], 'java')
-    run(['cargo', 'build', '--locked', '-p', 'sunrise-protocol', '--example', 'protocol_strings_probe'], 'compile-rust')
+         'dev.sunsetlab.parity.VanillaProtocolStringsOracle', build / 'inputs.txt', build / 'java.txt'], 'java')
+    run(['cargo', 'build', '--locked', '-p', 'sunset-protocol', '--example', 'protocol_strings_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'debug/examples' / ('protocol_strings_probe.exe' if os.name == 'nt' else 'protocol_strings_probe')
     run([binary, build / 'inputs.txt', build / 'rust.txt'], 'rust')
     matched = base.compare(build / 'java.txt', build / 'rust.txt')

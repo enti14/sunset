@@ -258,9 +258,9 @@ class X11MouseLookParity263Tests(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()),
             ):
                 os.environ.pop(harness.WITNESS_ENV, None)
-                # First run records recording + witness + meta.json on demand, then verifies Sunrise.
+                # First run records recording + witness + meta.json on demand, then verifies Sunset.
                 self.assertEqual(harness.main(["--bin", str(root), "--runs", "2"]), 0)
-                self.assertEqual(calls, [("vanilla", 1), ("vanilla", 2), ("sunrise", 1), ("sunrise", 2)])
+                self.assertEqual(calls, [("vanilla", 1), ("vanilla", 2), ("sunset", 1), ("sunset", 2)])
                 rec_path = witness_dir / harness.RECORDING_NAME
                 wit_path = witness_dir / harness.WITNESS_NAME
                 meta_path = witness_dir / harness.META_NAME
@@ -282,17 +282,17 @@ class X11MouseLookParity263Tests(unittest.TestCase):
                 # Second run reuses the fresh .local witness without re-running vanilla.
                 calls.clear()
                 self.assertEqual(harness.main(["--bin", str(root), "--runs", "2"]), 0)
-                self.assertEqual(calls, [("sunrise", 1), ("sunrise", 2)])
+                self.assertEqual(calls, [("sunset", 1), ("sunset", 2)])
 
     def test_26_3_raw_wire_float_bits_match_across_pos_rot_reminder_and_reject_one_ulp(self):
         witness = _sample_witness()
         with tempfile.TemporaryDirectory() as folder:
             _write_run(folder, "vanilla-1", 1, _witness_streams(witness, pos_rot_on_look_y=True),
                        client="vanilla", build="v", witness=witness)
-            _write_run(folder, "sunrise-1", 1, _witness_streams(witness, pos_rot_on_look_y=False),
-                       client="sunrise", build="s", witness=witness)
+            _write_run(folder, "sunset-1", 1, _witness_streams(witness, pos_rot_on_look_y=False),
+                       client="sunset", build="s", witness=witness)
             rep = diff.compare_look_runs(diff.runs_of(Path(folder), "vanilla"),
-                                         diff.runs_of(Path(folder), "sunrise"), routes.MOUSE_LOOK)
+                                         diff.runs_of(Path(folder), "sunset"), routes.MOUSE_LOOK)
             self.assertTrue(rep["bit_exact"], diff.describe_look(rep))
             self.assertEqual(rep["minecraft"], "26.3")
         # One ULP difference in a single witness yaw float must fail with zero tolerance.
@@ -302,25 +302,25 @@ class X11MouseLookParity263Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             bad = _witness_streams(witness)
             bad[0][1][0] = [_rot_bits(yaw_u32 + 1, pitch_u32)]
-            _write_run(folder, "sunrise-1", 1, bad, client="sunrise", build="s", witness=witness)
-            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunrise"), witness, "sunrise")
+            _write_run(folder, "sunset-1", 1, bad, client="sunset", build="s", witness=witness)
+            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunset"), witness, "sunset")
             self.assertFalse(rep["bit_exact"])
             self.assertEqual([d["route"] for d in rep["differences"]], ["look_x"])
 
     def test_26_3_double_turn_negative_zero_and_action_bits_fail_exact_comparison(self):
         witness = _sample_witness()
         with tempfile.TemporaryDirectory() as folder:
-            _write_run(folder, "sunrise-1", 1, _witness_streams(witness, scale=2.0),
-                       client="sunrise", build="s", witness=witness)
-            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunrise"), witness, "sunrise")
+            _write_run(folder, "sunset-1", 1, _witness_streams(witness, scale=2.0),
+                       client="sunset", build="s", witness=witness)
+            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunset"), witness, "sunset")
             self.assertFalse(rep["bit_exact"])
             self.assertEqual([d["route"] for d in rep["differences"]], routes.MOUSE_LOOK)
         # Signed zero (-0.0 vs +0.0) differs in bit 31 and must fail raw bit comparison.
         with tempfile.TemporaryDirectory() as folder:
             bad = _witness_streams(witness)
             bad[0][1][-1] = [_rot(-0.0, 0.0)]
-            _write_run(folder, "sunrise-1", 1, bad, client="sunrise", build="s", witness=witness)
-            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunrise"), witness, "sunrise")
+            _write_run(folder, "sunset-1", 1, bad, client="sunset", build="s", witness=witness)
+            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunset"), witness, "sunset")
             self.assertFalse(rep["bit_exact"])
             self.assertEqual([d["route"] for d in rep["differences"]], ["look_x"])
         # Look-dependent actions (use_item, use_item_on, player_action) compare exact fields and cursor float bits.
@@ -336,10 +336,10 @@ class X11MouseLookParity263Tests(unittest.TestCase):
             with self.subTest(label), tempfile.TemporaryDirectory() as folder:
                 _write_run(folder, "vanilla-1", 1, _witness_streams(witness, extra_action=act_a),
                            client="vanilla", build="v", witness=witness)
-                _write_run(folder, "sunrise-1", 1, _witness_streams(witness, extra_action=act_b),
-                           client="sunrise", build="s", witness=witness)
+                _write_run(folder, "sunset-1", 1, _witness_streams(witness, extra_action=act_b),
+                           client="sunset", build="s", witness=witness)
                 rep = diff.compare_look_runs(diff.runs_of(Path(folder), "vanilla"),
-                                             diff.runs_of(Path(folder), "sunrise"), routes.MOUSE_LOOK)
+                                             diff.runs_of(Path(folder), "sunset"), routes.MOUSE_LOOK)
                 self.assertFalse(rep["bit_exact"])
                 self.assertEqual([d["route"] for d in rep["differences"]], ["regrab"])
 
@@ -349,10 +349,10 @@ class X11MouseLookParity263Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             _write_run(folder, "vanilla-1", 1, _witness_streams(witness)[:3],
                        client="vanilla", build="v", witness=witness)
-            _write_run(folder, "sunrise-1", 1, _witness_streams(witness)[:3],
-                       client="sunrise", build="s", witness=witness)
+            _write_run(folder, "sunset-1", 1, _witness_streams(witness)[:3],
+                       client="sunset", build="s", witness=witness)
             rep = diff.compare_look_runs(diff.runs_of(Path(folder), "vanilla"),
-                                         diff.runs_of(Path(folder), "sunrise"), routes.MOUSE_LOOK)
+                                         diff.runs_of(Path(folder), "sunset"), routes.MOUSE_LOOK)
             self.assertFalse(rep["bit_exact"])
             self.assertIn("route_missing", [p["kind"] for p in rep["problems"]])
         # Route with no rotation packets fails.
@@ -360,17 +360,17 @@ class X11MouseLookParity263Tests(unittest.TestCase):
             empty = _witness_streams(witness)
             empty[3] = ("regrab", [[_c2s("move_player_status_only", b"\x01")]])
             _write_run(folder, "vanilla-1", 1, empty, client="vanilla", build="v", witness=witness)
-            _write_run(folder, "sunrise-1", 1, empty, client="sunrise", build="s", witness=witness)
+            _write_run(folder, "sunset-1", 1, empty, client="sunset", build="s", witness=witness)
             rep = diff.compare_look_runs(diff.runs_of(Path(folder), "vanilla"),
-                                         diff.runs_of(Path(folder), "sunrise"), routes.MOUSE_LOOK)
+                                         diff.runs_of(Path(folder), "sunset"), routes.MOUSE_LOOK)
             self.assertFalse(rep["bit_exact"])
             self.assertIn("no_rotations", [p["kind"] for p in rep["problems"]])
         # Diagnostic (--mouse-scale != 1) and starting fixture differences fail.
         with tempfile.TemporaryDirectory() as folder:
-            _write_run(folder, "sunrise-1", 1, _witness_streams(witness), client="sunrise", build="s",
+            _write_run(folder, "sunset-1", 1, _witness_streams(witness), client="sunset", build="s",
                        witness=witness, diagnostic=True,
                        fixtures={"look_x": {"inventory": "other", "mode": "0", "effects": []}})
-            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunrise"), witness, "sunrise")
+            rep = diff.compare_look_against_witness(diff.runs_of(Path(folder), "sunset"), witness, "sunset")
             self.assertFalse(rep["bit_exact"])
             kinds = {p["kind"] for p in rep["problems"]}
             self.assertIn("diagnostic", kinds)
@@ -396,15 +396,15 @@ class X11MouseLookParity263Tests(unittest.TestCase):
             witness_path = Path(folder) / "witness-26.3.json"
             witness_path.write_text(json.dumps(rebuilt, indent=2), encoding="utf-8")
 
-            _write_run(runs, "sunrise-1", 1, _witness_streams(witness), client="sunrise", build="s", witness=witness)
-            _write_run(runs, "sunrise-2", 2, _witness_streams(witness), client="sunrise", build="s", witness=witness)
+            _write_run(runs, "sunset-1", 1, _witness_streams(witness), client="sunset", build="s", witness=witness)
+            _write_run(runs, "sunset-2", 2, _witness_streams(witness), client="sunset", build="s", witness=witness)
             with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(harness.main(["--compare", str(runs), "--a", "vanilla", "--b", "sunrise"]), 0)
-                self.assertEqual(harness.main(["--compare-witness", str(runs), "--client", "sunrise",
+                self.assertEqual(harness.main(["--compare", str(runs), "--a", "vanilla", "--b", "sunset"]), 0)
+                self.assertEqual(harness.main(["--compare-witness", str(runs), "--client", "sunset",
                                                "--witness", str(witness_path)]), 0)
 
             _write_run(runs, "bad-1", 1, _witness_streams(witness, scale=2.0),
-                       client="sunrise", build="s", witness=witness)
+                       client="sunset", build="s", witness=witness)
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(harness.main(["--compare-witness", str(runs), "--client", "bad",
                                                "--witness", str(witness_path)]), 1)
@@ -412,7 +412,7 @@ class X11MouseLookParity263Tests(unittest.TestCase):
             # Missing witness fails loudly naming the harness script.
             missing = Path(folder) / "does-not-exist.json"
             with self.assertRaises(SystemExit) as cm:
-                harness.main(["--compare-witness", str(runs), "--client", "sunrise", "--witness", str(missing)])
+                harness.main(["--compare-witness", str(runs), "--client", "sunset", "--witness", str(missing)])
             self.assertIn("tools/test_x11_mouse_look_parity.py", str(cm.exception))
 
             # Disagreeing vanilla runs are refused when recording a witness.

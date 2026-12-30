@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compare sunrise_core::modified_utf8 with JDK 25's DataOutputStream.writeUTF and DataInputStream.readUTF.
+"""Compare sunset_core::modified_utf8 with JDK 25's DataOutputStream.writeUTF and DataInputStream.readUTF.
 
-Both sides generate the same inputs from the same seed (VanillaModifiedUtf8Oracle.java and sunrise-core's
+Both sides generate the same inputs from the same seed (VanillaModifiedUtf8Oracle.java and sunset-core's
 src/bin/modified_utf8_parity.rs) and print one digest per chunk; a chunk that differs is dumped record by record on
 both sides and its first difference written to .local/modified-utf8-parity/first-difference.txt.
 
@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import lab
 
-ORACLE = "dev.sunriselab.parity.VanillaModifiedUtf8Oracle"
-SOURCE = lab.ROOT / "mods/sunrise/src/test/java/dev/sunriselab/parity/VanillaModifiedUtf8Oracle.java"
-BIN = "sunrise-modified-utf8-parity"
+ORACLE = "dev.sunsetlab.parity.VanillaModifiedUtf8Oracle"
+SOURCE = lab.ROOT / "mods/sunset/src/test/java/dev/sunsetlab/parity/VanillaModifiedUtf8Oracle.java"
+BIN = "sunset-modified-utf8-parity"
 PAIR_CHUNKS = 1024  # 64 first units each
 RANDOM_CHUNK = 1 << 20
 
@@ -72,7 +72,7 @@ def main():
     classes.mkdir(parents=True, exist_ok=True)
     (build / "first-difference.txt").unlink(missing_ok=True)
     subprocess.run(["javac", "-d", str(classes), str(SOURCE)], check=True)
-    subprocess.run(["cargo", "build", "--profile", "fast", "--quiet", "-p", "sunrise-core", "--bin", BIN], cwd=lab.ROOT,
+    subprocess.run(["cargo", "build", "--profile", "fast", "--quiet", "-p", "sunset-core", "--bin", BIN], cwd=lab.ROOT,
                    check=True)
     probe = str(lab.binary(lab.cargo_target() / "fast", BIN))
     java = ["java", "-Xmx1G", "-cp", str(classes), ORACLE]

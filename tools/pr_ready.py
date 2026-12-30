@@ -11,15 +11,15 @@
 
 From the files the branch changes since its merge base with --base (committed or not) it decides what to run:
 rustfmt, and clippy with warnings denied exactly as CI's verify job runs it (the whole workspace with the game's code
-mods, plus the server build when sunrise-client is affected); the tests of the touched crates and every workspace
+mods, plus the server build when sunset-client is affected); the tests of the touched crates and every workspace
 crate that depends on them, with the features CI's workspace-wide run gives them (it never falls back to --workspace
 silently: a Rust path no crate owns is refused and named, and --full runs the whole workspace on purpose; a change to
-the workspace's shared configuration selects it too), and which crates it chose and why; crates/sunrise-theme/tokens.css against sunrise-theme; Cargo.lock changing
+the workspace's shared configuration selects it too), and which crates it chose and why; crates/sunset-theme/tokens.css against sunset-theme; Cargo.lock changing
 only with a Cargo.toml; the Python tests (always, as in CI; here one test file per worker, tools/parallel_unittest.py,
 with the same outcome in a fraction of the time, and --serial-python runs them in one process as CI does) and the
-public-tree check; the mod API surface report, when the branch changes what it exports (sunrise-stage and the crates
-it depends on, the change notes, the report's own files, and the game files that carry a #[sunrise_loop]:
-tools/ci/surface_report.py against the merge base, which builds sunrise-stage as CI's verify job does; a change note that names an id that did not
+public-tree check; the mod API surface report, when the branch changes what it exports (sunset-stage and the crates
+it depends on, the change notes, the report's own files, and the game files that carry a #[sunset_loop]:
+tools/ci/surface_report.py against the merge base, which builds sunset-stage as CI's verify job does; a change note that names an id that did not
 change, or a breaking change without a note, fails here and not only on the gate); and the vanilla harnesses the
 changes can affect (tools/parity.py --changed). Locally, the
 harnesses run only when the branch changes a harness, an oracle, a probe or the runner; otherwise they are listed
@@ -52,7 +52,7 @@ if os.name == "nt":
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-FLEET_SHARED = Path.home() / "code" / "sunrise-parity" / "shared-local" / "parity-shared"
+FLEET_SHARED = Path.home() / "code" / "sunset-parity" / "shared-local" / "parity-shared"
 if "PARITY_SHARED" not in os.environ and not (ROOT / ".local" / "minecraft").exists() and FLEET_SHARED.is_dir():
     # A fleet worktree without vanilla data still knows each harness's dependencies.
     os.environ["PARITY_SHARED"] = str(FLEET_SHARED)
@@ -61,7 +61,7 @@ from tools.ci import check_launcher_mirrors as launcher_mirrors  # noqa: E402
 
 RBUILD = Path.home() / "fleet" / "rbuild"
 # What rbuild's login shell needs on each fleet machine before cargo (it adds sccache itself). The ThinkPad no
-# longer builds (2026-10-26: it keeps the AI pool and a few services; Linux work goes to playsunrise's runner).
+# longer builds (2026-10-26: it keeps the AI pool and a few services; Linux work goes to playsunset's runner).
 HOST_SETUP = {
     "macmini": "source ~/.cargo/env; export PATH=/opt/homebrew/bin:$PATH CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-10}",
     "local": "",
@@ -70,7 +70,7 @@ HOST_SETUP = {
 # workspace (as its second runner does), so the vanilla data, preparations, recorded harness dependencies, passes and
 # machine slots are CI's; the parity state and probe builds stay per checkout.
 HARNESS_SETUP = {
-    "macmini": """export RUNNER_WORKSPACE="$HOME/.actions-runners/sunrise/_work/sunrise" RUNNER_TEMP="$(mktemp -d)"
+    "macmini": """export RUNNER_WORKSPACE="$HOME/.actions-runners/sunset/_work/sunset" RUNNER_TEMP="$(mktemp -d)"
 export GITHUB_PATH="$RUNNER_TEMP/path" GITHUB_ENV="$RUNNER_TEMP/env"
 bash tools/ci/runner-env.sh || exit 1
 while read -r entry; do PATH="$entry:$PATH"; done < "$GITHUB_PATH"; set -a; . "$GITHUB_ENV"; set +a
@@ -82,38 +82,38 @@ ln -sfn "$state/parity-runner" .local/parity-runner && ln -sfn "$state/parity-ta
 ROOT_RUST = {"Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rustfmt.toml", "clippy.toml"}
 # Standalone workspaces under crates/ that the root Cargo.toml excludes: the main workspace never builds them
 # (the telemetry server is tested by its own workflow).
-SEPARATE_WORKSPACES = ("crates/sunrise-telemetry-server/",)
+SEPARATE_WORKSPACES = ("crates/sunset-telemetry-server/",)
 
 
 # Build-script inputs outside the crates: catalog-only edits still need to build and test their consumers.
-MOD_API_INPUTS = ("crates/sunrise-mod-vocab/src/hooks/",)
+MOD_API_INPUTS = ("crates/sunset-mod-vocab/src/hooks/",)
 # The generated dispatch surface: edits here change what the dispatch tests compile and run. They are their own crate
 # with their own suite; a `--manifest-path` run keeps them out of the workspace selection above.
-DISPATCH_TESTS = "crates/sunrise-mod-api-gen/dispatch-tests/Cargo.toml"
-DISPATCH_TEST_INPUTS = ("crates/sunrise-mod-api-gen/", "crates/sunrise-mod-api-macros/",
-                        "crates/sunrise-mod-api/",
-                        "crates/sunrise-mod-vocab/", *MOD_API_INPUTS)
-# What decides the mod API surface report. The crates are sunrise-stage and everything it depends on in the workspace
-# (surface_crates): the generator and the crates whose source it reads. Besides them (crates/sunrise-mod-api-gen/src:
+DISPATCH_TESTS = "crates/sunset-mod-api-gen/dispatch-tests/Cargo.toml"
+DISPATCH_TEST_INPUTS = ("crates/sunset-mod-api-gen/", "crates/sunset-mod-api-macros/",
+                        "crates/sunset-mod-api/",
+                        "crates/sunset-mod-vocab/", *MOD_API_INPUTS)
+# What decides the mod API surface report. The crates are sunset-stage and everything it depends on in the workspace
+# (surface_crates): the generator and the crates whose source it reads. Besides them (crates/sunset-mod-api-gen/src:
 # surface/mod.rs `export_here`, `OutsideSeam::read`, loops.rs `collect`): the change notes, the workspace manifest
 # (`OutsideSeam::read` reads it for the members), the report's own script and settings, and the game files that
-# hold a `#[sunrise_loop]` (loops.rs `collect` reads every file of sunrise-client's `game` module that mentions it).
-SURFACE_NOTES = "crates/sunrise-mod-vocab/changes/"
+# hold a `#[sunset_loop]` (loops.rs `collect` reads every file of sunset-client's `game` module that mentions it).
+SURFACE_NOTES = "crates/sunset-mod-vocab/changes/"
 SURFACE_FILES = ("Cargo.toml", "tools/ci/surface_report.py", "tools/ci/surface.toml",
                  "tools/ci/surface-schema-3-reset.json")
-SURFACE_TOOL = "sunrise-stage"
+SURFACE_TOOL = "sunset-stage"
 GAME_FILES = (
-    "crates/sunrise-client/src/game.rs",
-    "crates/sunrise-gameplay-common/src/game.rs",
+    "crates/sunset-client/src/game.rs",
+    "crates/sunset-gameplay-common/src/game.rs",
 )
 GAME_FOLDERS = (
-    "crates/sunrise-client/src/game/",
-    "crates/sunrise-client/src/cut_layout/game/",
-    "crates/sunrise-gameplay-common/src/game/",
-    "crates/sunrise-gameplay/src/game/",
-    "crates/sunrise-client-gameplay/src/game/",
+    "crates/sunset-client/src/game/",
+    "crates/sunset-client/src/cut_layout/game/",
+    "crates/sunset-gameplay-common/src/game/",
+    "crates/sunset-gameplay/src/game/",
+    "crates/sunset-client-gameplay/src/game/",
 )
-LOOP_MARK = "sunrise_loop"
+LOOP_MARK = "sunset_loop"
 
 def is_doc(path):
     return path.endswith(".md")
@@ -136,17 +136,17 @@ def touched_crates(paths, packages):
             continue
         if path.startswith(MOD_API_INPUTS):
             crates.update({
-                "sunrise-client", "sunrise-client-render", "sunrise-mod-api-gen",
-                "sunrise-gameplay-common", "sunrise-gameplay", "sunrise-client-gameplay",
+                "sunset-client", "sunset-client-render", "sunset-mod-api-gen",
+                "sunset-gameplay-common", "sunset-gameplay", "sunset-client-gameplay",
             })
             continue
-        if "sunrise-client-lib" in packages and path.startswith("crates/sunrise-client/"):
-            relative = path.removeprefix("crates/sunrise-client/")
+        if "sunset-client-lib" in packages and path.startswith("crates/sunset-client/"):
+            relative = path.removeprefix("crates/sunset-client/")
             gameplay = relative in {"Cargo.toml", "build.rs", "windows-segment-heap.manifest",
                                     "src/lib.rs", "src/main.rs", "src/entry.rs", "src/game.rs",
                                     "src/game_facade.rs", "src/test_game_dir.rs"} \
                 or relative.startswith(("src/game/", "src/cut_layout/", "tests/it/"))
-            crates.add("sunrise-client" if gameplay else "sunrise-client-lib")
+            crates.add("sunset-client" if gameplay else "sunset-client-lib")
             continue
         owners = [name for name, directory in packages.items() if path.startswith(directory.rstrip("/") + "/")]
         if owners:
@@ -161,7 +161,7 @@ def area(path):
         return None
     if path.startswith((".github/", "tools/ci/")):
         return "CI"
-    if path.startswith("crates/sunrise-theme/"):
+    if path.startswith("crates/sunset-theme/"):
         return None  # the design system feeds the game, the launcher and the website (its tokens.css) alike
     return "game"
 
@@ -191,10 +191,10 @@ def suggested_label(paths, exporter_paths=frozenset()):
 # The local self-check runs harnesses when the branch changes a harness, oracle, probe or the runner.
 # CI runs parity only in the daily on main's head.
 PARITY_SCOPE = re.compile(
-    r"^(tools/test_[a-z0-9_]+_parity\.py|tools/(parity[a-z_]*|lab)\.py|tools/parity_hosts\.json|mods/sunrise/src/test/"
+    r"^(tools/test_[a-z0-9_]+_parity\.py|tools/(parity[a-z_]*|lab)\.py|tools/parity_hosts\.json|mods/sunset/src/test/"
     r"|crates/[^/]+/examples/"
-    r"|crates/(?:sunrise-client/src/(?:cut_layout/)?game|sunrise-gameplay-common/src/game"
-    r"|sunrise-gameplay/src/game|sunrise-client-gameplay/src/game)/(?:.*/)?[a-z_]*(fixture|harness)\.rs"
+    r"|crates/(?:sunset-client/src/(?:cut_layout/)?game|sunset-gameplay-common/src/game"
+    r"|sunset-gameplay/src/game|sunset-client-gameplay/src/game)/(?:.*/)?[a-z_]*(fixture|harness)\.rs"
     r"|\.github/workflows/parity[a-z-]*\.yml)")
 
 
@@ -330,7 +330,7 @@ def select_crates(args, changed, crates_of):
 
 
 def surface_crates(dependencies):
-    """sunrise-stage and every workspace crate it depends on, directly or not: dependent_crates the other way."""
+    """sunset-stage and every workspace crate it depends on, directly or not: dependent_crates the other way."""
     selected = {SURFACE_TOOL}
     while True:
         used = set().union(*(dependencies.get(name, ()) for name in selected))
@@ -340,7 +340,7 @@ def surface_crates(dependencies):
 
 
 def holds_loop(files, merge_base):
-    """Whether any of these game files mentions `sunrise_loop` now, or did at the merge base (a deleted or moved file
+    """Whether any of these game files mentions `sunset_loop` now, or did at the merge base (a deleted or moved file
     counts by its old text). A base that cannot be read counts as a yes: the report is the safe side."""
     for path in files:
         file = ROOT / path
@@ -376,7 +376,7 @@ def surface_touched(changed, crates_of, dependencies, merge_base):
 
 def prepare_key():
     """tools/ci/vanilla-data.sh's preparation key, for a copy without Git history."""
-    listing = git("ls-files", "-s", "crates/sunrise-prepare", "mods/sunrise/src/test/java", "research-lock.json",
+    listing = git("ls-files", "-s", "crates/sunset-prepare", "mods/sunset/src/test/java", "research-lock.json",
                   "tools/ci/vanilla-data.sh", "tools/ci/seed_prepared_extras.py", "tools/prepare_output.py")
     return hashlib.sha256(listing.encode()).hexdigest()[:16]
 
@@ -409,9 +409,9 @@ def launcher_mirror_summary(output):
 
 # The lines of tools/ci/surface_report.py's output that say what it found and why it failed: the report's own verdict,
 # a stale change note, a breaking change no note names, and what stopped the tool (an unreadable note, say)
-# (crates/sunrise-stage/src/main.rs surface_diff and fail).
+# (crates/sunset-stage/src/main.rs surface_diff and fail).
 SURFACE_LINES = re.compile(r"^(Surface: .*|No surface report: .*|change note .* which did not change.*"
-                           r"|breaking change without a change note: .*|sunrise-stage: .*)$", re.M)
+                           r"|breaking change without a change note: .*|sunset-stage: .*)$", re.M)
 
 
 def surface_summary(output):
@@ -440,10 +440,10 @@ def parity_summary(output):
 
 # CI's lint job (.github/workflows/dyna-ci.yml): collect warnings across the whole graph before rejecting them.
 CI_CLIPPY = "python3 tools/ci/check_warnings.py cargo clippy --keep-going --workspace --all-targets --locked"
-CI_CLIPPY_SERVER = "python3 tools/ci/check_warnings.py cargo clippy --keep-going -p sunrise-client -p sunrise-game -p sunrise-mod-host --all-targets --locked --no-default-features"
+CI_CLIPPY_SERVER = "python3 tools/ci/check_warnings.py cargo clippy --keep-going -p sunset-client -p sunset-game -p sunset-mod-host --all-targets --locked --no-default-features"
 # The released server: the server build with the extras (docs/forking.md).
-CI_CLIPPY_SERVER_EXTRAS = CI_CLIPPY_SERVER + " --features sunrise-extras"
-CI_CLIPPY_VANILLA = ("python3 tools/ci/check_warnings.py cargo clippy --keep-going -p sunrise-game --all-targets --locked "
+CI_CLIPPY_SERVER_EXTRAS = CI_CLIPPY_SERVER + " --features sunset-extras"
+CI_CLIPPY_VANILLA = ("python3 tools/ci/check_warnings.py cargo clippy --keep-going -p sunset-game --all-targets --locked "
                      + " ".join(lab.VANILLA_GAME))
 
 
@@ -495,23 +495,23 @@ def mark_old_rust(steps, warning):
 
 def mod_features(crates):
     """The features CI's workspace-wide test run gives these crates. Cargo unifies features over the packages it
-    builds, so a crate tested alone needs the ones the workspace would have turned on for it: sunrise-mod-package' index."""
-    return " --features sunrise-mod-package/index" if crates is not None and "sunrise-mod-package" in crates else ""
+    builds, so a crate tested alone needs the ones the workspace would have turned on for it: sunset-mod-package' index."""
+    return " --features sunset-mod-package/index" if crates is not None and "sunset-mod-package" in crates else ""
 
 
-# What sunrise-client's full content-root tests load (mod_content_tests.rs). They take minutes on prepared data, so
+# What sunset-client's full content-root tests load (mod_content_tests.rs). They take minutes on prepared data, so
 # they are #[ignore]d and run here only when one of these changes.
-CONTENT_ROOT = ("crates/sunrise-sim/src/mod_content", "crates/sunrise-client/src/mod_content",
-                "crates/sunrise-client-render/src/assets.rs", "crates/sunrise-items/",
-                "crates/sunrise-mod-package/", "crates/sunrise-assets/")
-CONTENT_ROOT_TESTS = "cargo test --locked -p sunrise-client-lib --lib mod_content::tests:: -- --ignored"
+CONTENT_ROOT = ("crates/sunset-sim/src/mod_content", "crates/sunset-client/src/mod_content",
+                "crates/sunset-client-render/src/assets.rs", "crates/sunset-items/",
+                "crates/sunset-mod-package/", "crates/sunset-assets/")
+CONTENT_ROOT_TESTS = "cargo test --locked -p sunset-client-lib --lib mod_content::tests:: -- --ignored"
 
-PREPARED_PROFILE = "crates/sunrise-core/src/prepared_profile.rs"
+PREPARED_PROFILE = "crates/sunset-core/src/prepared_profile.rs"
 
 
 def expected_prepared_stamp():
     """What the full profile's prepared root must carry: the schema and full output version that
-    crates/sunrise-core/src/prepared_profile.rs defines, and the Minecraft version research-lock.json pins."""
+    crates/sunset-core/src/prepared_profile.rs defines, and the Minecraft version research-lock.json pins."""
     source = (ROOT / PREPARED_PROFILE).read_text(encoding="utf-8")
     return {
         "schema": int(re.search(r"pub const SCHEMA: i64 = (\d+);", source).group(1)),
@@ -538,11 +538,11 @@ def _is_exact_int(value, low, high):
 def prepared_stamp_problems(root):
     """Why root is not a current full-profile prepared root, worded as Manifest::version_problems and
     prepared_test_support.rs `stamp_problems` word it; empty when it is."""
-    if not (root / "sunrise-resources.json").is_file():
-        return ["sunrise-resources.json is missing"]
-    manifest = read_json_object(root / "sunrise-resources.json")
+    if not (root / "sunset-resources.json").is_file():
+        return ["sunset-resources.json is missing"]
+    manifest = read_json_object(root / "sunset-resources.json")
     if manifest is None:
-        return ["sunrise-resources.json is not a readable JSON object"]
+        return ["sunset-resources.json is not a readable JSON object"]
     # The field types of prepared_profile.rs `Manifest`: Manifest::read fails Serde on any other.
     schema, files = manifest.get("schema"), manifest.get("server_files")
     strings = (manifest.get(key) for key in ("profile", "minecraft", "server_sha1", "facts_sha256",
@@ -550,7 +550,7 @@ def prepared_stamp_problems(root):
     if not (schema is None or _is_exact_int(schema, -(1 << 63), (1 << 63) - 1)) \
             or not all(value is None or isinstance(value, str) for value in strings) \
             or not (files is None or isinstance(files, list) and all(isinstance(item, str) for item in files)):
-        return ["sunrise-resources.json is not a valid manifest"]
+        return ["sunset-resources.json is not a valid manifest"]
     expected = expected_prepared_stamp()
     problems = []
     server = manifest.get("profile") == "server"
@@ -565,7 +565,7 @@ def prepared_stamp_problems(root):
                         f"this build needs {expected['minecraft']}")
     if not server:  # a server root's own version is the server profile's, not this one's
         # `Stamp { output_version: u32 }`: anything else reads as no stamp.
-        stamp = read_json_object(root / "sunrise-prepare.json") or {}
+        stamp = read_json_object(root / "sunset-prepare.json") or {}
         made_by = stamp.get("output_version") if _is_exact_int(stamp.get("output_version"), 0, 0xFFFFFFFF) else None
         if made_by != expected["output_version"]:
             problems.append(f"made by output version {'unknown' if made_by is None else made_by}, "
@@ -580,17 +580,17 @@ def refuse_stale_prepared(args, steps):
     step = next((step for step in steps if step.name == "content root tests"), None)
     if args.host != "local" or step is None or step.skip:
         return
-    override = os.environ.get("SUNRISE_TEST_RESOURCES")
+    override = os.environ.get("SUNSET_TEST_RESOURCES")
     if override == "":  # Rust's Path::new("").is_dir() is false, where Python's Path("") is "."
         return
     if override is None:
-        root = ROOT / ".local" / "sunrise-client" / expected_prepared_stamp()["minecraft"]
+        root = ROOT / ".local" / "sunset-client" / expected_prepared_stamp()["minecraft"]
     else:
-        # CONTENT_ROOT_TESTS runs under `cargo test -p sunrise-client-lib`, whose tests start in that crate's
+        # CONTENT_ROOT_TESTS runs under `cargo test -p sunset-client-lib`, whose tests start in that crate's
         # directory: a relative override names a root there (as prepared_test_root.rs `prepared_root` reads it),
         # not relative to this script's cwd.
         path = Path(override)
-        root = path if path.is_absolute() else ROOT / "crates" / "sunrise-client-lib" / path
+        root = path if path.is_absolute() else ROOT / "crates" / "sunset-client-lib" / path
     # The OS looks the path up as written, `..` after a missing segment included (as Rust's Path::is_dir does),
     # so ask it before resolve() erases such segments.
     if not os.path.isdir(root):
@@ -599,7 +599,7 @@ def refuse_stale_prepared(args, steps):
     problems = prepared_stamp_problems(root)
     if problems:
         step.status = "fail"
-        step.detail = (f"stale prepared test resources: {'; '.join(problems)}; run sunrise-prepare "
+        step.detail = (f"stale prepared test resources: {'; '.join(problems)}; run sunset-prepare "
                        f"--prepare --server-jar PATH --output \"{root}\"")
         step.output = step.detail + "\n"
         finish(step, False)
@@ -607,7 +607,7 @@ def refuse_stale_prepared(args, steps):
 
 # holder::tests spawns target/<profile>/examples/holder_actor beside its test binary.
 # --tests does not build that executable; use the same explicit prerequisite as CI.
-HOLDER_ACTOR = "cargo build --locked -p sunrise-mod-package --features runtime-process --example holder_actor"
+HOLDER_ACTOR = "cargo build --locked -p sunset-mod-package --features runtime-process --example holder_actor"
 PRACTICES_RATCHETS = (
     ("Java math", "check_java_math"),
     ("Random sources", "check_random_sources"),
@@ -636,7 +636,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, merge_base=Non
     # unused import behind a feature passed here and failed in CI (#1895). Warm, the workspace run costs about what
     # the touched crates and their dependents did (14-32 s against 14-17 s on the Mac mini, 2026-10-26).
     clippy = CI_CLIPPY
-    if crates is None or {"sunrise-client", "sunrise-game"} & set(crates):
+    if crates is None or {"sunset-client", "sunset-game"} & set(crates):
         clippy = (f'status=0\n{CI_CLIPPY} || status=$?\n{CI_CLIPPY_SERVER} || status=$?\n'
                   f'{CI_CLIPPY_SERVER_EXTRAS} || status=$?\n{CI_CLIPPY_VANILLA} || status=$?\nexit "$status"')
     test_skip = None if crates is None or crates else "no crate touched"
@@ -661,7 +661,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, merge_base=Non
         Step("Launcher mirrors", f"python3 tools/ci/check_launcher_mirrors.py --base {shlex.quote(merge_base)} --remind-body",
              where="here", summary=launcher_mirror_summary,
              skip=None if launcher_mirrors_touched(changed) else "launcher mirrors untouched"),
-        # tools/port_map/: a row that names a Sunrise function still finds it, and the known-stale list only shrinks.
+        # tools/port_map/: a row that names a Sunset function still finds it, and the known-stale list only shrinks.
         # The merge base, not the moving tip: a line main already had is not this branch's addition.
         Step("Port map", f"python3 tools/ci/check_port_map_paths.py --base {shlex.quote(merge_base)}", where="here"),
         # tools/hotspots/README.md: export brace lists stay at 12 names or under; longer ones only shrink.
@@ -680,7 +680,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, merge_base=Non
         Step("rustfmt", "python3 tools/ci/format_scan.py", skip=None if rust else no_rust),
         Step("clippy", clippy, skip=None if rust else no_rust),
         Step("holder actor", HOLDER_ACTOR,
-             skip=None if crates is None or "sunrise-mod-package" in crates
+             skip=None if crates is None or "sunset-mod-package" in crates
              else "holder tests untouched"),
         Step("tests" + (": workspace" if crates is None else f": {short_list(crates)}" if crates else ""),
              f"cargo test --locked {selection}{mod_features(crates)} --tests",
@@ -694,8 +694,8 @@ def plan(args, base, changed, crates_of, libraries, dependencies, merge_base=Non
         Step("content root tests", CONTENT_ROOT_TESTS, summary=tests_passed,
              skip=None if crates is None or any(p.startswith(CONTENT_ROOT) for p in changed)
              else "content root untouched"),
-        Step("tokens.css up to date", "cargo test --locked -p sunrise-theme --lib tokens_css_is_up_to_date",
-             skip=None if any(p.startswith(("crates/sunrise-theme/", "xtask/")) for p in changed)
+        Step("tokens.css up to date", "cargo test --locked -p sunset-theme --lib tokens_css_is_up_to_date",
+             skip=None if any(p.startswith(("crates/sunset-theme/", "xtask/")) for p in changed)
              else "theme untouched"),
     ]
     dispatch_skip = None if any(path.startswith(DISPATCH_TEST_INPUTS) for path in changed) \
@@ -710,7 +710,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, merge_base=Non
     ])
     harness = Step("Parity", summary=parity_summary)
     affected = affected_here(changed)
-    local_data = (ROOT / ".local" / "minecraft").exists() and (ROOT / ".local" / "sunrise-client").exists()
+    local_data = (ROOT / ".local" / "minecraft").exists() and (ROOT / ".local" / "sunset-client").exists()
     in_scope = args.harnesses or runs_parity(changed)
     if not args.quick and not in_scope:
         # What CI does with this pull request: nothing here, the daily on main.
@@ -737,7 +737,7 @@ def plan(args, base, changed, crates_of, libraries, dependencies, merge_base=Non
         harness.where, harness.command = "here", f"PARITY_HOSTS= python3 tools/parity.py --changed {shlex.quote(base)} --timeout 1500"
     else:
         listing = "\n".join(sorted(changed))
-        harness.command = f"""export SUNRISE_PREPARE_KEY={prepare_key()}
+        harness.command = f"""export SUNSET_PREPARE_KEY={prepare_key()}
 {HARNESS_SETUP[args.host]}
 cat > "$RUNNER_TEMP/changed" <<'PR_READY_CHANGED'
 {listing}
@@ -746,7 +746,7 @@ PARITY_HOSTS= python3 tools/parity.py --changed-files "$RUNNER_TEMP/changed" --t
     datafix = getattr(args, 'datafix', False)
     harness.datafix_selected = datafix
     if not datafix:
-        print('datafix parity not run: opt in with --datafix and a private SUNRISE_DATAFIX_ROOT (default checkout .local/datafix).', file=sys.stderr)
+        print('datafix parity not run: opt in with --datafix and a private SUNSET_DATAFIX_ROOT (default checkout .local/datafix).', file=sys.stderr)
         if harness.command:
             harness.command += ' --exclude datafix'
     steps.append(harness)
@@ -965,13 +965,13 @@ def block(args, base, merge_base, changed, counts, steps, label, elapsed, revisi
         detail = f" {step.detail}" if step.detail else ""
         lines.append(f"| {step.name} | {MARK[step.status]}{detail}{took} |")
     content = next((step for step in steps if step.name == "content root tests"), None)
-    resource_override = os.environ.get("SUNRISE_TEST_RESOURCES")
+    resource_override = os.environ.get("SUNSET_TEST_RESOURCES")
     resource_roots = [Path(resource_override)] if resource_override is not None else [
-        ROOT / ".local/sunrise-client/26.3", ROOT.parent.parent / ".local/sunrise-client/26.3"]
+        ROOT / ".local/sunset-client/26.3", ROOT.parent.parent / ".local/sunset-client/26.3"]
     if args.host == "local" and not any((root / "gameplay-facts.json").is_file() for root in resource_roots):
         data_tests = "data-backed tests not run: no prepared data here"
     elif content and content.status in {"pass", "fail"}:
-        data_tests = f"data-backed tests: sunrise-client-lib mod_content::tests:: (--ignored): {content.detail or content.status}"
+        data_tests = f"data-backed tests: sunset-client-lib mod_content::tests:: (--ignored): {content.detail or content.status}"
     else:
         data_tests = "data-backed tests not run: content root untouched"
     lines.append(f"| Data-backed cargo tests | {data_tests} |")
@@ -992,7 +992,7 @@ def main():
                         help="run the Python tests in one process, as CI does, instead of one test file per worker")
     parser.add_argument("--full", action="store_true",
                         help="run the full workspace tests instead of only the touched crates and their dependents")
-    parser.add_argument('--datafix', action='store_true', help='opt in to datafix parity downloads in a private SUNRISE_DATAFIX_ROOT')
+    parser.add_argument('--datafix', action='store_true', help='opt in to datafix parity downloads in a private SUNSET_DATAFIX_ROOT')
     args = parser.parse_args()
     if args.host != "local" and not RBUILD.exists():
         parser.error(f"--host {args.host} needs {RBUILD}; without the fleet, run it here (no --host)")

@@ -67,26 +67,26 @@ def run(server, bots, sent, new, waited=0.0, behaviour="mixed"):
 
 class ServerBenchWorkTests(unittest.TestCase):
     def test_shares_of_the_busiest_server(self):
-        [row] = work([run("sunrise", 10, 98.2, 36.5), run("vanilla", 10, 24.3, 19.1, 12.0)])
+        [row] = work([run("sunset", 10, 98.2, 36.5), run("vanilla", 10, 24.3, 19.1, 12.0)])
         self.assertFalse(row["equal"])
-        self.assertEqual(row["servers"]["sunrise"]["chunks_per_second"], {"value": 98.2, "share": 1.0})
+        self.assertEqual(row["servers"]["sunset"]["chunks_per_second"], {"value": 98.2, "share": 1.0})
         self.assertEqual(row["servers"]["vanilla"]["chunks_per_second"]["share"], 0.247)
         self.assertEqual(row["servers"]["vanilla"]["waited_ticks_per_second"], 12.0)
 
     def test_equal_within_ten_percent_or_a_chunk(self):
-        [row] = work([run("sunrise", 25, 236, 28.9), run("vanilla", 25, 252, 28.9)])
+        [row] = work([run("sunset", 25, 236, 28.9), run("vanilla", 25, 252, 28.9)])
         self.assertTrue(row["equal"])
         # One bot: 0.3 against 1.1 new chunks a second is within a chunk.
-        [row] = work([run("sunrise", 1, 9.9, 0.3), run("vanilla", 1, 9.9, 1.1)])
+        [row] = work([run("sunset", 1, 9.9, 0.3), run("vanilla", 1, 9.9, 1.1)])
         self.assertTrue(row["equal"])
 
     def test_only_counts_run_on_several_servers(self):
         failed = dict(run("vanilla", 50, 0, 0), error="watchdog")
-        self.assertEqual(work([run("sunrise", 50, 450, 10), failed, run("sunrise", 1, 9, 0.3)]), [])
+        self.assertEqual(work([run("sunset", 50, 450, 10), failed, run("sunset", 1, 9, 0.3)]), [])
 
     def test_each_round_is_compared_on_its_own(self):
-        rows = work([dict(run("sunrise", 20, 236, 111), round=0), dict(run("pumpkin", 20, 190, 69), round=0),
-                     dict(run("sunrise", 20, 237, 112), round=1), dict(run("pumpkin", 20, 237, 112), round=1)])
+        rows = work([dict(run("sunset", 20, 236, 111), round=0), dict(run("pumpkin", 20, 190, 69), round=0),
+                     dict(run("sunset", 20, 237, 112), round=1), dict(run("pumpkin", 20, 237, 112), round=1)])
         self.assertEqual([(r["round"], r["equal"]) for r in rows], [(0, False), (1, True)])
 
 
@@ -174,7 +174,7 @@ class FakeClock:
 
 
 class FakeServer:
-    """The console and the log of a server that prints what Sunrise prints."""
+    """The console and the log of a server that prints what Sunset prints."""
 
     def __init__(self, lines=(), *, directory=None, on_console=None, poll_lines=(), process=None):
         self.typed = []
@@ -207,11 +207,11 @@ class FakeServer:
 
 
 CAPTURE_PATH = 'reports/profile-20261108-100211Z.hzperf'
-STARTED_LINE = f'[Server thread/INFO]: Sunrise: capturing to {CAPTURE_PATH}'
-SAVED_LINE = f'[10:02:11] [Server thread/INFO]: Sunrise: Saved {CAPTURE_PATH} (the file stays on your computer)'
+STARTED_LINE = f'[Server thread/INFO]: Sunset: capturing to {CAPTURE_PATH}'
+SAVED_LINE = f'[10:02:11] [Server thread/INFO]: Sunset: Saved {CAPTURE_PATH} (the file stays on your computer)'
 STALE_PATH = 'reports/startup-20261108-100000Z.hzperf'
-STALE_STARTED_LINE = f'[Server thread/INFO]: Sunrise: capturing to {STALE_PATH}'
-STALE_SAVED_LINE = f'[10:00:05] [Server thread/INFO]: Sunrise: Saved {STALE_PATH} (the file stays on your computer)'
+STALE_STARTED_LINE = f'[Server thread/INFO]: Sunset: capturing to {STALE_PATH}'
+STALE_SAVED_LINE = f'[10:00:05] [Server thread/INFO]: Sunset: Saved {STALE_PATH} (the file stays on your computer)'
 
 
 def _bench_args(**overrides):
@@ -227,7 +227,7 @@ def _bench_args(**overrides):
 
 
 def _session(capture_path=CAPTURE_PATH, after_start=0, requested_seconds=120,
-             ack_delay_seconds=0.0, capped=False, command='sunrise-report 120'):
+             ack_delay_seconds=0.0, capped=False, command='sunset-report 120'):
     return ProfileSession(
         capture_path=capture_path, after_start=after_start,
         requested_seconds=requested_seconds, ack_delay_seconds=ack_delay_seconds,
@@ -240,8 +240,8 @@ class ServerBenchProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for flags, expected in (([], ''), (['--no-profile'], None),
                                     (['--profile=--no-samples'], '--no-samples')):
-                argv = ['server_bench.py', '--servers', 'sunrise', '--bots', '1', '--behaviour', 'idle'] + flags
-                failed = {'server': 'sunrise', 'bots': 1, 'behaviour': 'idle', 'error': 'fixture'}
+                argv = ['server_bench.py', '--servers', 'sunset', '--bots', '1', '--behaviour', 'idle'] + flags
+                failed = {'server': 'sunset', 'bots': 1, 'behaviour': 'idle', 'error': 'fixture'}
                 with mock.patch('sys.argv', argv), mock.patch.object(sb.lab, 'LOCAL', Path(folder)), \
                         mock.patch.object(sb, 'versions', return_value={}), \
                         mock.patch.object(sb.subprocess, 'run', return_value=SimpleNamespace(stdout='')), \
@@ -252,14 +252,14 @@ class ServerBenchProfileTests(unittest.TestCase):
 
     def test_the_report_is_asked_for_the_measure_window_with_the_given_flags(self):
         for profile, seconds, line, capped in [
-            ('', 300, 'sunrise-report 300', False),
-            ('--no-samples', 120, 'sunrise-report 120 --no-samples', False),
-            ('', 900, 'sunrise-report 600', True),
+            ('', 300, 'sunset-report 300', False),
+            ('--no-samples', 120, 'sunset-report 120 --no-samples', False),
+            ('', 900, 'sunset-report 600', True),
         ]:
             clock = FakeClock()
-            server = FakeServer(on_console=lambda cmd: STARTED_LINE if cmd.startswith('sunrise-report ') else None)
+            server = FakeServer(on_console=lambda cmd: STARTED_LINE if cmd.startswith('sunset-report ') else None)
             args = SimpleNamespace(profile=profile, seconds=seconds)
-            session = start_profile(server, 'sunrise', args, monotonic=clock.monotonic, sleep=clock.sleep)
+            session = start_profile(server, 'sunset', args, monotonic=clock.monotonic, sleep=clock.sleep)
             self.assertIsNotNone(session)
             self.assertEqual(server.typed, [line])
             self.assertEqual(report_line(seconds, profile), line)
@@ -271,13 +271,13 @@ class ServerBenchProfileTests(unittest.TestCase):
 
     def test_nothing_is_recorded_with_opt_out_or_on_another_server(self):
         server = FakeServer()
-        self.assertIsNone(start_profile(server, 'sunrise', SimpleNamespace(profile=None, seconds=300)))
+        self.assertIsNone(start_profile(server, 'sunset', SimpleNamespace(profile=None, seconds=300)))
         for kind in ('vanilla', 'paper', 'fabric', 'pumpkin'):
             self.assertIsNone(start_profile(server, kind, SimpleNamespace(profile='', seconds=300)))
         self.assertEqual(server.typed, [])
 
     def test_the_run_record_is_attached_to_the_capture_the_server_saved(self):
-        record = {'server': 'sunrise', 'bots': 25, 'mspt': {'average': 12.4, 'p95': 20.1},
+        record = {'server': 'sunset', 'bots': 25, 'mspt': {'average': 12.4, 'p95': 20.1},
                   'measured_seconds': 120.0, 'measure_window': {'start_unix': 1000.0, 'end_unix': 1120.0, 'seconds': 120.0}}
         calls = []
 
@@ -297,9 +297,9 @@ class ServerBenchProfileTests(unittest.TestCase):
             session = _session(after_start=1, requested_seconds=120)
             clock = FakeClock()
             finish_profile(FakeServer(['starting', SAVED_LINE], directory=directory),
-                           session, result, output, 'sunrise-idle-25',
+                           session, result, output, 'sunset-idle-25',
                            run=attach, monotonic=clock.monotonic, sleep=clock.sleep)
-            capture = output / 'sunrise-idle-25.hzperf'
+            capture = output / 'sunset-idle-25.hzperf'
             self.assertEqual(capture.read_bytes(), capture_bytes)
         [(argv, body, kwargs)] = calls
         self.assertEqual(argv[:3], [PERF, 'attach', capture])
@@ -318,11 +318,11 @@ class ServerBenchProfileTests(unittest.TestCase):
 
     def test_a_server_that_never_saves_leaves_the_run_standing_with_the_reason(self):
         calls = []
-        result = {'server': 'sunrise', 'measured_seconds': 60.0}
+        result = {'server': 'sunset', 'measured_seconds': 60.0}
         clock = FakeClock()
         with tempfile.TemporaryDirectory() as folder:
             session = _session(after_start=1, requested_seconds=60)
-            finish_profile(FakeServer(['starting'], directory=folder), session, result, folder, 'sunrise-idle-1',
+            finish_profile(FakeServer(['starting'], directory=folder), session, result, folder, 'sunset-idle-1',
                            run=lambda *a, **k: calls.append(a), timeout=5.0, poll_interval=1.0,
                            monotonic=clock.monotonic, sleep=clock.sleep)
         self.assertEqual(calls, [])
@@ -336,7 +336,7 @@ class ServerBenchProfileTests(unittest.TestCase):
         def fails(argv, **kwargs):
             raise subprocess.CalledProcessError(1, argv)
 
-        result = {'server': 'sunrise', 'measured_seconds': 120.0,
+        result = {'server': 'sunset', 'measured_seconds': 120.0,
                   'measure_window': {'start_unix': 1000.0, 'end_unix': 1120.0, 'seconds': 120.0}}
         clock = FakeClock()
         capture_bytes = make_capture_bytes(1000.0, 120.0)
@@ -363,7 +363,7 @@ class ServerBenchProfileTests(unittest.TestCase):
             source.parent.mkdir()
 
             source.write_bytes(make_capture_bytes(1000.0, 10.0, reason=4))
-            shutdown_result = {'server': 'sunrise', 'measured_seconds': 10.0,
+            shutdown_result = {'server': 'sunset', 'measured_seconds': 10.0,
                                'measure_window': {'start_unix': 1000.0, 'end_unix': 1010.0, 'seconds': 10.0}}
             finish_profile(FakeServer([SAVED_LINE], directory=directory),
                            _session(after_start=0, requested_seconds=10), shutdown_result,
@@ -376,7 +376,7 @@ class ServerBenchProfileTests(unittest.TestCase):
             self.assertTrue(cov['partial'])
 
             source.write_bytes(make_capture_bytes(2000.0, 2.0, reason=1))
-            short_result = {'server': 'sunrise', 'measured_seconds': 5.0,
+            short_result = {'server': 'sunset', 'measured_seconds': 5.0,
                             'measure_window': {'start_unix': 2000.0, 'end_unix': 2005.0, 'seconds': 5.0}}
             finish_profile(FakeServer([SAVED_LINE], directory=directory),
                            _session(after_start=0, requested_seconds=5), short_result,
@@ -403,7 +403,7 @@ class ServerBenchProfileTests(unittest.TestCase):
                 source.parent.mkdir()
                 source.write_bytes(payload)
                 output = directory / 'out'
-                result = {'server': 'sunrise', 'measured_seconds': 10.0,
+                result = {'server': 'sunset', 'measured_seconds': 10.0,
                           'measure_window': {'start_unix': 1000.0, 'end_unix': 1010.0, 'seconds': 10.0}}
                 finish_profile(FakeServer([SAVED_LINE], directory=directory),
                                _session(after_start=0, requested_seconds=10), result, output, label,
@@ -479,7 +479,7 @@ class ServerBenchProfileTests(unittest.TestCase):
                 return None
 
         with tempfile.TemporaryDirectory() as folder:
-            argv = ['server_bench.py', '--servers', 'sunrise', '--bots', '1', '--behaviour', 'idle',
+            argv = ['server_bench.py', '--servers', 'sunset', '--bots', '1', '--behaviour', 'idle',
                     '--repeat', '2', '--seconds', '10', '--warmup', '0', '--join-every', '0']
             with mock.patch('sys.argv', argv), \
                     mock.patch.object(sb.lab, 'LOCAL', Path(folder)), \
@@ -500,7 +500,7 @@ class ServerBenchProfileTests(unittest.TestCase):
             self.assertEqual([r['round'] for r in runs], [1, 2])
             self.assertTrue(runs[0]['invocation'])
             self.assertEqual(runs[0]['invocation'], runs[1]['invocation'])
-            expected_ids = [f'sunrise-idle-1-r{r["round"]}-{r["invocation"]}' for r in runs]
+            expected_ids = [f'sunset-idle-1-r{r["round"]}-{r["invocation"]}' for r in runs]
             self.assertEqual([r['run_id'] for r in runs], expected_ids)
             self.assertEqual([r['profile'] for r in runs], [f'{rid}.hzperf' for rid in expected_ids])
             for r in runs:
@@ -513,7 +513,7 @@ class ServerBenchProfileTests(unittest.TestCase):
 
             existing = Path(folder) / 'server-bench' / runs[0]['profile']
             original = existing.read_bytes()
-            dup_result = {'server': 'sunrise', 'measured_seconds': 10.0,
+            dup_result = {'server': 'sunset', 'measured_seconds': 10.0,
                           'measure_window': {'start_unix': 1000.0, 'end_unix': 1010.0, 'seconds': 10.0}}
             src_dir = Path(folder) / 'dup'
             (src_dir / CAPTURE_PATH).parent.mkdir(parents=True)
@@ -575,8 +575,8 @@ class ServerBenchProfileTests(unittest.TestCase):
                     mock.patch.object(sb.time, 'time', side_effect=[999.0, 999.5, 1000.0, 999.0, 999.5, 1000.0]), \
                     mock.patch.object(sb.time, 'sleep', return_value=None), \
                     mock.patch('tools.server_bench_profile.attach_run', side_effect=fake_attach):
-                first = sb.run_once('sunrise', 0, 'idle', _bench_args(), out)
-                second = sb.run_once('sunrise', 0, 'idle', _bench_args(), out)
+                first = sb.run_once('sunset', 0, 'idle', _bench_args(), out)
+                second = sb.run_once('sunset', 0, 'idle', _bench_args(), out)
             self.assertNotEqual(first['invocation'], second['invocation'])
             self.assertNotEqual(first['run_id'], second['run_id'])
             self.assertNotEqual(first['profile'], second['profile'])
@@ -593,7 +593,7 @@ class ServerBenchProfileTests(unittest.TestCase):
         clock = FakeClock()
         stale_only = FakeServer([STALE_STARTED_LINE, STALE_SAVED_LINE])
         with self.assertRaisesRegex(RuntimeError, 'no '):
-            start_profile(stale_only, 'sunrise', SimpleNamespace(profile='', seconds=60),
+            start_profile(stale_only, 'sunset', SimpleNamespace(profile='', seconds=60),
                           timeout=3.0, poll_interval=1.0, monotonic=clock.monotonic, sleep=clock.sleep)
 
         with tempfile.TemporaryDirectory() as folder:
@@ -605,14 +605,14 @@ class ServerBenchProfileTests(unittest.TestCase):
             server = FakeServer(
                 [STALE_STARTED_LINE, STALE_SAVED_LINE],
                 directory=directory,
-                on_console=lambda cmd: STARTED_LINE if cmd.startswith('sunrise-report ') else None,
+                on_console=lambda cmd: STARTED_LINE if cmd.startswith('sunset-report ') else None,
                 poll_lines=[STALE_SAVED_LINE, SAVED_LINE],
             )
-            session = start_profile(server, 'sunrise', SimpleNamespace(profile='', seconds=60),
+            session = start_profile(server, 'sunset', SimpleNamespace(profile='', seconds=60),
                                     timeout=5.0, poll_interval=1.0, monotonic=clock.monotonic, sleep=clock.sleep)
             self.assertEqual(session.capture_path, CAPTURE_PATH)
             self.assertEqual(session.after_start, 3)
-            result = {'server': 'sunrise', 'measured_seconds': 60.0,
+            result = {'server': 'sunset', 'measured_seconds': 60.0,
                       'measure_window': {'start_unix': 1000.0, 'end_unix': 1060.0, 'seconds': 60.0}}
             finish_profile(server, session, result, directory / 'out', 'current',
                            run=lambda *a, **k: subprocess.CompletedProcess(a[0], 0),
@@ -625,9 +625,9 @@ class ServerBenchProfileTests(unittest.TestCase):
     def test_start_refusals_and_crash_fail_immediately_past_stale_start(self):
         cases = [
             ('[Server thread/INFO]: A performance report is already being recorded', 'refused'),
-            ('[Server thread/INFO]: sunrise-report [SECONDS | stop | status]', 'refused'),
-            ('[Server thread/ERROR]: Sunrise: could not start the performance capture: disk full', 'refused'),
-            ('[Server thread/INFO]: System chat: sunrise-report bad<--[HERE]', 'refused'),
+            ('[Server thread/INFO]: sunset-report [SECONDS | stop | status]', 'refused'),
+            ('[Server thread/ERROR]: Sunset: could not start the performance capture: disk full', 'refused'),
+            ('[Server thread/INFO]: System chat: sunset-report bad<--[HERE]', 'refused'),
             ('[Server thread/WARN]: console line refused: bad args', 'refused'),
             ('[Supervisor/WARN]: The game stopped unexpectedly (exit status: 1); restarting in 2 s', 'crashed'),
         ]
@@ -635,20 +635,20 @@ class ServerBenchProfileTests(unittest.TestCase):
             clock = FakeClock()
             server = FakeServer(
                 [STALE_STARTED_LINE],
-                on_console=lambda cmd, msg=failure_line: msg if cmd.startswith('sunrise-report ') else None,
+                on_console=lambda cmd, msg=failure_line: msg if cmd.startswith('sunset-report ') else None,
             )
             with self.assertRaisesRegex(RuntimeError, expected):
-                start_profile(server, 'sunrise', SimpleNamespace(profile='', seconds=60),
+                start_profile(server, 'sunset', SimpleNamespace(profile='', seconds=60),
                               timeout=10.0, poll_interval=1.0, monotonic=clock.monotonic, sleep=clock.sleep)
             self.assertEqual(clock.now, 100.0)
 
     def test_save_failure_fails_immediately_and_omits_profile(self):
         clock = FakeClock()
         calls = []
-        result = {'server': 'sunrise', 'measured_seconds': 60.0}
+        result = {'server': 'sunset', 'measured_seconds': 60.0}
         with tempfile.TemporaryDirectory() as folder:
             server = FakeServer(
-                [STARTED_LINE, '[Server thread/ERROR]: Sunrise: could not write the performance capture: no space'],
+                [STARTED_LINE, '[Server thread/ERROR]: Sunset: could not write the performance capture: no space'],
                 directory=folder,
             )
             finish_profile(server, _session(after_start=1, requested_seconds=60), result, folder, 'fail-run',
@@ -691,14 +691,14 @@ class ServerBenchProfileTests(unittest.TestCase):
                     return None
 
             with tempfile.TemporaryDirectory() as folder, \
-                    mock.patch.dict(os.environ, {'SUNRISE_TRACE': '1', 'SUNRISE_PROFILE': '1'}, clear=False), \
+                    mock.patch.dict(os.environ, {'SUNSET_TRACE': '1', 'SUNSET_PROFILE': '1'}, clear=False), \
                     mock.patch.object(sb, 'server_command', return_value=['true']), \
                     mock.patch.object(sb, 'Server', StubServer), \
                     mock.patch.object(sb.lab, 'free_port', return_value=25566), \
                     mock.patch.object(sb, 'start_profile', return_value=None), \
                     mock.patch.object(sb, 'sample_server_window', return_value=(10.0, 20.0, [1000], [5.0], [], [], 0)), \
                     mock.patch.object(sb.time, 'sleep', return_value=None):
-                sb.run_once('sunrise', 0, 'idle', _bench_args(profile=profile_flag), Path(folder))
+                sb.run_once('sunset', 0, 'idle', _bench_args(profile=profile_flag), Path(folder))
             self.assertEqual(len(seen_envs), 1)
             for key in STRIPPED_PROFILE_ENV:
                 self.assertNotIn(key, seen_envs[0])
@@ -709,7 +709,7 @@ class ServerBenchProfileTests(unittest.TestCase):
             poll_lines=['[Server thread/INFO]: loading'] * 25 + [STARTED_LINE],
             process=SimpleNamespace(pid=99, poll=lambda: None),
         )
-        session = start_profile(server, 'sunrise', SimpleNamespace(profile='', seconds=10),
+        session = start_profile(server, 'sunset', SimpleNamespace(profile='', seconds=10),
                                 timeout=None, poll_interval=1.0, monotonic=clock.monotonic, sleep=clock.sleep)
         self.assertEqual(session.ack_delay_seconds, 25.0)
         start, end, rss, cpu, ticks, _, failures = sample_server_window(
@@ -830,14 +830,14 @@ class ServerBenchProfileTests(unittest.TestCase):
             source.write_bytes(make_capture_bytes(2000.0, 600.0, reason=2))
             server = FakeServer(
                 directory=directory,
-                on_console=lambda cmd: STARTED_LINE if cmd.startswith('sunrise-report ') else None,
+                on_console=lambda cmd: STARTED_LINE if cmd.startswith('sunset-report ') else None,
             )
-            session = start_profile(server, 'sunrise', SimpleNamespace(profile='', seconds=900),
+            session = start_profile(server, 'sunset', SimpleNamespace(profile='', seconds=900),
                                     poll_interval=1.0, monotonic=clock.monotonic, sleep=clock.sleep)
-            self.assertEqual(server.typed, ['sunrise-report 600'])
+            self.assertEqual(server.typed, ['sunset-report 600'])
             self.assertTrue(session.capped)
             result = {
-                'server': 'sunrise',
+                'server': 'sunset',
                 'profile_recording': True,
                 'profile_seconds': session.requested_seconds,
                 'measured_seconds': 900.0,
@@ -900,10 +900,10 @@ class ServerBenchProfileTests(unittest.TestCase):
                 mock.patch.object(sb, 'start_profile', side_effect=lambda _s, k, _a: (profile_kinds.append(k) or None)), \
                 mock.patch.object(sb, 'sample_server_window', return_value=(1.0, 11.0, [1000], [5.0], [], [], 0)), \
                 mock.patch.object(sb.time, 'sleep', return_value=None):
-            sb.run_once('sunrise', 0, 'idle', _bench_args(farm=2), Path(folder))
+            sb.run_once('sunset', 0, 'idle', _bench_args(farm=2), Path(folder))
         self.assertTrue(any('summon minecraft:cow ' in line for line in typed))
         self.assertTrue(any('summon minecraft:villager ' in line for line in typed))
-        self.assertEqual(profile_kinds, ['sunrise'])
+        self.assertEqual(profile_kinds, ['sunset'])
 
 
 class ScriptedServer:
@@ -1011,7 +1011,7 @@ class ServerBenchSpawnPlanTests(unittest.TestCase):
                 'levels': [{'dimension': 'minecraft:overworld', 'chunks': 441, 'entities': 5}],
                 'players': [{'name': 'Bot0', 'position': [8.5, -60.0, 8.5]}],
             }
-            rec = apply_spawn_plan(server, Path(folder), 'sunrise', 1, args, plan, status_fn=status)
+            rec = apply_spawn_plan(server, Path(folder), 'sunset', 1, args, plan, status_fn=status)
         self.assertEqual(server.typed[0], 'tick freeze')
         self.assertEqual(server.typed[1:6], plan['commands'])
         self.assertEqual(server.typed[-1], 'tick unfreeze')
@@ -1065,7 +1065,7 @@ class ServerBenchSpawnPlanTests(unittest.TestCase):
             plan = parse_spawn_plan(self._write_plan(folder, plan_text))
             server = ScriptedServer()
             args = SimpleNamespace(join_every=0.1, simulation_distance=10, warmup=5)
-            rec = apply_spawn_plan(server, Path(folder), 'sunrise', 1, args, plan, status_fn=status)
+            rec = apply_spawn_plan(server, Path(folder), 'sunset', 1, args, plan, status_fn=status)
         self.assertGreaterEqual(len(calls), 3)
         self.assertEqual(rec['admitted_alternation']['mobs'], 1)
 

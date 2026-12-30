@@ -1,0 +1,232 @@
+[package]
+name = "sunset-client"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Sunset native development client"
+autobins = false
+autoexamples = false
+autotests = false
+
+[dependencies]
+sunset-hooks = { path = "../sunset-hooks" }
+sunset-mod-runtime = { path = "../sunset-mod-runtime" }
+mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab" }
+# The client-side lib-test fixtures shared with the `it` target. These are hidden behind `test-support`.
+tempfile = { version = "3", optional = true }
+# Only for the parity fixtures program: a display fixture compares mesh bytes (`parity-fixtures`).
+bytemuck = { version = "1.24", features = ["derive"], optional = true }
+sunset-mod-api-macros = { path = "../sunset-mod-api-macros" }
+sunset-client-lib = { path = "../sunset-client-lib", default-features = false, optional = true }
+sunset-gameplay = { path = "../sunset-gameplay" }
+sunset-gameplay-common = { path = "../sunset-gameplay-common" }
+sunset-client-gameplay = { path = "../sunset-client-gameplay", optional = true, default-features = false }
+sunset-assets = { path = "../sunset-assets" }
+sunset-game-data = { path = "../sunset-game-data" }
+sunset-client-input = { path = "../sunset-client-input", optional = true }
+sunset-client-render = { path = "../sunset-client-render", optional = true }
+sunset-command = { path = "../sunset-command" }
+sunset-items = { path = "../sunset-items" }
+sunset-core = { path = "../sunset-core" }
+# OptiFine-format pack files: custom entity models, random entity textures.
+# The server thread ahead of the workers (MinecraftServer.spin's Thread.setPriority).
+sunset-threads = { path = "../sunset-threads" }
+sunset-perf-format = { path = "../sunset-perf-format" }
+sunset-world = { path = "../sunset-world" }
+sunset-sim = { path = "../sunset-sim" }
+sunset-level = { path = "../sunset-level" }
+sunset-protocol = { path = "../sunset-protocol" }
+# server.properties, eula.txt and the user lists, shared with sunset-server.
+sunset-server-files = { path = "../sunset-server-files" }
+sunset-server-profiles-http = { path = "../sunset-server-profiles-http" }
+# The JDK's clock, for the LAN host's random seed and the probes.
+sunset-java-properties = { path = "../sunset-java-properties" }
+# Shader packs: reading them and turning their GLSL into naga modules.
+# Sunset's own shader packs: the format, the stages and the check (docs/shaders.md).
+# Sunset: the launcher checks a downloaded pack with it (ha_launcher/documents.rs).
+sunset-shader-api = { path = "../sunset-shader-api" }
+# Play with Friends: invite codes and their tunnel; the `friends` feature.
+# Sunset: Android registers its `game` side itself (android.rs).
+sunset-friends = { path = "../sunset-friends", optional = true }
+# The narrator (GameNarrator): text-to-speech of chat, system messages and screens.
+sunset-narrator = { path = "../sunset-narrator", optional = true }
+# Sunset mods: native code and content packages (docs/modding/src/how-to/content-mods.md).
+# Their runtime is the `mods` feature.
+sunset-mod-package = { path = "../sunset-mod-package", default-features = false, features = ["runtime-process"] }
+winit = { version = "0.30.13", optional = true }
+glam = { version = "0.30", optional = true }
+png = { version = "0.18", optional = true }
+sha2 = { version = "0.10.9", optional = true }
+# Match shared feature sets across Extras variants so CI builds the second incrementally; verify-static checks this.
+cipher = { version = "0.4", default-features = false, features = ["zeroize"], optional = true }
+crypto-common = { version = "0.1", default-features = false, features = ["getrandom"], optional = true }
+digest = { version = "0.10", default-features = false, features = ["mac"], optional = true }
+fnv = { version = "1", optional = true }
+socket2 = { version = "0.6", default-features = false, features = ["all"], optional = true }
+# Server resource packs are checked and cached by their SHA-1, as vanilla does.
+sha1 = { version = "0.10", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+# server.toml's sections the dedicated server reads itself ([entities]...).
+toml = "1.1"
+# hlsl-out: the gfx.rs tests translate every shader as wgpu's DirectX 12 backend does. A normal feature,
+# not a dev-dependency's, so builds, tests and examples share one build of naga, wgpu and this crate.
+indexmap = { version = "2", optional = true }
+log = "0.4"
+regex = "1"
+chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"], optional = true }
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"], optional = true }
+# Machine and process probes for benchmark and dedicated-server performance reports.
+sunset-system = { path = "../sunset-system" }
+# Opt-in data collection: the game keeps, the launcher sends (docs/telemetry.md). The
+# anonymous "I'm playing" ping is the Sunset layer's (`sunset-heartbeat`, in the official executable).
+sunset-telemetry = { path = "../sunset-telemetry", default-features = false }
+sunset-bench = { path = "../sunset-bench" }
+zip = { version = "9.1.3", default-features = false, features = ["deflate-flate2-zlib-rs"], optional = true }
+# Controllers (evdev + libudev on Linux, IOKit on macOS, Windows.Gaming.Input); the `controllers` feature.
+# The DualSense's rumble, adaptive triggers and lights over HID (gilrs only reads it).
+# HTTPS to the Minecraft services (online-mode session join).
+ureq = { version = "2", default-features = false, features = ["tls"], optional = true }
+# `LevelStorageAccess.estimateDiskSpace`: usable disk space, without unsafe code on Windows.
+fs4 = { version = "1.1.0", default-features = false, features = ["sync"], optional = true }
+# Mod file roots are descriptor-bound: no symlink race can leave a mod's area.
+cap-std = { version = "3.4.6", optional = true }
+cap-fs-ext = { version = "3.4.6", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+# The server thread's CPU time per tick (`SUNSET_SPIKES`, spans.rs).
+rustix = { version = "1", default-features = false, features = ["std", "time", "process", "fs"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# The NativeActivity glue (android-activity) and the calls into the activity (android.rs): the
+# file manager, the file picker, the clipboard (cpal's version of jni).
+winit = { version = "0.30.13", features = ["android-native-activity"] }
+jni = "0.21.1"
+# The mods, resource packs and shader packs catalog (game/mod_catalog.rs).
+sunset-catalog = { path = "../sunset-catalog" }
+# Horizon Android's launcher (ha_launcher/): the accounts it lists and signs in, the links it
+# checks, and the skins it reads and draws in the wardrobe.
+sunset-account = { path = "../sunset-account" }
+# Its proxy settings and the Java mods' checks, as Sunset's launcher shares them.
+sunset-port-pack = { path = "../sunset-port-pack" }
+url = "2"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+
+[target.'cfg(windows)'.dependencies]
+# DirectX 12, where Vulkan has no adapter or device, or by choice (`graphicsApi`, graphics.rs).
+# Shaders compile with FXC (d3dcompiler_47.dll, part of Windows), or on integrated GPUs with DXC
+# (dxcompiler.dll beside the game, gfx/dx12_compiler.rs).
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+# OpenGL (WGL on Windows, EGL on Linux), the last fallback, for GPUs with no Vulkan or
+# DirectX 12 driver (`graphicsApi`, graphics.rs).
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Controllers' gilrs turns this on through nix on Linux: pinned like the shared features above.
+libc = { version = "0.2", features = ["extra_traits"], optional = true }
+
+[build-dependencies]
+sunset-game-discovery = { path = "../sunset-game-discovery" }
+
+[features]
+parity-fixtures = [
+    "test-support",
+    "dep:bytemuck",
+    "mod_api/testing",
+    "sunset-core/test-support",
+    "sunset-gameplay/test-support",
+    "sunset-gameplay-common/test-support",
+    "sunset-game-data/test-language-publication",
+    "sunset-client-render?/test-support",
+    "sunset-client-lib/test-resource-cache",
+    "sunset-client-lib/test-support",
+    "sunset-threads/test-game-dir",
+]
+default = ["client", "audio", "sunset-extras"]
+# Interactive client gameplay, UI, rendering hooks, and client-side modules.
+# Without it (`--no-default-features`, released as sunset-engine; docs/server.md),
+# only dedicated-server and common gameplay code is compiled.
+client = ["dep:cap-fs-ext", "dep:cap-std", "dep:chrono", "dep:cipher", "dep:crypto-common", "dep:digest", "dep:flate2", "dep:fnv", "dep:fs4", "dep:glam", "dep:indexmap", "dep:libc", "dep:png", "dep:sha1", "dep:sha2", "dep:socket2", "dep:sunset-client-gameplay", "dep:sunset-client-input", "dep:sunset-client-lib", "dep:sunset-client-render", "dep:sunset-narrator", "dep:ureq", "dep:winit", "dep:zip", "sunset-client-gameplay/client"]
+# Scoped trait-mod installation for a mod's own tests.
+testing = []
+test-support = [
+    "sunset-client-gameplay?/test-support",
+    "sunset-gameplay/test-support",
+    "sunset-gameplay-common/test-support",
+    "sunset-level/test-support",
+    "dep:tempfile",
+]
+# Per-level-tick state digest for determinism checks (game/world/state_digest.rs).
+state-digest = ["sunset-gameplay/state-digest"]
+# Sound output. Without it the program links no libasound on
+# Linux: the server build (`--no-default-features`, released as sunset-engine; docs/server.md).
+audio = ["client", "sunset-client-gameplay/audio"]
+# Sunset's own extras, chosen when the game is compiled (docs/forking.md); the parity harnesses test the game without them (tools/lab.py VANILLA_GAME).
+sunset-extras = [
+    "friends",
+    "sunset-client-gameplay?/sunset-extras",
+    "sunset-client-render?/sunset-extras",
+    "sunset-command/sunset-extras",
+    "sunset-gameplay/sunset-extras",
+]
+# Play with Friends: sharing a world behind an invite code (game/friends.rs). Joining one is
+# sunset-friends' `game` side, which sunset-official registers (`sunset_hooks::tunnel`).
+# Sunset: and its `game` side, which Android registers itself (android.rs): no sunset-official
+# there, and without it the title screen's Friends icon was grey (0.9.0).
+friends = ["sunset-client-gameplay?/friends", "dep:sunset-friends", "sunset-friends/game"]
+# Records the call sites of mob random draws (`mob_ai_probe` traces).
+rng-trace = ["sunset-core/rng-trace", "sunset-client-gameplay?/rng-trace", "sunset-client-lib?/rng-trace"]
+# Counts draws from the level-wide random source per tick phase (`level_random.draws`).
+rng-count = ["sunset-core/rng-count", "sunset-gameplay/rng-count"]
+# Per-connection outgoing play packet capture (`SUNSET_PACKET_CAPTURE=<dir>`).
+net-trace = ["sunset-gameplay/net-trace"]
+# Rust's allocations go to the system heap instead of mimalloc, where heap profilers that replace
+# malloc (heaptrack, valgrind's massif) see them. Also the Windows and macOS prebuilt archives' allocator
+# (tools/prebuilt_game.py, #2394, #3877): there std's shared library keeps its own allocator. Otherwise mimalloc is faster.
+system-allocator = ["sunset-threads/system-allocator", "sunset-gameplay-common/system-allocator"]
+# mimalloc that counts each thread's allocations and frees (`stats` replies with `alloc`).
+alloc-count = ["sunset-threads/alloc-count", "sunset-gameplay-common/alloc-count"]
+# mimalloc with a tag on each block: `sunset-ctl memory` lists the live heap by startup step and
+# thread (`heap_by_tag_mb`). For measuring only: each block costs 16 bytes more.
+alloc-census = ["sunset-threads/alloc-census"]
+# Opt-in Windows heap experiment; see docs/windows-allocators.md.
+windows-segment-heap = []
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# The prepared-root boundary and its input lists, for unit tests.
+sunset-core = { path = "../sunset-core", features = ["test-support"] }
+sunset-entity-data = { path = "../sunset-entity-data", features = ["test-support"] }
+sunset-gameplay-common = { path = "../sunset-gameplay-common", features = ["test-support"] }
+# Resource fixtures temporarily publish process-wide palette state.
+sunset-level = { path = "../sunset-level", features = ["test-support"] }
+# The integration target uses the same client-side fixtures as the lib tests.
+sunset-client = { path = ".", default-features = false, features = ["test-support"] }
+sunset-gameplay = { path = "../sunset-gameplay", features = ["test-support"] }
+sunset-hooks = { path = "../sunset-hooks", features = ["test-support"] }
+# `runtime_files` tests pack a mod folder.
+sunset-mod-package = { path = "../sunset-mod-package", default-features = false, features = ["folder"] }
+sunset-game-data = { path = "../sunset-game-data", features = ["test-language-publication", "test-effect-registry"] }
+sunset-client-lib = { path = "../sunset-client-lib", default-features = false, features = ["test-menu-validity", "test-payload-probe", "test-publication-scope", "test-residency-observer", "test-dry-side", "test-tooltip-factories", "test-pack-feedback", "test-resource-cache", "test-still-clock", "test-support"] }
+tempfile = "3"
+png = "0.18"
+zip = { version = "9.1.3", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+bytemuck = { version = "1.24", features = ["derive"] }
+sunset-mod-runtime = { path = "../sunset-mod-runtime", features = ["test-work-count"] }
+sunset-threads = { path = "../sunset-threads", features = ["test-allocation-count", "test-game-dir"] }
+# The frame tests name pack render layers.
+sunset-shaders = { path = "../sunset-shaders" }
+mod_platform = { package = "sunset-mod-api", path = "../sunset-mod-api", features = ["engine-test-platform"] }
+mod_api = { package = "sunset-mod-vocab", path = "../sunset-mod-vocab", features = ["testing"] }
+sunset-client-render = { path = "../sunset-client-render", features = ["test-support"] }
+sunset-items = { path = "../sunset-items", features = ["test-support"] }
+sunset-world = { path = "../sunset-world", features = ["test-support"] }
+sunset-perf = { path = "../sunset-perf" }
+# Every WGSL shader translated as wgpu's DirectX 12 backend does (gfx.rs tests).

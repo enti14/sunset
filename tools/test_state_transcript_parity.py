@@ -86,7 +86,7 @@ def nbt_named(name, value):
     return bytes([kind]) + nbt_string(name) + data
 
 
-def write_sunrise_fixture(game, fixture, data_version):
+def write_sunset_fixture(game, fixture, data_version):
     path = game / 'saves/harness/data/minecraft/world_gen_settings.dat'
     path.parent.mkdir(parents=True)
     path.write_bytes(gzip.compress(nbt_named('', {'data': fixture, 'DataVersion': data_version}), mtime=0))
@@ -108,8 +108,8 @@ def vanilla_command(build, env):
     java_major = lock['minecraft']['java_major']
     classes = build / 'classes'
     classes.mkdir()
-    source = lab.ROOT / 'mods/sunrise/src/test/java'
-    oracle = source / 'dev/sunriselab/parity' / f'{JAVA_CLASS}.java'
+    source = lab.ROOT / 'mods/sunset/src/test/java'
+    oracle = source / 'dev/sunsetlab/parity' / f'{JAVA_CLASS}.java'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     oracle_harness.run_logged(
         oracle_harness.javac_test_command(java_major, dependencies, classes, oracle),
@@ -117,25 +117,25 @@ def vanilla_command(build, env):
     )
     agent = seed_agent.java_option(build, java_major, env=env)
     return ['java', '-Xmx3G', '-Djava.awt.headless=true', '-Duser.timezone=UTC', agent,
-            '-Dsunrise.parity.flat=true', f'-Dsunrise.parity.distance={scenes.DISTANCE}',
+            '-Dsunset.parity.flat=true', f'-Dsunset.parity.distance={scenes.DISTANCE}',
             '-cp', os.pathsep.join([str(classes), dependencies])]
 
 
-def sunrise_binary(build, binary):
+def sunset_binary(build, binary):
     if binary:
         return binary.resolve(strict=True)
     hz = Path.home() / 'hz-dev/hz'
     cargo = [hz, 'cargo'] if hz.is_file() else ['cargo']
     oracle_harness.run_logged(
-        [*cargo, 'build', '--locked', '--profile', 'fast', '-p', 'sunrise-game',
-         '--bin', 'sunrise-client', '--features', 'sunrise-client/state-digest'],
+        [*cargo, 'build', '--locked', '--profile', 'fast', '-p', 'sunset-game',
+         '--bin', 'sunset-client', '--features', 'sunset-client/state-digest'],
         build, 'compile-rust', timeout=TIMEOUT,
     )
     metadata = json.loads(subprocess.check_output(
         [*cargo, 'metadata', '--locked', '--no-deps', '--format-version', '1'],
         cwd=lab.ROOT, timeout=TIMEOUT,
     ))
-    return lab.binary(Path(metadata['target_directory']) / 'fast', 'sunrise-client').resolve(strict=True)
+    return lab.binary(Path(metadata['target_directory']) / 'fast', 'sunset-client').resolve(strict=True)
 
 
 def expected_command_results(ops, engine):
@@ -147,7 +147,7 @@ def expected_command_results(ops, engine):
             yield '#server_distances', [[True, scenes.DISTANCE]] * 2
         elif kind == 'chunk_ready':
             x, z = op['chunk']
-            result_count = 4 if engine == 'sunrise' else 3
+            result_count = 4 if engine == 'sunset' else 3
             yield f'#chunk_ready {x} {z}', [[True, 1]] * result_count
 
 
@@ -211,19 +211,19 @@ def run_engine(engine, command, build, attempt, script, ops, env, fixture, fixtu
     commands = work / 'commands.jsonl'
     output = work / 'transcript.txt'
     if engine == 'vanilla':
-        jvm = [*command, f'-Dsunrise.stateTranscript={output}',
-               f'-Dsunrise.stateTranscriptFixtureSha256={fixture_hash}']
-        run_process([*jvm, f'dev.sunriselab.parity.{JAVA_CLASS}', work / 'universe',
+        jvm = [*command, f'-Dsunset.stateTranscript={output}',
+               f'-Dsunset.stateTranscriptFixtureSha256={fixture_hash}']
+        run_process([*jvm, f'dev.sunsetlab.parity.{JAVA_CLASS}', work / 'universe',
                      script, commands, scenes.SEED], work, engine, env)
     else:
         data_version = lab.version_info()['world_version']
-        write_sunrise_fixture(work, fixture, data_version)
+        write_sunset_fixture(work, fixture, data_version)
         game_env = lab.game_env(
-            env, **seed_agent.ENV, SUNRISE_PLAYER_NAME='Player', SUNRISE_COMMAND_SCRIPT=script,
-            SUNRISE_COMMAND_OUTPUT=commands, SUNRISE_STATE_TRANSCRIPT=output,
-            SUNRISE_STATE_TRANSCRIPT_FIXTURE_SHA256=fixture_hash,
-            SUNRISE_STATE_TRANSCRIPT_SIMULATION_DISTANCE=scenes.DISTANCE,
-            SUNRISE_API_DISCOVERY='http://127.0.0.1:9/',
+            env, **seed_agent.ENV, SUNSET_PLAYER_NAME='Player', SUNSET_COMMAND_SCRIPT=script,
+            SUNSET_COMMAND_OUTPUT=commands, SUNSET_STATE_TRANSCRIPT=output,
+            SUNSET_STATE_TRANSCRIPT_FIXTURE_SHA256=fixture_hash,
+            SUNSET_STATE_TRANSCRIPT_SIMULATION_DISTANCE=scenes.DISTANCE,
+            SUNSET_API_DISCOVERY='http://127.0.0.1:9/',
         )
         run_process([command, '--resources', lab.RESOURCES, '--game-dir', work, '--world', 'harness',
                      '--seed', scenes.SEED, '--radius', scenes.DISTANCE], work, engine, game_env, game=True)
@@ -235,8 +235,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--scene', choices=scenes.SCENES, default='base')
     parser.add_argument('--repeat', action='store_true', help='require two byte-identical fresh runs per engine')
-    parser.add_argument('--only', choices=('vanilla', 'sunrise'))
-    parser.add_argument('--binary', type=Path, help='use an existing state-digest Sunrise client')
+    parser.add_argument('--only', choices=('vanilla', 'sunset'))
+    parser.add_argument('--binary', type=Path, help='use an existing state-digest Sunset client')
     args = parser.parse_args(argv)
 
     root = lab.LOCAL / 'state_transcript' / args.scene
@@ -253,14 +253,14 @@ def main(argv=None):
                               'simulation_distance': scenes.DISTANCE, 'world': fixture})
     fixture_hash = lab.digest(manifest, 'sha256')
     env = dict(os.environ, PARITY_JAVA_CACHE='0', DISPLAY=':99')
-    for name in ('WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'SUNRISE_HARNESS_LOADED_FIXTURE',
-                 'SUNRISE_HARNESS_TERRAIN_ONLY', 'SUNRISE_SESSION_FILE'):
+    for name in ('WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'SUNSET_HARNESS_LOADED_FIXTURE',
+                 'SUNSET_HARNESS_TERRAIN_ONLY', 'SUNSET_SESSION_FILE'):
         env.pop(name, None)
     try:
         runs = []
-        engines = (args.only,) if args.only else ('vanilla', 'sunrise')
+        engines = (args.only,) if args.only else ('vanilla', 'sunset')
         for engine in engines:
-            command = vanilla_command(build, env) if engine == 'vanilla' else sunrise_binary(build, args.binary)
+            command = vanilla_command(build, env) if engine == 'vanilla' else sunset_binary(build, args.binary)
             first = run_engine(engine, command, build, 1, script, ops, env, fixture, fixture_hash, baseline_player)
             if args.repeat:
                 second = run_engine(engine, command, build, 2, script, ops, env, fixture, fixture_hash, baseline_player)

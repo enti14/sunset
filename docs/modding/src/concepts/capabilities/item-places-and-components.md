@@ -46,7 +46,7 @@ A mod can return `Some(Box::new(BundleItems::new(place.clone())))` from its own
 `ITEM_ITEMS` provider for an item carrying `minecraft:bundle_contents`, or
 `Some(Box::new(BundleItems::with_config(place.clone(), BundleConfig::custom("mymod:pouch_contents", 4).with_filter_tag("mymod:runes"))))`
 for a registered custom bundle-like component storing a `Tag::List` of `ItemStack.CODEC` entries
-with its own Sunrise-specific capacity multiplier and optional item tag filter (non-list component
+with its own Sunset-specific capacity multiplier and optional item tag filter (non-list component
 payloads are refused without overwriting). All writes exchange
 one item through the place and roll back with the caller's transaction. `place.capability(host, &ITEM_ITEMS)` queries these providers in order.
 The registered `ItemContainerProvider::slots(&dyn Host)` callback returns `Option<u32>` dynamically;

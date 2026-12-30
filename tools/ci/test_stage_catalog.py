@@ -24,7 +24,7 @@ class StageBuildData(unittest.TestCase):
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         (ROOT / "target").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "target") as temporary:
-            stage_tool = os.environ.get("SUNRISE_STAGE_TOOL")
+            stage_tool = os.environ.get("SUNSET_STAGE_TOOL")
             staged = PREBUILT.stage(Path(temporary), stage_tool=Path(stage_tool) if stage_tool else None)
             documents = {name: json.loads((staged / name).read_text()) for name in PREBUILT.BUILD_DATA}
             for name, payload in ((PREBUILT.INTERNALS, "internals"), (PREBUILT.LOOPS, "loops"),
@@ -33,7 +33,7 @@ class StageBuildData(unittest.TestCase):
                 self.assertEqual(document["schema"], PREBUILT.BUILD_DATA_SCHEMA, name)
                 self.assertEqual(document["build"]["commit"], commit, name)
                 self.assertTrue(document[payload], name)
-            self.assertFalse((ROOT / ".sunrise-source-staged").exists())
+            self.assertFalse((ROOT / ".sunset-source-staged").exists())
         # Staging must not change the tracked source it describes.
         subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=ROOT, check=True)
 

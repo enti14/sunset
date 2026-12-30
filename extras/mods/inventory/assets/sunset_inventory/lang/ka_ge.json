@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "მაუსის შესწორებების კონტროლი",
+  "sunset_inventory.category.sorting": "დალაგების ღილაკები",
+  "sunset_inventory.setting.mouse_tweaks": "მაუსის შესწორებების კონტროლი",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "გადაათრიეთ მარჯვნივ თითო სლოტზე, მარცხნივ ჩავლებით აგროვებს დაკავებულ ელემენტს, Shift + მარცხნივ ჩავლებით გადაადგილდება ყველა სლოტი.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "გადახვევის ბორბალი მოძრაობს ნივთებს",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "ქვევით აგზავნის სლოტის ერთ ნივთს მეორე მხარეს, ზემოთ მოაქვს ერთი უკან.",
+  "sunset_inventory.setting.sort": "დალაგების ღილაკები",
+  "sunset_inventory.setting.sort.tooltip": "ახარისხებს ინვენტარს, სკივრებს, კასრებს, ენდერ სკივრებსა და შულკერის ყუთებს კრეატიული ჩანართის მიხედვით, აერთებს სტეკებს.",
+  "sunset_inventory.setting.sort_key": "სორტირების გასაღები",
+  "sunset_inventory.setting.sort_key.tooltip": "ახარისხებს ნაწილს კურსორის ქვეშ. დააწკაპუნეთ, შემდეგ დააჭირეთ ღილაკს; გაქცევა ხსნის მას."
+}

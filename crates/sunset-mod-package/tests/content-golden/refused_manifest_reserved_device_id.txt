@@ -1,0 +1,5 @@
+manifest:
+refused: sunset-mod.toml: id "con" is a reserved Windows device name
+
+icon:
+unavailable

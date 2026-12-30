@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Differential fuzz of sunrise_core::jmath against JVM java.lang.Math and StrictMath.pow."""
+"""Differential fuzz of sunset_core::jmath against JVM java.lang.Math and StrictMath.pow."""
 
 import argparse
 import json
@@ -18,7 +18,7 @@ FUNCTIONS = ["sin", "cos", "tan", "exp", "log", "log10", "pow", "strict_pow", "c
              "hypot", "mthtable"]
 # Vanilla game functions (VanillaMathFuzz.java vs vanilla_math_fuzz.rs); require prepared 26.3 jars.
 GAME = ["view_vector", "vec3_yrot", "projectile_rot", "input_vector", "blocking_angle", "mth_rounding"]
-SHIPPED = ("jmath", "table", "sunrise")  # required variants of rows that carry no `required` flag (the game-function probe)
+SHIPPED = ("jmath", "table", "sunset")  # required variants of rows that carry no `required` flag (the game-function probe)
 WORK = lab.LOCAL / "jmath-fuzz"
 
 
@@ -44,14 +44,14 @@ def build(game):
     if not game:
         subprocess.run([java_tool("javac"), "-d", str(classes), str(lab.ROOT / "tools/jmath_fuzz/JmathFuzz.java")],
                        check=True)
-        subprocess.run(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-core", "--example",
+        subprocess.run(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-core", "--example",
                         "jmath_fuzz"], cwd=lab.ROOT, check=True)
         return [java_tool("java"), "-cp", str(classes), "JmathFuzz"], [str(examples / "jmath_fuzz")]
     _, jars, libraries = base.verify_artifacts()
     path = os.pathsep.join(map(str, [jars["server"], *libraries]))
     subprocess.run([java_tool("javac"), "-proc:none", "-nowarn", "-cp", path, "-d", str(classes),
                     str(lab.ROOT / "tools/jmath_fuzz/VanillaMathFuzz.java")], check=True)
-    subprocess.run(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunrise-world", "--example",
+    subprocess.run(["cargo", "build", "--locked", "--profile", "fast", "-p", "sunset-world", "--example",
                     "world_probe"], cwd=lab.ROOT, check=True)
     return ([java_tool("java"), "-cp", str(classes) + os.pathsep + path, "VanillaMathFuzz"],
             [str(examples / "world_probe"), "vanilla_math_fuzz"])
@@ -123,7 +123,7 @@ def main(argv=None):
     differs = [f for f, totals in report["results"].items()
                if any(total["required"] and total["mismatches"] for total in totals.values())]
     if differs:
-        print("Sunrise's function differs from the JVM in: " + ", ".join(differs), file=sys.stderr)
+        print("Sunset's function differs from the JVM in: " + ", ".join(differs), file=sys.stderr)
         return 1
     return 0
 

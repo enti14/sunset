@@ -9,8 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CRATES = ROOT / "crates"
-VOCAB = CRATES / "sunrise-mod-vocab/src"
-CLIENT = CRATES / "sunrise-client"
+VOCAB = CRATES / "sunset-mod-vocab/src"
+CLIENT = CRATES / "sunset-client"
 NATIVE = CLIENT / "src/game/native_hooks"
 sources: dict[Path, str] = {}
 
@@ -38,7 +38,7 @@ replace(
 #[non_exhaustive]
 pub struct ClientPacket {
     /// The protocol type, such as `minecraft:ping` or `minecraft:custom_payload`.
-    /// An id outside the protocol's packet table is reported as `sunrise:unknown`.
+    /// An id outside the protocol's packet table is reported as `sunset:unknown`.
     pub id: Identifier,
     /// The channel and bytes of a custom payload; `None` for other packet types.
     pub custom_payload: Option<ClientPayload>,
@@ -54,7 +54,7 @@ impl ClientPacket {
 /// The channel and uninterpreted bytes of a server custom payload.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-#[derive(sunrise_mod_api_macros::Wire)]
+#[derive(sunset_mod_api_macros::Wire)]
 pub struct ClientPayload {
     /// The namespaced plugin channel, exactly as received.
     pub channel: String,
@@ -78,7 +78,7 @@ impl ClientPayload {
 #[non_exhaustive]
 pub struct ClientPacket<'a> {
     /// The protocol type, such as `minecraft:ping` or `minecraft:custom_payload`.
-    /// An id outside the protocol's packet table is reported as `sunrise:unknown`.
+    /// An id outside the protocol's packet table is reported as `sunset:unknown`.
     pub id: &'a Identifier,
     /// The channel and bytes of a custom payload; `None` for other packet types.
     pub custom_payload: Option<ClientPayload<'a>>,
@@ -120,7 +120,7 @@ for directory in (VOCAB / "hooks", NATIVE):
         )
 
 replace(
-    CRATES / "sunrise-mod-api-gen/dispatch-tests/src/fixtures/stubs/ClientPacket.rs",
+    CRATES / "sunset-mod-api-gen/dispatch-tests/src/fixtures/stubs/ClientPacket.rs",
     "pub(super) struct ClientPacket;",
     "pub(super) struct ClientPacket<'a>(pub &'a ());",
 )
@@ -132,12 +132,12 @@ replace(
     '''fn packet_view(
     types: &[mod_api::Identifier],
     id: i32,
-    payload: Option<&sunrise_protocol::packets::configuration::CustomPayload>,
+    payload: Option<&sunset_protocol::packets::configuration::CustomPayload>,
 ) -> ClientPacket<'_> {''',
     '''fn packet_view<'a>(
     types: &'static [mod_api::Identifier],
     id: i32,
-    payload: Option<&'a sunrise_protocol::packets::configuration::CustomPayload>,
+    payload: Option<&'a sunset_protocol::packets::configuration::CustomPayload>,
 ) -> ClientPacket<'a> {''',
 )
 replace(

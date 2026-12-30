@@ -10,7 +10,7 @@ from tools import oracle_harness
 
 PASSED = 'running 1 test\ntest mobs::ai::tests::it_turns ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored\n'
 EMPTY = 'running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1047 filtered out\n'
-CARGO = ['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', '--']
+CARGO = ['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', '--']
 
 
 class NothingRan(unittest.TestCase):
@@ -45,7 +45,7 @@ class NothingRan(unittest.TestCase):
                                                    'test result: FAILED. 1 passed; 1 failed'))
 
     def test_a_filter_given_to_cargo_itself_counts(self):
-        command = ['cargo', 'test', '--locked', '-p', 'sunrise-sim', '--lib', 'mobs::villager_brain::bed', '--',
+        command = ['cargo', 'test', '--locked', '-p', 'sunset-sim', '--lib', 'mobs::villager_brain::bed', '--',
                    '--include-ignored', '--nocapture']
         with self.assertRaisesRegex(oracle_harness.NothingRan, 'mobs::villager_brain::bed'):
             self.run_tests(command, PASSED)
@@ -113,8 +113,8 @@ class NothingRan(unittest.TestCase):
 
     def test_every_suite_of_the_command_counts(self):
         # `cargo test` without --lib runs the doc tests after the lib's: an empty last suite.
-        self.run_tests(['cargo', 'test', '-p', 'sunrise-sim', '--', 'mobs::ai::tests::it_turns', '--exact'],
-                       PASSED + '\n   Doc-tests sunrise_sim\n\nrunning 0 tests\n\n'
+        self.run_tests(['cargo', 'test', '-p', 'sunset-sim', '--', 'mobs::ai::tests::it_turns', '--exact'],
+                       PASSED + '\n   Doc-tests sunset_sim\n\nrunning 0 tests\n\n'
                        'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out\n')
 
     def test_a_line_a_test_prints_is_no_other_tests_outcome(self):
@@ -151,9 +151,9 @@ class NothingRan(unittest.TestCase):
             self.run_tests([*CARGO, 'mobs::ai', 'mobs::villager'], PASSED)
 
     def test_every_program_that_runs_tests_is_held_to_the_same(self):
-        for program in ('/target/debug/sunrise-parity-fixtures-client', '/target/debug/deps/sunrise_sim-0123',
+        for program in ('/target/debug/sunset-parity-fixtures-client', '/target/debug/deps/sunset_sim-0123',
                         '/elsewhere/a_test_binary', 'C:/cargo/bin/cargo.exe'):
-            command = [program, *(['test', '-p', 'sunrise-sim', '--lib', '--'] if 'cargo' in program else []),
+            command = [program, *(['test', '-p', 'sunset-sim', '--lib', '--'] if 'cargo' in program else []),
                        'mobs::ai::tests::it_turns', '--exact', '--ignored']
             with self.subTest(program), self.assertRaises(oracle_harness.NothingRan):
                 self.run_tests(command, EMPTY)
@@ -165,11 +165,11 @@ class NothingRan(unittest.TestCase):
 
     def test_builds_listings_and_probes_go_through_run_logged_unchecked(self):
         with self.assertRaises(ValueError):
-            self.run_tests(['cargo', 'test', '--no-run', '-p', 'sunrise-sim'], '')
+            self.run_tests(['cargo', 'test', '--no-run', '-p', 'sunset-sim'], '')
         with self.assertRaises(ValueError):
-            self.run_tests(['/t/deps/sunrise_sim-0123', '--list'], '')
-        for command in (['cargo', 'test', '--no-run', '-p', 'sunrise-sim'], ['/t/deps/sunrise_sim-0123', '--list'],
-                        ['cargo', 'build', '-p', 'sunrise-sim'], ['java', '-cp', 'x', 'Oracle']):
+            self.run_tests(['/t/deps/sunset_sim-0123', '--list'], '')
+        for command in (['cargo', 'test', '--no-run', '-p', 'sunset-sim'], ['/t/deps/sunset_sim-0123', '--list'],
+                        ['cargo', 'build', '-p', 'sunset-sim'], ['java', '-cp', 'x', 'Oracle']):
             self.launch(oracle_harness.run_logged, command, 'any output\n')
 
     def test_an_output_the_run_did_not_write_fails(self):

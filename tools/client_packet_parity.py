@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Client packet parity for anticheats: the vanilla 26.3 client and Sunrise's, each in its own Xvfb display, play
+"""Client packet parity for anticheats: the vanilla 26.3 client and Sunset's, each in its own Xvfb display, play
 the same input recording on the same vanilla 26.3 server, and their serverbound packets are compared
 (tools/client_packet_diff.py). Anticheats (Grim, Vulcan, Polar...) judge a client by exactly these packets.
 
   client_packet_parity.py world                                 # once: the seeded world with the test course
   client_packet_parity.py run --client vanilla --runs 3         # every route of client_packet_routes.py
-  client_packet_parity.py run --client sunrise --runs 3 --bin target/fast
-  client_packet_parity.py run --client sunrise --recording mine.jsonl   # a person's own (input_recording.py)
+  client_packet_parity.py run --client sunset --runs 3 --bin target/fast
+  client_packet_parity.py run --client sunset --recording mine.jsonl   # a person's own (input_recording.py)
   client_packet_parity.py diff                                  # every run of both: the report
   client_packet_parity.py all --runs 3                          # world, both clients, diff
 
@@ -18,15 +18,15 @@ ticks, and the route's input goes in through XTEST, starting with its marker (th
 where tools/wire_stream.py cuts the stream). Both clients get the same options: window, GUI scale, mouse
 sensitivity, raw input, key bindings, frame cap, render distance and minimal graphics (OPTIONS).
 
-The PvP routes (pvp_*) fight a second player, Opp0: sunrise-bots --behaviour stand (build it with
-`cargo build --profile fast -p sunrise-bots`), which stands where the console puts it; the knockback the client
+The PvP routes (pvp_*) fight a second player, Opp0: sunset-bots --behaviour stand (build it with
+`cargo build --profile fast -p sunset-bots`), which stands where the console puts it; the knockback the client
 takes comes from `damage ... by Opp0` at set times of the route.
 
 Runs land in .local/packet-parity/runs/<client>-<n>/ (run.json, capture.jsonl, logs, a screenshot after each
 route); --label puts a set in runs/<label>-<client>-<n>/ (tools/packet_parity_runs.py), and `diff --label` or
-`client_packet_diff.py RUNS --a <label>-vanilla --b <label>-sunrise` compares it. `all` compares the runs it just
+`client_packet_diff.py RUNS --a <label>-vanilla --b <label>-sunset` compares it. `all` compares the runs it just
 made. Two sets of one client (`--a x-vanilla --b y-vanilla`) show how much real-time input alone differs: run one
-before reading a Sunrise difference as a finding. A run's folder is never replaced unless --replace says so.
+before reading a Sunset difference as a finding. A run's folder is never replaced unless --replace says so.
 run.json is its manifest: what it played (the recording's, settings' and course's hashes, the vanilla server jar's
 and the client's own checksums, the routes), whether it finished, and the fixture each route started from; `diff
 --strict` compares only finished runs whose manifests match, and fails on any difference. A recording's route that
@@ -69,7 +69,7 @@ PROPERTIES = {
     "gamemode": "survival", "force-gamemode": "true", "difficulty": "easy", "spawn-monsters": "false",
     "enable-command-block": "false", "level-name": "world", "max-tick-time": "-1", "sync-chunk-writes": "false",
 }
-# One options.txt for both clients: what Sunrise doesn't read it ignores.
+# One options.txt for both clients: what Sunset doesn't read it ignores.
 OPTIONS = {
     "onboardAccessibility": "false", "skipMultiplayerWarning": "true", "joinedFirstServer": "true",
     "tutorialStep": "none", "pauseOnLostFocus": "false", "renderDistance": "4", "simulationDistance": "5",
@@ -209,7 +209,7 @@ class Display:
 
     def __init__(self, log, min_display=MIN_XVFB_DISPLAY):
         from Xlib import display as xdisplay
-        start = max(MIN_XVFB_DISPLAY, int(os.environ.get("SUNRISE_XVFB_MIN_DISPLAY", min_display)))
+        start = max(MIN_XVFB_DISPLAY, int(os.environ.get("SUNSET_XVFB_MIN_DISPLAY", min_display)))
         for number in range(start, start + 200):
             if Path(f"/tmp/.X{number}-lock").exists() or Path(f"/tmp/.X11-unix/X{number}").exists():
                 continue
@@ -309,25 +309,25 @@ def start_vanilla(run, address, display, log):
                             stdout=log, stderr=subprocess.STDOUT)
 
 
-def start_sunrise(run, address, display, log, bins):
+def start_sunset(run, address, display, log, bins):
     game = run / "client"
     options_file(game)
     home = run / "home"
     for d in ("home", "launcher", "data", "config"):
         (run / d).mkdir(parents=True, exist_ok=True)
-    env = lab.game_env(SUNRISE_HOME=home, SUNRISE_LAUNCHER_HOME=run / "launcher", XDG_DATA_HOME=run / "data",
-                       XDG_CONFIG_HOME=run / "config", SUNRISE_TELEMETRY_URL="off")
+    env = lab.game_env(SUNSET_HOME=home, SUNSET_LAUNCHER_HOME=run / "launcher", XDG_DATA_HOME=run / "data",
+                       XDG_CONFIG_HOME=run / "config", SUNSET_TELEMETRY_URL="off")
     env = display.env(env)
-    command = [str(lab.binary(bins, "sunrise-client")), "--resources", str(lab.LOCAL / "sunrise-client" / lab.VERSION),
+    command = [str(lab.binary(bins, "sunset-client")), "--resources", str(lab.LOCAL / "sunset-client" / lab.VERSION),
                "--server", address, "--name", PLAYER, "--width", str(routes.WIDTH), "--height", str(routes.HEIGHT)]
     return subprocess.Popen(command, cwd=game, env=env, stdin=subprocess.DEVNULL, stdout=log,
                             stderr=subprocess.STDOUT)
 
 
 def start_opponent(run, port, bins):
-    """The PvP routes' opponent: one sunrise-bots player that stands where the console puts it."""
+    """The PvP routes' opponent: one sunset-bots player that stands where the console puts it."""
     log = open(run / "opponent.log", "w")
-    command = [str(lab.binary(bins, "sunrise-bots")), "--server", f"127.0.0.1:{port}", "--bots", "1",
+    command = [str(lab.binary(bins, "sunset-bots")), "--server", f"127.0.0.1:{port}", "--bots", "1",
                "--behaviour", "stand", "--name", routes.OPPONENT[:-1], "--seconds", "100000", "--view-distance", "4"]
     return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
 
@@ -359,10 +359,10 @@ def scaled(events, scale):
 
 
 def client_build(client, bins):
-    """The checksum of what the client runs: the verified vanilla client jar, or the sunrise-client binary."""
+    """The checksum of what the client runs: the verified vanilla client jar, or the sunset-client binary."""
     if client == "vanilla":
         return lab.digest(base.verify_artifacts()[1]["client"], "sha256")
-    return lab.digest(lab.binary(bins, "sunrise-client"), "sha256")
+    return lab.digest(lab.binary(bins, "sunset-client"), "sha256")
 
 
 def run_once(client, index, recording, bins, label=None, mouse_scale=1.0, replace=False):
@@ -399,7 +399,7 @@ def run_once(client, index, recording, bins, label=None, mouse_scale=1.0, replac
         display = Display(logs["xvfb"])
         address = f"127.0.0.1:{listen}"
         process = (start_vanilla(run, address, display, logs["client"]) if client == "vanilla"
-                   else start_sunrise(run, address, display, logs["client"], bins))
+                   else start_sunset(run, address, display, logs["client"], bins))
         game_window(display.name)
         counts = ClientCounts(capture)
         wait_in_game(counts, process)
@@ -479,12 +479,12 @@ def main():
     for name in ("run", "all"):
         p = sub.add_parser(name)
         if name == "run":
-            p.add_argument("--client", choices=["vanilla", "sunrise"], required=True)
+            p.add_argument("--client", choices=["vanilla", "sunset"], required=True)
         p.add_argument("--runs", type=int, default=3)
         p.add_argument("--first", type=int, default=1, help="the first run's number")
         p.add_argument("--route", action="append", help="only these scripted routes")
         p.add_argument("--recording", type=Path, help="an input recording instead of the scripted routes")
-        p.add_argument("--bin", type=Path, default=lab.ROOT / "target/fast", help="sunrise-client's folder")
+        p.add_argument("--bin", type=Path, default=lab.ROOT / "target/fast", help="sunset-client's folder")
         p.add_argument("--label", help="a set of runs of its own, runs/<label>-<client>-N")
         p.add_argument("--mouse-scale", type=float, default=1.0,
                        help="diagnostic: scale relative mouse moves, to look past a known turning difference "
@@ -504,7 +504,7 @@ def main():
     indices = None
     if args.command in ("run", "all"):
         try:
-            names = [packet_parity_runs.prefix(c, args.label) for c in ("vanilla", "sunrise")]
+            names = [packet_parity_runs.prefix(c, args.label) for c in ("vanilla", "sunset")]
             recording = (input_recording.read(args.recording) if args.recording
                          else routes.recording(args.route or routes.ORDER))
             input_recording.routes(recording)
@@ -518,7 +518,7 @@ def main():
             parser.error("--mouse-scale must be above 0")
         if args.command == "all" or not course_current():
             build_world()
-        clients = [args.client] if args.command == "run" else ["vanilla", "sunrise"]
+        clients = [args.client] if args.command == "run" else ["vanilla", "sunset"]
         indices = set(range(args.first, args.first + args.runs))
         for client in clients:
             for i in sorted(indices):
@@ -528,7 +528,7 @@ def main():
             return
     else:
         try:
-            names = [packet_parity_runs.prefix(c, args.label) for c in ("vanilla", "sunrise")]
+            names = [packet_parity_runs.prefix(c, args.label) for c in ("vanilla", "sunset")]
         except ValueError as error:
             parser.error(f"{error}")
     from tools import client_packet_diff

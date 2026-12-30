@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rename the package crate only; never rename the player's sunrise-mods folder.
+"""Rename the package crate only; never rename the player's sunset-mods folder.
 
 Declared edits: crate paths, Cargo package/dependency/feature names, whole Rust crate
 identifiers (including linker and source-index strings), generated Cargo package
@@ -14,7 +14,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-OLD, NEW = "sunrise-mods", "sunrise-mod-package"
+OLD, NEW = "sunset-mods", "sunset-mod-package"
 OLD_PATH, NEW_PATH = "crates/" + OLD, "crates/" + NEW
 OWN_FILES = {"tools/rename_crate.py", "tests/test_rename_crate.py"}
 LOCKS = {"Cargo.lock"}
@@ -30,25 +30,25 @@ def destination(path):
 
 
 def rewrite(path, source):
-    if path in OWN_FILES or path.startswith("crates/sunrise-client/assets/sunrise/lang/"):
+    if path in OWN_FILES or path.startswith("crates/sunset-client/assets/sunset/lang/"):
         return source
     source = re.sub(re.escape(OLD_PATH) + r"(?=[^a-zA-Z0-9_-]|$)", NEW_PATH, source)
-    source = re.sub(r"\bsunrise_mods\b", "sunrise_mod_package", source)
+    source = re.sub(r"\bsunset_mods\b", "sunset_mod_package", source)
     if Path(path).name == "Cargo.toml":
-        source = re.sub(r"(?m)^sunrise-mods(?=\s*=)", NEW, source)
-        source = re.sub(r"(?m)^(name|package)(\s*=\s*[\"'])sunrise-mods([\"'])",
+        source = re.sub(r"(?m)^sunset-mods(?=\s*=)", NEW, source)
+        source = re.sub(r"(?m)^(name|package)(\s*=\s*[\"'])sunset-mods([\"'])",
                         lambda m: m[1] + m[2] + NEW + m[3], source)
-        source = source.replace("../sunrise-mods\"", "../sunrise-mod-package\"")
-        source = source.replace("../sunrise-mods'", "../sunrise-mod-package'")
-        source = source.replace("dependencies.sunrise-mods]", "dependencies.sunrise-mod-package]")
-    if path == "crates/cargo-sunrise-mod/src/check.rs":
-        source = source.replace("../sunrise-mods/tests/", "../sunrise-mod-package/tests/")
+        source = source.replace("../sunset-mods\"", "../sunset-mod-package\"")
+        source = source.replace("../sunset-mods'", "../sunset-mod-package'")
+        source = source.replace("dependencies.sunset-mods]", "dependencies.sunset-mod-package]")
+    if path == "crates/cargo-sunset-mod/src/check.rs":
+        source = source.replace("../sunset-mods/tests/", "../sunset-mod-package/tests/")
     if path in LOCKS:
-        source = source.replace('"sunrise-mods"', '"sunrise-mod-package"')
+        source = source.replace('"sunset-mods"', '"sunset-mod-package"')
     if path in PACKAGE_TOOLS:
         source = source.replace(OLD, NEW)
     if path == "AGENTS.md":
-        source = source.replace("`sunrise-mods`", "`sunrise-mod-package`")
+        source = source.replace("`sunset-mods`", "`sunset-mod-package`")
     return source
 
 
@@ -62,7 +62,7 @@ def normalized(path, data):
 
 
 def text_paths(base=None):
-    args = ["git", "grep", "-Ilz", "-e", OLD, "-e", "sunrise_mods"]
+    args = ["git", "grep", "-Ilz", "-e", OLD, "-e", "sunset_mods"]
     output = run(*args, *([base] if base else []))
     return {name.removeprefix(base + ":") if base else name
             for name in output.decode().split("\0") if name}
@@ -106,7 +106,7 @@ def report(path):
     rows = []
     for name in sorted(text_paths() - OWN_FILES):
         for line, text in enumerate((ROOT / name).read_text().splitlines(), 1):
-            if OLD in text or "sunrise_mods" in text:
+            if OLD in text or "sunset_mods" in text:
                 rows.append(f"{name}:{line}: {text}")
     path.write_text("Old-name hits retained for review (player paths, registry URLs, prose, test names, and negative checks):\n\n" + "\n".join(rows) + "\n")
     print(f"Retained {len(rows)} old-name lines for review in {path}")

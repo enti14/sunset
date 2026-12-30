@@ -136,7 +136,7 @@ To replace all rows formerly drawn by `health_hud`, replace or wrap `player_heal
 `armor_level`, `food_level` and `air_level`; `vehicle_health` is separate.
 Use [`draw.draw_gui`](gui-paint.md#drawing-directly-with-a-canvas) in the installed body to group
 fallible draws with a scoped pose or scissor.
-Sunrise's radial overlay keeps clear of the actual paint from installed status-layer bodies,
+Sunset's radial overlay keeps clear of the actual paint from installed status-layer bodies,
 including replacements and wrappers.
 
 To sit on a row, read how far the status rows reach: `host.gui_status_heights()` gives the left

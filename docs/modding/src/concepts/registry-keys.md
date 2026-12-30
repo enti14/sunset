@@ -85,7 +85,7 @@ A `TagKey<K>` identifies a **name**, parameterized by the registry key type `K` 
 (`TagKey<ItemKey>`, `TagKey<BlockKey>`, `TagKey<FluidKey>`, `TagKey<EntityTypeKey>`,
 `TagKey<BiomeKey>`, `TagKey<EnchantmentKey>`, `TagKey<StructureKey>`, `TagKey<PotionKey>`,
 `TagKey<DamageTypeKey>`, `TagKey<WorldClockKey>`), so a block tag cannot be passed to an item
-query. Sunrise provides const-built convention tag constants under `mod_api::tags::c::*` (for
+query. Sunset provides const-built convention tag constants under `mod_api::tags::c::*` (for
 example `mod_api::tags::c::items::INGOTS` and `mod_api::tags::c::blocks::ORES`), seeded beneath
 vanilla, data packs and mods so `values`, `remove` and `replace` work as usual. For custom tags,
 request an untyped `TagKey` during registration with `r.tag_key` or look it up with `tags.key(&id)`,

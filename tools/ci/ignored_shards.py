@@ -9,7 +9,7 @@ The ignored-tests check is a matrix with one package per shard; this file is the
 place that names them. A shard is selected when a changed crate is its package or a
 transitive dependency of it. Workspace-wide files, and any path no crate owns, select
 every shard; pushes to main always run everything (the `changes` job passes --all).
-crates/sunrise-client holds sunrise-client-lib's sources too (its [lib] path reaches
+crates/sunset-client holds sunset-client-lib's sources too (its [lib] path reaches
 into that tree), so that directory counts for both packages.
 """
 
@@ -26,23 +26,23 @@ from tools.ci import rust_changes  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 # One package per shard, balanced on the measured test times of the single-job run this
-# plan replaced (dyna-ci run #952, e8752e146f: sunrise-client 380s, sunrise-client-render
-# 279s, sunrise-client-lib 189s, 16m53s wall); sunrise-world and sunrise-items joined when every library
+# plan replaced (dyna-ci run #952, e8752e146f: sunset-client 380s, sunset-client-render
+# 279s, sunset-client-lib 189s, 16m53s wall); sunset-world and sunset-items joined when every library
 # test started running with the data, not only the #[ignore]d ones, and the three gameplay crates
-# (sunrise-gameplay-common, sunrise-gameplay, sunrise-client-gameplay) joined when gameplay split out of
-# sunrise-client so their library tests keep running with prepared vanilla data. Rebalance by editing
+# (sunset-gameplay-common, sunset-gameplay, sunset-client-gameplay) joined when gameplay split out of
+# sunset-client so their library tests keep running with prepared vanilla data. Rebalance by editing
 # this tuple only.
 SHARDS = (
-    "sunrise-client",
-    "sunrise-gameplay-common",
-    "sunrise-gameplay",
-    "sunrise-client-gameplay",
-    "sunrise-client-lib",
-    "sunrise-client-render",
-    "sunrise-world",
-    "sunrise-items",
-    "sunrise-level",
-    "sunrise-sim",
+    "sunset-client",
+    "sunset-gameplay-common",
+    "sunset-gameplay",
+    "sunset-client-gameplay",
+    "sunset-client-lib",
+    "sunset-client-render",
+    "sunset-world",
+    "sunset-items",
+    "sunset-level",
+    "sunset-sim",
 )
 # The leg that runs the daily rows (tools/ci/ignored-tests/daily-*.txt) that no package shard above runs: the moved
 # tests of every other package, and of the shard packages' targets their shard does not build (tools/ci/ignored_tests.py
@@ -51,47 +51,47 @@ DAILY_ROWS = "daily-rows"
 # The leg that runs each workspace's daily rows.
 DAILY_ROWS_LEGS = {".": DAILY_ROWS}
 # What a package's ignored tests need built that `cargo test` does not build itself, by package: the command the daily
-# run (tools/ci/ignored_tests.py) runs before them. sunrise-mod-package's holder tests start the `holder_actor` example
+# run (tools/ci/ignored_tests.py) runs before them. sunset-mod-package's holder tests start the `holder_actor` example
 # from beside their test executable (target/debug/examples, the test profile's folder); every one of them is a daily
 # row, so `verify` builds nothing for them.
 PREPARE = {
-    "sunrise-mod-package": ["cargo", "build", "--locked", "--profile", "test", "-p", "sunrise-mod-package",
+    "sunset-mod-package": ["cargo", "build", "--locked", "--profile", "test", "-p", "sunset-mod-package",
                             "--features", "runtime-process", "--example", "holder_actor"],
     # tests/shader_fuzz_cli.rs drives the `shader_fuzz` example through its command line.
-    "sunrise-render-shaderpack": ["cargo", "build", "--locked", "--profile", "test", "-p", "sunrise-render-shaderpack",
+    "sunset-render-shaderpack": ["cargo", "build", "--locked", "--profile", "test", "-p", "sunset-render-shaderpack",
                                   "--example", "shader_fuzz"],
 }
-# The features a package shard builds with beyond the package's defaults: the released game's `sunrise-extras`, without which its daily rows' switches do nothing.
+# The features a package shard builds with beyond the package's defaults: the released game's `sunset-extras`, without which its daily rows' switches do nothing.
 FEATURES = {
-    "sunrise-client-gameplay": ["sunrise-extras"],
-    "sunrise-client-render": ["sunrise-extras"],
-    "sunrise-gameplay": ["sunrise-extras"],
+    "sunset-client-gameplay": ["sunset-extras"],
+    "sunset-client-render": ["sunset-extras"],
+    "sunset-gameplay": ["sunset-extras"],
 }
-# The leg that runs the daily rows NO_EXTRAS names again in a desktop build without `sunrise-extras`, which no shard builds.
+# The leg that runs the daily rows NO_EXTRAS names again in a desktop build without `sunset-extras`, which no shard builds.
 NO_EXTRAS_LEG = "no-extras"
 # By package: that build's features (with `--no-default-features`), and its daily rows' tests, by target, that the leg runs.
 NO_EXTRAS = {
-    "sunrise-client": (["client", "audio"], {"lib": [
+    "sunset-client": (["client", "audio"], {"lib": [
         "entry::startup_role_tests::a_dedicated_launch_reads_its_settings_once",
     ]}),
-    "sunrise-client-gameplay": (["client"], {"lib": [
+    "sunset-client-gameplay": (["client"], {"lib": [
         "game::client_side::native_shaders::tests::the_frame_and_pack_switches_are_read_only_with_extras",
     ]}),
-    "sunrise-client-render": ([], {"lib": [
+    "sunset-client-render": ([], {"lib": [
         "gfx::tests::flat_draws_off_is_read_only_with_extras",
-        "gfx::tests::sunrise_switches_are_read_only_with_extras",
+        "gfx::tests::sunset_switches_are_read_only_with_extras",
     ]}),
 }
 # A package too big for one test process's memory runs as several legs, `PACKAGE#NofM` (tools/ci/ignored_tests.py
-# gives each test to exactly one leg). sunrise-client's single process was killed (signal 9) on three main runs;
+# gives each test to exactly one leg). sunset-client's single process was killed (signal 9) on three main runs;
 # after the gameplay split it still holds ~4,437 tests (4,114 ignored game-boot/resource tests), so it keeps 2 legs,
 # whereas each gameplay crate (<900 tests each) fits comfortably in a single leg on dyna-large.
-LEGS = {"sunrise-client": 2}
+LEGS = {"sunset-client": 2}
 
 # Files at the repository root that every package's build reads.
 ROOT_WIDE_FILES = {"Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rustfmt.toml", "clippy.toml"}
 # The crates directory whose sources build more than one of the shard packages.
-SHARED_SOURCES = {"sunrise-client": ("sunrise-client", "sunrise-client-lib")}
+SHARED_SOURCES = {"sunset-client": ("sunset-client", "sunset-client-lib")}
 # Every Cargo workspace whose tests the daily rows may name, by folder: the game's.
 WORKSPACES = (".",)
 

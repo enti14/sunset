@@ -1,0 +1,12 @@
+{
+  "sunset_inventory.category.mouse_tweaks": "Kontrole podešavanja miša",
+  "sunset_inventory.category.sorting": "Dugmad za sortiranje",
+  "sunset_inventory.setting.mouse_tweaks": "Kontrole podešavanja miša",
+  "sunset_inventory.setting.mouse_tweaks.tooltip": "Prevlačenjem udesno postavlja po jednu po utoru, prevlačenjem ulevo skuplja zadržanu stavku, Shift + prevlačenje ulevo pomera svaki slot.",
+  "sunset_inventory.setting.mouse_tweaks_wheel": "Točkić za pomeranje pomera stavke",
+  "sunset_inventory.setting.mouse_tweaks_wheel.tooltip": "Dole šalje jednu stavku utora na drugu stranu, gore vraća jednu nazad.",
+  "sunset_inventory.setting.sort": "Dugmad za sortiranje",
+  "sunset_inventory.setting.sort.tooltip": "Sortira inventar, sanduke, burad, ender sanduke i kutije za šulkere u kreativnom redosledu kartica, spajajući gomile.",
+  "sunset_inventory.setting.sort_key": "Ključ za sortiranje",
+  "sunset_inventory.setting.sort_key.tooltip": "Sortira deo ispod kursora. Kliknite, a zatim pritisnite taster; Escape ga odvezuje."
+}

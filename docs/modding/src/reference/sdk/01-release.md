@@ -36,7 +36,7 @@ number, removing or redefining one changes it.
 | `build.nightly` | The Nightly name that ships this build, when one does. |
 | `package_format` | The prebuilt package's layout number. Readers of compiled packages require a match. The [offline registry fit check](../registry-index.md#fit-on-stable-and-nightly) does not open compiled packages and does not need a match. |
 | `toolchain.rust` | The Rust release everything in the SDK was compiled with. |
-| `content_api` | The content manifest's version: the `api` key of `sunrise-mod.toml`. |
+| `content_api` | The content manifest's version: the `api` key of `sunset-mod.toml`. |
 | `surface.hash` | `surface.json`'s own hash: equal hashes, equal surface. |
 | `surface.previous` | The build id of the SDK published before this one, which it is compared with. Absent on the first. |
 | `surface.source` | That comparison in one word, its worst change: `identical`, `additive`, `conditional` or `breaking` ([classes](02-surface.md#what-a-change-is)). |
@@ -51,7 +51,7 @@ number, removing or redefining one changes it.
 The mod tool and the launcher check an SDK the same way, whatever the [base](03-in-a-project.md#mirrors-and-offline-use)
 it came from, and refuse it by name at the first step that fails:
 
-1. `SHA256SUMS` carries Sunrise's signature for the tag `sdk-<build id>`. That signature never passes for a game
+1. `SHA256SUMS` carries Sunset's signature for the tag `sdk-<build id>`. That signature never passes for a game
    release, and a game release's never passes for an SDK.
 2. `sdk.json` is the file those sums list, names this build, and has a schema and package format the reader knows.
    Every asset names its kind once. For an asset of a known kind, the reader checks that its file name says what
@@ -70,11 +70,11 @@ The compiled slices are built for these computers, the game's and, where listed,
 
 {{#sdk-hosts}}
 
-Building a native mod requires a matching prebuilt game slice. Sunrise does not publish game or SDK builds for
+Building a native mod requires a matching prebuilt game slice. Sunset does not publish game or SDK builds for
 Intel Macs, Windows on ARM or musl Linux. Dedicated server slices are available only for Linux x86-64.
 
-Authoring a mod can use the API source in `.sunrise/sdk/` on any host where Cargo runs. Running native
-`cargo sunrise-mod check` or `cargo sunrise-mod build` requires matching compiled SDK slices for the target host.
+Authoring a mod can use the API source in `.sunset/sdk/` on any host where Cargo runs. Running native
+`cargo sunset-mod check` or `cargo sunset-mod build` requires matching compiled SDK slices for the target host.
 
 ## Retention
 
@@ -82,8 +82,8 @@ An SDK release is never deleted whole. Pruning deletes only the assets whose `ki
 `sdk.json` is `runtime`, `api` or `engine`. A pruned build keeps `sdk.json`, `surface.json`, `build-data.tar.xz`,
 `api-source.tar.xz`, `SHA256SUMS` and `SHA256SUMS.sig`, so for it:
 
-- `cargo sunrise-mod sdk diff` and `check --build`, and the launcher's fit test, keep working;
-- a mod project pinned to it still fetches its `.sunrise/sdk/`;
+- `cargo sunset-mod sdk diff` and `check --build`, and the launcher's fit test, keep working;
+- a mod project pinned to it still fetches its `.sunset/sdk/`;
 - building a mod against it on a player's computer needs its compiled slices, which are gone.
 
 The set kept whole is every build a current or dated Nightly ships, and the ten newest other SDKs. Automatic pruning

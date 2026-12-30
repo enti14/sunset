@@ -16,14 +16,14 @@ from tests.rust_items import rust_fn
 class RemoteOwnRocketTests(unittest.TestCase):
     def test_the_spark_follows_the_moved_player_at_the_rocket_hand(self):
         methods = "\n".join([
-            rust_fn("rocket_hand_angle", owner="sunrise-gameplay-common"),
-            rust_fn("follow_own_player", owner="sunrise-gameplay-common"),
-            rust_fn("rocket_spark", owner="sunrise-client-gameplay"),
-            rust_fn("remote_player_id", owner="sunrise-client-gameplay"),
-            rust_fn("begin_replica_tick", owner="sunrise-client-gameplay"),
-            rust_fn("begin_ticks", owner="sunrise-client-gameplay"),
-            rust_fn("commit_flights", owner="sunrise-client-gameplay"),
-            rust_fn("tick_own_rockets", owner="sunrise-client-gameplay"),
+            rust_fn("rocket_hand_angle", owner="sunset-gameplay-common"),
+            rust_fn("follow_own_player", owner="sunset-gameplay-common"),
+            rust_fn("rocket_spark", owner="sunset-client-gameplay"),
+            rust_fn("remote_player_id", owner="sunset-client-gameplay"),
+            rust_fn("begin_replica_tick", owner="sunset-client-gameplay"),
+            rust_fn("begin_ticks", owner="sunset-client-gameplay"),
+            rust_fn("commit_flights", owner="sunset-client-gameplay"),
+            rust_fn("tick_own_rockets", owner="sunset-client-gameplay"),
         ])
         fixture = r'''
 #![allow(dead_code)]
@@ -40,7 +40,7 @@ fn view_vector(yaw: f32, pitch: f32) -> [f64; 3] {
     let (p, y) = (f64::from(pitch).to_radians(), f64::from(-yaw).to_radians());
     [y.sin() * p.cos(), -p.sin(), y.cos() * p.cos()]
 }
-mod sunrise_world {
+mod sunset_world {
     pub mod view_direction {
         pub fn view_vector(pitch: f32, yaw: f32) -> crate::Vec3 {
             let [x, y, z] = crate::view_vector(yaw, pitch);
@@ -50,7 +50,7 @@ mod sunrise_world {
 }
 struct ItemStack { item: String }
 struct Remote { entity_id: i32 }
-mod sunrise_core {
+mod sunset_core {
     pub mod random {
         // Gaussians in turn from a list.
         pub struct LevelRandom(pub Vec<f64>);
@@ -59,8 +59,8 @@ mod sunrise_core {
         }
     }
 }
-struct RandomOwner(sunrise_core::random::LevelRandom);
-impl RandomOwner { fn get_mut(&mut self) -> &mut sunrise_core::random::LevelRandom { &mut self.0 } }
+struct RandomOwner(sunset_core::random::LevelRandom);
+impl RandomOwner { fn get_mut(&mut self) -> &mut sunset_core::random::LevelRandom { &mut self.0 } }
 struct World { random: RandomOwner }
 enum ParticleType { Firework }
 struct ParticleOptions;
@@ -180,7 +180,7 @@ fn game(runs: bool) -> (ClientGame, ClientTurn) {
                 (EntityKey(1), Rocket { attached_to: Some(7) }),
                 (EntityKey(2), Rocket { attached_to: Some(8) }),
                 (EntityKey(3), Rocket { attached_to: None }),
-            ]) }, world: World { random: RandomOwner(sunrise_core::random::LevelRandom(vec![3.0, -2.0, 3.0, -2.0])) } }),
+            ]) }, world: World { random: RandomOwner(sunset_core::random::LevelRandom(vec![3.0, -2.0, 3.0, -2.0])) } }),
     } };
     (ClientGame {
         common: CommonGame { clock: Clock { runs } },

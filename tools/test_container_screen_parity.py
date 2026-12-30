@@ -137,8 +137,8 @@ def main():
              'clicks are not exercised; the menu clicks themselves are menu_click\'s.')
     harness.differential(
         'rust-container-screen-parity', 'VanillaContainerScreenOracle', 'container_screen_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/sunrise-client/src/container_screen.rs',
-                 lab.ROOT / 'crates/sunrise-sim/src/menu.rs'])
+        sources=[lab.ROOT / 'crates/sunset-client/src/container_screen.rs',
+                 lab.ROOT / 'crates/sunset-sim/src/menu.rs'])
 
 
 if __name__ == '__main__':

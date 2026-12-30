@@ -13,7 +13,7 @@ def replace(path, pairs):
     path.write_text(source)
 
 
-replace("crates/sunrise-mod-package/src/content.rs", [
+replace("crates/sunset-mod-package/src/content.rs", [
     ('''        Self::read_declaring(path, manifest, &[])
     }
     /// [`Content::read`] for a mod whose native code also declares items (`native_items`):
@@ -49,7 +49,7 @@ replace("crates/sunrise-mod-package/src/content.rs", [
     fn a_file_item_may_leave_a_code_declared_item_as_its_remainder() {
         // `native_items` declares ruby:wrench in code; a file item names it as its remainder.
         let files: &[(&str, &[u8])] = &[(
-            "data/ruby/sunrise/item/tool.json",
+            "data/ruby/sunset/item/tool.json",
             br#"{"template": "minecraft:iron_pickaxe", "crafting_remainder": "ruby:wrench"}"#,
         )];
         let read = |declared: &[String]| {
@@ -72,14 +72,14 @@ replace("crates/sunrise-mod-package/src/content.rs", [
 ''', ''),
 ])
 
-replace("crates/sunrise-client/src/game/modding/mods/mod.rs", [
-    ("requests: &[(&Path, &sunrise_mod_package::Manifest, Vec<String>)],", "requests: &[(&Path, &sunrise_mod_package::Manifest)],"),
+replace("crates/sunset-client/src/game/modding/mods/mod.rs", [
+    ("requests: &[(&Path, &sunset_mod_package::Manifest, Vec<String>)],", "requests: &[(&Path, &sunset_mod_package::Manifest)],"),
     ("let Some((path, manifest, declared)) = requests.get(index) else {", "let Some((path, manifest)) = requests.get(index) else {"),
     ('''                        let content =
-                            sunrise_mod_package::Content::read_declaring(path, manifest, declared);
+                            sunset_mod_package::Content::read_declaring(path, manifest, declared);
                         if declared.is_empty()
                             && let Ok(content) = &content
-                        {''', '''                        let content = sunrise_mod_package::Content::read(path, manifest);
+                        {''', '''                        let content = sunset_mod_package::Content::read(path, manifest);
                         if let Ok(content) = &content {'''),
     ('''            let item_ids =
                 super::native_content_items::owned_item_ids(source.manifest, &declared.batches);
@@ -87,7 +87,7 @@ replace("crates/sunrise-client/src/game/modding/mods/mod.rs", [
     (".map(|(path, package)| (path.as_path(), &package.manifest, Vec::new()))", ".map(|(path, package)| (path.as_path(), &package.manifest))"),
 ])
 
-replace("crates/sunrise-client/src/game.rs", [
+replace("crates/sunset-client/src/game.rs", [
     ('#[path = "game/modding/native_content_items.rs"]\nmod native_content_items;\n', ''),
 ])
-Path("crates/sunrise-client/src/game/modding/native_content_items.rs").unlink()
+Path("crates/sunset-client/src/game/modding/native_content_items.rs").unlink()
