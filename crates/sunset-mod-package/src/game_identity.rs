@@ -2,4 +2,4 @@
 //! This is neither a mod API version nor a per-build id, and proves no authenticity.
 
 /// Embedded by both the ordinary game and launcher-generated native game executables.
-pub const MARK: [u8; 24] = *b"sunset-game-executable;";
+pub const MARK: [u8; 23] = *b"sunset-game-executable;";

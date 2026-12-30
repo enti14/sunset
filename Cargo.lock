@@ -4599,47 +4599,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sunset-account"
-version = "0.1.0"
-dependencies = [
- "getrandom 0.3.4",
- "lzma-rs",
- "serde",
- "serde_json",
- "sha1",
- "sha2 0.10.9",
- "tar",
- "ureq",
-]
-
-[[package]]
-name = "sunset-catalog"
-version = "0.1.0"
-dependencies = [
- "image",
- "serde",
- "serde_json",
- "sha1",
- "sha2 0.10.9",
- "sunset-mod-package",
- "sunset-platform",
- "sunset-port-pack",
- "ureq",
- "zip",
-]
-
-[[package]]
-name = "sunset-pad-bridge"
-version = "0.1.0"
-
-[[package]]
-name = "sunset-app-platform"
-version = "0.1.0"
-dependencies = [
- "sunset-platform",
-]
-
-[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4658,6 +4617,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
+name = "sunset-account"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "lzma-rs",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2 0.10.9",
+ "tar",
+ "ureq",
+]
+
+[[package]]
 name = "sunset-addresses"
 version = "0.1.0"
 
@@ -4668,7 +4641,6 @@ dependencies = [
  "jei",
  "jni 0.21.1",
  "log",
- "sunset-pad-bridge",
  "sunset-app-platform",
  "sunset-client",
  "sunset-controllers",
@@ -4678,9 +4650,17 @@ dependencies = [
  "sunset-mod-host",
  "sunset-mod-package",
  "sunset-mod-render",
+ "sunset-pad-bridge",
  "sunset-perf-overlay",
  "sunset-reconnect",
  "winit",
+]
+
+[[package]]
+name = "sunset-app-platform"
+version = "0.1.0"
+dependencies = [
+ "sunset-platform",
 ]
 
 [[package]]
@@ -4749,6 +4729,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "sunset-catalog"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2 0.10.9",
+ "sunset-mod-package",
+ "sunset-platform",
+ "sunset-port-pack",
+ "ureq",
+ "zip",
+]
+
+[[package]]
 name = "sunset-client"
 version = "0.1.0"
 dependencies = [
@@ -4777,9 +4773,9 @@ dependencies = [
  "sha2 0.10.9",
  "socket2",
  "sunset-account",
- "sunset-catalog",
  "sunset-assets",
  "sunset-bench",
+ "sunset-catalog",
  "sunset-client",
  "sunset-client-gameplay",
  "sunset-client-input",
@@ -4842,10 +4838,9 @@ dependencies = [
  "sha2 0.10.9",
  "smallvec",
  "sunset-account",
- "sunset-catalog",
- "sunset-pad-bridge",
  "sunset-assets",
  "sunset-bench",
+ "sunset-catalog",
  "sunset-client-input",
  "sunset-client-lib",
  "sunset-client-render",
@@ -4867,6 +4862,7 @@ dependencies = [
  "sunset-mod-vocab",
  "sunset-narrator",
  "sunset-optifine",
+ "sunset-pad-bridge",
  "sunset-perf-format",
  "sunset-protocol",
  "sunset-server-files",
@@ -4893,11 +4889,11 @@ dependencies = [
  "arboard",
  "log",
  "png",
- "sunset-pad-bridge",
  "sunset-core",
  "sunset-dualsense",
  "sunset-game-data",
  "sunset-mod-api-macros",
+ "sunset-pad-bridge",
  "sunset-theme",
  "winit",
 ]
@@ -5003,7 +4999,6 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "smallvec",
- "sunset-pad-bridge",
  "sunset-app-platform",
  "sunset-assets",
  "sunset-audio-input",
@@ -5028,6 +5023,7 @@ dependencies = [
  "sunset-mod-vocab",
  "sunset-narrator",
  "sunset-optifine",
+ "sunset-pad-bridge",
  "sunset-perf",
  "sunset-perf-format",
  "sunset-perf-overlay",
@@ -5075,9 +5071,9 @@ dependencies = [
  "gilrs",
  "log",
  "serde_json",
- "sunset-pad-bridge",
  "sunset-dualsense",
  "sunset-mod-api",
+ "sunset-pad-bridge",
  "sunset-theme",
 ]
 
@@ -5693,6 +5689,10 @@ dependencies = [
  "sunset-system",
  "zip",
 ]
+
+[[package]]
+name = "sunset-pad-bridge"
+version = "0.1.0"
 
 [[package]]
 name = "sunset-parity-fixtures"

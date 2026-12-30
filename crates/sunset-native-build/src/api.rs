@@ -708,7 +708,7 @@ mod tests {
         let source = dir.join("main.rs");
         let output = dir.join(std::env::consts::EXE_SUFFIX.to_owned() + "wrapper");
         let library_source = dir.join("library.rs");
-        fs::write(&library_source, "pub mod holder { pub static CAPABILITY: [u8; 26] = *b\"sunset-private-holder-v2;\"; }").unwrap();
+        fs::write(&library_source, "pub mod holder { pub static CAPABILITY: [u8; 25] = *b\"sunset-private-holder-v2;\"; }").unwrap();
         let library = dir.join(format!(
             "{}sunset_mod_package{}",
             std::env::consts::DLL_PREFIX,

@@ -3208,7 +3208,15 @@ mod tests {
         let shifted = button_text(Some(&art));
         assert!(!centered.is_empty());
         assert_eq!(centered.len(), shifted.len());
-        for (a, b) in centered.iter().zip(&shifted) {
+        // The pixel button plate (six fills, six vertices each) sits under the label and
+        // stays put; only the label glyphs take the offset.
+        let plate = 6 * 6;
+        assert!(centered.len() > plate);
+        assert_eq!(
+            bytemuck::cast_slice::<_, u8>(&centered[..plate]),
+            bytemuck::cast_slice::<_, u8>(&shifted[..plate]),
+        );
+        for (a, b) in centered[plate..].iter().zip(&shifted[plate..]) {
             assert_eq!(b.pos, [a.pos[0] + 2.0, a.pos[1] - 1.0]);
         }
         art.label_offset = [f32::NAN, -1.0];
