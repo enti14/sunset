@@ -1140,6 +1140,7 @@ impl Launcher {
         let (w, h) = (ui.w, ui.h);
         let active_th = crate::ha_launcher::client::ui_theme::active_theme();
         ui.draw_theme_background(0.0, 0.0, w, h, &active_th);
+        crate::ha_launcher::client::ui_theme::draw_frame_chrome(&mut ui, w, h, &active_th);
 
         // ---- Top Header Bar (brand lockup ... account pill) ----
         ui.sunset_logo(18.0, 12.0, 28.0);
@@ -4231,9 +4232,9 @@ impl Launcher {
                 let theme_cfg = self.catalog.config.theme.clone();
                 let resolved = theme_cfg.resolve();
                 let total_h = if theme_cfg.background_mode == BackgroundMode::Gradient {
-                    690.0
+                    740.0
                 } else {
-                    580.0
+                    650.0
                 };
                 let extra_ime = if ime_top_dp.is_some() { 200.0 } else { 0.0 };
                 let max_scroll = (total_h + extra_ime - (list_bottom - list_top)).max(0.0);
@@ -4380,25 +4381,32 @@ impl Launcher {
                         self.list_targets
                             .push((r, Action::SetThemeAppearance(mode)));
                     }
+                    cy += 46.0;
+                    let third = (content_w - 12.0) / 3.0;
                     for (i, (lbl, bmode, active)) in [
                         (
-                            "Solid BG",
+                            "Solid",
                             BackgroundMode::Solid,
                             theme_cfg.background_mode == BackgroundMode::Solid,
                         ),
                         (
-                            "Gradient BG",
+                            "Gradient",
                             BackgroundMode::Gradient,
                             theme_cfg.background_mode == BackgroundMode::Gradient,
+                        ),
+                        (
+                            "Pixel Sunset",
+                            BackgroundMode::SunsetScene,
+                            theme_cfg.background_mode == BackgroundMode::SunsetScene,
                         ),
                     ]
                     .into_iter()
                     .enumerate()
                     {
                         let r = [
-                            content_x + half + 10.0 + i as f32 * (quarter + 6.0),
+                            content_x + i as f32 * (third + 6.0),
                             cy,
-                            quarter,
+                            third,
                             38.0,
                         ];
                         button(

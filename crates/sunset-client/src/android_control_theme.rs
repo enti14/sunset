@@ -1068,13 +1068,9 @@ impl<'a> Ui<'a> {
         }
     }
 
-    /// Draw the stylized two-tone Sunset `H` mark at `(x, y)` in `size x size` dp.
+    /// Draw the pixel-art sunset tile (the app icon) at `(x, y)` in `size x size` dp.
     pub fn sunset_logo(&mut self, x: f32, y: f32, size: f32) {
-        let theme = active_theme();
-        let primary = theme.accent;
-        let shadow = color::with_alpha(theme.surface_selected, 0.92);
-        self.icon(Icon::SunsetLogo, x, y + 0.5, size, shadow);
-        self.icon(Icon::SunsetLogo, x, y, size, primary);
+        pixel_art::draw_tile(self, x, y, size, 10.0, 1.0);
     }
 
     pub fn m3_switch(&mut self, x: f32, y: f32, on: bool) {
@@ -1707,7 +1703,9 @@ impl<'a> Ui<'a> {
 
     /// Paints the active theme background (solid or multi-stop gradient) over `[x, y, w, h]` dp.
     pub fn draw_theme_background(&mut self, x: f32, y: f32, w: f32, h: f32, theme: &ResolvedTheme) {
-        if theme.is_gradient {
+        if theme.background_mode == BackgroundMode::SunsetScene {
+            pixel_art::draw_scene(self, x, y, w, h, theme, 1.0);
+        } else if theme.is_gradient {
             let mid = theme
                 .use_three_stops
                 .then_some((theme.gradient_mid_pos, theme.gradient_mid));
@@ -1729,9 +1727,8 @@ impl<'a> Ui<'a> {
 
     // ---- the launcher's components & animated Sunset intro ----
 
-    /// Draws the procedural crisp vector Sunset `H` mark centered at `(cx, cy)` in `size x size` dp:
-    /// left pillar sliding up, right pillar sliding down, and tilted sunset bridge sweeping across
-    /// with a subtle accent glow ring.
+    /// Draws the pixel-art sunset tile centred at `(cx, cy)` in `size x size` dp, with a soft glow ring
+    /// and the intro animation (rows fading in, the sun rising out of the sea).
     pub fn draw_animated_sunset_mark(
         &mut self,
         cx: f32,
@@ -1753,7 +1750,7 @@ impl<'a> Ui<'a> {
             ring_r * 2.0,
             ring_r * 2.0,
             ring_r * 0.36,
-            color::with_alpha(theme.accent, 0.14 * ring_t * a),
+            color::with_alpha(theme.accent, 0.12 * ring_t * a),
         );
         self.stroke_rounded(
             cx - ring_r,
@@ -1762,82 +1759,19 @@ impl<'a> Ui<'a> {
             ring_r * 2.0,
             ring_r * 0.36,
             1.5,
-            color::with_alpha(theme.accent, 0.38 * ring_t * a),
+            color::with_alpha(theme.accent, 0.34 * ring_t * a),
         );
-
-        let plate_r = size * 0.46;
-        self.rounded(
-            cx - plate_r,
-            cy - plate_r,
-            plate_r * 2.0,
-            plate_r * 2.0,
-            plate_r * 0.32,
-            color::with_alpha(theme.surface, 0.94 * a),
+        // Warm square glow behind the tile, like the sun on the icon.
+        let glow = size * (0.44 + 0.03 * ring_t);
+        self.fill(
+            cx - glow,
+            cy - glow,
+            glow * 2.0,
+            glow * 2.0,
+            color::with_alpha(0xff8a4c, 0.07 * ring_t * a),
         );
-        self.stroke_rounded(
-            cx - plate_r,
-            cy - plate_r,
-            plate_r * 2.0,
-            plate_r * 2.0,
-            plate_r * 0.32,
-            1.4,
-            color::with_alpha(theme.border_strong, 0.85 * a),
-        );
-
-        let t_left = motion::ease_out_quint((elapsed / 0.42).clamp(0.0, 1.0));
-        let t_right = motion::ease_out_quint(((elapsed - 0.08).max(0.0) / 0.42).clamp(0.0, 1.0));
-        let t_bridge = motion::spring_spatial(((elapsed - 0.16).max(0.0) / 0.48).clamp(0.0, 1.0));
-
-        let bar_w = (size * 0.135).max(3.0);
-        let bar_h = (size * 0.56).max(10.0);
-        let bar_r = bar_w * 0.5;
-        let offset_x = size * 0.185;
-
-        // Left pillar sliding up into place
-        let left_slide = (1.0 - t_left) * (size * 0.24);
-        self.rounded(
-            cx - offset_x - bar_w * 0.5,
-            cy - bar_h * 0.5 + left_slide,
-            bar_w,
-            bar_h,
-            bar_r,
-            color::with_alpha(theme.text_primary, t_left * a),
-        );
-
-        // Right pillar sliding down into place
-        let right_slide = -(1.0 - t_right) * (size * 0.24);
-        self.rounded(
-            cx + offset_x - bar_w * 0.5,
-            cy - bar_h * 0.5 + right_slide,
-            bar_w,
-            bar_h,
-            bar_r,
-            color::with_alpha(theme.accent, t_right * a),
-        );
-
-        // Tilted sunset bridge sweeping across from left pillar to right pillar
-        if t_bridge > 0.02 {
-            let x0 = cx - offset_x;
-            let y0 = cy + size * 0.065;
-            let x1 = cx + offset_x;
-            let y1 = cy - size * 0.065;
-            let steps = 15usize;
-            let active_steps = ((steps as f32 * t_bridge).ceil() as usize).clamp(1, steps);
-            let dot_d = (bar_w * 0.92).max(2.5);
-            for i in 0..active_steps {
-                let f = i as f32 / (steps.saturating_sub(1).max(1) as f32);
-                let px = x0 + (x1 - x0) * f;
-                let py = y0 + (y1 - y0) * f;
-                self.rounded(
-                    px - dot_d * 0.5,
-                    py - dot_d * 0.5,
-                    dot_d,
-                    dot_d,
-                    dot_d * 0.5,
-                    color::with_alpha(theme.accent, t_bridge * a),
-                );
-            }
-        }
+        let tile = size * 0.88;
+        pixel_art::draw_tile(self, cx - tile * 0.5, cy - tile * 0.5, tile, elapsed, a);
     }
 
     /// Renders a clean, modern, minimal animated Sunset intro screen centered on the
@@ -1861,6 +1795,8 @@ impl<'a> Ui<'a> {
             h,
             color::with_alpha(theme.bg_solid, 0.97 * dissolve),
         );
+        // The pixel sunset scene behind the intro, dissolving with it.
+        pixel_art::draw_scene(self, 0.0, 0.0, w, h, &theme, 0.9 * dissolve);
 
         let cx = w * 0.5;
         let cy = (h * 0.37).clamp(110.0, h - 150.0);
@@ -1872,6 +1808,15 @@ impl<'a> Ui<'a> {
         if title_t > 0.02 {
             let slide = (1.0 - title_t) * 8.0;
             let title_y = cy + mark_size * 0.68 + slide;
+            let plate_w = (w * 0.66).clamp(230.0, 420.0);
+            self.rounded(
+                cx - plate_w * 0.5,
+                title_y - 14.0,
+                plate_w,
+                112.0,
+                18.0,
+                color::with_alpha(theme.bg_solid, 0.55 * title_t),
+            );
             self.text_centered(
                 Face::SemiBold,
                 24.0,
@@ -1960,7 +1905,7 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
     draw_boot_log(atlas, batch, logs);
 }
 
-/// The wordmark with its tagline, crisp vector H mark, and progress bar, centred.
+/// The wordmark with its tagline, pixel-art sunset tile, and progress bar, centred.
 fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     let mut ui = Ui::new(atlas, batch, (0.0, 0.0));
     let size = (ui.w / 16.0).clamp(DISPLAY, 96.0);
@@ -1969,37 +1914,11 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     let top = (ui.h - block) / 2.0;
     let cx = ui.w / 2.0;
 
-    // Crisp vector H mark centered symmetrically above the wordmark
+    let accent = active_theme().accent;
+    // Crisp pixel-art sunset tile above the wordmark.
     let mark_s = (size * 0.62).clamp(28.0, 52.0);
     let mark_cy = (top - mark_s * 0.72).max(mark_s * 0.6);
-    let bar_w = (mark_s * 0.14).max(3.0);
-    let bar_h = (mark_s * 0.56).max(10.0);
-    let off_x = mark_s * 0.18;
-    let accent = active_theme().accent;
-    ui.rounded(
-        cx - off_x - bar_w * 0.5,
-        mark_cy - bar_h * 0.5,
-        bar_w,
-        bar_h,
-        bar_w * 0.5,
-        BOOT_TEXT,
-    );
-    ui.rounded(
-        cx + off_x - bar_w * 0.5,
-        mark_cy - bar_h * 0.5,
-        bar_w,
-        bar_h,
-        bar_w * 0.5,
-        accent,
-    );
-    ui.rounded(
-        cx - off_x,
-        mark_cy - bar_w * 0.45,
-        off_x * 2.0,
-        bar_w * 0.9,
-        bar_w * 0.45,
-        accent,
-    );
+    pixel_art::draw_tile(&mut ui, cx - mark_s * 0.5, mark_cy - mark_s * 0.5, mark_s, 10.0, 1.0);
 
     ui.text_centered(Face::SemiBold, size, cx, top, BOOT_TEXT, "Sunset");
     let sub_y = top + size * 1.45 + small * 0.6;
@@ -2198,6 +2117,8 @@ pub enum BackgroundMode {
     #[default]
     Solid,
     Gradient,
+    /// The pixel-art sunset scene drawn in code (sky bands, sun, sea, clouds, birds, islands).
+    SunsetScene,
 }
 
 impl BackgroundMode {
@@ -2205,6 +2126,7 @@ impl BackgroundMode {
         match self {
             Self::Solid => "Solid Color",
             Self::Gradient => "Multi-Stop Gradient",
+            Self::SunsetScene => "Pixel Sunset Scene",
         }
     }
 }
@@ -2298,7 +2220,7 @@ impl Default for LauncherThemeConfig {
         Self {
             preset: ThemePreset::ObsidianViolet,
             appearance: ThemeAppearance::Dark,
-            background_mode: BackgroundMode::Solid,
+            background_mode: BackgroundMode::SunsetScene,
             custom_bg_hex: "#13111C".into(),
             custom_surface_hex: "#1D192B".into(),
             custom_accent_hex: "#9A7BFF".into(),
@@ -2376,6 +2298,7 @@ pub fn lerp_color(c0: u32, c1: u32, t: f32) -> u32 {
 pub struct ResolvedTheme {
     pub is_light: bool,
     pub is_gradient: bool,
+    pub background_mode: BackgroundMode,
     pub gradient_direction: GradientDirection,
     pub use_three_stops: bool,
     pub gradient_mid_pos: f32,
@@ -2573,6 +2496,7 @@ impl LauncherThemeConfig {
         ResolvedTheme {
             is_light,
             is_gradient: self.background_mode == BackgroundMode::Gradient,
+            background_mode: self.background_mode,
             gradient_direction: self.gradient_direction,
             use_three_stops: self.use_three_stops,
             gradient_mid_pos: self.gradient_mid_pos.clamp(0.15, 0.85),
@@ -2682,6 +2606,542 @@ pub mod motion {
         };
         let dt = now.duration_since(start).as_secs_f32();
         (dt / duration_secs).clamp(0.0, 1.0)
+    }
+}
+
+// ---- Pixel Sunset art, drawn in code (no image files) ----
+
+mod pixel_art {
+    use super::*;
+    use std::sync::OnceLock;
+    use std::time::Instant;
+
+    const TILE: u32 = 0x100a1f;
+    const SKY_ROWS: [(i32, i32, i32, u32); 8] = [
+        (1, 2, 12, 0x241046),
+        (2, 1, 14, 0x3a1a5e),
+        (3, 0, 16, 0x552079),
+        (4, 0, 16, 0x7b2a7f),
+        (5, 0, 16, 0xb23a72),
+        (6, 0, 16, 0xe85a63),
+        (7, 0, 16, 0xff8a4c),
+        (8, 0, 16, 0xffb347),
+    ];
+    const SEA_ROWS: [(i32, i32, i32, u32); 6] = [
+        (9, 0, 16, 0x6b2f78),
+        (10, 0, 16, 0x472a7c),
+        (11, 0, 16, 0x33215f),
+        (12, 0, 16, 0x281a52),
+        (13, 1, 14, 0x241a4a),
+        (14, 2, 12, 0x1a1238),
+    ];
+    const SUN_ROWS: [(i32, i32, i32, u32); 4] = [
+        (5, 7, 2, 0xfff3b0),
+        (6, 6, 4, 0xffe08a),
+        (7, 5, 6, 0xffcf5c),
+        (8, 4, 8, 0xffb347),
+    ];
+    const REFLECT_ROWS: [(i32, i32, i32, u32); 5] = [
+        (9, 5, 6, 0xffd166),
+        (10, 6, 4, 0xff9f5a),
+        (11, 7, 2, 0xe85864),
+        (12, 7, 2, 0x8a3a8a),
+        (13, 7, 1, 0x5a3a8a),
+    ];
+
+    fn fade(c: u32, a: f32) -> u32 {
+        color::with_alpha(color::hex(c, 255), a)
+    }
+
+    fn hash(a: u32, b: u32) -> u32 {
+        let mut x = a
+            .wrapping_mul(374_761_393)
+            .wrapping_add(b.wrapping_mul(668_265_263));
+        x = (x ^ (x >> 13)).wrapping_mul(1_274_126_177);
+        x ^ (x >> 16)
+    }
+
+    fn scene_time() -> f32 {
+        static START: OnceLock<Instant> = OnceLock::new();
+        if motion::reduced_motion() {
+            return 0.0;
+        }
+        START.get_or_init(Instant::now).elapsed().as_secs_f32()
+    }
+
+    /// The 16-unit sunset tile (the same art as `docs/media/brand/icon.svg`), drawn pixel by pixel.
+    /// `elapsed` runs the intro: the rows fade in and the sun rises out of the sea.
+    pub(super) fn draw_tile(ui: &mut Ui, x: f32, y: f32, size: f32, elapsed: f32, alpha: f32) {
+        let a = alpha.clamp(0.0, 1.0);
+        if a <= 0.01 || size <= 2.0 {
+            return;
+        }
+        let u = size / 16.0;
+        let intro = elapsed < 5.0 && !motion::reduced_motion();
+        let appear = if intro {
+            motion::ease_out_cubic((elapsed / 0.35).clamp(0.0, 1.0))
+        } else {
+            1.0
+        };
+        let rise = if intro {
+            motion::ease_out_quint(((elapsed - 0.08).max(0.0) / 0.55).clamp(0.0, 1.0))
+        } else {
+            1.0
+        };
+        ui.rounded(x, y, size, size, u * 3.0, fade(TILE, a * appear));
+        let mut row_i = 0.0;
+        for (row, rx, rw, c) in SKY_ROWS {
+            let vis = if intro {
+                ((appear * 1.5) - row_i / 14.0).clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
+            ui.fill(
+                x + rx as f32 * u,
+                y + row as f32 * u,
+                rw as f32 * u,
+                u + 0.4,
+                fade(c, a * vis),
+            );
+            row_i += 1.0;
+        }
+        let twinkle = if intro {
+            0.65 + 0.35 * (elapsed * 5.0).sin()
+        } else {
+            1.0
+        };
+        ui.fill(
+            x + 4.0 * u,
+            y + 2.0 * u,
+            u,
+            u,
+            fade(0xc9a6ff, a * appear * twinkle),
+        );
+        ui.fill(
+            x + 11.0 * u,
+            y + 2.0 * u,
+            u,
+            u,
+            fade(0xc9a6ff, a * appear * twinkle),
+        );
+        ui.fill(x + 12.0 * u, y + 3.0 * u, u, u, fade(0x8a6ad9, a * appear * 0.8));
+        let sun_dy = (1.0 - rise) * 6.0;
+        for (row, rx, rw, c) in SUN_ROWS {
+            ui.fill(
+                x + rx as f32 * u,
+                y + (row as f32 + sun_dy) * u,
+                rw as f32 * u,
+                u + 0.4,
+                fade(c, a * appear),
+            );
+        }
+        for (row, rx, rw, c) in SEA_ROWS {
+            ui.fill(
+                x + rx as f32 * u,
+                y + row as f32 * u,
+                rw as f32 * u,
+                u + 0.4,
+                fade(c, a * appear),
+            );
+        }
+        for (row, rx, rw, c) in REFLECT_ROWS {
+            ui.fill(
+                x + rx as f32 * u,
+                y + row as f32 * u,
+                rw as f32 * u,
+                u + 0.4,
+                fade(c, a * appear * rise),
+            );
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn draw_cloud(
+        ui: &mut Ui,
+        cx: f32,
+        cy: f32,
+        u: f32,
+        alpha: f32,
+        veil: f32,
+        lit: u32,
+        body: u32,
+        shade: u32,
+    ) {
+        let a = alpha * veil;
+        let rows: [(f32, f32, f32, bool); 4] = [
+            (0.0, -2.0, 4.0, true),
+            (1.0, -4.0, 8.0, true),
+            (2.0, -5.0, 10.0, false),
+            (3.0, -3.0, 6.0, false),
+        ];
+        for (ry, ox, rw, top) in rows {
+            ui.fill(
+                cx + ox * u,
+                cy + ry * u,
+                rw * u,
+                u * 0.9,
+                fade(if top { lit } else { body }, a),
+            );
+        }
+        ui.fill(cx - 1.0 * u, cy + 4.0 * u, 6.0 * u, u * 0.8, fade(shade, a * 0.85));
+        ui.fill(cx - 4.0 * u, cy + 1.5 * u, 1.4 * u, u * 0.8, fade(lit, a * 0.9));
+        ui.fill(cx + 2.0 * u, cy + 0.4 * u, 1.2 * u, u * 0.9, fade(lit, a));
+    }
+
+    fn draw_island(ui: &mut Ui, cx: f32, horizon: f32, u: f32, veil: f32, col: u32) {
+        // Island base: three stepped rows on the horizon.
+        ui.fill(cx - 11.0 * u, horizon - u * 0.9, 22.0 * u, u * 0.9, fade(col, veil));
+        ui.fill(cx - 8.0 * u, horizon - u * 1.8, 16.0 * u, u * 0.9, fade(col, veil));
+        ui.fill(cx - 4.0 * u, horizon - u * 2.6, 8.0 * u, u * 0.8, fade(col, veil));
+        // Palm trunk: one unit wide, leaning right toward the crown.
+        let base_x = cx - 1.0 * u;
+        let top_y = horizon - 13.0 * u;
+        for i in 0..11 {
+            let lean = if i > 6 { 1.0 } else { 0.0 };
+            ui.fill(
+                base_x + lean * u,
+                horizon - (i as f32 + 2.6) * u,
+                u,
+                u + 0.3,
+                fade(col, veil),
+            );
+        }
+        // Fronds: pixel blades fanning out from the crown.
+        let crown_x = base_x + u;
+        let blades: [(f32, f32, f32, f32); 6] = [
+            (-5.0, 0.0, 5.0, 1.0),
+            (1.0, 0.0, 5.0, 1.0),
+            (-4.0, 1.0, 4.0, 1.0),
+            (1.0, 1.0, 4.0, 1.0),
+            (-3.0, -1.0, 3.0, 1.0),
+            (1.0, -1.0, 3.0, 1.0),
+        ];
+        for (ox, oy, bw, bh) in blades {
+            ui.fill(crown_x + ox * u, top_y + oy * u, bw * u, bh * u, fade(col, veil));
+        }
+        ui.fill(crown_x - 0.5 * u, top_y - 1.4 * u, u, 1.4 * u, fade(col, veil));
+        // A second, smaller palm.
+        for i in 0..7 {
+            ui.fill(
+                cx + 5.0 * u,
+                horizon - (i as f32 + 2.2) * u,
+                u * 0.8,
+                u + 0.2,
+                fade(col, veil),
+            );
+        }
+        ui.fill(cx + 2.5 * u, horizon - 9.4 * u, 2.5 * u, u * 0.8, fade(col, veil));
+        ui.fill(cx + 5.4 * u, horizon - 9.4 * u, 2.5 * u, u * 0.8, fade(col, veil));
+    }
+
+    fn draw_hills(ui: &mut Ui, cx: f32, horizon: f32, u: f32, veil: f32, col: u32) {
+        let steps: [(f32, f32, f32); 4] = [
+            (-14.0, 1.0, 28.0),
+            (-10.0, 2.6, 20.0),
+            (-6.0, 4.2, 12.0),
+            (-2.0, 5.5, 5.0),
+        ];
+        for (ox, oh, ow) in steps {
+            ui.fill(
+                cx + ox * u,
+                horizon - oh * u,
+                ow * u,
+                oh * u + 0.4,
+                fade(col, veil),
+            );
+        }
+    }
+
+    fn draw_bird(ui: &mut Ui, x: f32, y: f32, u: f32, flap: bool, c: u32) {
+        if flap {
+            ui.fill(x - 2.0 * u, y, u, u, c);
+            ui.fill(x - u, y + u, u, u, c);
+            ui.fill(x, y + u * 0.6, u, u, c);
+            ui.fill(x + u, y + u, u, u, c);
+            ui.fill(x + 2.0 * u, y, u, u, c);
+        } else {
+            ui.fill(x - 2.0 * u, y - u, u, u, c);
+            ui.fill(x - u, y, u, u, c);
+            ui.fill(x, y + u * 0.6, u, u, c);
+            ui.fill(x + u, y, u, u, c);
+            ui.fill(x + 2.0 * u, y - u, u, u, c);
+        }
+    }
+
+    /// Full-window pixel sunset scene: banded sky, drifting clouds, twinkling stars, a stepped sun with a
+    /// square glow, the pixel sea, a shimmering reflection, wave glints, birds and palm islands on the horizon.
+    pub(super) fn draw_scene(
+        ui: &mut Ui,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        theme: &ResolvedTheme,
+        veil: f32,
+    ) {
+        let v = veil.clamp(0.0, 1.0);
+        if v <= 0.004 || w <= 2.0 || h <= 2.0 {
+            return;
+        }
+        let t = scene_time();
+        let light = theme.is_light;
+        let px = (w / 96.0).clamp(3.0, 9.0);
+        let sky: [u32; 9] = if light {
+            [
+                0x3d4a8a, 0x5966a8, 0x7c7cc0, 0xa585c4, 0xcf90b4, 0xf0a19a, 0xffb88c, 0xffcd8a,
+                0xffe3a6,
+            ]
+        } else {
+            [
+                0x0d0a1a, 0x160f2e, 0x241046, 0x3a1a5e, 0x552079, 0x7b2a7f, 0xb23a72, 0xe85a63,
+                0xff8a4c,
+            ]
+        };
+        let sea: [u32; 5] = if light {
+            [0x8a8fd0, 0x6f74b8, 0x5a5c9e, 0x4a4b88, 0x3d3d73]
+        } else {
+            [0x6b2f78, 0x472a7c, 0x33215f, 0x281a52, 0x1a1238]
+        };
+        let horizon =
+            y + (((h * 0.68) / px).round() * px).clamp(px * 6.0, (h - px * 3.0).max(px * 6.0));
+        let sky_h = (horizon - y).max(1.0);
+        for (i, &c) in sky.iter().enumerate() {
+            let y0 = y + sky_h * i as f32 / sky.len() as f32;
+            let y1 = y + sky_h * (i as f32 + 1.0) / sky.len() as f32;
+            ui.fill(x, y0, w, y1 - y0 + 0.6, fade(c, v));
+        }
+        let sea_h = (y + h - horizon).max(1.0);
+        for (i, &c) in sea.iter().enumerate() {
+            let y0 = horizon + sea_h * i as f32 / sea.len() as f32;
+            let y1 = horizon + sea_h * (i as f32 + 1.0) / sea.len() as f32;
+            ui.fill(x, y0, w, y1 - y0 + 0.6, fade(c, v));
+        }
+        // Stars: a sparse deterministic field in the upper sky, twinkling.
+        let cols = (w / (px * 3.0)).floor().max(1.0) as u32;
+        let sky_rows = ((sky_h * 0.42) / (px * 2.0)).floor().max(1.0) as u32;
+        for ry in 0..sky_rows {
+            for rx in 0..cols {
+                let hv = hash(rx, ry);
+                if hv % 11 != 0 && hv % 17 != 0 {
+                    continue;
+                }
+                let sx = x + (rx as f32 + 0.2 + (hv % 7) as f32 * 0.1) * px * 3.0;
+                let sy = y + (ry as f32 + 0.4) * px * 2.0;
+                if sy > horizon - px * 4.0 {
+                    continue;
+                }
+                let tw = 0.55 + 0.45 * (t * 1.8 + (hv % 32) as f32).sin();
+                let c = if light {
+                    0xffffff
+                } else if hv % 3 == 0 {
+                    0xc9a6ff
+                } else {
+                    0xf4f2ff
+                };
+                ui.fill(sx, sy, px, px, fade(c, v * (0.3 + 0.5 * tw.max(0.0))));
+                if hv % 5 == 0 {
+                    ui.fill(sx - px * 0.5, sy + px * 0.4, px * 0.4, px * 0.2, fade(c, v * 0.3));
+                    ui.fill(sx + px * 1.1, sy - px * 0.2, px * 0.4, px * 0.2, fade(c, v * 0.3));
+                }
+            }
+        }
+        // Clouds drift slowly across the sky.
+        let cloud_lit = if light { 0xffffff } else { 0xf7a98a };
+        let cloud_body = if light { 0xfff4ee } else { 0x6e3a7e };
+        let cloud_shade = if light { 0xe8c9d8 } else { 0x3b2869 };
+        let drift = (t * px * 1.1) % (w + px * 60.0);
+        draw_cloud(
+            ui,
+            x + w + px * 8.0 - drift,
+            y + sky_h * 0.34,
+            px,
+            1.0,
+            v,
+            cloud_lit,
+            cloud_body,
+            cloud_shade,
+        );
+        let drift2 = (t * px * 0.6 + w * 0.3) % (w + px * 60.0);
+        draw_cloud(
+            ui,
+            x + w + px * 12.0 - drift2,
+            y + sky_h * 0.52,
+            px * 1.35,
+            0.9,
+            v * 0.9,
+            0xffc0a0,
+            cloud_body,
+            cloud_shade,
+        );
+        let drift3 = (t * px * 0.4 + w * 0.6) % (w + px * 60.0);
+        draw_cloud(
+            ui,
+            x + w + px * 10.0 - drift3,
+            y + sky_h * 0.18,
+            px * 0.8,
+            0.75,
+            v * 0.8,
+            0xd6b8ff,
+            0x4b3a86,
+            cloud_shade,
+        );
+
+        // Sun: stepped half disc sitting on the horizon, with a soft square glow.
+        let sun_cx = x + ((w * 0.76) / px).round() * px;
+        let sun_r = px * 8.5;
+        let bob = ((t * 0.35).sin() * 0.6).round() * px * 0.5;
+        let glow_c = if light { 0xffe3a6 } else { 0xffb347 };
+        for (scale, a) in [(2.2f32, 0.05f32), (1.7, 0.07), (1.3, 0.10)] {
+            let gw = (sun_r * scale).round();
+            ui.fill(
+                sun_cx - gw,
+                horizon - gw * 0.8 + bob,
+                gw * 2.0,
+                gw * 0.8,
+                fade(glow_c, v * a),
+            );
+        }
+        let steps: i32 = 9;
+        for row in 0..steps {
+            let r = row as f32 + 0.5;
+            let half = (r * (2.0 * steps as f32 - r)).sqrt() * px;
+            let c = match row {
+                0..=2 => {
+                    if light {
+                        0xfff7d6
+                    } else {
+                        0xfff3b0
+                    }
+                }
+                3..=5 => {
+                    if light {
+                        0xffe08a
+                    } else {
+                        0xffd166
+                    }
+                }
+                6..=7 => {
+                    if light {
+                        0xffc06a
+                    } else {
+                        0xffb347
+                    }
+                }
+                _ => {
+                    if light {
+                        0xffa05a
+                    } else {
+                        0xff8a5c
+                    }
+                }
+            };
+            ui.fill(
+                sun_cx - half,
+                horizon - (steps - row) as f32 * px + bob,
+                half * 2.0,
+                px * 0.9,
+                fade(c, v),
+            );
+        }
+
+        // Sun reflection: shimmering bars under the sun.
+        let refl: [u32; 4] = if light {
+            [0xfff3b0, 0xffd166, 0xff9f5a, 0xc96a86]
+        } else {
+            [0xffd166, 0xff9f5a, 0xe85864, 0x8a3a8a]
+        };
+        for k in 0..9 {
+            let yk = horizon + px * (0.8 + k as f32 * 1.45);
+            if yk > y + h - px * 0.4 {
+                break;
+            }
+            let wbar = (9.0 - k as f32 * 0.8).max(1.2) * px;
+            let sway = ((t * 2.2 + k as f32 * 0.9).sin() * 1.1).round() * px;
+            let gap = if k % 2 == 0 { 0.0 } else { px * 0.9 };
+            ui.fill(
+                sun_cx - wbar * 0.5 + sway,
+                yk,
+                wbar * 0.5 - gap * 0.5,
+                px * 0.62,
+                fade(refl[k % refl.len()], v * 0.9),
+            );
+            if wbar > px * 3.0 {
+                ui.fill(
+                    sun_cx + gap * 0.5 + sway,
+                    yk,
+                    wbar * 0.5 - gap * 0.5,
+                    px * 0.62,
+                    fade(refl[(k + 1) % refl.len()], v * 0.85),
+                );
+            }
+        }
+        // Wave glints across the sea.
+        let rows = (sea_h / (px * 1.6)).floor().max(1.0) as u32;
+        let wcols = (w / (px * 4.0)).floor().max(1.0) as u32;
+        for ry in 0..rows {
+            for rx in 0..wcols {
+                let hv = hash(rx + 19, ry + 7);
+                if hv % 7 != 0 {
+                    continue;
+                }
+                let shift = ((t * (0.6 + (hv % 5) as f32 * 0.2) + rx as f32).sin() * 0.5 + 0.5)
+                    * px
+                    * 0.8;
+                let wx = x + rx as f32 * px * 4.0 + shift;
+                let wy = horizon + sea_h * (ry as f32 + 0.6) / rows as f32;
+                let c = if light {
+                    0xffffff
+                } else if hv % 2 == 0 {
+                    0x9a86ff
+                } else {
+                    0xff9f8a
+                };
+                ui.fill(
+                    wx,
+                    wy,
+                    px * (1.0 + (hv % 3) as f32),
+                    px * 0.45,
+                    fade(c, v * 0.34),
+                );
+            }
+        }
+        // Palm island on the horizon, left of the sun.
+        draw_island(
+            ui,
+            x + ((w * 0.16) / px).round() * px,
+            horizon,
+            px,
+            v,
+            if light { 0x4a4b88 } else { 0x150f2e },
+        );
+        // A far skyline of pixel hills on the right.
+        let far = if light { 0x7c7cc0 } else { 0x2a1a4c };
+        draw_hills(ui, x + w * 0.86, horizon, px, v, far);
+        // Birds glide in a loose line.
+        let bird_c = if light { 0x3d3a70 } else { 0x1a1238 };
+        for i in 0..6 {
+            let phase = i as f32 * 0.7;
+            let bx = x + w * 0.4
+                + ((t * px * 1.8 + phase * px * 4.0) % (w * 0.55)).max(0.0);
+            let by = y + sky_h * 0.3
+                + ((i as f32 * 1.3 + t * 0.4 + phase).sin() * px * 2.2);
+            let flap = (t * 5.0 + phase).sin() > 0.0;
+            draw_bird(ui, bx, by, px * 0.75, flap, fade(bird_c, v * 0.85));
+        }
+    }
+}
+
+/// The launcher's pixel trim over the scene: a sunset band under the header.
+pub fn draw_frame_chrome(ui: &mut Ui, w: f32, _h: f32, theme: &ResolvedTheme) {
+    if theme.background_mode != BackgroundMode::SunsetScene {
+        return;
+    }
+    let trim = [0x6f58d9u32, 0xb23a72, 0xe85a63, 0xff8a4c, 0xffb347];
+    let seg = (w / trim.len() as f32).max(1.0);
+    for (i, &c) in trim.iter().enumerate() {
+        let x0 = i as f32 * seg;
+        let wseg = if i + 1 == trim.len() { w - x0 } else { seg + 0.5 };
+        ui.fill(x0, 54.0, wseg, 2.0, color::with_alpha(color::hex(c, 255), 0.85));
     }
 }
 
@@ -2865,5 +3325,8 @@ mod tests {
         let grad = cfg.resolve();
         assert!(grad.is_gradient);
         assert_ne!(grad.bg_solid >> 24, 0, "solid fallback is always opaque");
+
+        let default = LauncherThemeConfig::default().resolve();
+        assert_eq!(default.background_mode, BackgroundMode::SunsetScene);
     }
 }
