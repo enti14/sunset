@@ -881,6 +881,7 @@ impl crate::game::ClientGame<'_> {
                     #[cfg(not(target_os = "android"))]
                     let _ = choice;
                 }
+                SkinAction::Cosmetic(choice) => self.choose_cosmetic(choice),
                 SkinAction::PickCape => {
                     #[cfg(target_os = "android")]
                     self.pick_wardrobe_png(sunset_client::ha_launcher::skins::library::Kind::Cape);

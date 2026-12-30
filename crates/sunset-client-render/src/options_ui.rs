@@ -1911,6 +1911,8 @@ pub(crate) enum Act {
     WardrobeTab(bool),
     AutoRotateWardrobe,
     SelectCape(crate::own_skin::CapeChoice),
+    /// Sunset's built-in pixel cosmetics (capes and wings).
+    SelectCosmetic(crate::own_skin::CosmeticChoice),
     ImportCape,
     FetchCapes,
     ActivateCape(Option<String>),
@@ -2281,6 +2283,8 @@ pub struct OptionsUi {
     pub skin_cloud: crate::own_skin::Cloud,
     pub wardrobe_capes: Vec<(String, String)>,
     pub wardrobe_cape: crate::own_skin::CapeChoice,
+    /// The built-in Sunset cosmetic the playing profile wears (`own_skin::CosmeticChoice`).
+    pub cosmetic: crate::own_skin::CosmeticChoice,
     pub wardrobe_skin_titles: std::collections::HashMap<String, String>,
     pub wardrobe_account_capes: Option<Vec<AccountCape>>,
     pending_account_cape: Option<Option<String>>,
@@ -2383,6 +2387,7 @@ impl Default for OptionsUi {
             wardrobe_enabled: false,
             wardrobe_capes: Vec::new(),
             wardrobe_cape: Default::default(),
+            cosmetic: Default::default(),
             wardrobe_skin_titles: Default::default(),
             wardrobe_account_capes: None,
             pending_account_cape: None,
@@ -3469,6 +3474,7 @@ impl OptionsUi {
                 }
                 if self.wardrobe_enabled && page.capes {
                     rows.extend(self.cape_rows());
+                    rows.extend(self.cosmetic_rows());
                     return rows;
                 }
                 let model = if page.choice.slim { "Slim" } else { "Classic" };
@@ -3555,6 +3561,7 @@ impl OptionsUi {
                     ));
                 }
                 rows.extend(layers);
+                rows.extend(self.cosmetic_rows());
                 rows
             }
             Page::Video => {
@@ -4843,6 +4850,7 @@ impl OptionsUi {
                         Act::WardrobeTab(capes) => self.select_wardrobe_tab(*capes),
                         Act::AutoRotateWardrobe => self.toggle_wardrobe_auto_rotate(),
                         Act::SelectCape(cape) => self.select_cape(cape.clone()),
+                        Act::SelectCosmetic(choice) => self.select_cosmetic(choice.clone()),
                         Act::ImportCape => self.skin.actions.push(SkinAction::PickCape),
                         Act::FetchCapes => self.skin.actions.push(SkinAction::LoadAccountCapes),
                         Act::ActivateCape(id) => self.stage_account_cape(id.clone()),
@@ -6256,6 +6264,7 @@ impl OptionsUi {
                         Act::WardrobeTab(capes) => self.select_wardrobe_tab(capes),
                         Act::AutoRotateWardrobe => self.toggle_wardrobe_auto_rotate(),
                         Act::SelectCape(cape) => self.select_cape(cape),
+                        Act::SelectCosmetic(choice) => self.select_cosmetic(choice),
                         Act::ImportCape => self.skin.actions.push(SkinAction::PickCape),
                         Act::FetchCapes => self.skin.actions.push(SkinAction::LoadAccountCapes),
                         Act::ActivateCape(id) => self.stage_account_cape(id),

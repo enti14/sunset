@@ -1170,6 +1170,10 @@ pub struct Mob {
     /// `PlayerSkin.cape`: a player's cape texture, once every download of
     /// its skin is ready.
     pub cape: Option<String>,
+    /// Sunset: the built-in cosmetic wings sprite the local player wears. The
+    /// elytra's wing model draws it with `extra.elytra` angles while no elytra
+    /// is worn, in place of the cape.
+    pub wing: Option<String>,
     /// The packs' random texture variants it wears (`random_textures::choose`).
     pub random_textures: random_texture_choice::RandomTextureChoice,
     /// What `entity_size` answered for its pose and vanilla size (`EntityEvent.Size`):
@@ -4072,6 +4076,7 @@ impl Mob {
             skin: None,
             slim: false,
             cape: None,
+            wing: None,
             random_textures: Default::default(),
             size_answer: None,
             attrs: Attrs {

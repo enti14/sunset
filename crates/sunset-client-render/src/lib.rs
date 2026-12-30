@@ -38,6 +38,7 @@ pub mod cit_assets;
 pub mod cit_glint;
 pub mod client_resources;
 pub mod clouds;
+pub mod cosmetics;
 pub use sunset_level::collisions;
 pub use sunset_level::columns;
 pub use sunset_level::command_block;

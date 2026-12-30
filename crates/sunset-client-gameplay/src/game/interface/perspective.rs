@@ -1606,6 +1606,84 @@ impl crate::game::ClientGame<'_> {
             self.wings_overlay(stack),
             out,
         );
+        // Sunset: the chosen cosmetic wings, where no worn elytra draws its own.
+        if !self.worn_wings(m, chest) {
+            self.cosmetic_wings_geometry(m, base, old, synced, camera, partial, light, out);
+        }
+    }
+    /// Whether the player wears a chest item whose `equippable` asset draws wings (an elytra).
+    fn worn_wings(&self, m: &Mob, chest: Option<&str>) -> bool {
+        let items = self.common.res.items();
+        let equippable = match m
+            .extra
+            .slot_stack(sunset_items::equipment::CHEST)
+            .filter(|s| chest == Some(&*s.item))
+        {
+            Some(s) => sunset_sim::item_sync::equippable(s, items),
+            None => chest.and_then(|item| sunset_sim::item_sync::item_equippable(item, items)),
+        };
+        equippable
+            .filter(|e| e.slot == "chest")
+            .and_then(|e| e.asset_id)
+            .and_then(|asset| self.client.armor_stand_assets.0.equipment.get(&asset))
+            .is_some_and(|k| k.contains_key("wings"))
+    }
+    /// Sunset's cosmetic wings: the elytra's own wing model (`WingsLayer`) drawing the wing
+    /// sprite `m.wing` names, posed by the player's elytra animation. Nothing without one.
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::game::client_side) fn cosmetic_wings_geometry(
+        &self,
+        m: &Mob,
+        base: &EntityBase,
+        old: OldLiving,
+        synced: MobSyncedRef<'_>,
+        camera: glam::DVec3,
+        partial: f32,
+        light: u32,
+        out: &mut Vec<sunset_client_render::render_geometry::Vertex>,
+    ) {
+        let Some(rect) = m
+            .wing
+            .as_deref()
+            .and_then(|w| self.client.gui.atlas.sprites.get(w))
+        else {
+            return;
+        };
+        let Some(model) = self.client.armor_stand_assets.0.player.get("elytra") else {
+            return;
+        };
+        let base = sunset_client::mobs::render::base_transform(
+            m,
+            base,
+            old,
+            synced,
+            self.mob_riding(base.id.get()),
+            partial,
+            camera,
+            self.mob_render_offset(m, base, partial),
+        ) * glam::Mat4::from_translation(glam::Vec3::new(0.0, 0.0, 0.125));
+        let angles = m.extra.elytra.angles(partial);
+        let crouching = synced.crouching();
+        let pose = |part: &sunset_client::mobs::Part| {
+            let mut p = part.pose;
+            if part.name == "left_wing" || part.name == "right_wing" {
+                let invert = if part.name == "left_wing" { 1.0 } else { -1.0 };
+                p[1] = if crouching { 3.0 } else { 0.0 };
+                p[3] = angles[0];
+                p[4] = invert * angles[1];
+                p[5] = invert * angles[2];
+            }
+            p
+        };
+        sunset_client::mobs_render::render_model(
+            model,
+            base,
+            &pose,
+            [rect.u0, rect.v0, rect.u1, rect.v1],
+            light,
+            0,
+            out,
+        );
     }
     /// `WingsLayer` draws through `EquipmentLayerRenderer.renderLayers`: the
     /// armour glint when the worn elytra `hasFoil()`.
@@ -1748,6 +1826,10 @@ impl crate::game::ClientGame<'_> {
             return;
         };
         if synced.invisible() {
+            return;
+        }
+        // Sunset: the chosen cosmetic wings stand in place of the cape.
+        if m.wing.is_some() {
             return;
         }
         // CapeLayer.hasLayer: the worn stack's own `equippable` asset.

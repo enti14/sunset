@@ -478,6 +478,8 @@ impl HudAtlas {
                 images.push(image);
             }
         }
+        // Sunset's built-in pixel cosmetics (capes and wings), small 64x32 textures.
+        images.extend(crate::cosmetics::images());
         if full {
             // Official Recipes artwork from Just Enough Items, under MIT.
             for (name, png) in crate::jei_sprites::SPRITES {

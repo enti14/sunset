@@ -82,6 +82,10 @@ impl crate::game::ClientGame<'_> {
             mob.slim = slim;
         }
         self.dress_wardrobe_preview(&mut mob);
+        // Sunset's chosen built-in cosmetic: a pixel cape or the elytra's wings.
+        let (cape, wing) = self.cosmetic_wear(mob.cape.take());
+        mob.cape = cape;
+        mob.wing = wing;
         if !self.cape_hidden() {
             match self.client.chat_ui.options.pending_account_cape() {
                 Some(Some(cape)) => {

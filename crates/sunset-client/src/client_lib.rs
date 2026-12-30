@@ -51,7 +51,7 @@ pub use sunset_client_render::{
     block_entities, block_entity_anim, block_entity_render, block_entity_ticks, block_sprites,
     block_states, bluemap, border_render, breaking, brewing, camera, chat, chat_options, chunk,
     chunk_map, cit, cit_armor, cit_assets, cit_glint, client_resources, clouds, collisions,
-    columns, command_block, containers, crash, custom_lightmap, custom_sky, datapack,
+    columns, command_block, containers, cosmetics, crash, custom_lightmap, custom_sky, datapack,
     dynamic_light, dynamic_resolution, effects, elyby, environment, extras, fast_hash,
     fluid_models, fluid_render, fog, font, gfx, gpu_drivers, graphics, graphics_style, graphics_ui,
     hdr_calibration, hud, hud_kit, hud_layout, hud_overlays, inventory_effects, java_text,

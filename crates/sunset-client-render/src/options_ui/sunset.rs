@@ -294,6 +294,8 @@ pub enum SkinAction {
     /// The skin or model changed: keep it and put it on.
     Choice(crate::own_skin::SkinChoice),
     Cape(crate::own_skin::CapeChoice),
+    /// A built-in Sunset pixel cosmetic (cape or wings) was chosen.
+    Cosmetic(crate::own_skin::CosmeticChoice),
     PickCape,
     LoadAccountCapes,
     SaveWardrobe {
@@ -827,6 +829,8 @@ impl OptionsUi {
             crate::own_skin::SkinChoice::for_profile(&dir, self.profile_key.as_deref())
         };
         page.elyby = crate::elyby::enabled(&dir);
+        self.cosmetic = crate::own_skin::CosmeticChoice::load(&dir, self.profile_key.as_deref())
+            .unwrap_or_default();
         page.warning = None;
         if !page.name.focused {
             page.name.set_value(&page.saved);
@@ -1010,6 +1014,46 @@ impl OptionsUi {
         self.pending_account_cape = None;
         self.skin.warning = None;
         self.skin.actions.push(SkinAction::Cape(choice));
+    }
+
+    pub(super) fn select_cosmetic(&mut self, choice: crate::own_skin::CosmeticChoice) {
+        if self.cosmetic != choice {
+            self.cosmetic = choice.clone();
+            self.skin.warning = None;
+            self.skin.actions.push(SkinAction::Cosmetic(choice));
+        }
+    }
+
+    /// Skin Customization's built-in Sunset cosmetics: None, then every pixel cape and wings, two
+    /// buttons to a row. Only the local player sees them (`cosmetics`).
+    pub(super) fn cosmetic_rows(&self) -> Vec<Row> {
+        use crate::own_skin::CosmeticChoice;
+        let pick = |choice, label: Text, width: f32| {
+            let label = if self.cosmetic == choice {
+                label.with_color(0x55_FF_55)
+            } else {
+                label
+            };
+            button(0.0, 0.0, width, label, Act::SelectCosmetic(choice))
+        };
+        let mut rows = vec![
+            Row::Paragraph(lang::get("sunset.cosmetic.hint")),
+            Row::Buttons(
+                pick(CosmeticChoice::Off, tr("sunset.cosmetic.off"), 310.0),
+                None,
+            ),
+        ];
+        for pair in crate::cosmetics::ALL.chunks(2) {
+            let card = |c: &crate::cosmetics::Cosmetic| {
+                pick(
+                    CosmeticChoice::On(c.id.to_owned()),
+                    Text::translate(c.name, &[]),
+                    150.0,
+                )
+            };
+            rows.push(Row::Buttons(card(&pair[0]), pair.get(1).map(card)));
+        }
+        rows
     }
 
     pub(super) fn cape_rows(&self) -> Vec<Row> {

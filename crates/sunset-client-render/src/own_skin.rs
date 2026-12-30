@@ -113,6 +113,32 @@ impl CapeChoice {
     }
 }
 
+/// The built-in Sunset cosmetic (`cosmetics::ALL`) the player wears, if any: a pixel cape or
+/// wings, only in this game. Kept per profile in [`PROFILES`], like [`CapeChoice`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CosmeticChoice {
+    #[default]
+    Off,
+    On(String),
+}
+
+impl CosmeticChoice {
+    pub fn load(dir: &Path, key: Option<&str>) -> Option<Self> {
+        let all = read_profiles(dir);
+        serde_json::from_value(all.get(key.unwrap_or(""))?.get("cosmetic")?.clone()).ok()
+    }
+
+    pub fn save(&self, dir: &Path, key: Option<&str>) -> std::io::Result<()> {
+        let mut all = read_profiles(dir);
+        profile_entry(&mut all, key.unwrap_or("")).insert(
+            "cosmetic".into(),
+            serde_json::to_value(self).map_err(std::io::Error::other)?,
+        );
+        write_profiles(dir, &all)
+    }
+}
+
 fn profile_entry<'a>(
     all: &'a mut serde_json::Map<String, serde_json::Value>,
     key: &str,
@@ -387,6 +413,40 @@ mod tests {
         chosen.save_for_profile(&dir, Some("profile-a")).unwrap();
         assert_eq!(SkinChoice::for_game(&dir, Some("profile-a")), legacy);
         assert_eq!(SkinChoice::for_profile(&dir, Some("profile-a")), chosen);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_cosmetic_is_kept_per_profile_beside_the_skin_and_cape() {
+        let dir = scratch("cosmetic");
+        assert_eq!(CosmeticChoice::load(&dir, Some("profile-a")), None);
+        let wings = CosmeticChoice::On("phoenix".into());
+        wings.save(&dir, Some("profile-a")).unwrap();
+        assert_eq!(CosmeticChoice::load(&dir, Some("profile-a")), Some(wings));
+        assert_eq!(CosmeticChoice::load(&dir, Some("profile-b")), None);
+        // The skin and cape the same profile chose stay beside the cosmetic.
+        let skin = SkinChoice {
+            file: Some("alex.png".into()),
+            slim: true,
+        };
+        skin.save_for_profile(&dir, Some("profile-a")).unwrap();
+        CapeChoice::Hidden.save(&dir, Some("profile-a")).unwrap();
+        assert_eq!(SkinChoice::for_profile(&dir, Some("profile-a")), skin);
+        assert_eq!(
+            CapeChoice::load(&dir, Some("profile-a")),
+            Some(CapeChoice::Hidden)
+        );
+        assert_eq!(
+            CosmeticChoice::load(&dir, Some("profile-a")),
+            Some(CosmeticChoice::On("phoenix".into()))
+        );
+        CosmeticChoice::Off
+            .save(&dir, Some("profile-a"))
+            .unwrap();
+        assert_eq!(
+            CosmeticChoice::load(&dir, Some("profile-a")),
+            Some(CosmeticChoice::Off)
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 

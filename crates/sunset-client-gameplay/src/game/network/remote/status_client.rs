@@ -266,9 +266,16 @@ impl crate::game::ClientGame<'_> {
                 skins::drawable_skin(uuid, skins.get(&uuid), true, |sprite| {
                     self.again_skin(sprite)
                 });
+            // Sunset: the local player's chosen built-in cosmetic (a pixel cape or wings).
+            let (cape, wing) = if uuid == local {
+                self.cosmetic_wear(cape.map(str::to_owned))
+            } else {
+                (cape.map(str::to_owned), None)
+            };
             mob.skin = Some(skin.to_owned());
             mob.slim = is_slim;
-            mob.cape = cape.map(str::to_owned);
+            mob.cape = cape;
+            mob.wing = wing;
         }
         if self.client.player_model.is_some() {
             // Avatar.isModelPartShown(CAPE): the Skin Customization option.
@@ -285,10 +292,13 @@ impl crate::game::ClientGame<'_> {
             } else {
                 None
             };
+            // Sunset: the local player's chosen built-in cosmetic (a pixel cape or wings).
+            let (cape, wing) = self.cosmetic_wear(cape);
             if let Some(mob) = self.client.player_model.as_mut() {
                 mob.skin = Some(skin);
                 mob.slim = is_slim;
                 mob.cape = cape;
+                mob.wing = wing;
             }
         }
         if let Some(r) = self.client.remote.as_mut()

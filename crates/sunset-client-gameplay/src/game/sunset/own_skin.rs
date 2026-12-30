@@ -17,7 +17,7 @@ use sunset_client::{
     mobs_render::{ClientMobData, ClientMobModels, ClientMobRender, EntityModelDocument},
     offline_name,
     options_ui::Page,
-    own_skin::{self, SkinChoice},
+    own_skin::{self, CosmeticChoice, SkinChoice},
     text::Text,
     title::Mode,
     ui,
@@ -69,6 +69,10 @@ pub(in crate::game) struct OwnSkin {
     /// The profile whose own choice is on (`accounts::player_key`): another one playing puts its
     /// own on.
     profile: Option<String>,
+    /// The built-in Sunset cosmetic this profile wears (a pixel cape or wings), only in this
+    /// game, and the profile it was read for.
+    cosmetic: CosmeticChoice,
+    cosmetic_profile: Option<Option<String>>,
 }
 
 /// The title screen's player: the model wearing the own skin, and the name worlds open with.
@@ -366,6 +370,53 @@ impl crate::game::ClientGame<'_> {
         }
     }
 
+    /// Skin Customization's built-in cosmetic: kept for the playing profile and put on now.
+    pub(in crate::game) fn choose_cosmetic(&mut self, choice: CosmeticChoice) {
+        let key = sunset_client::accounts::player_key();
+        if let Err(e) = choice.save(&Self::player_dir(), key.as_deref()) {
+            log::warn!("Sunset: could not keep the cosmetic: {e}");
+            self.client
+                .chat_ui
+                .options
+                .skin_warning(format!("Could not keep the cosmetic: {e}"));
+        }
+        self.client.own_skin.cosmetic = choice;
+        self.client.own_skin.cosmetic_profile = Some(key);
+    }
+
+    /// The playing profile's cosmetic, read again when another profile plays.
+    fn ensure_cosmetic(&mut self) {
+        let key = sunset_client::accounts::player_key();
+        if self.client.own_skin.cosmetic_profile.as_ref() != Some(&key) {
+            self.client.own_skin.cosmetic = CosmeticChoice::load(&Self::player_dir(), key.as_deref())
+                .unwrap_or_default();
+            self.client.own_skin.cosmetic_profile = Some(key);
+        }
+    }
+
+    /// What the local player draws with: the chosen built-in cosmetic in place of the account's
+    /// cape. `server_cape` stays when nothing is chosen; a cape cosmetic replaces it, wings
+    /// replace both the cape and leave the wings sprite for the elytra model.
+    pub(in crate::game) fn cosmetic_wear(
+        &mut self,
+        server_cape: Option<String>,
+    ) -> (Option<String>, Option<String>) {
+        self.ensure_cosmetic();
+        let CosmeticChoice::On(id) = &self.client.own_skin.cosmetic else {
+            return (server_cape, None);
+        };
+        let Some(cosmetic) = sunset_client::cosmetics::find(id) else {
+            return (server_cape, None);
+        };
+        let Some(location) = sunset_client::cosmetics::location(id) else {
+            return (server_cape, None);
+        };
+        match cosmetic.kind {
+            sunset_client::cosmetics::Kind::Cape => (Some(location), None),
+            sunset_client::cosmetics::Kind::Wings => (None, Some(location)),
+        }
+    }
+
     /// Skin Customization's skin or model: kept and put on.
     pub(in crate::game) fn choose_own_skin(&mut self, choice: SkinChoice) {
         if let Err(error) = self.put_on_skin(choice.clone()) {
@@ -605,6 +656,10 @@ impl crate::game::ClientGame<'_> {
         let mut mob = player.mob.clone();
         #[cfg(target_os = "android")]
         self.dress_wardrobe_preview(&mut mob);
+        // Sunset's chosen built-in cosmetic: a pixel cape or the elytra's wings.
+        let (cape, wing) = self.cosmetic_wear(mob.cape.take());
+        mob.cape = cape;
+        mob.wing = wing;
         // The world's mob tables once they loaded, else the title's own (only the model is drawn).
         let Some(data) = self.title_mob_tables() else {
             return;
