@@ -6,6 +6,12 @@ feature: Sunset behaves and looks bit-exactly like it on the same machine, while
 this page tells you where things are.
 Feature → files → harness for the most-changed areas: [docs/architecture.md](docs/architecture.md).
 
+## Owner's standing instructions
+
+- The default branch is `starling`. Every change goes straight to it without asking and without a pull request.
+- Do the whole task cleanly and without errors. Do not stop for questions when the answer is in the repository.
+- Give improvement ideas and name legal problems (for example Mojang files, licenses, player data). Do not keep them to yourself.
+
 ## Rules that bite
 
 - **Never commit Mojang's files**: game jars, assets, decompiled source, prepared resources (`.local/`).
