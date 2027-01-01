@@ -41,10 +41,14 @@ pub const ALL: &[Cosmetic] = &[
     cosmetic!("dusk", "sunset.cosmetic.dusk", Cape),
     cosmetic!("golden", "sunset.cosmetic.golden", Cape),
     cosmetic!("midnight", "sunset.cosmetic.midnight", Cape),
+    cosmetic!("aurora", "sunset.cosmetic.aurora", Cape),
+    cosmetic!("ocean", "sunset.cosmetic.ocean", Cape),
     cosmetic!("phoenix", "sunset.cosmetic.phoenix", Wings),
     cosmetic!("starlight", "sunset.cosmetic.starlight", Wings),
     cosmetic!("sunflare", "sunset.cosmetic.sunflare", Wings),
     cosmetic!("twilight", "sunset.cosmetic.twilight", Wings),
+    cosmetic!("frost", "sunset.cosmetic.frost", Wings),
+    cosmetic!("sakura", "sunset.cosmetic.sakura", Wings),
 ];
 
 /// The cosmetic with this id, if there is one.
@@ -72,7 +76,7 @@ mod tests {
 
     #[test]
     fn every_cosmetic_is_a_64x32_cape_texture_with_art_in_its_own_box() {
-        assert_eq!(ALL.len(), 8);
+        assert_eq!(ALL.len(), 12);
         for c in ALL {
             let (width, height, rgba) = crate::hud::decode_bytes(c.png).unwrap();
             assert_eq!((width, height), (64, 32), "{}", c.id);

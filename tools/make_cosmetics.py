@@ -107,6 +107,55 @@ def cape_golden() -> Grid:
     return rows
 
 
+def cape_aurora() -> Grid:
+    """Night sky with green and violet aurora ribbons over a dark horizon."""
+    import math
+    sky = [(8, 12, 40), (12, 24, 60), (18, 40, 78), (20, 56, 88)]
+    stars = {(0, 0), (5, 1), (9, 2), (3, 3), (7, 4)}
+    rows: Grid = []
+    for y in range(16):
+        row: list[Color | None] = []
+        for x in range(10):
+            c = ramp_at(sky, y / 15.0)
+            wave = 5.5 + 2.0 * math.sin((x / 9.0) * 3.4 + 0.6)
+            if wave <= y <= wave + 3.2:
+                c = mix((60, 224, 150), (190, 255, 220), (y - wave) / 3.2)
+            elif wave - 1.4 <= y < wave:
+                c = mix((126, 96, 226), (60, 224, 150), (y - (wave - 1.4)) / 1.4)
+            if (x, y) in stars:
+                c = (224, 232, 255)
+            if y == 14:
+                c = (16, 44, 58)
+            elif y == 15:
+                c = (10, 26, 40)
+            row.append(c)
+        rows.append(row)
+    return rows
+
+
+def cape_ocean() -> Grid:
+    """Deep blue water with pale wave crests and a glint of sun at the top."""
+    sea = [(18, 62, 120), (22, 84, 148), (30, 110, 168), (44, 140, 190), (72, 172, 208)]
+    rows: Grid = []
+    for y in range(16):
+        row: list[Color | None] = []
+        for x in range(10):
+            c = ramp_at(sea, y / 15.0)
+            if (x + y) % 5 == 0:
+                c = lighten(c, 0.22)
+            if y in (4, 9, 13) and (x + y * 2) % 4 < 2:
+                c = (226, 246, 255)
+            if y < 2:
+                c = ramp_at(sea, 0.0)
+                if ((x - 4.5) ** 2 + (y + 1.0) ** 2) ** 0.5 < 2.2:
+                    c = (255, 243, 176)
+            if y == 15:
+                c = (12, 40, 86)
+            row.append(c)
+        rows.append(row)
+    return rows
+
+
 def cape_midnight() -> Grid:
     """Deep navy night, pale stars and a warm horizon at the foot."""
     sky = [(10, 16, 46), (18, 26, 72), (28, 34, 96), (44, 40, 112)]
@@ -183,6 +232,16 @@ def wing_twilight() -> Grid:
                         (190, 76, 150), (224, 104, 156), (255, 150, 190)])
 
 
+def wing_frost() -> Grid:
+    return wing_banded([(64, 108, 160), (96, 148, 198), (140, 190, 230), (180, 220, 246),
+                        (210, 236, 254), (232, 246, 255), (255, 255, 255)], sparkle=True)
+
+
+def wing_sakura() -> Grid:
+    return wing_banded([(112, 44, 88), (152, 62, 110), (192, 86, 134), (224, 118, 160),
+                        (244, 156, 190), (255, 196, 218), (255, 232, 242)], sparkle=True)
+
+
 # --- box unwrap and PNG output ------------------------------------------------------------
 
 def put_box(img, u: int, v: int, grid: Grid, w: int, h: int, d: int) -> None:
@@ -243,10 +302,14 @@ DESIGNS = {
     "dusk": (cape_dusk(), wing_twilight()),
     "golden": (cape_golden(), wing_sunflare()),
     "midnight": (cape_midnight(), wing_starlight()),
+    "aurora": (cape_aurora(), wing_frost()),
+    "ocean": (cape_ocean(), wing_frost()),
     "phoenix": (None, wing_phoenix()),
     "starlight": (None, wing_starlight()),
     "sunflare": (None, wing_sunflare()),
     "twilight": (None, wing_twilight()),
+    "frost": (None, wing_frost()),
+    "sakura": (None, wing_sakura()),
 }
 
 

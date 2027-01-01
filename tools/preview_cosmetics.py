@@ -20,13 +20,17 @@ PANELS = [
     ("DUSK CAPE", "dusk"),
     ("GOLDEN CAPE", "golden"),
     ("MIDNIGHT CAPE", "midnight"),
+    ("AURORA CAPE", "aurora"),
+    ("OCEAN CAPE", "ocean"),
     ("PHOENIX WINGS", "phoenix"),
     ("STARLIGHT WINGS", "starlight"),
     ("SUNFLARE WINGS", "sunflare"),
     ("TWILIGHT WINGS", "twilight"),
+    ("FROST WINGS", "frost"),
+    ("SAKURA WINGS", "sakura"),
 ]
 CELL = 160          # GUI pixels per panel
-COLS, ROWS = 4, 2
+COLS, ROWS = 4, 3
 GAP = 8
 W = COLS * CELL + (COLS + 1) * GAP
 H = ROWS * (CELL + 24) + (ROWS + 1) * GAP
