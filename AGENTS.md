@@ -11,6 +11,7 @@ Feature → files → harness for the most-changed areas: [docs/architecture.md]
 - The default branch is `starling`. Every change goes straight to it without asking and without a pull request.
 - Do the whole task cleanly and without errors. Do not stop for questions when the answer is in the repository.
 - Give improvement ideas and name legal problems (for example Mojang files, licenses, player data). Do not keep them to yourself.
+- The client feature list is in [aufgaben.md](aufgaben.md). Work through it in order and tick a point only when it is built, checked and pushed to `starling`.
 
 ## Rules that bite
 
