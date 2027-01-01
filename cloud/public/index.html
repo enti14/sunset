@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunset Cloud — cosmetics and chat for Sunset players</title>
+  <meta name="description" content="The community backend for Sunset: it stores each player's cosmetic and relays chat between players.">
+  <meta name="theme-color" content="#100a1f">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sunset Cloud</h1>
+      <p class="lede">Cosmetics and chat for Sunset players. This page is a test bench for the API.</p>
+    </header>
+
+    <section id="signin">
+      <h2>1. Your player token</h2>
+      <p>Pick a name and get a private token. Keep it: it is the key to your cosmetic and your messages.</p>
+      <form id="register-form">
+        <input id="name" name="name" maxlength="24" placeholder="YourName" required>
+        <button type="submit">Get token</button>
+      </form>
+      <p id="who" class="note"></p>
+    </section>
+
+    <section id="cosmetic">
+      <h2>2. Your cosmetic</h2>
+      <form id="cosmetic-form">
+        <select id="cosmetic-select"></select>
+        <button type="submit" disabled>Save cosmetic</button>
+      </form>
+      <p id="cosmetic-note" class="note"></p>
+      <ul id="player-list" class="players"></ul>
+    </section>
+
+    <section id="chat">
+      <h2>3. Public chat</h2>
+      <ul id="messages" class="messages"></ul>
+      <form id="chat-form">
+        <input id="chat-body" maxlength="256" placeholder="Write a message" autocomplete="off">
+        <button type="submit" disabled>Send</button>
+      </form>
+      <p id="chat-note" class="note"></p>
+    </section>
+
+    <section id="api">
+      <h2>API</h2>
+      <pre><code>POST /api/v1/register        {"name": "Alice"}            -> {"player_id", "token"}
+GET  /api/v1/cosmetics                                    -> {"players": [...]}
+PUT  /api/v1/cosmetics       {"cosmetic": "aurora"}      (Bearer token)
+GET  /api/v1/chat?since=0                                 -> {"messages": [...]}
+POST /api/v1/chat            {"body": "Hello"}           (Bearer token)</code></pre>
+      <p class="note">Cosmetic ids: ember, dusk, golden, midnight, aurora, ocean, phoenix, starlight, sunflare, twilight, frost, sakura — or null.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

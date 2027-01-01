@@ -1,0 +1,8 @@
+{
+  "siteId": "ded87ce2-64a4-48f6-b2a7-df432718d31f",
+  "name": "Sunset Cloud",
+  "preview": "https://sunset-cloud-1g3tsi-preview.freebuff.site",
+  "production": "https://sunset-cloud-1g3tsi.freebuff.site",
+  "manifest": "cloud/freebuff-site.json",
+  "storage": { "binding": "DB", "kind": "d1" }
+}
