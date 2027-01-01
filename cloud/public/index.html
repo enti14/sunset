@@ -52,7 +52,9 @@
 GET  /api/v1/cosmetics                                    -> {"players": [...]}
 PUT  /api/v1/cosmetics       {"cosmetic": "aurora"}      (Bearer token)
 GET  /api/v1/chat?since=0                                 -> {"messages": [...]}
-POST /api/v1/chat            {"body": "Hello"}           (Bearer token)</code></pre>
+POST /api/v1/chat            {"body": "Hello"}           (Bearer token)
+POST /api/v1/report          {"message_id": 7, "reason": "Spam"}  (Bearer token)</code></pre>
+      <p class="note">Use the Report button under a chat message to report it. A message with 3 reports from different players is hidden.</p>
       <p class="note">Cosmetic ids: ember, dusk, golden, midnight, aurora, ocean, phoenix, starlight, sunflare, twilight, frost, sakura — or null.</p>
     </section>
   </main>

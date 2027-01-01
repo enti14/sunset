@@ -40,4 +40,5 @@ button:disabled { opacity: 0.4; cursor: default; }
 ul { list-style: none; margin: 12px 0 0; padding: 0; }
 .messages li, .players li { padding: 6px 0; border-top: 1px solid var(--line); }
 .messages li b { color: var(--accent); }
+.report { margin-left: 8px; padding: 2px 8px; font-size: 0.8rem; background: #2a1a4e; color: var(--muted); border: 1px solid var(--line); }
 pre { overflow-x: auto; background: #120b26; border-radius: 8px; padding: 12px; }

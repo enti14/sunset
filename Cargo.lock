@@ -4844,6 +4844,7 @@ dependencies = [
  "sunset-client-input",
  "sunset-client-lib",
  "sunset-client-render",
+ "sunset-cloud",
  "sunset-command",
  "sunset-core",
  "sunset-friends",
@@ -5046,6 +5047,17 @@ dependencies = [
  "winit",
  "zip",
  "zune-jpeg 0.4.21",
+]
+
+[[package]]
+name = "sunset-cloud"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "subtle",
+ "sunset-addresses",
+ "ureq",
 ]
 
 [[package]]

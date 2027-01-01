@@ -26,6 +26,7 @@ sunset-assets = { path = "../sunset-assets" }
 sunset-bench = { path = "../sunset-bench" }
 sunset-client-input = { path = "../sunset-client-input" }
 sunset-client-render = { path = "../sunset-client-render" }
+sunset-cloud = { path = "../sunset-cloud" }
 sunset-command = { path = "../sunset-command" }
 sunset-game-data = { path = "../sunset-game-data" }
 sunset-hooks = { path = "../sunset-hooks" }

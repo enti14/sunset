@@ -19,6 +19,10 @@ pub const ISSUES: &str = "https://github.com/sunrise-org/sunrise/issues";
 /// "I'm playing" ping, benchmark uploads (`SUNSET_TELEMETRY_URL` overrides it).
 pub const TELEMETRY: &str = "https://telemetry.sunset.nureinfach.net";
 
+/// Sunset Cloud (`cloud/`, hosted on Freebuff Sites): player cosmetics, public chat and reports
+/// (`SUNSET_CLOUD_URL` overrides it).
+pub const CLOUD: &str = "https://sunset-cloud-1g3tsi.freebuff.site";
+
 /// The performance viewer page a saved capture opens in (`SUNSET_PERF_VIEWER` overrides it).
 pub const PERF_VIEWER: &str = "https://sunset.nureinfach.net/perf";
 

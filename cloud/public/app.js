@@ -52,7 +52,22 @@ async function pollChat() {
       const li = document.createElement('li');
       const who = document.createElement('b');
       who.textContent = `${m.name}: `;
-      li.append(who, document.createTextNode(m.body));
+      const report = document.createElement('button');
+      report.type = 'button';
+      report.className = 'report';
+      report.textContent = 'Report';
+      report.addEventListener('click', async () => {
+        try {
+          await api('/api/v1/report', {
+            method: 'POST',
+            body: JSON.stringify({ message_id: m.id, reason: 'Reported from the web page' }),
+          });
+          $('chat-note').textContent = `Message ${m.id} reported.`;
+        } catch (error) {
+          $('chat-note').textContent = error.message;
+        }
+      });
+      li.append(who, document.createTextNode(m.body), report);
       list.append(li);
     }
     if (messages.length) list.scrollTop = list.scrollHeight;

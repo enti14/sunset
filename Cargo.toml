@@ -65,6 +65,7 @@ members = [
     "crates/sunset-perf-share",
     "crates/sunset-perf-overlay",
     "crates/sunset-friends",
+    "crates/sunset-cloud",
     "crates/sunset-relay",
     "crates/sunset-mod-package",
     "crates/sunset-attestation",

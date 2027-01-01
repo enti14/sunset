@@ -382,6 +382,30 @@ impl crate::game::ClientGame<'_> {
         }
         self.client.own_skin.cosmetic = choice;
         self.client.own_skin.cosmetic_profile = Some(key);
+        self.publish_cosmetic();
+    }
+
+    /// Sunset Cloud: stores the chosen built-in cosmetic on the linked account (`sunset-cloud.json`
+    /// beside options.txt), on a thread of its own. Without a linked account nothing is sent.
+    fn publish_cosmetic(&self) {
+        let Some(account) = sunset_cloud::Account::load(&Self::player_dir()) else {
+            return;
+        };
+        let cosmetic = match &self.client.own_skin.cosmetic {
+            CosmeticChoice::On(id) if sunset_client::cosmetics::find(id).is_some() => {
+                Some(id.clone())
+            }
+            _ => None,
+        };
+        let base = sunset_cloud::base_url();
+        std::thread::spawn(move || {
+            let http = sunset_cloud::Http::new();
+            if let Err(e) =
+                sunset_cloud::set_cosmetic(&base, &http, &account, cosmetic.as_deref())
+            {
+                log::warn!("Sunset Cloud: could not store the cosmetic: {e}");
+            }
+        });
     }
 
     /// The playing profile's cosmetic, read again when another profile plays.
