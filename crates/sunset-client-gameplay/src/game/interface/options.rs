@@ -355,6 +355,7 @@ impl crate::game::ClientGame<'_> {
             return;
         }
         self.poll_diagnostics();
+        self.poll_cloud();
         self.perf_calibrate_page();
         self.show_skin_cloud(lp);
         let mut ui = std::mem::take(&mut self.client.chat_ui.options);
@@ -870,6 +871,9 @@ impl crate::game::ClientGame<'_> {
                 }
                 Event::Narrator => self.narrator_status_changed(lp),
             }
+        }
+        for action in self.client.chat_ui.options.take_cloud_actions() {
+            self.cloud_action(action);
         }
         for action in self.client.chat_ui.options.take_skin_actions() {
             match action {

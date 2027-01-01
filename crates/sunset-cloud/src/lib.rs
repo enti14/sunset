@@ -261,6 +261,31 @@ pub fn register(base: &str, transport: &dyn Transport, name: &str) -> Result<Acc
     })
 }
 
+/// The id and name the server has for a token.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Profile {
+    pub player_id: String,
+    pub name: String,
+}
+
+/// Looks up the player a token belongs to, so a token alone links the account.
+pub fn me(base: &str, transport: &dyn Transport, token: &str) -> Result<Profile, Error> {
+    let token = token.trim();
+    if token.is_empty() {
+        return Err(Error::Invalid("Paste your Sunset Cloud token first.".into()));
+    }
+    let value = call(transport, "GET", base, "/api/v1/me", Some(token), None)?;
+    let player_id = value["player_id"]
+        .as_str()
+        .ok_or_else(|| Error::Decode("no player id".into()))?
+        .to_owned();
+    let name = value["name"]
+        .as_str()
+        .ok_or_else(|| Error::Decode("no name".into()))?
+        .to_owned();
+    Ok(Profile { player_id, name })
+}
+
 /// Stores the cosmetic `account` wears: a cosmetic id, or `None` for none.
 pub fn set_cosmetic(
     base: &str,
@@ -439,6 +464,26 @@ mod tests {
         assert!(fake.sent.lock().unwrap().is_empty());
         assert!(valid_name("Alice_1"));
         assert!(!valid_name("Alice!"));
+    }
+
+    #[test]
+    fn me_looks_up_the_player_of_a_token() {
+        let fake = Fake::new(200, r#"{"ok":true,"player_id":"p1","name":"Alice"}"#);
+        let profile = me(BASE, &fake, " sst_secret ").unwrap();
+        assert_eq!(
+            profile,
+            Profile {
+                player_id: "p1".into(),
+                name: "Alice".into()
+            }
+        );
+        let sent = fake.sent.lock().unwrap();
+        assert_eq!(sent[0].0, "GET");
+        assert_eq!(sent[0].1, "https://cloud.test/api/v1/me");
+        assert_eq!(sent[0].2.as_deref(), Some("sst_secret"));
+        assert_eq!(sent[0].3, None);
+        drop(sent);
+        assert!(matches!(me(BASE, &fake, "  "), Err(Error::Invalid(_))));
     }
 
     #[test]

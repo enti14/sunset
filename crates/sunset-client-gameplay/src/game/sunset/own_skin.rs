@@ -387,7 +387,7 @@ impl crate::game::ClientGame<'_> {
 
     /// Sunset Cloud: stores the chosen built-in cosmetic on the linked account (`sunset-cloud.json`
     /// beside options.txt), on a thread of its own. Without a linked account nothing is sent.
-    fn publish_cosmetic(&self) {
+    pub(in crate::game) fn publish_cosmetic(&self) {
         let Some(account) = sunset_cloud::Account::load(&Self::player_dir()) else {
             return;
         };

@@ -607,6 +607,9 @@ impl OptionsUi {
             }
             self.skin.name = name;
         }
+        if self.page() == Page::Cloud {
+            self.draw_cloud_fields(batch, atlas, top, bottom);
+        }
         if matches!(self.page(), Page::CustomButton(_)) {
             let mut field = self.custom_send.clone();
             if field.y >= top && field.y + field.height <= bottom {

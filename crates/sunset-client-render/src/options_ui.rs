@@ -2,9 +2,11 @@
 //! Controls, Key Binds, Mouse Settings, Chat Settings, Accessibility,
 //! Language and Resource Packs, laid out like vanilla's HeaderAndFooter /
 //! OptionsList screens and drawn with the shared widgets.
+mod cloud;
 mod draw;
 mod input_resolver;
 mod sunset;
+pub use cloud::{CloudAction, CloudAnswer, CloudField, CloudMessage, CloudPage};
 #[allow(unused_imports)]
 pub use self::sunset::*;
 mod pack_drop;
@@ -1754,6 +1756,8 @@ pub enum Page {
     /// Sunset: the key a waiting key bind takes, picked from a list (`key_picker`): the mouse's
     /// buttons, none, and every keyboard key. A keyboard's key still binds as it does elsewhere.
     KeyPick,
+    /// Sunset Cloud: the public chat, the account link and the report buttons (`cloud`).
+    Cloud,
 }
 
 impl Page {
@@ -1827,6 +1831,7 @@ impl Page {
             | Self::CustomDraw(_)
             | Self::PerfCalibration
             | Self::GpuDrivers
+            | Self::Cloud
             | Self::KeyPick => "options",
         }
     }
@@ -1925,6 +1930,13 @@ pub(crate) enum Act {
     /// The chosen skin to the Microsoft account's profile; an Ely.by account's skin page.
     UploadSkin,
     ElySkinSite,
+    /// Sunset Cloud: link the token, create an account, unlink, refresh, send or report.
+    CloudLink,
+    CloudCreate,
+    CloudUnlink,
+    CloudRefresh,
+    CloudSend,
+    CloudReport(i64),
     /// AI Agent: start or stop the repro recording.
     ToggleRecording,
     /// AI Agent: write the repro bundle now.
@@ -2169,6 +2181,8 @@ pub struct OptionsUi {
     slider_value: Option<(Opt, f32, Instant)>,
     /// The pointer's last y while a scrollbar is held.
     pub(crate) scrollbar_drag_y: Option<f32>,
+    /// Sunset Cloud: the linked account, the chat and the boxes being typed in.
+    cloud: CloudPage,
     /// Key Binds: the mapping waiting for a key (`MOD_KEY` for a registered mod key).
     pub selected_key: Option<&'static str>,
     /// The registered key waiting: (mod, mapping) in `mods.installed`.
@@ -2333,6 +2347,7 @@ impl Default for OptionsUi {
             modifiers: 0,
             slider_value: None,
             scrollbar_drag_y: None,
+            cloud: CloudPage::default(),
             selected_key: None,
             selected_mod_key: None,
             key_picker: cfg!(target_os = "android"),
@@ -2459,6 +2474,8 @@ enum Row {
     Icons(Vec<Widget>),
     /// A custom button's canvas, drawn by the page itself (`painter`).
     Canvas(u32),
+    /// Sunset Cloud: one of its text boxes, drawn and edited by the page itself (`cloud`).
+    CloudField(CloudField),
     /// A line of red text: what was refused.
     Warning(String),
 }
@@ -3076,6 +3093,10 @@ impl OptionsUi {
             self.skin.name.focused = false;
             self.refresh_skin_page();
         }
+        if page == Page::Cloud {
+            self.cloud.reset();
+            self.cloud.actions.push(CloudAction::Open);
+        }
     }
     /// A controller's or the keyboard's focus landed on `rect`: a row of a shell screen's list
     /// that is partly hidden scrolls all into view. How far it moved down, when it moved.
@@ -3164,6 +3185,7 @@ impl OptionsUi {
             Page::Agent => "sunset.pages.agent",
             Page::Music => "sunset.pages.music",
             Page::KeyPick => "Pick a Key",
+            Page::Cloud => "Sunset Cloud",
         }
     }
     fn scrollbar_x(&self, width: f32) -> f32 {
@@ -3562,6 +3584,16 @@ impl OptionsUi {
                 }
                 rows.extend(layers);
                 rows.extend(self.cosmetic_rows());
+                rows.push(Row::Buttons(
+                    button(
+                        0.0,
+                        0.0,
+                        310.0,
+                        Text::literal("Sunset Cloud Chat..."),
+                        Act::Push(Page::Cloud),
+                    ),
+                    None,
+                ));
                 rows
             }
             Page::Video => {
@@ -4047,6 +4079,7 @@ impl OptionsUi {
                 rows
             }
             Page::Added(i) => self.added_rows(i),
+            Page::Cloud => self.cloud_rows(),
             _ => {
                 let _ = s;
                 Vec::new()
@@ -4512,6 +4545,11 @@ impl OptionsUi {
                 self.commit_name();
             }
         }
+        if !right && self.page() == Page::Cloud {
+            if self.cloud_click(atlas, x, y, top, bottom) {
+                return (events, true);
+            }
+        }
         if !right && matches!(self.page(), Page::CustomButton(_)) {
             let field = &mut self.custom_send;
             if ui::hovered((x, y), field.x, field.y, field.width, field.height)
@@ -4732,6 +4770,12 @@ impl OptionsUi {
                             }
                         }
                         Act::PageRow(p, r) => events.extend(self.page_act(*p, *r, self.shift)),
+                        Act::CloudLink
+                        | Act::CloudCreate
+                        | Act::CloudUnlink
+                        | Act::CloudRefresh
+                        | Act::CloudSend
+                        | Act::CloudReport(_) => self.cloud_button(act),
                         Act::NativeSetting(i, j) => {
                             let setting = s
                                 .mods
@@ -5365,6 +5409,9 @@ impl OptionsUi {
         if page == Page::Skin {
             self.discard_wardrobe_changes();
         }
+        if page == Page::Cloud {
+            self.cloud.reset();
+        }
         self.scroll = 0.0;
         self.scrollbar_drag_y = None;
         self.dragging = None;
@@ -5499,6 +5546,10 @@ impl OptionsUi {
             p.type_text(&crate::screen_draw::Measure(&atlas.font), text);
             return;
         }
+        if self.page() == Page::Cloud {
+            self.cloud.type_text(text);
+            return;
+        }
         if self.page() == Page::Language {
             self.language_search.insert_text(text);
             self.scroll = 0.0;
@@ -5540,6 +5591,9 @@ impl OptionsUi {
         {
             let m = crate::screen_draw::Measure(&atlas.font);
             return p.shortcut(&m, shortcut, clipboard);
+        }
+        if self.page() == Page::Cloud && self.cloud.focused.is_some() {
+            return self.cloud_shortcut(shortcut, clipboard);
         }
         if self.page() == Page::Language {
             if self.language_search.shortcut(shortcut, clipboard) {
@@ -5794,6 +5848,17 @@ impl OptionsUi {
             return (key == K::Escape || !events.is_empty(), events);
         }
 
+        if self.page() == Page::Cloud && self.cloud.focused.is_some() {
+            if key == K::Escape {
+                self.cloud.focus(None);
+                self.relayout();
+                return (true, Vec::new());
+            }
+            let handled = self.cloud_key(key, text);
+            if handled {
+                return (true, Vec::new());
+            }
+        }
         if key == K::Escape {
             return (true, self.back(s));
         }
@@ -6229,6 +6294,12 @@ impl OptionsUi {
                             }
                         }
                         Act::PageRow(p, r) => events.extend(self.page_act(p, r, shift)),
+                        Act::CloudLink
+                        | Act::CloudCreate
+                        | Act::CloudUnlink
+                        | Act::CloudRefresh
+                        | Act::CloudSend
+                        | Act::CloudReport(_) => self.cloud_button(&act),
                         Act::NativeSetting(i, j) => {
                             let setting = s
                                 .mods

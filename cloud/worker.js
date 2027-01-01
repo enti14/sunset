@@ -86,6 +86,13 @@ async function playerOf(request, db) {
     .bind(await hashToken(token)).first();
 }
 
+// GET /api/v1/me: the signed player's id and name, so a token alone links an account.
+async function me(request, db) {
+  const player = await playerOf(request, db);
+  if (!player) return fail(401, 'unauthorized', 'Send your player token as "Authorization: Bearer <token>".');
+  return json({ ok: true, player_id: player.id, name: player.name });
+}
+
 // GET /api/v1/cosmetics: every player's cosmetic (newest first, at most 200).
 async function listCosmetics(db) {
   const { results } = await db.prepare(
@@ -220,6 +227,7 @@ async function api(request, url, env) {
     return json({ ok: true, service: 'sunset-cloud' });
   }
   if (path === '/api/v1/register' && method === 'POST') return register(request, env.DB);
+  if (path === '/api/v1/me' && method === 'GET') return me(request, env.DB);
   if (path === '/api/v1/cosmetics' && method === 'GET') return listCosmetics(env.DB);
   if (path === '/api/v1/chat' && method === 'GET') return readChat(url, env.DB);
 

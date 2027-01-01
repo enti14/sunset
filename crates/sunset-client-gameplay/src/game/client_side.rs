@@ -1229,6 +1229,9 @@ pub(in crate::game) use sunset::*;
 #[path = "sunset/build_mining.rs"]
 pub(in crate::game) mod build_mining;
 #[cfg(feature = "client")]
+#[path = "sunset/cloud.rs"]
+pub(in crate::game) mod cloud;
+#[cfg(feature = "client")]
 #[path = "sunset/creative_shift.rs"]
 pub(in crate::game) mod creative_shift;
 #[cfg(feature = "client")]
@@ -1462,6 +1465,11 @@ pub struct ClientState {
     pub(in crate::game::client_side) pack_folder: Option<(
         std::time::Instant,
         Vec<(String, u64, Option<std::time::SystemTime>)>,
+    )>,
+    /// Sunset Cloud: the answers of its requests, from the threads that sent them.
+    pub(in crate::game::client_side) cloud_results: Option<(
+        std::sync::mpsc::Sender<crate::game::client_side::cloud::CloudResult>,
+        std::sync::mpsc::Receiver<crate::game::client_side::cloud::CloudResult>,
     )>,
     /// Its `LoadingOverlay`, up from the reload's start until it has faded
     /// out after it: no input reaches the game meanwhile.
@@ -2442,6 +2450,7 @@ impl ClientState {
             pending_pack_reload: false,
             frame_attempted: render_settings::FrameAttempt::default(),
             pack_folder: None,
+            cloud_results: None,
             reload_overlay: None,
             link_prompt: None,
             code_of_conduct: None,

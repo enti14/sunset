@@ -709,6 +709,7 @@ impl OptionsUi {
                 .is_some_and(|p| p.search_focused()),
             Page::Skin => self.profile_name.is_none() && self.skin.name.focused,
             Page::CustomButton(_) => self.custom_send.focused,
+            Page::Cloud => self.cloud.focused.is_some(),
             _ => self.settings_search_active(),
         }
     }
@@ -723,6 +724,7 @@ impl OptionsUi {
             Page::Packs => self.pack_screen.as_ref().is_some_and(|p| p.search_at(x, y)),
             Page::Skin => self.profile_name.is_none() && on(&self.skin.name),
             Page::CustomButton(_) => on(&self.custom_send),
+            Page::Cloud => self.cloud_field_at(x, y),
             _ => self.settings_search_active() && on(&self.settings_search),
         }
     }
@@ -742,6 +744,7 @@ impl OptionsUi {
             }
             Page::Skin => (3, edit(&self.skin.name)),
             Page::CustomButton(_) => (4, edit(&self.custom_send)),
+            Page::Cloud => (5, self.cloud_focused_text()?),
             _ => (1, edit(&self.settings_search)),
         };
         Some(FocusedText {
@@ -785,6 +788,10 @@ impl OptionsUi {
             Page::Language => &mut self.language_search,
             Page::Skin => &mut self.skin.name,
             Page::CustomButton(_) => &mut self.custom_send,
+            Page::Cloud => {
+                self.cloud_set_text(&value, cursor, anchor);
+                return;
+            }
             _ => &mut self.settings_search,
         };
         let changed = value != edit.value;
@@ -793,7 +800,7 @@ impl OptionsUi {
         }
         edit.set_cursor(anchor, false);
         edit.set_cursor(cursor, true);
-        if changed && !matches!(page, Page::Skin | Page::CustomButton(_)) {
+        if changed && !matches!(page, Page::Skin | Page::CustomButton(_) | Page::Cloud) {
             self.scroll = 0.0;
             // As a typed key does: the kept layout still lists the rows of the text before.
             self.relayout();

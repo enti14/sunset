@@ -900,6 +900,26 @@ impl OptionsUi {
                             (field.width, field.height) = (310.0, 20.0);
                             y += 25.0;
                         }
+                        Row::CloudField(kind) => {
+                            // Its label, and the box beside it, drawn and edited by the page itself.
+                            out.push(Widget {
+                                x: text_left,
+                                y: y + 8.0,
+                                w: 64.0,
+                                h: 9.0,
+                                kind: WKind::Text {
+                                    text: Text::literal(kind.label()),
+                                    color: 0xFFA0A0A0,
+                                    centered: false,
+                                },
+                                list: false,
+                                row: 0,
+                            });
+                            let field = self.cloud.field_mut(kind);
+                            (field.x, field.y) = (text_left + 68.0, y + 2.0);
+                            (field.width, field.height) = ((list_w - 68.0).max(80.0), 20.0);
+                            y += 25.0;
+                        }
                         Row::Icons(icons) => {
                             let mut x = cx - 155.0;
                             for mut icon in icons {
